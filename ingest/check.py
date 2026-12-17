@@ -169,7 +169,7 @@ class _Lines:
 def check_report(company: Company, statements: Sequence[Statement]) -> list[Check]:
     """Apply all rules of the company to every year of a report."""
     lines = _Lines(company, statements)
-    rules: dict[str, list[Rule]] = {**company.checks}
+    rules = {str(name): found for name, found in company.checks.items()}
     result = []
     for statement in statements:
         if statement.doubtful:

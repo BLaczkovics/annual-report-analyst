@@ -29,6 +29,7 @@ items:
     operating_cash_flow: Cash flows from operations
     capital_expenditure: Capital expenditures
     investing_cash_flow: Cash flows used in investing activities
+    interest_paid: Interest paid and other finance expense
     financing_cash_flow: Cash flows used in financing activities
 
 checks:

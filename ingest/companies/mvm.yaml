@@ -38,6 +38,7 @@ items:
     operating_cash_flow: Net cash flows from operating activities # after income tax paid, as at MOL
     capital_expenditure: Acquisition of property, plant and equipment, intangible assets
     investing_cash_flow: Cash flows from investing activities
+    interest_paid: Interest paid
     financing_cash_flow: Cash flows from financing activities
 
 checks:
