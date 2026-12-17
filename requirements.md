@@ -42,7 +42,7 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 | G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-12 |
 | G10 | Run on one desktop GPU, with open-source models only | MD-1 to MD-4 |
 | G11 | State what a local model costs in quality, and work without one for a demonstration | MD-5, PK-7, WW-2 |
-| G12 | Show the user what the agent did and what it found | UI-1 to UI-8 |
+| G12 | Show the user what the agent did and what it found | UI-1 to UI-9 |
 | G13 | Run in containers | PK-1 to PK-3 |
 | G14 | Start all parts with one command | PK-1, PK-4 |
 | G15 | Measure how good the answers and the extracted figures are, and draw conclusions | EV-1 to EV-10 |
@@ -64,7 +64,7 @@ Four English annual reports: two companies, FY2024 and FY2025. Comparative colum
 MOL and MVM are both energy groups, so cross-company questions are meaningful. Magyar Telekom has the cleaner XBRL record, but its financial reports page links only the ESEF ZIP for the annual report [9], and the chatbot needs a PDF.
 
 - **CO-1** Gate, before any ingestion code: all four PDFs and all four ESEF packages are downloaded, opened and checksummed. If an MVM file fails, switch to Magyar Telekom the same day.
-- **CO-2** Sources are listed in a manifest: URL, SHA-256, company, fiscal year, page ranges for each statement and for management commentary.
+- **CO-2** Sources are listed in a manifest: URL, SHA-256, company, fiscal year, page ranges for each statement, for management commentary and for the notes to the accounts. No page is listed twice.
 - **CO-3** Only the pages in the manifest are parsed. In MOL's FY2025 report the sustainability statement starts on printed page 49 and the financial statements on printed page 195 [3]; the pages between are not in scope.
 - **CO-4** ESEF packages are stored locally after the first download. filings.xbrl.org timed out repeatedly on 17 December, so evaluation must not depend on it being up.
 
@@ -88,7 +88,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
   | `failed` | a check failed after the fallback | never shown as fact |
 
 - **ING-7** A table that fails is parsed again with pdfplumber on the same region. The result that passes the checks is kept, and the parser used is recorded.
-- **ING-8** Facts go to DuckDB. Commentary chunks go to an embedded vector store with bge-m3 embeddings, with page numbers kept. No separate database service.
+- **ING-8** Facts go to DuckDB. Commentary and notes go as chunks to an embedded vector store with bge-m3 embeddings, with page numbers kept and marked as one or the other. No separate database service.
 - **ING-9** Ingestion is one command, gives the same output on repeat runs, and writes a report: facts per statement, check results, fallbacks used, seconds per stage.
 - **ING-10** At the end of day two ingestion work stops. Tables that still fail stay `failed`, and the README lists them.
 - **ING-11** Adding a report means adding a manifest entry and, for a new company, a mapping and subtotal config. No code changes. Only new or changed files are processed. The README states how long one new report took to add.
@@ -140,6 +140,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **UI-6** An answer can be downloaded as a spreadsheet: every figure with company, year, page and status, and ratios as formulas on those figures.
 - **UI-7** Each source links to its page in the original PDF on the publisher's site.
 - **UI-8** Before the first question, the page names the companies and years it knows, shows one example for each kind of question, and says what it cannot answer.
+- **UI-9** A figure quoted from a passage is marked as quoted and not checked by sums, so it cannot be mistaken for a checked one.
 
 ## 10. Models and hardware
 

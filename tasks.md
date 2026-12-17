@@ -187,9 +187,10 @@ flowchart LR
 ### T14 Commentary search data
 - **Goal:** text can be found by meaning and traced to a page.
 - **Needs:** T11 for the parsing set-up; T07 for bge-m3.
-- **Tests:** no passage crosses a page; every passage has company, year and page.
-- **Done when:** five test queries each return a fitting passage among the first 20.
-- **Proof:** the five queries with their results.
+- **Tests:** no passage crosses a page; every passage has company, year, page and kind (commentary or notes); a table row in the notes stays on one line.
+- **Done when:** ten test queries, five for commentary and five for notes, each return a fitting passage among the first 20. They are taken from the 20 analyst questions that are not used in the evaluation.
+- **Limit:** if the notes queries do not work by Saturday evening, the notes go back to `docs/improvements.md`, and the commentary is searched alone.
+- **Proof:** the ten queries with their results.
 - **Covers:** ING-8 · **Goals:** G09
 
 ### T15 One ingestion command
@@ -270,7 +271,7 @@ flowchart LR
 - **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer.
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
-- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8 · **Goals:** G12
+- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12
 
 ### T24 User guide
 - **Goal:** a stranger can operate every feature.

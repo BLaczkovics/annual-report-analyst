@@ -42,7 +42,7 @@ Two rules hold everywhere:
 |---|---|---|---|
 | D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
 | D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
-| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | A few hundred chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
+| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,300 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
 | D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU; `bge-reranker-v2-m3` int8 as the alternative | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 569 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
 | D31 | Main model: `qwen3:8b`, chosen in T09 from `qwen3:8b`, `granite4.2:8b` and `ministral-3:8b` | All Apache 2.0. 17 cases, three runs, same prompts: 39, 27 and 39 of 51 right. The rule written before the test says that the faster model wins when the best two are close (1.2 s and 1.3 s for each call). The result is a narrow one: `docs/evidence/T09/`. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
@@ -149,7 +149,9 @@ A trial run on 17 December showed that this is needed. Docling merged "Liabiliti
 
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
 
-**Chunk.** Commentary is split on headings, then to about 350 tokens with one sentence of overlap, never across pages, so that every chunk has exactly one page number. Tables in the commentary are skipped and counted. The ranges in the manifest hold 122 pages, or roughly 290 passages.
+**Chunk.** Commentary is split on headings, then to about 350 tokens with one sentence of overlap, never across pages, so that every chunk has exactly one page number. Tables in the commentary are skipped and counted. The commentary ranges in the manifest hold 122 pages, or roughly 290 passages.
+
+**Notes.** The notes to the accounts are searched as text as well: 492 pages, roughly 1,050 passages. Analysts ask for what stands only there, such as maturities, covenants and levies. The text comes from the PDF's text layer, so a table row stays one line with its figures. These figures are not facts: no sum checks them, and the answer marks them as quoted (UI-9). MVM's last 21 pages are left out. They break figures down by single company and activity under the same row names as the group's, and a search would mix them up.
 
 **Add a report.** Manifest entry, plus a company file if the company is new. Files whose checksum and config are unchanged are skipped.
 
