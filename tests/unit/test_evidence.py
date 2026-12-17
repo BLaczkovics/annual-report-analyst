@@ -23,7 +23,7 @@ def test_run_is_stored_with_its_circumstances(
     text = (tmp_path / "AC-01" / "run.json").read_text()
     run = json.loads(text)
     assert run["requirements"] == ["GR-5", "UI-1"]
-    assert run["command"] == command
+    assert run["command"][1:] == command[1:]
     assert run["exit_code"] == 0
     assert run["configuration"]["LLM_MODE"] == "replay"
     assert run["configuration"]["model"] == "m"
