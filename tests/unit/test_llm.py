@@ -12,7 +12,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from analyst.config import Settings
-from analyst.llm import LLM, InvalidAnswer, NotRecorded, Unavailable
+from analyst.llm import LLM, InvalidAnswer, ModelState, NotRecorded, Unavailable
 
 GOOD = '{"company": "MOL", "year": 2025}'
 WRONG_COMPANY = '{"company": "OMV", "year": 2025}'
@@ -32,6 +32,7 @@ class StandIn:
         self.done_reason = "stop"
         self.writing_seconds = 0.0
         self.delay = 0.0
+        self.models: dict[str, list[dict[str, Any]]] = {"/api/tags": [], "/api/ps": []}
         self.status = 200
         stand_in = self
 
@@ -43,6 +44,11 @@ class StandIn:
                 self.send_response(stand_in.status)
                 self.end_headers()
                 self.wfile.write(json.dumps(stand_in.answer()).encode())
+
+            def do_GET(self) -> None:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"models": stand_in.models[self.path]}).encode())
 
             def log_message(self, *args: Any) -> None:
                 pass
@@ -170,6 +176,28 @@ def test_time_to_the_first_token_leaves_out_the_writing(ollama: StandIn, tmp_pat
     (call,) = llm("live", tmp_path, ollama.url).complete("Greet.").calls
     assert call.seconds >= 0.1
     assert call.first_token_seconds == pytest.approx(call.seconds - 0.06)
+
+
+@pytest.mark.req("MD-3")
+def test_states_tell_missing_loaded_and_partly_loaded_models_apart(
+    ollama: StandIn, tmp_path: Path
+) -> None:
+    client = llm("live", tmp_path, ollama.url, model="a:8b", embedding_model="b:latest")
+    assert client.states() == (ModelState("a:8b", False, None), ModelState("b:latest", False, None))
+    ollama.models["/api/tags"] = [{"name": "a:8b"}, {"name": "b:latest"}]
+    ollama.models["/api/ps"] = [{"name": "a:8b", "size": 4, "size_vram": 3}]
+    assert client.states() == (ModelState("a:8b", True, 0.75), ModelState("b:latest", True, None))
+
+
+def test_loading_already_reads_and_writes_text(ollama: StandIn, tmp_path: Path) -> None:
+    """Otherwise the first question would wait for the GPU code to be compiled."""
+    ollama.texts = ["", ""]
+    llm("live", tmp_path, ollama.url, context=4096).load()
+    chat, embedding = ollama.requests
+    assert chat["path"] == "/api/generate"
+    assert chat["options"] == {"num_ctx": 4096, "num_predict": 2}
+    assert len(chat["prompt"].split()) > 500
+    assert embedding["path"] == "/api/embed"
 
 
 def test_request_is_pinned(ollama: StandIn, tmp_path: Path) -> None:

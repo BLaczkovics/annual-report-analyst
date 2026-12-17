@@ -51,6 +51,13 @@ class Call:
 
 
 @dataclass(frozen=True)
+class ModelState:
+    name: str
+    installed: bool
+    gpu_share: float | None  # 1.0 is completely on the GPU, 0.0 on the CPU, None is not loaded
+
+
+@dataclass(frozen=True)
 class Reply[T]:
     value: T
     calls: tuple[Call, ...]
@@ -91,6 +98,27 @@ class LLM:
                 f"no valid {schema.__name__} after two attempts: {_reasons(error)}"
             ) from error
 
+    def states(self) -> tuple[ModelState, ...]:
+        """Say for both models whether they are installed, and where they are loaded."""
+        installed = {model["name"] for model in self._send("GET", "/api/tags")["models"]}
+        loaded = {
+            model["name"]: model["size_vram"] / model["size"]
+            for model in self._send("GET", "/api/ps")["models"]
+        }
+        names = (self.settings.model, self.settings.embedding_model)
+        return tuple(ModelState(name, name in installed, loaded.get(name)) for name in names)
+
+    def load(self) -> None:
+        """Load both models, so that the first question does not have to wait for it.
+
+        Reading a long text and writing two tokens makes the GPU driver compile all the code it
+        needs. On a new machine this takes over a minute, later about three seconds.
+        """
+        options = {"num_ctx": self.settings.context, "num_predict": 2}
+        request = {"model": self.settings.model, "prompt": "figure " * 600, "stream": False}
+        self._send("POST", "/api/generate", request | {"options": options})
+        self._send("POST", "/api/embed", {"model": self.settings.embedding_model, "input": "-"})
+
     def _call(self, messages: list[Message], schema: type[BaseModel] | None) -> Call:
         request: dict[str, Any] = {
             "model": self.settings.model,
@@ -113,7 +141,7 @@ class LLM:
             response, seconds = _recorded(path, messages), 0.0
         else:
             started = time.perf_counter()
-            response = self._ask(request)
+            response = self._send("POST", "/api/chat", request)
             seconds = time.perf_counter() - started
             if self.settings.mode == "record":
                 _store(path, request, response)
@@ -131,10 +159,10 @@ class LLM:
             replayed=self.settings.mode == "replay",
         )
 
-    def _ask(self, request: dict[str, Any]) -> dict[str, Any]:
+    def _send(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         url = self.settings.ollama_url
         try:
-            response = self._http.post("/api/chat", json=request)
+            response = self._http.request(method, path, json=body)
             response.raise_for_status()
         except httpx.HTTPStatusError as error:
             raise Unavailable(f"Ollama at {url} refused: {error.response.text}") from error

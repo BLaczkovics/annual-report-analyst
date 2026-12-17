@@ -18,6 +18,7 @@ class Settings(BaseModel):
     ollama_url: str = Field("http://localhost:11434", alias="OLLAMA_BASE_URL")
     mode: Mode = Field("live", alias="LLM_MODE")
     model: str = Field("qwen3:8b", alias="LLM_MODEL")
+    embedding_model: str = Field("bge-m3:latest", alias="EMBEDDING_MODEL")
     context: PositiveInt = Field(8192, alias="LLM_CONTEXT")
     max_tokens: PositiveInt = Field(1024, alias="LLM_MAX_TOKENS")
     seed: int = Field(7, alias="LLM_SEED")
