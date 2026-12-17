@@ -222,7 +222,8 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 - One function: `complete(prompt, schema=None) -> str | BaseModel`. Nothing else talks to Ollama.
 - Structured output uses Ollama's `format` with a JSON schema [6]. The result is always validated again with Pydantic, because a reported bug made Ollama ignore `format` for one model family with thinking off [7]. The model test covers this case.
 - Thinking off, temperature 0, fixed seed, context length pinned.
-- Modes: `live`; `record` writes each response to `tests/recordings`; `replay` reads it back. The key is a hash of model, prompt and schema, so changing a prompt makes the old recording invalid and the test says so.
+- Modes: `live`; `record` writes each response to `tests/recordings`; `replay` reads it back. The key is a hash of the whole request: model, messages, schema and options. Changing any of them makes the old recording invalid, and the test says so.
+- An answer that does not fit the schema is sent back once together with the reason. Repeating the same prompt would not help, because temperature 0 and a fixed seed give the same answer again. An answer cut off at the token limit is reported, not retried.
 
 **LLM calls per question**
 

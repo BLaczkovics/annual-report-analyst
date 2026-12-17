@@ -16,6 +16,27 @@ make check
 
 **Proof.** The CI run on each pull request.
 
+## Set the model
+
+**What it does.** All access to the language model goes through one client. It reads its settings from environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LLM_MODE` | `live` | `live` asks Ollama, `record` also stores each response, `replay` reads stored responses and needs no model |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | where Ollama runs |
+| `LLM_MODEL` | `qwen3:8b` | model tag |
+| `LLM_CONTEXT` | `8192` | context length in tokens |
+| `LLM_MAX_TOKENS` | `1024` | longest answer in tokens |
+| `LLM_SEED` | `7` | fixed seed |
+| `LLM_TIMEOUT` | `300` | seconds to wait for an answer |
+| `LLM_RECORDINGS` | `tests/recordings` | folder of the stored responses |
+
+**How to operate it.** Set a variable before the command, for example `LLM_MODE=replay`.
+
+**What you should see.** In replay mode, a request that was never recorded, or that has changed since, stops with a message that names the prompt. It is never answered from an old recording.
+
+**Proof.** `tests/unit/test_llm.py`.
+
 ## See what is proven
 
 **What it does.** `docs/verification.md` lists every requirement with its task, tests, stored proof and result. A requirement is called *passed* only when every task covering it is done and the proof is there.
