@@ -5,7 +5,8 @@ from typing import Any
 import pytest
 import yaml
 
-from evaluation.models import CASES, Plan, check_plan, check_text
+from analyst.llm import LLM
+from evaluation.models import CASES, Plan, check_plan, check_text, has_all, run
 
 pytestmark = pytest.mark.req("MD-1")
 
@@ -83,3 +84,20 @@ def test_every_expected_reference_exists() -> None:
     for case in ALL["writing"]:
         for reference in case["must_use"]:
             assert any(line.startswith(f"[{reference}]") for line in case["results"])
+
+
+def test_extra_steps_are_wrong_but_nothing_is_missing() -> None:
+    accept = [["fact MOL cash 2025"]]
+    assert has_all(plan(CASH, CASH | {"item": "equity"}), accept)
+    assert not has_all(plan(CASH | {"item": "equity"}), accept)
+    assert not has_all(plan(CASH), [["fact MOL cash 2023 2025"]])
+    assert has_all(plan(answerable=False), [[]])
+    assert not has_all(plan(CASH), [[]])
+
+
+def test_whole_comparison_runs_on_recorded_answers(model: LLM) -> None:
+    score = run(model, ALL, runs=1)
+    assert (len(score.planning), len(score.writing)) == (11, 6)
+    assert all(len(outcome.calls) == 1 for outcome in score.planning), "valid JSON at once"
+    assert all(outcome.complete for outcome in score.planning)
+    assert all(outcome.passed for outcome in score.writing)

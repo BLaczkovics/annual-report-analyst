@@ -98,6 +98,7 @@ class Outcome:
     answer: str
     reason: str = ""
     calls: tuple[Call, ...] = ()
+    complete: bool = False  # everything needed is planned, maybe with extra steps
 
 
 @dataclass
@@ -131,6 +132,20 @@ def check_plan(plan: Plan, accept: list[list[str]]) -> str:
     return "" if steps in [sorted(option) for option in accept] else f"planned {steps}"
 
 
+def has_all(plan: Plan, accept: list[list[str]]) -> bool:
+    """Say whether the plan holds everything one of the options needs, maybe with extra steps.
+
+    For information only: extra steps cost time, missing ones make the answer wrong.
+    """
+    planned = [set(step.split()) for step in steps_of(plan)]
+    for option in accept:
+        if option and all(any(set(s.split()) <= p for p in planned) for s in option):
+            return True
+        if not option and not planned:
+            return True
+    return False
+
+
 def check_text(text: str, case: dict[str, Any]) -> str:
     """Return what is wrong, or an empty string."""
     results = "\n".join(case["results"])
@@ -160,7 +175,10 @@ def run(llm: LLM, cases: dict[str, Any], runs: int = RUNS) -> Score:
                 continue
             wrong = check_plan(reply.value, case["accept"])
             text = ", ".join(steps_of(reply.value)) or "refused"
-            score.planning.append(Outcome(case["question"], not wrong, text, wrong, reply.calls))
+            complete = has_all(reply.value, case["accept"])
+            score.planning.append(
+                Outcome(case["question"], not wrong, text, wrong, reply.calls, complete)
+            )
         for case in cases["writing"]:
             results = "\n".join(case["results"])
             prompt = WRITING.format(results=results, question=case["question"])
@@ -184,6 +202,7 @@ def report(score: Score, gpu: str) -> str:
     tokens = sum(call.output_tokens for call in calls)
     return (
         f"| {score.model} | {sum(o.passed for o in planned)} of {len(planned)}"
+        f" | {sum(o.complete for o in planned)} of {len(planned)}"
         f" | {first_try} of {len(planned)} | {sum(o.passed for o in written)} of {len(written)}"
         f" | {seconds[len(seconds) // 2]:.1f} s | {tokens / writing_time:.0f} | {gpu} |"
     )
@@ -192,9 +211,9 @@ def report(score: Score, gpu: str) -> str:
 def main() -> int:
     cases = yaml.safe_load(CASES.read_text(encoding="utf-8"))
     table = [
-        "| Model | Right plans | Valid JSON at once | Right texts | Median time per call"
-        " | Tokens per second, reading included | On the GPU with bge-m3 |",
-        "|---|---|---|---|---|---|---|",
+        "| Model | Right plans | Nothing needed is missing | Valid JSON at once | Right texts"
+        " | Median time per call | Tokens per second, reading included | On the GPU with bge-m3 |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     details = []
     for model in sys.argv[1:]:
