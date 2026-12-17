@@ -69,7 +69,8 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **CO-4** ESEF packages are stored locally after the first download. filings.xbrl.org timed out repeatedly on 17 December, so evaluation must not depend on it being up.
 
 **In scope:** consolidated income statement, other comprehensive income, balance sheet, cash flow statement, management commentary. English only.
-**Out of scope:** notes to the accounts, parent-company statements, sustainability statements, changes in equity, forecasts, investment advice, user uploads.
+**In scope as text only:** the notes to the accounts. They are searched and quoted, but no sum checks their figures (ING-8, UI-9).
+**Out of scope:** parent-company statements, sustainability statements, changes in equity, forecasts, investment advice, user uploads.
 
 ## 5. Ingestion (capped at two days)
 

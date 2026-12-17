@@ -229,7 +229,7 @@ flowchart LR
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test" or a greeting, gets a short note on what can be asked, not an invented plan (found on 17 December).
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December).
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
 - **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
@@ -237,7 +237,7 @@ flowchart LR
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
 - **Needs:** T15.
-- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers.
+- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers; "MVM net debt 2025" is debt minus cash, calculated by the tool. On 17 December the model subtracted equity instead, in words and with right figures.
 - **Done when:** lookup, ratio and change tools work alone and inside the graph.
 - **Proof:** table of hand calculations against the tool.
 - **Covers:** TL-1, TL-2, TL-4, TL-5, GR-6 · **Goals:** G08
@@ -261,7 +261,7 @@ flowchart LR
 ### T22 Verify and loop back
 - **Goal:** nothing unsupported reaches the user.
 - **Needs:** T21.
-- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told.
+- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told; a sentence that calculates in words, such as "net debt was [f1] plus [f2] minus [f3]", is rejected even if every figure is right.
 - **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
 - **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
