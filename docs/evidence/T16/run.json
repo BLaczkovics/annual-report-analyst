@@ -1,0 +1,32 @@
+{
+  "id": "T16",
+  "requirements": [
+    "EV-1",
+    "EV-2",
+    "EV-3",
+    "PK-3"
+  ],
+  "date": "2026-12-17T22:26:02+01:00",
+  "seconds": 118.2,
+  "commit": "10cb362",
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "-T",
+    "evaluate",
+    "evaluation.extraction",
+    "--first-reading"
+  ],
+  "exit_code": 0,
+  "output": "comparison.md",
+  "configuration": {
+    "parser": "docling+pdfplumber"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
