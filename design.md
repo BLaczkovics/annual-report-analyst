@@ -1,0 +1,423 @@
+# Design: Annual Report Analyst
+
+Status: approved 17 December 2026. Corrected after the machine and the report files were checked (T01, T02). Implements `requirements.md`; `tasks.md` breaks it into steps.
+
+## 1. Overview
+
+```mermaid
+flowchart LR
+  subgraph offline [Ingestion, run once]
+    PDF[4 PDFs] --> D[Docling] --> N[Normalise] --> C[Accounting checks]
+    C -- statement fails --> P[pdfplumber] --> N
+    C --> DB[(DuckDB file)]
+    D --> T[Commentary chunks] --> E[bge-m3] --> DB
+  end
+  subgraph online [One question]
+    Q([Question]) --> plan
+    plan -- fact or ratio step --> facts
+    plan -- narrative step --> research[["research (RAG subgraph)"]]
+    plan -- out of scope --> END1([Refusal])
+    facts -- ratio step --> calculate
+    facts -- narrative step --> research
+    facts --> synthesise
+    calculate -- narrative step --> research
+    calculate --> synthesise
+    research --> synthesise
+    synthesise --> verify
+    verify -- failed, first time --> synthesise
+    verify --> END2([Answer])
+  end
+  DB --> facts
+  DB --> research
+```
+
+Two rules hold everywhere:
+
+1. **The LLM never produces a number.** It points to a result, and code inserts the value.
+2. **Nothing unchecked is presented as checked.** Every fact carries its status to the screen.
+
+## 2. Open items from the requirements, settled here
+
+| ID | Decision | Reason | Rejected |
+|---|---|---|---|
+| D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
+| D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
+| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | A few hundred chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
+| D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU; `bge-reranker-v2-m3` int8 as the alternative | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 569 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
+| D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
+| D31 | Main model candidates: `qwen3:8b`, `granite4.2:8b`, `ministral-3:8b` | All Apache 2.0. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
+
+## 3. Repository layout
+
+```
+src/analyst/
+  config.py        settings from environment, one place
+  types.py         Fact, Chunk, Step, StepResult, Answer (Pydantic)
+  store.py         read-only access to DuckDB: facts, chunks, vector search
+  tools.py         lookup_fact, compute_ratio, search_reports
+  ratios.py        ratio definitions: inputs, formula, unit
+  llm.py           one client, three modes: live, record, replay
+  graph/           state.py, nodes.py, routing.py, build.py
+  rag/             state.py, nodes.py, build.py    (runs on its own)
+  verify.py        pure functions, no LLM
+  trace.py         one JSON line per event
+  ui/app.py        Streamlit
+ingest/
+  manifest.yaml    files, checksums, page ranges
+  companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
+  parse.py  normalise.py  checks.py  chunk.py  run.py
+evaluation/
+  xbrl.py  extraction.py  questions.yaml  score.py  baseline.py  load.py
+  results/         committed outputs, with date and configuration
+tests/             unit/, graph/, ingest/, ui/, recordings/
+tools/             evidence.py, verification.py
+docs/
+  user-guide.md    how to operate each feature, with screenshots
+  verification.md  generated: requirement, test, proof, result
+  evidence/        one folder per acceptance case
+data/
+  analyst.duckdb   committed
+  raw/             downloaded reports, not committed
+```
+
+`analyst` imports neither `ingest` nor `evaluation`. A test enforces this (WW-4).
+
+## 4. Data model
+
+| Table | Columns |
+|---|---|
+| `reports` | id, company, fiscal_year, title, sha256, url |
+| `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), period, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
+| `checks` | id, report_id, statement, rule, fact_ids, expected, actual, tolerance, passed |
+| `chunks` | id, report_id, section, text, page_pdf, page_printed, embedding FLOAT[1024] |
+
+- Values are stored in full units as DECIMAL, never float. The printed scale is kept for display.
+- A label alone does not identify a row: MVM's balance sheet has two lines called "Derivative financial assets". `occurrence` counts repeats from the top of the statement.
+- `marks` keeps what was removed from the printed text: a footnote star or a stray comma.
+- `checks` makes every status explainable: for any fact, the rules that covered it can be listed.
+- The app opens the file read-only, so concurrent readers are safe.
+
+## 5. Ingestion
+
+**Download.** A file counts as downloaded only when its length and checksum match the manifest. On 17 December the stock exchange server repeatedly closed connections early and still answered 200.
+
+**Parse.** `DocumentConverter.convert(page_range=…)` once per range in the manifest. Page titles are not used to find statements: MOL's governance pages carry the title "Consolidated Financial Statements", and MVM's file also contains the parent company's statements. Table structure in accurate mode. Page number and bounding box come from each item's provenance. OCR is off; a page without a text layer is an error, not a silent fallback.
+
+**Normalise.** Pure functions, in this order:
+
+1. Join the pages of a statement. MVM's balance sheet and cash flow run over two pages, with the header repeated.
+2. Find the header rows and read the period for each value column: `2024`, `31 Dec 2024` or `31.12.2024`.
+3. Drop the note-reference column, found by its header "Notes" or "Note III.". Its cells hold `28.`, `15, 18` or `1.,2.,3.`, so it cannot be recognised as short integers.
+4. Read scale and currency from the column header (MOL) or the title cell (MVM). Docling can put this text into the first data row, as in `HUF million 9,178,677`, so it is searched for and removed there too. Missing scale is an error. A row whose label says "(HUF)", such as earnings per share, is in HUF and not in millions.
+5. Parse numbers: `1,234`, `(1,234)`, `-1,234`, `496.19`, and `-` or `0` for nil. One stray comma or point after a complete number is removed and recorded in `marks`: MVM printed its 2024 operating profit as `557,359,`. Anything else stays unparsed and is reported.
+6. Join wrapped labels. Docling does this for MVM but not for MOL. In the fallback, MVM's value stands beside the middle of the label, between its lines.
+7. Map label to item through the company file, by label and occurrence. Exact match after lower-casing, whitespace clean-up and removal of a footnote star. An item may list several labels, because wording changes between years ("Loss on hedges …" became "Gain on hedges …"). No fuzzy matching: an unmapped label is reported, not guessed.
+
+**Check.** The structure is written by hand in the company file:
+
+```yaml
+balance_sheet:
+  - total: Total assets
+    parts: [Total non-current assets, Total current assets]
+  - equal: [Total assets, Total equity and liabilities]
+income_statement:
+  - total: Profit from operation
+    parts: [Total operating income]
+    minus: [Total operating expenses]     # costs are printed as positive numbers
+```
+
+A total may stand above its parts, and "of which" rows belong to no sum. Both are written in the file, not inferred.
+
+The cash rule differs by company. MVM: opening cash + net change + exchange differences = closing cash. MOL includes exchange differences in the change, and closing minus opening cash equals that change only after its overdraft and held-for-sale lines. Closing cash equals the balance sheet line for MOL but not for MVM, so that rule is used for MOL only.
+
+Tolerance is zero. All 228 subtotals tried in the four reports are exact, and any slack would let a misread last digit pass as `validated`. A company file can allow a difference for one rule, with the reason written beside it.
+
+**Fall back.** If any rule on a statement fails, all its pages are parsed again with pdfplumber and run through the same normaliser. The fallback works from word positions, because MOL's tables have no cell borders. Two figures in one cell count as a failure in themselves. The version with more passing rules wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`.
+
+A trial run on 17 December showed that this is needed. Docling merged "Liabilities" and "Total equity and liabilities" on MVM's 2024 balance sheet into one row, and moved a figure to the wrong row in MOL's 2024 other comprehensive income.
+
+**Restated.** FY2024 values are compared across the two reports. A difference where both reports pass their own checks gives `restated`. Both values are kept. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
+
+**Ratios on restated figures (TL-2).** `compute_ratio` accepts `restated` inputs, takes all inputs from the later report, and returns the result on the original figures beside it. Otherwise MVM's current ratio for FY2024 would be refused, although both versions pass every check. `failed` and `unchecked` inputs are refused.
+
+**Chunk.** Commentary is split on headings, then to about 350 tokens with one sentence of overlap, never across pages, so that every chunk has exactly one page number. Tables in the commentary are skipped and counted. The ranges in the manifest hold 122 pages, or roughly 290 passages.
+
+**Add a report.** Manifest entry, plus a company file if the company is new. Files whose checksum and config are unchanged are skipped.
+
+## 6. Main graph
+
+**State**
+
+```python
+class State(TypedDict):
+    question: str
+    plan: Plan | None
+    results: Annotated[dict[str, StepResult], merge]   # by step id
+    draft: str | None
+    verification: Verification | None
+    attempts: int
+    answer: Answer | None
+```
+
+**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, items and ratios, so an unknown one cannot be produced. A step is one of:
+
+```
+fact(company, item, years)   ratio(company, name, years)   narrative(company, years, topic)
+```
+
+Ratio inputs are not planned by the LLM. Code adds them from `ratios.py`. An invalid plan is retried once with the validation error, then refused. `plan` writes the refusal itself, so the graph can end there.
+
+**Routing.** One function, used by every conditional edge before `synthesise`:
+
+```python
+def next_node(state) -> str:
+    if state["plan"].out_of_scope: return END
+    step = first_open_step(state)          # respects dependencies
+    return NODE_FOR[step.kind] if step else "synthesise"
+```
+
+No node has both a fixed and a conditional outgoing edge, because LangGraph then runs both paths [5].
+
+**Facts, calculate.** No LLM. Each step stores a result or a named error. Errors do not stop other steps.
+
+**Synthesise.** The prompt holds the question and a numbered list of results: `f1…` for facts, `r1…` for ratios, `c1…` for commentary passages. Rules for the model: refer to figures only by reference, cite a passage for every claim about causes, and say what is missing.
+
+**Verify.** Code, in this order:
+
+| Check | Fails when |
+|---|---|
+| References exist | `[f9]` is not in the results |
+| No loose digits | a number is typed directly and is not in a cited passage. Years, and digits inside company names, are exempt |
+| Passage cited | a sentence uses a passage figure without citing that passage |
+| Context matches | the sentence names a company or year that differs from the referenced result |
+| Status shown | an `unchecked` or `restated` fact is used without its label, or a `failed` fact is used at all |
+
+First failure: back to `synthesise`, with the failing sentences listed. Second failure: the sentence is removed and the user is told.
+
+**Known limit.** The verifier checks numbers and citations, not reasoning. "Margin fell because of fuel prices" passes if the passage is cited, even if the passage says something weaker. The explanation score in the evaluation covers this.
+
+## 7. RAG subgraph
+
+```mermaid
+flowchart LR
+  rewrite --> retrieve --> rerank --> grade
+  grade -- none relevant, first pass --> rewrite
+  grade --> out([passages or no evidence])
+```
+
+| Node | What it does |
+|---|---|
+| `rewrite` | topic → search query. On the second pass it also gets the first query and is told that it failed |
+| `retrieve` | filter by company and year in SQL, then exact cosine search, top 20 |
+| `rerank` | cross-encoder on 20 pairs, keep 6 |
+| `grade` | one LLM call for all 6, returning relevant or not for each |
+
+One call for six passages instead of six calls: this is the cheapest latency saving available, so it is in from the start. `20`, `6` and the cut-offs are settings.
+
+The main graph calls it through `search_reports`, which maps a step to the subgraph's input and its output to a `StepResult`. Both states stay separate.
+
+## 8. LLM access
+
+- One function: `complete(prompt, schema=None) -> str | BaseModel`. Nothing else talks to Ollama.
+- Structured output uses Ollama's `format` with a JSON schema [6]. The result is always validated again with Pydantic, because a reported bug made Ollama ignore `format` for one model family with thinking off [7]. The model test covers this case.
+- Thinking off, temperature 0, fixed seed, context length pinned.
+- Modes: `live`; `record` writes each response to `tests/recordings`; `replay` reads it back. The key is a hash of model, prompt and schema, so changing a prompt makes the old recording invalid and the test says so.
+
+**LLM calls per question**
+
+| Question | Normal | Worst case |
+|---|---|---|
+| Figures only | 2 (plan, synthesise) | 4 |
+| With one commentary step | 4 (plus rewrite, grade) | 8 |
+
+Each further commentary step adds 2 calls, or 4 if it needs a second pass. A question about both companies therefore costs more, and the load test reports it as its own type.
+
+## 9. UI
+
+One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(..., subgraphs=True)`, each with its time; below them the passages with both scores and kept or dropped. A figure in the answer opens its source: label, value as printed, page, status, checks. In replay mode a banner says that answers are recorded.
+
+## 10. Packaging
+
+| Service | Image | Notes |
+|---|---|---|
+| `app` | Python slim, about 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
+| `ollama` | official image, pinned | models in a named volume, health check |
+| `models` | same image, runs once | pulls pinned models, then exits |
+| `ingest`, `evaluate` | own build targets, behind Compose profiles | not started by default |
+
+- `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation.
+- `OLLAMA_BASE_URL` points to an Ollama on the host.
+- `LLM_MODE=replay` starts only `app`.
+- The reference machine has no Ollama outside Docker. The host case is tested against an Ollama container that publishes its port on the host.
+- Image sizes are measured and written in the README.
+
+## 11. Evaluation and load test
+
+**Extraction.** Tagged facts come from the consolidated primary statements, without extra dimensions. Pairing: statement, period, then normalised label and occurrence, against the row label printed beside the tagged figure in the filing's XHTML. The packages hold labels only for the companies' own extra tags, 21 to 72 per filing, so the label files cannot be used. What does not pair is listed as missing, never matched by value.
+
+Signs are compared as printed in that row. The tagged value follows the definition of its tag, so dividends paid are printed as negative and tagged as positive.
+
+**Questions.** `questions.yaml` holds question, type, expected steps, expected facts with page, and rubric points. Scoring by code for figure and page; by hand, 0 to 2, for explanation. The baseline runs on the same file.
+
+**Load.** An async runner with a fixed number of workers: 1, 2 and 4. Ollama returns its own processing time with each response, so waiting time is total time minus that. Output: one row per query and node, and a summary table. Same commit and settings as the evaluation.
+
+**Optimisation candidates, to be chosen from measurements:** let `plan` write the first search query and skip `rewrite`; replace `grade` with a reranker cut-off; shorten the context; raise parallel slots if memory allows.
+
+## 12. Where this is most likely to go wrong
+
+| Area | Failure | Guard |
+|---|---|---|
+| Column headers | values assigned to the wrong year. Sums still add up, so checks do not see it | FY2024 cross-report check, XBRL comparison, a test per table layout |
+| Labels shifted by one row | same: sums still add up | XBRL comparison by label |
+| Scale | millions read as thousands | missing scale is an error; compare totals across both reports |
+| Signs in cash flow | parentheses lost | cash reconciliation rule |
+| Plan quality | wrong item or company chosen | closed lists in the schema; plan accuracy measured on its own |
+| Synthesis ignoring the reference format | loose digits | verifier; share of first drafts that fail is tracked |
+| VRAM | a model partly on CPU, with latency several times higher. Windows already uses about 1.6 of the 12 GB | start-up check of `ollama ps`, with a warning in the UI; idle GPU memory recorded with every measurement |
+| Memory | WSL and Docker see 15.5 of the 32 GB, the WSL default | ingestion and the app are not run at the same time; peak memory is recorded |
+| A figure misprinted in the report | an important figure stays unparsed, or is silently repaired | one narrow repair rule, recorded in `marks`; the accounting rules still have to pass |
+| Prompt changes | old recordings silently reused | hash key; failing test |
+
+## 13. What to re-test after a change
+
+| Change | Run |
+|---|---|
+| Number parser, header logic | ingest tests, full re-ingest, extraction comparison |
+| Company file | checks for that company, questions using its items |
+| A prompt | re-record, graph tests, 20 questions |
+| Model or quantisation | everything in evaluation, then the load test |
+| Retrieval settings | commentary and combined questions |
+| Verifier | verifier tests, 20 questions; watch for correct sentences being removed |
+
+## 14. Tests
+
+| Layer | Covers | LLM |
+|---|---|---|
+| Unit | number formats, header and scale detection, each accounting rule, each ratio including missing inputs, each verifier check with a passing and a failing case | none |
+| Ingest | one saved table per statement layout, with a known bad parse that must trigger the fallback | none |
+| Graph | routing for every step type, dependencies, refusal, one retry and no second, one failed step not stopping the rest | replay |
+| RAG | filters, second pass, "no evidence" | replay |
+| End to end | four questions, one of each main type | replay |
+| Boundaries | import rule, no PyTorch in the app image, read-only database | none |
+
+Every bug gets a failing test first, on the step that broke. The failing test is its own commit, the fix is the next one. CI runs all layers without a GPU. How tests tie to requirements is in section 18.
+
+## 15. Debugging
+
+- Each question gets a run id and a trace file: node, input, output, duration, model timings, prompt hash.
+- `python -m analyst.trace <run-id>` prints the run step by step. `--replay` runs it again from the recorded responses.
+- `python -m ingest.run --table <id> --debug` writes the table image, both parses side by side and the rules that failed.
+- The evaluation report links each wrong answer to its trace.
+
+## 16. Done when
+
+| Part | Criterion |
+|---|---|
+| Skeleton (Fri) | one hand-checked balance sheet answers one question through Compose and the UI |
+| Ingestion (Sat) | one command, same output twice; every fact has a status; extraction table per statement and company exists |
+| Graph (Sun) | all five question types run; no loose digit reaches a final answer in the test set |
+| Evaluation (Mon) | 20 questions scored for both systems, failures explained |
+| Load (Tue) | 200 queries, bottleneck named from node timings, one optimisation measured before and after |
+| Package (Tue) | fresh clone reaches a first answer from the README alone, with and without GPU, and in replay mode |
+
+## 17. Confirmed before approval
+
+Checked on 17 December 2026. Proof: `docs/evidence/T01/` and `docs/evidence/T02/`.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | GPU visible in a container; main model and bge-m3 loaded together, fully on the GPU | GPU: yes. Models together: open, the models were still downloading when this draft was written |
+| 2 | Text layer, and statements fit the parsing rules | All four have a text layer. The rules did not fit and were corrected in section 5 |
+| 3 | MVM's FY2024 ESEF package | Opens, and is also in the filings.xbrl.org index. Its label file covers own tags only, so pairing uses the printed row label (section 11) |
+| 4 | Current versions, and calls that still exist | LangGraph 1.3.4, Docling 2.159.1, DuckDB 2.0.1, Streamlit 1.68.0, ONNX Runtime 1.32.0, Ollama 0.40.23. All calls named here work. tokenizers 1.0 has a new interface: `compile()` first, padding and truncation per call |
+| 5 | MiniLM without PyTorch | Yes: 23 MB, 20 pairs in 0.02 s on the CPU |
+| 6 | Size of the DuckDB file | About 2 MB, measured with 1,300 made-up facts and 300 passages. Exact search over 300 vectors takes 6 ms |
+
+## 18. Proof: how each requirement is shown to work
+
+A requirement counts as met only when someone else can see that it is. Three parts make that possible.
+
+**1. Tests name their requirement.**
+
+```python
+@pytest.mark.req("GR-5")
+def test_second_failure_removes_the_sentence(): ...
+```
+
+**2. Acceptance cases leave a record.** Each case below is run by a command, which writes a folder such as `docs/evidence/AC-06/`. It holds the proof and a `run.json` with the date, commit, command, configuration and hardware.
+
+**3. One page joins them.** `docs/verification.md` is generated from the requirements, the test results and the evidence folders. Nobody edits it by hand. CI fails if a requirement has neither a test, an evidence folder nor a named manual check.
+
+| Requirement | Test | Proof | Result | Commit |
+|---|---|---|---|---|
+| GR-5 | `test_verify.py::test_second_failure…` | AC-06 | passed | `a1b2c3d` |
+
+*(Example row.)*
+
+### Acceptance cases
+
+| ID | Given and when | Then | Proof |
+|---|---|---|---|
+| AC-01 | ask for a single figure | right value, unit, company, year and page; the source opens | trace, screenshot |
+| AC-02 | ask for a ratio | result equals the formula on the shown inputs; each input has a page | trace, screenshot |
+| AC-03 | ask what changed and why | every step type runs; causes cite a passage | trace, screen recording |
+| AC-04 | ask for something the reports do not cover | refusal with a reason, no figure | trace |
+| AC-05 | ask for a figure whose table failed its checks | the answer says it is not available, and why | trace |
+| AC-06 | a draft contains an unsupported number | one loop back; if it happens again, the sentence is removed and the user is told | replayed trace, both paths |
+| AC-07 | the first search finds nothing relevant | a second, different query; then passages or "no evidence" | replayed trace |
+| AC-08 | Docling misreads a table | checks fail, the fallback runs, the better version is kept | ingestion log with both versions |
+| AC-09 | a fourth report is added after the first three | only manifest and company config change; unchanged files are skipped | commit diff, ingestion log |
+| AC-10 | fresh clone: CPU, GPU and replay mode | first answer by following the README only | terminal log for each |
+| AC-11 | 20 questions, agent and baseline | scores by type, each failure explained | results file, report |
+| AC-12 | 200 queries | latency per node, bottleneck named, one optimisation before and after | results file, charts |
+| AC-13 | inspect the app image and its imports | no XBRL, evaluation or PyTorch code | test, package list |
+
+Example questions and expected answers are filled in once the reports have been opened.
+
+### Which proof for what
+
+| Behaviour | Proof | Why |
+|---|---|---|
+| Logic, routing, numbers | test and trace | exact, repeatable, can be compared |
+| What the user sees | screenshot, taken by a script | shows layout; cannot prove that a number is right |
+| The main flow | one short recording | shows the steps appearing live |
+| Speed | results file and chart | can be recalculated |
+
+UI behaviour itself is tested with Streamlit's own test tool, without a browser. Screenshots are kept for the few screens in the user guide, because they go out of date with every layout change.
+
+**Final run.** On Tuesday all evidence is produced again on the commit that will be released. Proof from an older commit does not count.
+
+### User guide
+
+`docs/user-guide.md` has one section per thing a person can do: ask for a figure, ask for a ratio, ask why, read the steps and sources, use replay mode, add a report, run the evaluation, run the load test. Each has the same four parts: what it does, how to operate it, what you should see, and a link to its proof.
+
+## 19. Progress in the repository
+
+- **Commits** are small, each leaves one working step, and they are made when the work is done. Message: requirement and effect, for example `GR-5: loop back once when a figure has no source`.
+- **M0** is the first commit and goes straight to `main`, because an empty repository has nothing to merge into. Branches and pull requests start with M1.
+- **Milestones** are branches merged through a pull request without squashing, so both the summary and the single steps stay visible. The description says what was added, how to try it, and which acceptance cases now pass.
+- **Tags** mark each milestone, so any stage can be checked out.
+
+| Tag | Content | Acceptance cases |
+|---|---|---|
+| `m0-design` | requirements, design, tasks, manifest, proof of T01 and T02 | |
+| `m1-skeleton` | one checked balance sheet, one question, Compose, UI, CI | AC-01 in its simplest form, AC-13 |
+| `m2-ingestion` | parsing, checks, fallback, XBRL comparison | AC-08, AC-09 |
+| `m3-agent` | graph, subgraph, tools, verifier | AC-01 to AC-07 |
+| `m4-evaluation` | UI complete, user guide, 20 questions, baseline | AC-11 |
+| `m5-performance` | load test, optimisation | AC-12 |
+| `v1.0` | README, all evidence produced again, fresh-clone test | all |
+
+**A step is done when** it meets the five conditions at the top of `tasks.md`.
+
+**Limits, so that documentation does not eat the project.** Anything that can be generated is generated. One recording, not one per feature. If time runs short, the recording goes first, then the screenshots beyond AC-01 and AC-02. Tests, traces and `verification.md` stay.
+
+## Sources
+
+1. https://duckdb.org/docs/current/core_extensions/vss
+2. https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2/tree/main/onnx
+3. https://huggingface.co/onebrain-ai/onebrain-rerank-v1
+4. https://docs.liquid.ai/lfm/help/model-license
+5. https://docs.langchain.com/oss/python/langgraph/graph-api
+6. https://docs.ollama.com/capabilities/structured-outputs
+7. https://github.com/ollama/ollama/issues/14645

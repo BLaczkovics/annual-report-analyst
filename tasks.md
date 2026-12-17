@@ -1,0 +1,359 @@
+# Tasks: Annual Report Analyst
+
+Status: draft 2, 17 December 2026, corrected after T01 and T02. Breaks `design.md` into steps that can each be judged finished or not.
+Requirement IDs are in `requirements.md`. G-numbers are the project goals, listed there in section 3. AC-numbers are the acceptance cases in `design.md`, section 18.
+
+## How to judge whether a task is done
+
+A task is **done** when all five are true. Four out of five is *not done*.
+
+1. Everything under *Done when* is met.
+2. The tests under *Tests* exist, carry their requirement ID and pass in CI, not only on one machine.
+3. The proof is in the repository and was produced by a command.
+4. The user guide covers it, if a person can see or operate it.
+5. The decision log is up to date, and the commit names the task.
+
+**M0 comes before CI and the user guide exist.** For T01 to T03, condition 2 is replaced by commands whose output is stored as proof. The checksum test of T02 becomes a permanent test in T04.
+
+A task is **blocked**, not done, when something it needs is missing. Then the next task that does not depend on it is taken.
+
+**Before a task:** read the project goals it serves and its own goal. If the work planned does not serve them, stop and change the plan.
+**After a task:** run the whole fast test set, not only the new tests.
+**After a milestone:** the check in the last section.
+
+## Order
+
+```mermaid
+flowchart LR
+  T01 --> T03
+  T02 --> T03
+  T03 --> T04 --> T05 --> T08
+  T04 --> T06 --> T08
+  T04 --> T07 --> T08
+  T06 --> T09
+  T07 --> T09
+  T07 --> T14
+  T09 --> T20
+  T04 --> T10 --> T11 --> T12 --> T13 --> T15
+  T11 --> T14 --> T15
+  T15 --> T16
+  T15 --> T17 --> T18
+  T08 --> T18
+  T09 --> T18
+  T15 --> T19
+  T14 --> T20
+  T18 --> T21
+  T19 --> T21
+  T20 --> T21 --> T22
+  T22 --> T23 --> T24
+  T22 --> T25 --> T26
+  T22 --> T27
+  T26 --> T28 --> T29
+  T27 --> T31
+  T24 --> T30
+  T29 --> T30
+  T16 --> T30 --> T31 --> T32
+```
+
+---
+
+## M0 Design · Thu 17
+
+### T01 Check the machine
+- **Goal:** know that the planned setup can run here before building on it.
+- **Needs:** Docker Desktop and WSL updated.
+- **Tests:** none; commands only.
+- **Done when:** the GPU is visible inside a container; WSL version, free disk, idle GPU memory and any Ollama on the host are known. Every deviation from the design is listed.
+- **Proof:** `docs/evidence/T01/machine.txt`, written by `machine.sh` beside it
+- **Covers:** MD-3 (first look) · **Goals:** G10, G13
+
+### T02 Check the reports
+- **Goal:** know that the data exists and has the shape the parser expects.
+- **Needs:** internet access; list of sources in `requirements.md`.
+- **Tests:** length and checksum of every file against the manifest, run as a command.
+- **Done when:** four PDFs and four ESEF packages are downloaded and opened; page ranges are in the manifest; each primary statement has been looked at and compared with the parsing rules. If MVM fails, Magyar Telekom has replaced it.
+- **Proof:** `ingest/manifest.yaml`; `docs/evidence/T02/statements.md`, one row per statement: layout, scale, year columns, note column, surprises.
+- **Covers:** CO-1, CO-2, CO-4 · **Goals:** G09
+
+### T03 Confirm the design
+- **Goal:** no known error is left in the design when coding starts.
+- **Needs:** T01, T02.
+- **Tests:** none.
+- **Done when:** every item in section 17 of the design is answered; corrections are made and logged; **the design is approved**.
+- **Proof:** commit and tag `m0-design`.
+- **Covers:** WW-6 · **Goals:** G01
+
+---
+
+## M1 Skeleton · Fri 18
+
+### T04 Project base
+- **Goal:** every later step is checked automatically from the first line.
+- **Needs:** T03.
+- **Tests:** import rule: `analyst` never imports `ingest` or `evaluation`; manifest test: complete entries, and matching checksums where the files are present.
+- **Done when:** lint, type check and tests run locally and in CI with one command; versions are locked.
+- **Proof:** green CI run.
+- **Covers:** WW-3, WW-4, WW-5, PK-5 · **Goals:** G18, G19
+
+### T05 Proof tools
+- **Goal:** proof is a by-product of the work, not an extra job at the end.
+- **Needs:** T04.
+- **Tests:** a requirement without test, proof or manual check makes the check fail; the page shows the right commit.
+- **Done when:** `docs/verification.md` is generated and lists every requirement, most of them still open.
+- **Proof:** the page itself.
+- **Covers:** PR-1, PR-2, PR-3 · **Goals:** G19
+
+### T06 Access to the LLM
+- **Goal:** one place that talks to the model, and tests that run without it.
+- **Needs:** T04.
+- **Tests:** replay returns the recorded answer; a changed prompt fails loudly; invalid JSON is retried once, then reported.
+- **Done when:** live, record and replay work with the same call.
+- **Proof:** test report.
+- **Covers:** WW-2 · **Goals:** G10, G11
+
+### T07 Containers
+- **Goal:** the same start command works on any machine.
+- **Needs:** T04; T01 for the GPU part.
+- **Tests:** Compose files are valid; services become healthy; the app image has no Docling, Arelle or PyTorch.
+- **Done when:** it starts with CPU, with GPU, and with an Ollama reached through a host port. No Ollama is installed on this machine, so a separate container stands in for it.
+- **Proof:** three terminal logs, image sizes; AC-13.
+- **Covers:** PK-1, PK-2, PK-3, PK-4 · **Goals:** G13, G14
+
+### T08 Thin version, end to end
+- **Goal:** something complete can be shown from Friday on.
+- **Needs:** T05, T06, T07; one balance sheet entered by hand and checked twice.
+- **Tests:** one question through the whole graph in replay mode.
+- **Done when:** "What were MOL's total assets in 2025?" gives the right value, unit and page in the browser, started through Compose.
+- **Proof:** first version of AC-01; tag `m1-skeleton`.
+- **Covers:** GR-3 (first version) · **Goals:** G04, G07, G12
+
+### T09 Choose the model
+- **Goal:** pick the main model on evidence from this project.
+- **Needs:** T06, T07; about 15 test prompts for planning and for writing with references; the three models downloaded the night before (16.6 GB).
+- **Tests:** the test script runs on recorded answers.
+- **Done when:** the three candidates are compared on valid plans, references followed and tokens per second; the chosen one runs fully on the GPU together with bge-m3; settings are pinned.
+- **Proof:** results table, `ollama ps` output.
+- **Covers:** MD-1, MD-2, MD-3 · **Goals:** G10, G11
+
+---
+
+## M2 Ingestion · Fri 18 to Sat 19, hard stop Saturday evening
+
+### T10 Read numbers and headers
+- **Goal:** no figure is misread because of its format.
+- **Needs:** T02 for the real formats, T04.
+- **Tests:** one case per format in `docs/evidence/T02/statements.md`: parentheses, hyphen as minus and as nil, decimals, stray comma after a number, three date formats, note lists, wrapped labels with the value in the middle, a HUF row in a table in millions, scale text inside the first data row, missing scale.
+- **Done when:** every case passes, and unknown formats are reported instead of guessed.
+- **Proof:** test report.
+- **Covers:** ING-3 · **Goals:** G09
+
+### T11 Parse statements into facts
+- **Goal:** each figure becomes a record that knows where it came from.
+- **Needs:** T10, manifest.
+- **Tests:** saved tables, one per layout; period, scale, page and box are right; a statement over two pages; a label that occurs twice.
+- **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
+- **Proof:** the list of 20 with page and result.
+- **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
+
+### T12 Accounting checks
+- **Goal:** misread figures are caught before anyone asks about them.
+- **Needs:** T11; company files written by hand.
+- **Tests:** each rule with a passing and a failing example, with subtracted parts and both cash rules; a last digit off by one fails; each status; MVM's FY2024 total assets become `restated`.
+- **Done when:** every fact has a status, and the rules behind it can be listed.
+- **Proof:** table of checks per statement.
+- **Covers:** ING-4, ING-5, ING-6 · **Goals:** G09
+
+### T13 Second parser
+- **Goal:** a failed table gets one more honest chance.
+- **Needs:** T12.
+- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, and MOL 2024, page 52; the better version wins; a tie keeps the first.
+- **Done when:** it runs on every failing table, and what still fails is marked `failed`.
+- **Proof:** AC-08.
+- **Covers:** ING-7 · **Goals:** G09
+
+### T14 Commentary search data
+- **Goal:** text can be found by meaning and traced to a page.
+- **Needs:** T11 for the parsing set-up; T07 for bge-m3.
+- **Tests:** no passage crosses a page; every passage has company, year and page.
+- **Done when:** five test queries each return a fitting passage among the first 20.
+- **Proof:** the five queries with their results.
+- **Covers:** ING-8 · **Goals:** G09
+
+### T15 One ingestion command
+- **Goal:** the data can be rebuilt by anyone and extended without code.
+- **Needs:** T13, T14.
+- **Tests:** two runs give the same content; an unchanged file is skipped.
+- **Done when:** three reports are ingested, then the fourth is added through configuration only. The data file is committed and under 100 MB.
+- **Proof:** AC-09; ingestion report with seconds per stage.
+- **Covers:** ING-9, ING-10, ING-11, LT-6 · **Goals:** G09, G18
+
+### T16 Measure extraction against XBRL
+- **Goal:** a number for how good the extraction is, from an independent source.
+- **Needs:** T15, ESEF packages.
+- **Tests:** pairing never uses the value; repeated labels pair by occurrence; a figure printed negative and tagged positive is not a sign error; a planted wrong value is reported as wrong, not as missing.
+- **Done when:** the table exists per statement and company, before and after the fallback, and each mismatch has a cause.
+- **Proof:** results file; tag `m2-ingestion`.
+- **Covers:** EV-1, EV-2, EV-3 · **Goals:** G15
+
+---
+
+## M3 Agent · Sun 20
+
+### T17 Write the 20 questions first
+- **Goal:** the test is fixed before the system is tuned, so it cannot be bent to fit.
+- **Needs:** T15; the PDFs.
+- **Tests:** the file matches its schema; each expected figure exists in the facts or is marked as missing on purpose.
+- **Done when:** 20 questions with expected steps, figures, pages and rubric are committed, **before** any prompt is tuned.
+- **Proof:** commit date earlier than the first commit of T18.
+- **Covers:** EV-4, EV-5 · **Goals:** G02, G15
+
+### T18 Plan and route
+- **Goal:** the system decides for itself which steps a question needs.
+- **Needs:** T08, T09, T17.
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan.
+- **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
+- **Proof:** plan table; AC-04.
+- **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
+
+### T19 Figures and ratios
+- **Goal:** exact answers without the LLM.
+- **Needs:** T15.
+- **Tests:** each ratio against a hand calculation; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first.
+- **Done when:** both tools work alone and inside the graph.
+- **Proof:** table of hand calculations against the tool.
+- **Covers:** TL-1, TL-2, TL-4, GR-6 · **Goals:** G08
+
+### T20 RAG subgraph
+- **Goal:** a search module that judges its own results.
+- **Needs:** T09, T14.
+- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph.
+- **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared.
+- **Proof:** AC-07; comparison table.
+- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-4 · **Goals:** G03, G08
+
+### T21 Write the answer
+- **Goal:** readable answers in which no number comes from the model.
+- **Needs:** T18, T19, T20.
+- **Tests:** references become value, unit and page; a missing result is named.
+- **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
+- **Proof:** traces, one per type; AC-02, AC-05.
+- **Covers:** UI-1 (content) · **Goals:** G07, G12
+
+### T22 Verify and loop back
+- **Goal:** nothing unsupported reaches the user.
+- **Needs:** T21.
+- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told.
+- **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
+- **Proof:** AC-03, AC-06; tag `m3-agent`.
+- **Covers:** GR-4, GR-5 · **Goals:** G05
+
+---
+
+## M4 Interface and evaluation · Mon 21
+
+### T23 Finish the interface
+- **Goal:** a viewer understands what the agent did without reading code.
+- **Needs:** T22.
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown.
+- **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
+- **Proof:** screenshots for AC-01 and AC-02.
+- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5 · **Goals:** G12
+
+### T24 User guide
+- **Goal:** a stranger can operate every feature.
+- **Needs:** T23.
+- **Tests:** links and commands in the guide are checked by a script.
+- **Done when:** each section has its four parts, and every command in it was run as written.
+- **Proof:** the guide; one recording of AC-03.
+- **Covers:** DOC-2 · **Goals:** G17
+
+### T25 Evaluate agent and baseline
+- **Goal:** know how good it is, and whether the agent is worth its time.
+- **Needs:** T22, T17.
+- **Tests:** scoring of figure and page on known right and wrong answers.
+- **Done when:** both systems are scored on the 20 questions, every failure has a cause, and conclusions are written.
+- **Proof:** AC-11.
+- **Covers:** EV-6, EV-7, EV-8, EV-9 · **Goals:** G02, G15
+
+### T26 Fix what the evaluation found
+- **Goal:** use the result, not only report it.
+- **Needs:** T25. **Limit:** half a day.
+- **Tests:** a failing test for each cause before its fix.
+- **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
+- **Proof:** before and after table; tag `m4-evaluation`.
+- **Covers:** WW-1 · **Goals:** G15
+
+### T27 Replay mode
+- **Goal:** someone without a GPU or time for downloads can still see it work.
+- **Needs:** T22.
+- **Tests:** starts without Ollama; the notice is shown; an unrecorded question is refused clearly.
+- **Done when:** one command starts it, and the recorded questions work.
+- **Proof:** replay part of AC-10.
+- **Covers:** PK-7 · **Goals:** G11, G18
+
+---
+
+## M5 Performance · Tue 22, morning
+
+### T28 Load test
+- **Goal:** measured latency under load, with the time split by step.
+- **Needs:** T26; evaluation settings unchanged.
+- **Tests:** the runner on a fake model with known delays gives the right percentiles and waiting times.
+- **Done when:** 200 different queries ran, at one and at higher concurrency, without unexplained errors.
+- **Proof:** raw results and table (AC-12, first half).
+- **Covers:** LT-1, LT-2, LT-3, LT-4 · **Goals:** G16
+
+### T29 Bottleneck and optimisation
+- **Goal:** explain the latency and show that the explanation is right.
+- **Needs:** T28.
+- **Tests:** the evaluation again after the change, to see whether quality moved.
+- **Done when:** the bottleneck is named from the numbers; one or two proposals are written; at least one is measured before and after on the same queries.
+- **Proof:** AC-12 complete; tag `m5-performance`.
+- **Covers:** LT-5 · **Goals:** G16
+
+---
+
+## M6 Release · Tue 22 afternoon, Wed 23 buffer
+
+### T30 README
+- **Goal:** the project explains itself in a few minutes.
+- **Needs:** T16, T24, T29.
+- **Tests:** links, commands and quoted numbers are checked against the results files.
+- **Done when:** problem and reasons, architecture, decisions, model trade-offs, results with conclusions, limits and start-up are covered, with the Hungarian summary first.
+- **Proof:** the README, read once against the project goals line by line.
+- **Covers:** DOC-1, MD-5 · **Goals:** G01, G02, G11, G17
+
+### T31 Fresh clone
+- **Goal:** it works for someone who has only the link.
+- **Needs:** T27, T30.
+- **Tests:** CPU, GPU and replay, each from an empty folder, following only the README.
+- **Done when:** all three reach a first answer. Anything that had to be known in addition is now in the README.
+- **Proof:** AC-10.
+- **Covers:** PK-6 · **Goals:** G18
+
+### T32 Final run and release
+- **Goal:** what is claimed matches what is released.
+- **Needs:** all others.
+- **Tests:** everything.
+- **Done when:** all proof is produced again on the final commit; `verification.md` has no open row; the last check against the goals is clean.
+- **Proof:** tag `v1.0`.
+- **Covers:** PR-4, WW-6 · **Goals:** G17, G18, G19
+
+---
+
+## Check after each milestone
+
+Read the project goals again. Then answer in writing, in the decision log:
+
+1. **Coverage:** which goals does this milestone serve, and is each one visible in the result?
+2. **Direction:** does it still serve the main purpose, a figure one can trust with its page, and an explanation that fits it?
+3. **Excess:** what was built that no goal asks for? Remove it or write down why it stays.
+4. **Gaps:** which goal is still open, and which task closes it?
+5. **Requirements:** did one turn out wrong? Change it, with a reason, before the next milestone.
+
+If a goal is at risk, it comes before any extra.
+
+## If time runs short
+
+The core comes first: T18 to T22, T07, T23 (steps and passages), T25 (agent only), T28, T29 (proposals without measurement), T30, T31.
+What goes first is listed in `requirements.md`, section 15.
