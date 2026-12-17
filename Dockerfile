@@ -19,6 +19,9 @@ FROM build AS build-ingest
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group parse
 
 FROM base AS ingest
+# For reports that do not contain their fonts. Docling looks for tables in a picture of the page.
+RUN apt-get update && apt-get install --yes --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=build-ingest /venv /venv
 COPY src ./src
 COPY ingest ./ingest

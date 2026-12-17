@@ -1,8 +1,10 @@
 """One question through the whole graph, with recorded answers of the real model."""
 
+import shutil
 from collections.abc import Iterable
 from pathlib import Path
 
+import duckdb
 import pytest
 
 from analyst.config import Settings
@@ -65,9 +67,27 @@ def test_question_outside_the_reports_is_refused(analyst: Analyst) -> None:
     assert state["answer"].text == REFUSAL
 
 
+@pytest.mark.req("GR-3")
+def test_second_company_is_answered_too(analyst: Analyst) -> None:
+    answer = analyst.answer("How much cash did MVM have at the end of 2025?")["answer"]
+    (fact,) = answer.facts
+    assert (fact.company, fact.item, fact.year, fact.status) == ("MVM", "cash", 2025, "validated")
+    assert f"{fact.amount} (MVM annual report 2025, PDF page 8)" in answer.text
+
+
+@pytest.mark.req("ING-5")
+def test_figure_that_was_changed_later_comes_from_the_later_report(analyst: Analyst) -> None:
+    answer = analyst.answer("What were MVM's total assets in 2024?")["answer"]
+    assert "HUF 5,704,646 million (MVM annual report 2025, PDF page 8)" in answer.text
+    assert answer.facts[0].status == "restated"
+
+
 @pytest.mark.req("GR-6")
-def test_missing_figure_is_named(analyst: Analyst) -> None:
-    state = analyst.answer("How much cash did MVM have at the end of 2025?")
+def test_missing_figure_is_named(model: LLM, tmp_path: Path) -> None:
+    path = Path(shutil.copy(DATABASE, tmp_path / "without.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute("DELETE FROM facts WHERE item = 'cash' AND report_id LIKE 'mvm%'")
+    state = Analyst(model, Store(path)).answer("How much cash did MVM have at the end of 2025?")
     assert state["answer"].text == "Not in the reports I have: MVM, cash, 2025."
     assert state["answer"].facts == []
 

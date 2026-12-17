@@ -100,19 +100,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:24:59.988068064Z",
+    "created_at": "2026-12-17T20:42:22.895674248Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"answerable\": true,\n  \"steps\": [\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MVM\",\n      \"item\": \"cash\",\n      \"years\": [2025]\n    }\n  ]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1048916940,
-    "load_duration": 847124,
+    "total_duration": 3338658586,
+    "load_duration": 14087314,
     "prompt_eval_count": 182,
     "prompt_eval_cached_count": 152,
-    "prompt_eval_duration": 44509000,
+    "prompt_eval_duration": 1005752000,
     "eval_count": 55,
-    "eval_duration": 1000862000
+    "eval_duration": 1084757000
   }
 }
