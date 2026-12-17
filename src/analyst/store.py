@@ -11,7 +11,7 @@ _FACT = """
     SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
            f.value_printed AS printed, f.currency, f.scale, f.page_pdf, f.page_printed,
            f.parser, f.status,
-           (SELECT coalesce(list(c.rule ORDER BY c.id), [])
+           (SELECT coalesce(list({'rule': c.rule, 'passed': c.passed} ORDER BY c.id), [])
             FROM checks c WHERE list_contains(c.fact_ids, f.id)) AS checks
     FROM facts f JOIN reports r ON r.id = f.report_id
     WHERE r.company = ? AND f.item = ? AND f.year = ?

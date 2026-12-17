@@ -43,11 +43,19 @@ services:
     depends_on:
       ollama: {condition: service_healthy}
 
+  # docker compose run --rm ingest       reads new reports into data/analyst.duckdb
   ingest:
     build: {context: ., target: ingest}
     image: annual-report-analyst-ingest
     profiles: [ingest]
-    volumes: ["./data:/app/data"]
+    init: true
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    volumes: ["./data:/app/data", "./ingest:/app/ingest:ro", "ingest-cache:/home/analyst/.cache"]
+    depends_on:
+      ollama: {condition: service_healthy}
+      models: {condition: service_completed_successfully}
 
 volumes:
   models:
+  ingest-cache:

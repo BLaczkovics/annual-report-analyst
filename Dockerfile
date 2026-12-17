@@ -16,14 +16,16 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups
 
 FROM build AS build-ingest
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group ingest
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group parse
 
 FROM base AS ingest
 COPY --from=build-ingest /venv /venv
 COPY src ./src
 COPY ingest ./ingest
 USER analyst
-CMD ["python", "-m", "ingest.manifest", "data/raw"]
+# Docling downloads its own models here, about 500 MB. Compose keeps them in a volume.
+RUN mkdir /home/analyst/.cache
+ENTRYPOINT ["python", "-m", "ingest.run"]
 
 FROM base AS app
 ENV STREAMLIT_SERVER_HEADLESS=true \

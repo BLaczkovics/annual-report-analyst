@@ -26,6 +26,15 @@ Item = Literal[
 SCALE_NAMES = {1: "", 10**3: " thousand", 10**6: " million", 10**9: " billion"}
 
 
+class SumCheck(BaseModel):
+    """A sum of the statement that covers a figure, such as: Total assets = ..."""
+
+    model_config = ConfigDict(frozen=True)
+
+    rule: str
+    passed: bool
+
+
 class Fact(BaseModel):
     """One figure of a report, with the place it was printed."""
 
@@ -46,7 +55,7 @@ class Fact(BaseModel):
     page_printed: int
     parser: str
     status: Status
-    checks: tuple[str, ...]  # the rules that cover it
+    checks: tuple[SumCheck, ...]  # the sums that cover it
 
     @property
     def amount(self) -> str:

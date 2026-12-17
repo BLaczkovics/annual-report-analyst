@@ -16,8 +16,6 @@ from itertools import groupby
 from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
-import duckdb
-
 from ingest.fallback import group_lines
 from ingest.manifest import Report, load
 from ingest.normalise import UNIT
@@ -184,16 +182,6 @@ def _cut(
             found.append((" > ".join(part for part in headings if part), current))
         current.append(line.text)
     return [part for part in found if any(_LETTER.search(text) for text in part[1])], headings
-
-
-def write_passages(
-    db: duckdb.DuckDBPyConnection, found: Iterable[Passage], vectors: Iterable[list[float]]
-) -> None:
-    rows = [
-        [p.id, p.report, p.kind, p.section, p.text, p.page_pdf, p.page_printed, vector]
-        for p, vector in zip(found, vectors, strict=True)
-    ]
-    db.executemany("INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
 
 
 def read_words(pdf: Path, pages: Iterable[int]) -> dict[int, list[TextWord]]:

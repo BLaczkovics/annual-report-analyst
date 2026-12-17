@@ -1,18 +1,16 @@
 """Run the searches of search_test.yaml, and show where the first fitting passage stands.
 
-    python -m evaluation.search data/search.duckdb
+    python -m evaluation.search
 
 The questions go to the search word for word. In the app, the model rewrites them first.
 """
 
 import re
 import sys
-import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import yaml
 
 from analyst.config import Settings
@@ -20,9 +18,7 @@ from analyst.llm import LLM
 from analyst.rag.search import search as find
 from analyst.store import Store
 from analyst.types import Passage
-from ingest.chunk import read_passages, write_passages
-from ingest.manifest import Report, load
-from ingest.seed import SCHEMA
+from ingest.manifest import load
 
 HERE = Path(__file__).parent
 FIRST = 20  # as many passages as the search hands on
@@ -39,32 +35,6 @@ def rank(found: list[Passage], kind: str, pages: list[int]) -> int | None:
     """Position of the first passage from one of the pages, from 1."""
     places = [n for n, p in enumerate(found, 1) if p.kind == kind and p.page_pdf in pages]
     return places[0] if places else None
-
-
-def build(path: Path, reports: list[Report], llm: LLM, raw: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.unlink(missing_ok=True)
-    with duckdb.connect(str(path)) as db:
-        db.execute(SCHEMA)
-        for report in reports:
-            started = time.monotonic()
-            title = f"{report.company} annual report {report.fiscal_year}"
-            db.execute(
-                "INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?)",
-                [report.id, report.company, report.fiscal_year, title, report.pdf.sha256,
-                 str(report.pdf.url)],
-            )  # fmt: skip
-            found = read_passages(report, raw)
-            read = time.monotonic()
-            vectors = llm.embed([passage.searched for passage in found])
-            embedded = time.monotonic()
-            write_passages(db, found, vectors)
-            print(
-                f"{report.id}: {len(found)} passages, read in {read - started:.0f} s,"
-                f" embedded in {embedded - read:.0f} s",
-                file=sys.stderr,
-                flush=True,
-            )
 
 
 def run(store: Store, llm: LLM, searches: list[dict[str, Any]]) -> Iterator[str]:
@@ -95,11 +65,9 @@ def run(store: Store, llm: LLM, searches: list[dict[str, Any]]) -> Iterator[str]
 
 
 def main() -> int:
-    path = Path(sys.argv[1])
-    llm = LLM(Settings.from_env())
-    build(path, load().reports, llm, Path("data/raw"))
+    settings = Settings.from_env()
     searches = yaml.safe_load((HERE / "search_test.yaml").read_text(encoding="utf-8"))["searches"]
-    print("\n".join(run(Store(path), llm, searches)))
+    print("\n".join(run(Store(settings.database), LLM(settings), searches)))
     return 0
 
 

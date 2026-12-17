@@ -5,9 +5,11 @@ words/    the words of the same pages with left, top, right and bottom, from pdf
 """
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 from ingest.check import Check, Company, check_report, load_company
+from ingest.chunk import Passage
 from ingest.fallback import Word, read_again
 from ingest.manifest import Report, load
 from ingest.parse import Statement, page_tables, read_statement
@@ -56,3 +58,28 @@ def checks_of(*report_ids: str) -> list[Check]:
         for report_id in report_ids
         for check in check_report(company_of(report_id), DOCLING[report_id])
     ]
+
+
+class SavedReader:
+    """Reads the saved pages in place of PDFs, and notes which reports it was asked for."""
+
+    def __init__(self, broken: str | None = None) -> None:
+        self.read: list[str] = []
+        self._broken = broken
+
+    def statements(self, report: Report) -> list[Statement]:
+        self.read.append(report.id)
+        if report.id == self._broken:
+            raise ValueError("the file cannot be read")
+        return DOCLING[report.id]
+
+    def words(self, report: Report) -> Callable[[int], list[Word]]:
+        return lambda page: words(report.id, page)
+
+    def passages(self, report: Report) -> list[Passage]:
+        page = report.notes[0].pages[0]
+        texts = ("first", "second")
+        return [
+            Passage(report.id, "notes", n, "1. Debt", f"{report.id}, {text}", page, page)
+            for n, text in enumerate(texts)
+        ]

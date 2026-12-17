@@ -47,7 +47,9 @@ def test_record_knows_value_unit_page_and_position() -> None:
 
 
 def test_balance_sheet_is_the_one_entered_by_hand() -> None:
-    seed = Path("ingest/seed/mol-2025-balance-sheet.yaml").read_text(encoding="utf-8")
+    seed = (Path(__file__).parent / "by_hand" / "mol-2025-balance-sheet.yaml").read_text(
+        encoding="utf-8"
+    )
     by_hand = [(row["label"], row["printed"]) for row in yaml.safe_load(seed)["rows"]]
     parsed = statement("mol-2025", "balance_sheet", 199)
     assert [(fact.label, fact.printed) for fact in parsed.facts if fact.year == 2025] == by_hand

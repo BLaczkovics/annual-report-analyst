@@ -12,5 +12,5 @@ __pycache__/
 # Test results read by tools/verification.py
 .build/
 
-# Built for the search test only
-data/search.duckdb
+# The database while it is being written
+data/*.new
