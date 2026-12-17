@@ -1,5 +1,5 @@
 # docker compose up                                            CPU, works on any machine
-# docker compose -f docker-compose.yml -f docker-compose.gpu.yml up      with an NVIDIA GPU
+# cp docker/gpu.env .env               once, on a machine with an NVIDIA GPU
 # docker compose up --no-deps app      only the app: recorded answers, or Ollama on the host
 name: annual-report-analyst
 

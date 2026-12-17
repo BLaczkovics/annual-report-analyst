@@ -11,7 +11,7 @@ One section for each thing a person can do. It grows with the project.
 | You have | Command |
 |---|---|
 | any machine | `docker compose up` |
-| an NVIDIA GPU with 12 GB | `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up` |
+| an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too |
 | Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app` |
 | no wish to download models | `LLM_MODE=replay docker compose up --no-deps app` |
 
@@ -126,9 +126,11 @@ Add the id of a report, such as `mol-2025`, to read only that one, and `--sample
 | `validated` | at least one sum covers it, and all of them are right |
 | `restated` | the same, but the next report gives another value for that year |
 | `unchecked` | no sum covers it, such as earnings per share |
-| `failed` | a sum is wrong, or the label may belong to another line |
+| `failed` | a sum is wrong, the label may belong to another line, or two statements differ and the parsers do not agree on the figure |
 
-**How to operate it.** Docker is enough. The image takes 2.4 GB, and Docling downloads 500 MB of its own models on the first run. With an NVIDIA GPU, add the second Compose file as for the app.
+A company sometimes prints two values for the same line in two statements, such as depreciation with and without discontinued operations. If each fits the sums of its own statement and both parsers read it the same way, both stay `validated`, and the report lists the difference.
+
+**How to operate it.** Docker is enough. The image takes 2.4 GB, and Docling downloads 500 MB of its own models on the first run. On a machine with an NVIDIA GPU, `.env` has to be there, as described under [Start it](#start-it). Otherwise this command starts Ollama again on the CPU.
 
 ```bash
 docker compose run --rm ingest
@@ -144,7 +146,7 @@ docker compose run --rm ingest
 
 It also works without Docker, after `uv sync --group parse`, with `uv run --no-sync python -m ingest.run` and `OLLAMA_BASE_URL` set. Docling then uses the fonts of your machine, which can change what it recognises in reports that do not contain their fonts.
 
-**What you should see.** One line for each report and stage while it runs, then a report: one row for each statement, every sum that is wrong or impossible, every figure that changed between two reports, the figures that no sum covers, the tables that had to be read again, and the seconds of each stage. Reports that have not changed are skipped. If a sum would fit with more digits at the end of one figure, that figure is named. Nothing is corrected.
+**What you should see.** One line for each report and stage while it runs, then a report: one row for each statement, every sum that is wrong or impossible, every line printed differently in two statements, every figure that changed between two reports, the figures that no sum covers, the tables that had to be read again, and the seconds of each stage. Reports that have not changed are skipped. If a sum would fit with more digits at the end of one figure, that figure is named. Nothing is corrected.
 
 All four reports take about 4 minutes with a GPU for the embeddings, one new report about a minute. Of 1,160 figures, 1,132 pass, 28 are unchecked and none fails. Four tables had to be read again.
 
