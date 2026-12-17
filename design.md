@@ -45,7 +45,7 @@ Two rules hold everywhere:
 | D28 | Commentary vectors live in the same DuckDB file and are searched exactly | A few hundred chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
 | D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU; `bge-reranker-v2-m3` int8 as the alternative | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 569 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
-| D31 | Main model candidates: `qwen3:8b`, `granite4.2:8b`, `ministral-3:8b` | All Apache 2.0. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
+| D31 | Main model: `qwen3:8b`, chosen in T09 from `qwen3:8b`, `granite4.2:8b` and `ministral-3:8b` | All Apache 2.0. 17 cases, three runs, same prompts: 39, 27 and 39 of 51 right. The rule written before the test says that the faster model wins when the best two are close (1.2 s and 1.3 s for each call). The result is a narrow one: `docs/evidence/T09/`. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
 
 ## 3. Repository layout
 

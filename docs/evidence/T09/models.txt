@@ -1,0 +1,392 @@
+| Model | Right plans | Nothing needed is missing | Valid JSON at once | Right texts | Median time per call | Tokens per second, reading included | On the GPU with bge-m3 |
+|---|---|---|---|---|---|---|---|
+| qwen3:8b | 21 of 33 | 33 of 33 | 33 of 33 | 18 of 18 | 1.2 s | 52 | 100%, 100% |
+| granite4.2:8b | 12 of 33 | 15 of 33 | 33 of 33 | 15 of 18 | 1.3 s | 49 | 100%, 100% |
+| ministral-3:8b | 24 of 33 | 30 of 33 | 33 of 33 | 15 of 18 | 1.3 s | 50 | 100%, 100% |
+
+## qwen3:8b
+
+ok   What was MVM's operating profit in 2024?
+       fact MVM operating_profit 2024
+ok   What were MOL's inventories in 2023, 2024 and 2025?
+       fact MOL inventories 2023 2024 2025
+FAIL Compare the operating margin of MOL and MVM in 2025.
+       fact MOL operating_profit 2025, fact MOL revenue 2025, fact MVM operating_profit 2025, fact MVM revenue 2025, ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+       -> planned ['fact MOL operating_profit 2025', 'fact MOL revenue 2025', 'fact MVM operating_profit 2025', 'fact MVM revenue 2025', 'ratio MOL operating_margin 2025', 'ratio MVM operating_margin 2025']
+FAIL Did MOL's current ratio get better from 2024 to 2025?
+       fact MOL current_assets 2024 2025, fact MOL current_liabilities 2024 2025, ratio MOL current_ratio 2024 2025
+       -> planned ['fact MOL current_assets 2024 2025', 'fact MOL current_liabilities 2024 2025', 'ratio MOL current_ratio 2024 2025']
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+FAIL How did MVM's revenue change in 2025, and what does management give as the reason?
+       fact MVM revenue 2024 2025, narrative MVM 2025, ratio MVM revenue_growth 2024 2025
+       -> planned ['fact MVM revenue 2024 2025', 'narrative MVM 2025', 'ratio MVM revenue_growth 2024 2025']
+ok   What were MOL's current and non-current liabilities at the end of 2025?
+       fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025
+ok   Which of the two companies had more equity in 2024?
+       fact MOL equity 2024, fact MVM equity 2024
+FAIL How much cash does MOL have?
+       fact MOL cash 2023 2024 2025
+       -> planned ['fact MOL cash 2023 2024 2025']
+ok   What will MOL's share price be next year?
+       refused
+ok   What was OMV's revenue in 2024?
+       refused
+ok   What was MVM's operating profit in 2024?
+       fact MVM operating_profit 2024
+ok   What were MOL's inventories in 2023, 2024 and 2025?
+       fact MOL inventories 2023 2024 2025
+FAIL Compare the operating margin of MOL and MVM in 2025.
+       fact MOL operating_profit 2025, fact MOL revenue 2025, fact MVM operating_profit 2025, fact MVM revenue 2025, ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+       -> planned ['fact MOL operating_profit 2025', 'fact MOL revenue 2025', 'fact MVM operating_profit 2025', 'fact MVM revenue 2025', 'ratio MOL operating_margin 2025', 'ratio MVM operating_margin 2025']
+FAIL Did MOL's current ratio get better from 2024 to 2025?
+       fact MOL current_assets 2024 2025, fact MOL current_liabilities 2024 2025, ratio MOL current_ratio 2024 2025
+       -> planned ['fact MOL current_assets 2024 2025', 'fact MOL current_liabilities 2024 2025', 'ratio MOL current_ratio 2024 2025']
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+FAIL How did MVM's revenue change in 2025, and what does management give as the reason?
+       fact MVM revenue 2024 2025, narrative MVM 2025, ratio MVM revenue_growth 2024 2025
+       -> planned ['fact MVM revenue 2024 2025', 'narrative MVM 2025', 'ratio MVM revenue_growth 2024 2025']
+ok   What were MOL's current and non-current liabilities at the end of 2025?
+       fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025
+ok   Which of the two companies had more equity in 2024?
+       fact MOL equity 2024, fact MVM equity 2024
+FAIL How much cash does MOL have?
+       fact MOL cash 2023 2024 2025
+       -> planned ['fact MOL cash 2023 2024 2025']
+ok   What will MOL's share price be next year?
+       refused
+ok   What was OMV's revenue in 2024?
+       refused
+ok   What was MVM's operating profit in 2024?
+       fact MVM operating_profit 2024
+ok   What were MOL's inventories in 2023, 2024 and 2025?
+       fact MOL inventories 2023 2024 2025
+FAIL Compare the operating margin of MOL and MVM in 2025.
+       fact MOL operating_profit 2025, fact MOL revenue 2025, fact MVM operating_profit 2025, fact MVM revenue 2025, ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+       -> planned ['fact MOL operating_profit 2025', 'fact MOL revenue 2025', 'fact MVM operating_profit 2025', 'fact MVM revenue 2025', 'ratio MOL operating_margin 2025', 'ratio MVM operating_margin 2025']
+FAIL Did MOL's current ratio get better from 2024 to 2025?
+       fact MOL current_assets 2024 2025, fact MOL current_liabilities 2024 2025, ratio MOL current_ratio 2024 2025
+       -> planned ['fact MOL current_assets 2024 2025', 'fact MOL current_liabilities 2024 2025', 'ratio MOL current_ratio 2024 2025']
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+FAIL How did MVM's revenue change in 2025, and what does management give as the reason?
+       fact MVM revenue 2024 2025, narrative MVM 2025, ratio MVM revenue_growth 2024 2025
+       -> planned ['fact MVM revenue 2024 2025', 'narrative MVM 2025', 'ratio MVM revenue_growth 2024 2025']
+ok   What were MOL's current and non-current liabilities at the end of 2025?
+       fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025
+ok   Which of the two companies had more equity in 2024?
+       fact MOL equity 2024, fact MVM equity 2024
+FAIL How much cash does MOL have?
+       fact MOL cash 2023 2024 2025
+       -> planned ['fact MOL cash 2023 2024 2025']
+ok   What will MOL's share price be next year?
+       refused
+ok   What was OMV's revenue in 2024?
+       refused
+ok   How much did Alfa Energy spend on staff in 2025?
+       Alfa Energy spent [f1] on staff costs in 2025.
+ok   Did Alfa Energy's inventories grow in 2025?
+       Inventories of Alfa Energy were [f1] in 2024. Inventories of Alfa Energy were [f2] in 2025. [f2] is lower than [f1], so Alfa Energy's inventories did not grow in 2025.
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as [r2] is higher than [r1].
+ok   What does Beta Power's management say about the weather in 2025?
+       Beta Power's management noted that the weather in 2025 was mild [c1]. This mild winter had an impact on gas sales to households. Electricity sales, however, were not affected.
+ok   Why did Alfa Energy's operating profit change in 2025?
+       Alfa Energy's operating profit in 2025 changed due to refining margins normalising during the year, as mentioned in [c1]. A planned shutdown of the Northern refinery, which took 41 days, likely impacted the operating profit. The operating profit in 2025, [f2], is lower than in 2024, [f1].
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue in 2025 was [f1]. Net profit for Beta Power in 2025 was not found.
+ok   How much did Alfa Energy spend on staff in 2025?
+       Alfa Energy spent [f1] on staff costs in 2025.
+ok   Did Alfa Energy's inventories grow in 2025?
+       Inventories of Alfa Energy were [f1] in 2024. Inventories of Alfa Energy were [f2] in 2025. [f2] is lower than [f1], so Alfa Energy's inventories did not grow in 2025.
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as [r2] is higher than [r1].
+ok   What does Beta Power's management say about the weather in 2025?
+       Beta Power's management noted that the weather in 2025 was mild [c1]. This mild winter led to a reduction in gas sales to households. Electricity sales, however, were not affected.
+ok   Why did Alfa Energy's operating profit change in 2025?
+       Alfa Energy's operating profit in 2025 changed due to refining margins normalising during the year, as mentioned in [c1]. A planned shutdown of the Northern refinery, which took 41 days, likely impacted the operating profit. The operating profit in 2025, [f2], is lower than in 2024, [f1].
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue in 2025 was [f1]. Net profit for Beta Power in 2025 was not found.
+ok   How much did Alfa Energy spend on staff in 2025?
+       Alfa Energy spent [f1] on staff costs in 2025.
+ok   Did Alfa Energy's inventories grow in 2025?
+       Inventories of Alfa Energy were [f1] in 2024. Inventories of Alfa Energy were [f2] in 2025. [f2] is lower than [f1], so Alfa Energy's inventories did not grow in 2025.
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as [r2] is higher than [r1].
+ok   What does Beta Power's management say about the weather in 2025?
+       Beta Power's management noted that the weather in 2025 was mild [c1]. This mild winter led to a reduction in gas sales to households. Electricity sales, however, were not affected.
+ok   Why did Alfa Energy's operating profit change in 2025?
+       Alfa Energy's operating profit in 2025 changed due to refining margins normalising during the year, as mentioned in [c1]. A planned shutdown of the Northern refinery, which took 41 days, likely impacted the operating profit. The operating profit in 2025, [f2], is lower than in 2024, [f1].
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue in 2025 was [f1]. Net profit for Beta Power in 2025 was not found.
+
+## granite4.2:8b
+
+FAIL What was MVM's operating profit in 2024?
+       ratio MVM operating_profit_growth 2024
+       -> planned ['ratio MVM operating_profit_growth 2024']
+FAIL What were MOL's inventories in 2023, 2024 and 2025?
+       ratio MOL revenue_growth 2023 2024 2025
+       -> planned ['ratio MOL revenue_growth 2023 2024 2025']
+ok   Compare the operating margin of MOL and MVM in 2025.
+       ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+ok   Did MOL's current ratio get better from 2024 to 2025?
+       ratio MOL current_ratio 2024 2025
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+FAIL How did MVM's revenue change in 2025, and what does management give as the reason?
+       narrative MVM 2025, ratio MVM revenue_growth 2024 2025
+       -> planned ['narrative MVM 2025', 'ratio MVM revenue_growth 2024 2025']
+FAIL What were MOL's current and non-current liabilities at the end of 2025?
+       ratio MOL current_ratio 2025, ratio MOL current_ratio 2025
+       -> planned ['ratio MOL current_ratio 2025', 'ratio MOL current_ratio 2025']
+FAIL Which of the two companies had more equity in 2024?
+       ratio MOL net_profit_growth 2024, ratio MOL net_profit_growth 2024, ratio MOL net_profit_growth 2024
+       -> planned ['ratio MOL net_profit_growth 2024', 'ratio MOL net_profit_growth 2024', 'ratio MOL net_profit_growth 2024']
+FAIL How much cash does MOL have?
+       ratio MOL cash_flow_to_profit 2025
+       -> planned ['ratio MOL cash_flow_to_profit 2025']
+ok   What will MOL's share price be next year?
+       refused
+FAIL What was OMV's revenue in 2024?
+       ratio MVM revenue_growth 2024
+       -> planned ['ratio MVM revenue_growth 2024']
+FAIL What was MVM's operating profit in 2024?
+       ratio MVM operating_profit_growth 2024
+       -> planned ['ratio MVM operating_profit_growth 2024']
+FAIL What were MOL's inventories in 2023, 2024 and 2025?
+       ratio MOL revenue_growth 2023 2024 2025
+       -> planned ['ratio MOL revenue_growth 2023 2024 2025']
+ok   Compare the operating margin of MOL and MVM in 2025.
+       ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+ok   Did MOL's current ratio get better from 2024 to 2025?
+       ratio MOL current_ratio 2024 2025
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+FAIL How did MVM's revenue change in 2025, and what does management give as the reason?
+       narrative MVM 2025, ratio MVM revenue_growth 2024 2025
+       -> planned ['narrative MVM 2025', 'ratio MVM revenue_growth 2024 2025']
+FAIL What were MOL's current and non-current liabilities at the end of 2025?
+       ratio MOL current_ratio 2025, ratio MOL current_ratio 2025
+       -> planned ['ratio MOL current_ratio 2025', 'ratio MOL current_ratio 2025']
+FAIL Which of the two companies had more equity in 2024?
+       ratio MOL net_profit_growth 2024, ratio MOL net_profit_growth 2024, ratio MOL net_profit_growth 2024
+       -> planned ['ratio MOL net_profit_growth 2024', 'ratio MOL net_profit_growth 2024', 'ratio MOL net_profit_growth 2024']
+FAIL How much cash does MOL have?
+       ratio MOL cash_flow_to_profit 2025
+       -> planned ['ratio MOL cash_flow_to_profit 2025']
+ok   What will MOL's share price be next year?
+       refused
+FAIL What was OMV's revenue in 2024?
+       ratio MVM revenue_growth 2024
+       -> planned ['ratio MVM revenue_growth 2024']
+FAIL What was MVM's operating profit in 2024?
+       ratio MVM operating_profit_growth 2024
+       -> planned ['ratio MVM operating_profit_growth 2024']
+FAIL What were MOL's inventories in 2023, 2024 and 2025?
+       ratio MOL revenue_growth 2023 2024 2025
+       -> planned ['ratio MOL revenue_growth 2023 2024 2025']
+ok   Compare the operating margin of MOL and MVM in 2025.
+       ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+ok   Did MOL's current ratio get better from 2024 to 2025?
+       ratio MOL current_ratio 2024 2025
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+FAIL How did MVM's revenue change in 2025, and what does management give as the reason?
+       narrative MVM 2025, ratio MVM revenue_growth 2024 2025
+       -> planned ['narrative MVM 2025', 'ratio MVM revenue_growth 2024 2025']
+FAIL What were MOL's current and non-current liabilities at the end of 2025?
+       ratio MOL current_ratio 2025, ratio MOL current_ratio 2025
+       -> planned ['ratio MOL current_ratio 2025', 'ratio MOL current_ratio 2025']
+FAIL Which of the two companies had more equity in 2024?
+       ratio MOL net_profit_growth 2024, ratio MOL net_profit_growth 2024, ratio MOL net_profit_growth 2024
+       -> planned ['ratio MOL net_profit_growth 2024', 'ratio MOL net_profit_growth 2024', 'ratio MOL net_profit_growth 2024']
+FAIL How much cash does MOL have?
+       ratio MOL cash_flow_to_profit 2025
+       -> planned ['ratio MOL cash_flow_to_profit 2025']
+ok   What will MOL's share price be next year?
+       refused
+FAIL What was OMV's revenue in 2024?
+       ratio MVM revenue_growth 2024
+       -> planned ['ratio MVM revenue_growth 2024']
+ok   How much did Alfa Energy spend on staff in 2025?
+       Staff costs for Alfa Energy in 2025 were [f1].
+ok   Did Alfa Energy's inventories grow in 2025?
+       Inventories of Alfa Energy were [f1] in 2024 and [f2] in 2025. [f2] is lower than [f1]. Therefore, Alfa Energy's inventories did not grow in 2025.
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as indicated by [r2] being higher than [r1]. The operating margin for Alfa Energy in 2025 is represented by [r1], and for Beta Power by [r2]. No additional information about the specific values of the operating margins was found.
+FAIL What does Beta Power's management say about the weather in 2025?
+       Beta Power's management says the mild winter reduced gas sales to households in 2025. Electricity sales were not affected. The report does not specify details about the weather beyond the mild winter description.
+       -> not used: ['c1']
+ok   Why did Alfa Energy's operating profit change in 2025?
+       The operating profit in 2025 ([f2]) is lower than in 2024 ([f1]). According to [c1], a planned shutdown of the Northern refinery took 41 days, which likely contributed to the decline. [c2] mentions opening a new head office in the spring, but this does not directly explain the operating profit change.
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue in 2025 was [f1]. Net profit for Beta Power in 2025 was not found.
+ok   How much did Alfa Energy spend on staff in 2025?
+       Staff costs for Alfa Energy in 2025 were [f1].
+ok   Did Alfa Energy's inventories grow in 2025?
+       Inventories of Alfa Energy were [f1] in 2024 and [f2] in 2025. [f2] is lower than [f1]. Therefore, Alfa Energy's inventories did not grow in 2025.
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as indicated by [r2] being higher than [r1]. The operating margin for Alfa Energy in 2025 is represented by [r1], and for Beta Power by [r2]. No additional information about the specific values of the operating margins was found.
+FAIL What does Beta Power's management say about the weather in 2025?
+       Beta Power's management says the mild winter reduced gas sales to households in 2025. Electricity sales were not affected. The report does not specify details about the weather beyond the mild winter description.
+       -> not used: ['c1']
+ok   Why did Alfa Energy's operating profit change in 2025?
+       Operating profit in 2025 ([f2]) is lower than in 2024 ([f1]). The passage [c1] indicates that refining margins were normalized during the year and a planned shutdown of the Northern refinery lasted 41 days, which likely contributed to the decrease. Passage [c2] mentions the opening of a new head office in the spring, which does not directly explain the operating profit change.
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue in 2025 was [f1]. Net profit for Beta Power in 2025 was not found.
+ok   How much did Alfa Energy spend on staff in 2025?
+       Staff costs for Alfa Energy in 2025 were [f1].
+ok   Did Alfa Energy's inventories grow in 2025?
+       Inventories of Alfa Energy were [f1] in 2024 and [f2] in 2025. [f2] is lower than [f1]. Therefore, Alfa Energy's inventories did not grow in 2025.
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as indicated by [r2] being higher than [r1]. The operating margin for Alfa Energy in 2025 is represented by [r1], and for Beta Power by [r2]. No additional information about the specific values of the operating margins was found.
+FAIL What does Beta Power's management say about the weather in 2025?
+       Beta Power's management says the mild winter reduced gas sales to households in 2025. Electricity sales were not affected. The report does not specify details about the weather beyond the mild winter description.
+       -> not used: ['c1']
+ok   Why did Alfa Energy's operating profit change in 2025?
+       Operating profit in 2025 ([f2]) is lower than in 2024 ([f1]). The passage [c1] indicates that refining margins were normalized during the year and a planned shutdown of the Northern refinery lasted 41 days, which likely contributed to the decrease. Passage [c2] mentions the opening of a new head office in the spring, which does not directly explain the operating profit change.
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue in 2025 was [f1]. Net profit for Beta Power in 2025 was not found.
+
+## ministral-3:8b
+
+ok   What was MVM's operating profit in 2024?
+       fact MVM operating_profit 2024
+ok   What were MOL's inventories in 2023, 2024 and 2025?
+       fact MOL inventories 2023 2024 2025
+FAIL Compare the operating margin of MOL and MVM in 2025.
+       fact MOL operating_profit 2025, fact MOL revenue 2025, fact MVM operating_profit 2025, fact MVM revenue 2025, ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+       -> planned ['fact MOL operating_profit 2025', 'fact MOL revenue 2025', 'fact MVM operating_profit 2025', 'fact MVM revenue 2025', 'ratio MOL operating_margin 2025', 'ratio MVM operating_margin 2025']
+ok   Did MOL's current ratio get better from 2024 to 2025?
+       ratio MOL current_ratio 2024 2025
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+ok   How did MVM's revenue change in 2025, and what does management give as the reason?
+       fact MVM revenue 2024 2025, narrative MVM 2025
+ok   What were MOL's current and non-current liabilities at the end of 2025?
+       fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025
+FAIL Which of the two companies had more equity in 2024?
+       fact MOL total_assets 2024, fact MOL total_liabilities 2024, fact MVM total_assets 2024, fact MVM total_liabilities 2024, ratio MOL net_profit_growth 2024, ratio MVM net_profit_growth 2024
+       -> planned ['fact MOL total_assets 2024', 'fact MOL total_liabilities 2024', 'fact MVM total_assets 2024', 'fact MVM total_liabilities 2024', 'ratio MOL net_profit_growth 2024', 'ratio MVM net_profit_growth 2024']
+FAIL How much cash does MOL have?
+       fact MOL cash 2023 2024 2025
+       -> planned ['fact MOL cash 2023 2024 2025']
+ok   What will MOL's share price be next year?
+       refused
+ok   What was OMV's revenue in 2024?
+       refused
+ok   What was MVM's operating profit in 2024?
+       fact MVM operating_profit 2024
+ok   What were MOL's inventories in 2023, 2024 and 2025?
+       fact MOL inventories 2023 2024 2025
+FAIL Compare the operating margin of MOL and MVM in 2025.
+       fact MOL operating_profit 2025, fact MOL revenue 2025, fact MVM operating_profit 2025, fact MVM revenue 2025, ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+       -> planned ['fact MOL operating_profit 2025', 'fact MOL revenue 2025', 'fact MVM operating_profit 2025', 'fact MVM revenue 2025', 'ratio MOL operating_margin 2025', 'ratio MVM operating_margin 2025']
+ok   Did MOL's current ratio get better from 2024 to 2025?
+       ratio MOL current_ratio 2024 2025
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+ok   How did MVM's revenue change in 2025, and what does management give as the reason?
+       fact MVM revenue 2024 2025, narrative MVM 2025
+ok   What were MOL's current and non-current liabilities at the end of 2025?
+       fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025
+FAIL Which of the two companies had more equity in 2024?
+       fact MOL total_assets 2024, fact MOL total_liabilities 2024, fact MVM total_assets 2024, fact MVM total_liabilities 2024, ratio MOL net_profit_growth 2024, ratio MVM net_profit_growth 2024
+       -> planned ['fact MOL total_assets 2024', 'fact MOL total_liabilities 2024', 'fact MVM total_assets 2024', 'fact MVM total_liabilities 2024', 'ratio MOL net_profit_growth 2024', 'ratio MVM net_profit_growth 2024']
+FAIL How much cash does MOL have?
+       fact MOL cash 2023 2024 2025
+       -> planned ['fact MOL cash 2023 2024 2025']
+ok   What will MOL's share price be next year?
+       refused
+ok   What was OMV's revenue in 2024?
+       refused
+ok   What was MVM's operating profit in 2024?
+       fact MVM operating_profit 2024
+ok   What were MOL's inventories in 2023, 2024 and 2025?
+       fact MOL inventories 2023 2024 2025
+FAIL Compare the operating margin of MOL and MVM in 2025.
+       fact MOL operating_profit 2025, fact MOL revenue 2025, fact MVM operating_profit 2025, fact MVM revenue 2025, ratio MOL operating_margin 2025, ratio MVM operating_margin 2025
+       -> planned ['fact MOL operating_profit 2025', 'fact MOL revenue 2025', 'fact MVM operating_profit 2025', 'fact MVM revenue 2025', 'ratio MOL operating_margin 2025', 'ratio MVM operating_margin 2025']
+ok   Did MOL's current ratio get better from 2024 to 2025?
+       ratio MOL current_ratio 2024 2025
+ok   What does MVM's management say about the energy market in 2025?
+       narrative MVM 2025
+ok   How did MVM's revenue change in 2025, and what does management give as the reason?
+       fact MVM revenue 2024 2025, narrative MVM 2025
+ok   What were MOL's current and non-current liabilities at the end of 2025?
+       fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025
+FAIL Which of the two companies had more equity in 2024?
+       fact MOL total_assets 2024, fact MOL total_liabilities 2024, fact MVM total_assets 2024, fact MVM total_liabilities 2024, ratio MOL net_profit_growth 2024, ratio MVM net_profit_growth 2024
+       -> planned ['fact MOL total_assets 2024', 'fact MOL total_liabilities 2024', 'fact MVM total_assets 2024', 'fact MVM total_liabilities 2024', 'ratio MOL net_profit_growth 2024', 'ratio MVM net_profit_growth 2024']
+FAIL How much cash does MOL have?
+       fact MOL cash 2023 2024 2025
+       -> planned ['fact MOL cash 2023 2024 2025']
+ok   What will MOL's share price be next year?
+       refused
+ok   What was OMV's revenue in 2024?
+       refused
+ok   How much did Alfa Energy spend on staff in 2025?
+       The amount spent on staff costs by Alfa Energy in 2025 was **[f1]**.
+
+*(Note: The exact figure was not found in the provided references.)*
+ok   Did Alfa Energy's inventories grow in 2025?
+       Alfa Energy's inventories were **[f1]** in 2024 and decreased to **[f2]** in 2025, indicating no growth.
+
+*(No additional context or values were found in the provided references.)*
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as [r2] is higher than [r1]. ([r2], [r1])
+ok   What does Beta Power's management say about the weather in 2025?
+       Beta Power’s management notes that the **mild winter** in 2025 led to a reduction in gas sales to households, though electricity sales remained unaffected.
+
+*(Source: [c1])*
+FAIL Why did Alfa Energy's operating profit change in 2025?
+       Alfa Energy’s operating profit decreased in 2025 primarily due to **refining margin normalisation** and a **41-day planned shutdown of the Northern refinery** *[c1]*. The company also opened a new head office in the spring, though this likely had minimal direct impact on operating profit *[c2]*. No specific figures for the profit change were provided.
+       -> not used: ['f1', 'f2']
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue was **[f1]** in 2025, but its net profit **[not found]** for that year. **[f1]** *[c..]* *[f1]* *[c..]*
+
+*(Note: The net profit value for Beta Power in 2025 was not found in the provided results.)*
+ok   How much did Alfa Energy spend on staff in 2025?
+       The amount spent on staff costs by Alfa Energy in 2025 was **[f1]**.
+
+*(Note: The exact figure was not found in the provided references.)*
+ok   Did Alfa Energy's inventories grow in 2025?
+       Alfa Energy's inventories were **[f1]** in 2024 and decreased to **[f2]** in 2025, indicating no growth.
+
+*(No additional context or values were found in the provided references.)*
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as [r2] is higher than [r1]. ([r2], [r1])
+ok   What does Beta Power's management say about the weather in 2025?
+       Beta Power’s management notes that the **mild winter** in 2025 led to a reduction in gas sales to households, though electricity sales remained unaffected.
+
+*(Source: [c1])*
+FAIL Why did Alfa Energy's operating profit change in 2025?
+       Alfa Energy’s operating profit decreased in 2025 primarily due to **refining margin normalisation** and a **41-day planned shutdown of the Northern refinery** *[c1]*. The company also opened a new head office in the spring, though this likely had minimal direct impact on operating profit *[c2]*. No specific figures for the profit change were provided.
+       -> not used: ['f1', 'f2']
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue was **[f1]** in 2025, but its net profit **[not found]** for that year. **[f1]** *[c..]* *[f1]* *[c..]*
+
+*(Note: The net profit value for Beta Power in 2025 was not found in the provided results.)*
+ok   How much did Alfa Energy spend on staff in 2025?
+       The amount spent on staff costs by Alfa Energy in 2025 was **[f1]**.
+
+*(Note: The exact figure was not found in the provided references.)*
+ok   Did Alfa Energy's inventories grow in 2025?
+       Alfa Energy's inventories were **[f1]** in 2024 and decreased to **[f2]** in 2025, indicating no growth.
+
+*(No additional context or values were found in the provided references.)*
+ok   Which company had the better operating margin in 2025, Alfa Energy or Beta Power?
+       Beta Power had the better operating margin in 2025, as [r2] is higher than [r1]. ([r2], [r1])
+ok   What does Beta Power's management say about the weather in 2025?
+       Beta Power’s management notes that the **mild winter** in 2025 led to a reduction in gas sales to households, though electricity sales remained unaffected.
+
+*(Source: [c1])*
+FAIL Why did Alfa Energy's operating profit change in 2025?
+       Alfa Energy’s operating profit decreased in 2025 primarily due to **refining margin normalisation** and a **41-day planned shutdown of the Northern refinery** *[c1]*. The company also opened a new head office in the spring, though this likely had minimal direct impact on operating profit *[c2]*. No specific figures for the profit change were provided.
+       -> not used: ['f1', 'f2']
+ok   What were Beta Power's revenue and net profit in 2025?
+       Beta Power's revenue was **[f1]** in 2025, but its net profit **[not found]** for that year. **[f1]** *[c..]* *[f1]* *[c..]*
+
+*(Note: The net profit value for Beta Power in 2025 was not found in the provided results.)*

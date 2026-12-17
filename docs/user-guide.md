@@ -40,7 +40,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with.
 
-**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`.
+**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
 
 ## Check the code
 
@@ -95,7 +95,7 @@ uv run python -m evaluation.models qwen3:8b
 
 **What you should see.** One table row for each model, then every answer marked `ok` or `FAIL`, with the reason. It takes about a minute for each model on an RTX 3060.
 
-**Proof.** `tests/unit/test_models.py`.
+**Proof.** `tests/unit/test_models.py`, and [the comparison the choice rests on](evidence/T09/models.txt).
 
 ## See what is proven
 

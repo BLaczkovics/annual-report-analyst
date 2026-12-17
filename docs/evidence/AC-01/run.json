@@ -1,0 +1,33 @@
+{
+  "id": "AC-01",
+  "requirements": [
+    "GR-3",
+    "UI-1"
+  ],
+  "date": "2026-12-17T19:40:50+01:00",
+  "seconds": 5.0,
+  "commit": "4c12d9e",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "--with",
+    "playwright",
+    "python",
+    "docs/evidence/AC-01/page.py",
+    "What were MOL's total assets in 2025?",
+    "HUF 8,193,438 million",
+    "PDF page 199",
+    "validated"
+  ],
+  "exit_code": 0,
+  "output": "page.txt",
+  "configuration": {
+    "start": "docker compose -f docker-compose.yml -f docker-compose.gpu.yml up"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
