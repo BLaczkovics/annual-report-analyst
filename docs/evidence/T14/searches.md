@@ -1,7 +1,3 @@
-mol-2024: 408 passages, read in 13 s, embedded in 9 s
-mol-2025: 393 passages, read in 19 s, embedded in 8 s
-mvm-2024: 480 passages, read in 15 s, embedded in 10 s
-mvm-2025: 509 passages, read in 19 s, embedded in 10 s
 | No. | Question | Looked for in | By meaning alone | Place | First result |
 |---|---|---|---|---|---|
 | 25 | Quick check: MOL average daily hydrocarbon production 2025, and is that incl. JVs and associates? | mol-2025, commentary, p. 19, 20 | 16 | 2 | notes, p. 271, 29. Events after the reporting period > b) MOL Group and Lib |

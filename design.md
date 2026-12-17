@@ -182,7 +182,7 @@ Figures in passages are not facts: no sum checks them, and the answer marks them
 
 **Store.** `python -m ingest.run` does all of this in one run and writes `data/analyst.duckdb`:
 
-- A new file is built beside the old one and replaces it at the end. The database is never half written.
+- A new file is built beside the old one and replaces it at the end. The database is never half written. If nothing has changed, the old file stays as it is.
 - A report is copied from the old file if its fingerprint is the same. The fingerprint covers its manifest entry with the checksum, its company file and the name of the embedding model, because vectors of two models cannot be compared. It does not cover the program itself: after a change of the code, `--all` reads everything again. A test compares the committed figures with what the code makes of saved pages, so this cannot be forgotten for figures. For passages it can.
 - The status of every figure is set again in each run, also for copied reports. A new report can turn figures of the year before into `restated`.
 - A report that cannot be read does not stop the others. It keeps the data it had, is named in the report of the run, and the exit code is 1.

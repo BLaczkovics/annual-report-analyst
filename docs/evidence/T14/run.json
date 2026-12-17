@@ -4,14 +4,13 @@
     "ING-8",
     "RAG-6"
   ],
-  "date": "2026-12-17T21:03:27+01:00",
-  "seconds": 110.7,
-  "commit": "4b922a2",
+  "date": "2026-12-17T21:52:02+01:00",
+  "seconds": 2.5,
+  "commit": "b1d9551",
   "command": [
     "python",
     "-m",
-    "evaluation.search",
-    "data/search.duckdb"
+    "evaluation.search"
   ],
   "exit_code": 0,
   "output": "searches.md",

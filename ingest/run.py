@@ -125,6 +125,7 @@ def ingest(
     new.unlink(missing_ok=True)
     with database.create(new) as db:
         old = database.attach_old(db, path)
+        written = False
         for report in reports:
             try:
                 company = load_company(report.company)
@@ -149,6 +150,7 @@ def ingest(
                 database.write_statements(db, statements, items)
                 database.write_checks(db, checks)
                 database.write_passages(db, passages, vectors)
+            written = True
 
         outcome.statements = database.read_statements(db)
         outcome.checks = database.read_checks(db)
@@ -160,7 +162,10 @@ def ingest(
             found = statuses(facts, outcome.checks, outcome.differences)
             with database.together(db):
                 database.write_statuses(db, found)
-    new.replace(path)
+    if not written and stored == set(old):
+        new.unlink()  # the same content, but Git would see another file
+    else:
+        new.replace(path)
     return outcome
 
 
