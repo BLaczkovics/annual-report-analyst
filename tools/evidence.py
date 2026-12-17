@@ -80,9 +80,10 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--req", action="append", default=[], help="requirement shown to be met")
     parser.add_argument("--config", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--output", default="output.txt", help="name of the output file")
-    parser.add_argument("command", nargs=argparse.REMAINDER)
-    args = parser.parse_args(argv)
-    args.command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    parser.usage = "%(prog)s CASE [--req ID] [--config NAME=VALUE] [--output NAME] -- COMMAND"
+    split = argv.index("--") if "--" in argv else len(argv)
+    args = parser.parse_args(argv[:split])
+    args.command = argv[split + 1 :]
     if not args.command:
         parser.error("no command given")
     args.config = dict(item.split("=", 1) for item in args.config)
