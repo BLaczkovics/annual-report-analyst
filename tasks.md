@@ -364,3 +364,16 @@ If a goal is at risk, it comes before any extra.
 
 The core comes first: T18 to T22, T07, T23 (steps and passages), T25 (agent only), T28, T29 (proposals without measurement), T30, T31.
 What goes first is listed in `requirements.md`, section 15.
+
+## If time is left: improvements
+
+Ideas that come up on the way are written here and not built at once. Work on them starts only when T32 is done and `v1.0` is tagged, so a complete version always exists.
+
+1. What was cut under "If time runs short" comes back first. New ideas come after that.
+2. One improvement, one branch, one pull request. It is merged only if it is finished and all checks pass. Otherwise it stays out, and `v1.0` is the result.
+3. An improvement that can change an answer or the latency needs the evaluation or the load test again. If there is no time for that, it is not merged.
+4. A wrong answer or a goal that is not met is not an improvement. It is fixed before `v1.0`.
+
+| No. | Improvement | Use | Effort | Changes answers |
+|---|---|---|---|---|
+| 1 | When a sum fails, name each figure that would make it fit if digits had been cut off at its end, for example "fits if `557,359,` were 557,359,120". The figure stays `failed`; a person looks at the page and decides | finds the cause of a failed check faster | small | no |
