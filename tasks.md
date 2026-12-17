@@ -152,6 +152,7 @@ flowchart LR
 - **Done when:** every case passes, and unknown formats are reported instead of guessed.
 - **Proof:** test report.
 - **Covers:** ING-3 · **Goals:** G09
+- **Status:** done
 
 ### T11 Parse statements into facts
 - **Goal:** each figure becomes a record that knows where it came from.

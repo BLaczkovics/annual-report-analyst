@@ -106,12 +106,12 @@ data/
 
 **Normalise.** Pure functions, in this order:
 
-1. Join the pages of a statement. MVM's balance sheet and cash flow run over two pages, with the header repeated.
+1. Read each page with its own header, then join the rows. MVM's balance sheet and cash flow run over two pages, with the header repeated.
 2. Find the header rows and read the period for each value column: `2024`, `31 Dec 2024` or `31.12.2024`.
-3. Drop the note-reference column, found by its header "Notes" or "Note III.". Its cells hold `28.`, `15, 18` or `1.,2.,3.`, so it cannot be recognised as short integers.
+3. Drop the note-reference column, found by its header "Notes" or "Note III.". Its cells hold `28.`, `15, 18` or `1.,2.,3.`, so it cannot be recognised as short integers. Docling can move the header "Notes" into the first row of figures, so it is looked for there too. Before the column is dropped, each cell must look like a note list. Anything else is reported, because it may be a figure that slipped one column to the left.
 4. Read scale and currency from the column header (MOL) or the title cell (MVM). Docling can put this text into the first data row, as in `HUF million 9,178,677`, so it is searched for and removed there too. Missing scale is an error. A row whose label says "(HUF)", such as earnings per share, is in HUF and not in millions.
-5. Parse numbers: `1,234`, `(1,234)`, `-1,234`, `496.19`, and `-` or `0` for nil. One stray comma or point after a complete number is removed and recorded in `marks`: MVM printed its 2024 operating profit as `557,359,`. Anything else stays unparsed and is reported.
-6. Join wrapped labels. Docling does this for MVM but not for MOL. In the fallback, MVM's value stands beside the middle of the label, between its lines.
+5. Parse numbers: `1,234`, `(1,234)`, `-1,234`, `496.19`, and `-` or `0` for nil. One stray comma or point after a complete number is removed and recorded in `marks`: MVM printed its 2024 operating profit as `557,359,`. Digits must be grouped by commas and a point has one or two digits after it, which keeps out years, note numbers and `1.234`. Anything else stays unparsed and is reported.
+6. Join wrapped labels. Docling does this for MVM but not for MOL. For MOL the figures stand beside the last line, which begins with a small letter. In the fallback, MVM's figures stand between the two lines of the label. Lines without figures are kept as headings. A row with figures for one year only, or without a label, is reported: it is the trace of a shifted cell.
 7. Map label to item through the company file, by label and occurrence. Exact match after lower-casing, whitespace clean-up and removal of a footnote star. An item may list several labels, because wording changes between years ("Loss on hedges …" became "Gain on hedges …"). No fuzzy matching: an unmapped label is reported, not guessed.
 
 **Check.** The structure is written by hand in the company file:
