@@ -166,7 +166,7 @@ flowchart LR
 - **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
 - **Proof:** the list of 20 with page and result.
 - **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
-- **Open:** the check by eye found 19 of 20 right (`docs/evidence/T11/check-by-eye.md`). Figure 8 has a wrong label (MOL 2025, page 201). The program reports it and marks it `failed`; T13 has to repair it.
+- **Status: done.** 19 of the 20 were right when checked by eye. The label of figure 8 was repaired in T13.
 
 ### T12 Accounting checks
 - **Goal:** misread figures are caught before anyone asks about them.
@@ -180,10 +180,11 @@ flowchart LR
 ### T13 Second parser
 - **Goal:** a failed table gets one more honest chance.
 - **Needs:** T12.
-- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, MOL 2024, page 52, and MOL 2025, page 201; the better version wins; a tie keeps the first.
+- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, MOL 2024, page 52, and MOL 2025, page 201; the better version wins; a tie keeps the first; two swapped labels are noticed although the sums fit.
 - **Done when:** it runs on every failing table, and what still fails is marked `failed`.
 - **Proof:** AC-08.
-- **Covers:** ING-7 · **Goals:** G09
+- **Covers:** ING-7, ING-13 · **Goals:** G09
+- **Status: done**
 
 ### T14 Commentary search data
 - **Goal:** text can be found by meaning and traced to a page.

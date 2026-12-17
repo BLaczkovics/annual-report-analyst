@@ -1,0 +1,81 @@
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  47%|████▋     | 363/770 [00:00<00:00, 3616.31it/s]
+Loading weights:  94%|█████████▍| 725/770 [00:00<00:00, 3467.37it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3684.20it/s]
+mol-2024: 29 s, 1 tables with a problem
+mol-2025: 20 s, 1 tables with a problem
+mvm-2024: 19 s, 1 tables with a problem
+mvm-2025: 20 s, 1 tables with a problem
+| Report | Statement | Figures | validated | unchecked | restated | failed | Sums right | wrong | impossible |
+|---|---|---|---|---|---|---|---|---|---|
+| mol-2024 | income statement | 64 | 52 | 12 | 0 | 0 | 24 | 0 | 0 |
+| mol-2024 | other comprehensive income | 50 | 50 | 0 | 0 | 0 | 32 | 0 | 0 |
+| mol-2024 | balance sheet | 80 | 80 | 0 | 0 | 0 | 22 | 0 | 0 |
+| mol-2024 | cash flow | 90 | 90 | 0 | 0 | 0 | 26 | 0 | 0 |
+| mol-2025 | income statement | 64 | 52 | 12 | 0 | 0 | 24 | 0 | 0 |
+| mol-2025 | other comprehensive income | 50 | 50 | 0 | 0 | 0 | 32 | 0 | 0 |
+| mol-2025 | balance sheet | 80 | 80 | 0 | 0 | 0 | 22 | 0 | 0 |
+| mol-2025 | cash flow | 90 | 90 | 0 | 0 | 0 | 26 | 0 | 0 |
+| mvm-2024 | comprehensive income | 70 | 65 | 2 | 3 | 0 | 22 | 0 | 0 |
+| mvm-2024 | balance sheet | 90 | 81 | 0 | 9 | 0 | 20 | 0 | 0 |
+| mvm-2024 | cash flow | 134 | 130 | 0 | 4 | 0 | 20 | 0 | 0 |
+| mvm-2025 | comprehensive income | 70 | 65 | 2 | 3 | 0 | 22 | 0 | 0 |
+| mvm-2025 | balance sheet | 90 | 81 | 0 | 9 | 0 | 20 | 0 | 0 |
+| mvm-2025 | cash flow | 138 | 134 | 0 | 4 | 0 | 20 | 0 | 0 |
+| **all** |  | 1160 | 1100 | 28 | 32 | 0 | 332 | 0 | 0 |
+
+## Wrong, or impossible because a line was not read
+
+none
+
+## Same year, another value in the next report
+
+| Line | Year | Value | In the next report | Status |
+|---|---|---|---|---|
+| mvm-2024, Material-type expenses | 2024 | 3,838,338 | 3,853,112 | restated, restated |
+| mvm-2024, Recognition and release of provisions | 2024 | 21,269 | 17,480 | restated, restated |
+| mvm-2024, Other operating expenses | 2024 | 429,128 | 418,143 | restated, restated |
+| mvm-2024, Trade receivables and other non-derivative financial assets | 2024 | 873,021 | 880,978 | restated, restated |
+| mvm-2024, Other non-financial assets | 2024 | 556,751 | 277,731 | restated, restated |
+| mvm-2024, Current assets | 2024 | 2,408,321 | 2,137,258 | restated, restated |
+| mvm-2024, Total assets | 2024 | 5,975,709 | 5,704,646 | restated, restated |
+| mvm-2024, Current provisions | 2024 | 51,555 | 54,827 | restated, restated |
+| mvm-2024, Other current non-financial liabilities | 2024 | 977,994 | 703,659 | restated, restated |
+| mvm-2024, Current liabilities | 2024 | 2,100,007 | 1,828,944 | restated, restated |
+| mvm-2024, Liabilities | 2024 | 3,806,355 | 3,535,292 | restated, restated |
+| mvm-2024, Total equity and liabilities | 2024 | 5,975,709 | 5,704,646 | restated, restated |
+| mvm-2024, Changes in trade receivables and other non-derivative financial assets | 2024 | 449,564 | 477,885 | restated, restated |
+| mvm-2024, Changes in other non-financial assets | 2024 | 487,556 | 62,583 | restated, restated |
+| mvm-2024, Changes in provisions | 2024 | 22,050 | 25,107 | restated, restated |
+| mvm-2024, Changes in other non-financial liabilities | 2024 | -418,350 | -24,755 | restated, restated |
+
+## Figures that no sum covers
+
+- mol-2024: Basic earnings per share attributable to owners of the parent (HUF) cont.op. (2)
+- mol-2024: Diluted earnings per share attributable to owners of the parent (HUF) cont.op. (2)
+- mol-2024: Basic earnings per share attributable to owners of the parent (HUF) discont.op. (2)
+- mol-2024: Diluted earnings per share attributable to owners of the parent (HUF) discont.op. (2)
+- mol-2024: Basic earnings per share attributable to owners of the parent (HUF) (2)
+- mol-2024: Diluted earnings per share attributable to owners of the parent (HUF) (2)
+- mol-2025: Basic earnings per share attributable to owners of the parent (HUF) cont.op. (2)
+- mol-2025: Diluted earnings per share attributable to owners of the parent (HUF) cont.op. (2)
+- mol-2025: Basic earnings per share attributable to owners of the parent (HUF) discont.op. (2)
+- mol-2025: Diluted earnings per share attributable to owners of the parent (HUF) discont.op. (2)
+- mol-2025: Basic earnings per share attributable to owners of the parent (HUF) (2)
+- mol-2025: Diluted earnings per share attributable to owners of the parent (HUF) (2)
+- mvm-2024: -of which recognition and reversal of impairment under IFRS 9 (2)
+- mvm-2025: -of which recognition and reversal of impairment under IFRS 9 (2)
+
+## Tables with a problem, read again
+
+| Report | Statement | Sums right with Docling | with pdfplumber | Kept |
+|---|---|---|---|---|
+| mol-2024 | other comprehensive income | 96 | 104 | pdfplumber |
+| mol-2025 | cash flow | 100 | 104 | pdfplumber |
+| mvm-2024 | balance sheet | 56 | 62 | pdfplumber |
+| mvm-2025 | balance sheet | 56 | 62 | pdfplumber |
+
+## All other tables: lines where the two parsers disagree
+
+- none

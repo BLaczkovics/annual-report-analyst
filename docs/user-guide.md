@@ -113,13 +113,13 @@ uv run --no-sync python -m ingest.parse
 
 Add the id of a report, such as `mol-2025`, to read only that one, and `--sample 20` to get 20 random figures to compare with the PDF.
 
-**What you should see.** One line for each statement with the number of figures and problems, and each problem with its page. All four reports take about 90 seconds and give 1,152 figures. Four statements have problems: there the table was misread, and the program says so instead of guessing.
+**What you should see.** One line for each statement with the number of figures and problems, and each problem with its page. All four reports take about 90 seconds and give 1,152 figures. Four statements have problems: there the table was misread, and the program says so instead of guessing. The next section repairs them.
 
 **Proof.** `tests/ingest/test_parse.py`, and [the output for all four reports](evidence/T11/facts.txt).
 
 ## Check the figures
 
-**What it does.** Reads the statements as above, then recalculates every total. Each figure gets a status:
+**What it does.** Reads every statement with two different parsers, then recalculates every total. Where the first parser made a mistake, the version with more correct sums is kept. Each figure gets a status:
 
 | Status | Meaning |
 |---|---|
@@ -131,14 +131,14 @@ Add the id of a report, such as `mol-2025`, to read only that one, and `--sample
 **How to operate it.** Docling and the PDFs are needed as above.
 
 ```bash
-uv run --no-sync python -m ingest.check
+uv run --no-sync python -m ingest.run
 ```
 
 Add the id of a report to check only that one, and `--rules` to list every sum that was right. How a statement adds up is written in `ingest/companies/`. A new company needs a file of its own there.
 
-**What you should see.** A table with one row for each statement, then every sum that is wrong or impossible, every figure that changed between two reports, and the figures that no sum covers. If a sum would fit with more digits at the end of one figure, that figure is named. Nothing is corrected. All four reports take about 90 seconds. Of 1,152 figures, 1,116 pass, 28 are unchecked and 8 fail.
+**What you should see.** A table with one row for each statement, then every sum that is wrong or impossible, every figure that changed between two reports, the figures that no sum covers, the tables that had to be read again, and every line where the two parsers disagree. If a sum would fit with more digits at the end of one figure, that figure is named. Nothing is corrected. All four reports take about 100 seconds. Of 1,160 figures, 1,132 pass, 28 are unchecked and none fails. Four tables had to be read again.
 
-**Proof.** `tests/ingest/test_check.py`, and [the result for all four reports](evidence/T12/checks.md).
+**Proof.** `tests/ingest/test_check.py`, `tests/ingest/test_fallback.py`, and [the result for all four reports](evidence/AC-08/reading.md). [With one parser alone](evidence/T12/checks.md), 8 figures failed and 8 were missing.
 
 ## See what is proven
 

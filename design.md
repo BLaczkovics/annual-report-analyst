@@ -66,7 +66,7 @@ ingest/
   manifest.yaml    files, checksums, page ranges
   seed.py, seed/   one balance sheet entered by hand, until T15 replaces it
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  parse.py  normalise.py  check.py  chunk.py  run.py
+  parse.py  normalise.py  check.py  fallback.py  chunk.py  run.py
 evaluation/
   xbrl.py  extraction.py  questions.yaml  score.py  baseline.py  load.py
   results/         committed outputs, with date and configuration
@@ -142,15 +142,24 @@ cash_flow:
 
 The cash rule differs by company. MVM: opening cash + net change + exchange differences = closing cash. MOL includes exchange differences in the change, and closing minus opening cash equals that change only after its overdraft and held-for-sale lines. Closing cash equals the balance sheet line for MOL but not for MVM, so that rule is used for MOL only.
 
-The tolerance is zero. All 308 sums that can be calculated from the four reports are exact, and any slack would let a misread last digit pass as `validated`. No rule needs an exception, so there is no way to write one.
+The tolerance is zero. All 332 sums in the four reports are exact, and any slack would let a misread last digit pass as `validated`. No rule needs an exception, so there is no way to write one.
 
 A rule whose lines were not all read says nothing: it neither passes nor fails, and is reported as impossible. The fallback is tried for it as well.
 
 **Labels in doubt.** A sum proves figures, not labels: a line with the right figure and a wrong label still adds up. So a line whose label stands at another height is `failed` whatever the sums say, together with its two neighbours, because one of them has lost the misplaced words. The same goes for figures without a label. Such a line also counts as missing in every sum, so that it is no evidence against figures that were read correctly.
 
-**Fall back.** If any rule on a statement fails or is impossible, all its pages are parsed again with pdfplumber and run through the same normaliser. The fallback works from word positions, because MOL's tables have no cell borders. Two figures in one cell count as a failure in themselves. The version with more passing rules wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`.
+**Read twice.** Docling works from the picture of a table and can merge or shift rows. So every statement is read a second time with pdfplumber, which knows only the words and their positions:
 
-A trial run on 17 December showed that this is needed. Docling merged "Liabilities" and "Total equity and liabilities" on MVM's 2024 balance sheet into one row, and moved a figure to the wrong row in MOL's 2024 other comprehensive income.
+- Words whose middles are at the same height form a line. Words closer than 5 points form a cell.
+- A cell belongs to the column whose header ends at the same place, because figures are aligned on the right. This works without cell borders, which MOL's tables do not have.
+- Only the area where Docling found the table is read, with a margin of one line. This keeps out page numbers.
+- The cells then go through the same normaliser and the same checks.
+
+**Choose.** If a rule on a statement fails or is impossible, or the parser reported a problem, both versions are compared. The one with more correct sums in the whole report wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`. If nothing is wrong, Docling's version stays, and every line where the two readings differ is listed for a person (ING-13).
+
+On 17 December this repaired all four misread tables: MVM's balance sheet in both reports, where Docling merged "Liabilities" with "Total equity and liabilities", and one table in each of MOL's reports, where it moved a figure or a label to the wrong row. On the other ten tables the two readings agree completely.
+
+Both parsers read the same text inside the PDF. If that text differed from what is printed, both would be wrong in the same way. The comparison with XBRL covers this.
 
 **Restated.** FY2024 values are compared across the two reports. A difference where both figures pass the checks of their own report gives `restated`, for both of them. If one of them failed, it was probably misread, and the other one keeps its status. Both values are kept. Equal values do not make an `unchecked` figure `validated`. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
 
