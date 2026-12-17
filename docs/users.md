@@ -32,13 +32,16 @@ Both ask the same kind of question: *what changed, what explains it, and where d
 5. **Analysts read for changes.** A training institute describes starting with the risk factors and comparing their wording with the year before, then management's explanations, then the statements [5].
 6. **Auditors cross-reference, add up and compare with last year, and tables are where their tool fails them.** This comes from the 25 reviews of DataSnipper shown first on Capterra [11]. Three value comparing with prior-year figures or with another version of the statements. Five say that tables are read wrongly or incompletely; a supervisor describes a line missed where a table continues on the next page. A proofreader misses a view of the arithmetic checks that an update removed.
 
+7. **The small team is the gap.** The two large research tools are praised for speed and for sources one can open, and criticised for price and for being hard to learn [6, 7]. That fits our main user, but it is weak evidence: most reviewers were invited or rewarded by the review site, and only a few of the 20 work in finance.
+
 ## Existing tools
 
 We have not used these products. *Claimed* means that the vendor says so.
 
 | Tool | Made for | Worth borrowing | Where it leaves a gap |
 |---|---|---|---|
-| AlphaSense, Hebbia | searching and questioning large collections of documents | answers linked to the passage (claimed) | reviewers mention a steep learning curve and a price for large firms [6], and answers that still need checking [7]. We found no independent test of accuracy |
+| AlphaSense | searching and questioning large collections of documents | answers linked to the sentence they come from | 9 of the 10 reviews shown first say that it takes time to learn or overwhelms new users. Three call it expensive. Two still check against the source or met invented facts [6] |
+| Hebbia | the same, as a table: one row for each document, one column for each question | one click on a cell opens the passage in the PDF, and the sources stay in the Excel export | 6 of the 10 reviews shown first call it too expensive for small teams, 8 mention the time to learn it. Three still check its output by hand, and one reports wrong details from scanned or untidy tables [7] |
 | Bloomberg document search | users of its terminal | source named with each answer (claimed) [9] | needs the terminal |
 | NotebookLM | anyone with their own documents | answers only from the documents one adds | one reviewer criticises that it hides the PDF page and cannot show its tables and pictures [10] |
 | DataSnipper | auditors who match figures with documents in Excel | cross-references and an audit trail next to the figures, inside Excel | tables read wrongly, and Excel slow or unstable with many files [11]. Links to the wrong page when a number occurs more than once [13] |
@@ -50,9 +53,9 @@ Writing references instead of numbers is therefore **not our invention**. What w
 
 | Change | Because of | Where |
 |---|---|---|
-| The picture of the cited table is no longer optional, and no longer among the first things to be cut | 3, 4, NotebookLM | UI-5, T23 |
-| Each source links to the page in the original PDF | 3, 4 | UI-7, T23 |
-| The empty page says which companies and years it knows, shows one example for each kind of question, and says what it cannot answer | 1, learning curve | UI-8, T23 |
+| The picture of the cited table is no longer optional, and no longer among the first things to be cut | 3, 4, 7, NotebookLM | UI-5, T23 |
+| Each source links to the page in the original PDF | 3, 4, 7 | UI-7, T23 |
+| The empty page says which companies and years it knows, shows one example for each kind of question, and says what it cannot answer | 1, 7 | UI-8, T23 |
 | We measure how long a person needs to check a figure, with the product and with the PDF alone | 3, 4 | EV-10, T25 |
 | What changed in the risk section since last year | 5 | `improvements.md`, takes longer |
 
@@ -71,8 +74,8 @@ Marked *(summary)*: the page could not be opened, or we read only what a search 
 3. [SECQUE, a benchmark of financial analysis questions](https://arxiv.org/html/2504.04596v1), table 2
 4. [CPA Practice Advisor, 7 October 2026, on a survey by Datarails](https://cpapracticeadvisor.com/2026/10/07/fact-checking-ai-is-taking-up-more-of-cfos-and-finance-teams-time/191230)
 5. [New York Institute of Finance, reading a 10-K](https://info.nyif.com/blog/how-to-read-a-10-k/)
-6. [G2, AlphaSense reviews](https://www.g2.com/products/alphasense/reviews) *(summary)*
-7. [G2, Hebbia reviews](https://www.g2.com/products/hebbia) *(summary)*
+6. [G2, AlphaSense reviews](https://www.g2.com/products/alphasense/reviews), 10 of 369, read on 17 December 2026
+7. [G2, Hebbia reviews](https://www.g2.com/products/hebbia-ai-2026-02-24/reviews), 10 of 84, read on 17 December 2026
 8. [Bloomberg, survey of UK finance leaders, 21 April 2026](https://www.bloomberg.com/professional/insights/press-announcement/bloomberg-survey-uk-finance-leaders-say-inaccurate-outputs-are-the-biggest-barrier-to-ai-adoption/)
 9. [Bloomberg, document search](https://www.bloomberg.com/professional/solutions/ai/document-search-and-analysis) *(summary)*
 10. [Android Authority, October 2025, one author's opinion](https://www.androidauthority.com/notebooklm-lacks-crucial-feature-3603778/)
