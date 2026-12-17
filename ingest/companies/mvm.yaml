@@ -1,0 +1,112 @@
+# How MVM's statements add up, and which lines have a name of their own in the app.
+# Written by hand from the reports for 2024 and 2025. The format is explained in design.md.
+company: MVM
+
+# Lines whose wording follows the sign of the figure, or changed between the reports.
+same_line:
+  Profit/Loss after tax attributable to non-controlling interests:
+    - Loss after tax attributable to non-controlling interests
+  Gain on hedges of a net investment in a foreign operation:
+    - Loss on hedges of a net investment in a foreign operation
+  Net increase/decrease in cash and cash equivalents:
+    - Net decrease in cash and cash equivalents
+
+items:
+  comprehensive_income:
+    revenue: Sales revenue
+    depreciation: Depreciation/Amortisation
+    operating_profit: Operating profit
+    finance_income: Finance income
+    finance_costs: Finance costs
+    profit_before_tax: Profit before tax
+    income_tax: Income tax expense
+    net_profit: Profit after tax
+  balance_sheet:
+    property_plant_equipment: Property, plant and equipment
+    non_current_assets: Non-current assets
+    inventories: Inventories
+    cash: Cash and cash equivalents
+    current_assets: Current assets
+    total_assets: Total assets
+    equity: Equity
+    long_term_debt: Non-current loans and borrowings
+    non_current_liabilities: Non-current liabilities
+    short_term_debt: Current loans and borrowings
+    current_liabilities: Current liabilities
+    total_liabilities: Liabilities
+  cash_flow:
+    operating_cash_flow: Net cash flows from operating activities # after income tax paid, as at MOL
+    capital_expenditure: Acquisition of property, plant and equipment, intangible assets
+    investing_cash_flow: Cash flows from investing activities
+    financing_cash_flow: Cash flows from financing activities
+
+checks:
+  comprehensive_income:
+    - total: Operating expenses # stands above its parts
+      first: Material-type expenses
+      last: Own performance capitalised
+      without: [-of which recognition and reversal of impairment under IFRS 9]
+    - total: Operating profit
+      parts: [Sales revenue, Other operating income]
+      minus: [Operating expenses]
+    - {total: Net finance costs, parts: [Finance income], minus: [Finance costs]}
+    - total: Profit before tax
+      parts:
+        - Operating profit
+        - Net finance costs
+        - Share of profit/loss of associates and joint ventures
+    - {total: Profit after tax, parts: [Profit before tax], minus: [Income tax expense]}
+    - total: Profit after tax
+      parts:
+        - Profit after tax attributable to the owners of the Company
+        - Profit/Loss after tax attributable to non-controlling interests
+    - total: &not_reclassified "Other comprehensive income that cannot be accounted for in profit or loss in subsequent periods:"
+      first: Revaluation of tangible assets (net of tax)
+      last: Changes in fair value of interests measured at fair value through other comprehensive income (net of tax)
+    - total: &reclassified "Other comprehensive income that can be accounted for in profit or loss in subsequent periods:"
+      first: Foreign currency translation differences (net of tax)
+      last: Equity-accounted investees - share of OCI
+    - total: Other comprehensive income for the year, net of tax
+      parts: [*not_reclassified, *reclassified]
+    - total: Total comprehensive income
+      parts: [Profit after tax, "Other comprehensive income for the year, net of tax"]
+    - total: Total comprehensive income
+      parts:
+        - Total comprehensive income attributable to the owners of the Company
+        - Total comprehensive income attributable to non-controlling interests
+
+  balance_sheet:
+    - {total: Non-current assets, first: "Property, plant and equipment"}
+    - {total: Current assets, first: Inventories}
+    - {total: Total assets, parts: [Non-current assets, Current assets]}
+    - {total: Equity attributable to the owners of the Company, first: Share capital}
+    - {total: Equity, first: Equity attributable to the owners of the Company}
+    - {total: Non-current liabilities, first: Non-current loans and borrowings}
+    - {total: Current liabilities, first: Current loans and borrowings}
+    - {total: Liabilities, parts: [Non-current liabilities, Current liabilities]}
+    - {total: Total equity and liabilities, parts: [Equity, Liabilities]}
+    - {total: Total assets, parts: [Total equity and liabilities]}
+
+  cash_flow:
+    - total: Cash flows from operating activities before changes in working capital
+      first: Profit for the period (profit after tax)
+    - total: Cash flows from operating activities
+      first: Cash flows from operating activities before changes in working capital
+    - total: Net cash flows from operating activities
+      first: Cash flows from operating activities
+    - {total: Cash flows from investing activities, first: Dividends received (2nd)}
+    - {total: Cash flows from financing activities, first: "Dividends, interim dividends paid"}
+    - total: Net increase/decrease in cash and cash equivalents
+      parts:
+        - Net cash flows from operating activities
+        - Cash flows from investing activities
+        - Cash flows from financing activities
+    # MVM shows exchange differences beside the change. Closing cash is not the balance sheet's.
+    - total: Cash and cash equivalents at the end of the year
+      first: Net increase/decrease in cash and cash equivalents
+    - total: Profit for the period (profit after tax)
+      parts: [{comprehensive_income: Profit after tax}]
+    - total: Depreciation/ Amortisation
+      parts: [{comprehensive_income: Depreciation/Amortisation}]
+    - total: Income tax expense
+      parts: [{comprehensive_income: Income tax expense}]

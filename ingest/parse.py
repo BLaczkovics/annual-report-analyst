@@ -69,6 +69,7 @@ class Statement:
     name: str
     facts: tuple[ParsedFact, ...]
     problems: tuple[str, ...]
+    doubtful: tuple[str, ...]  # ids of figures whose label may belong to another row
 
 
 def read_statement(
@@ -77,6 +78,7 @@ def read_statement(
     """Join the pages of one statement. Each page has its own header, and they must agree."""
     facts: list[ParsedFact] = []
     problems: list[str] = []
+    doubtful: list[str] = []
     seen: Counter[str] = Counter()
     row_no = 0
     header = None
@@ -85,45 +87,52 @@ def read_statement(
         if header not in (None, (table.years, table.unit)):
             raise UnreadableTable(f"page {page.page}: other years or another unit than before")
         header = (table.years, table.unit)
-        found = [*_misplaced_labels(page, table), *table.problems]
-        problems += [f"page {page.page}: {problem}" for problem in found]
-        for row in table.rows:
+        misplaced, rows = _misplaced_labels(page, table)
+        problems += [f"page {page.page}: {problem}" for problem in (*misplaced, *table.problems)]
+        for number, row in enumerate(table.rows):
             seen[row.label] += 1
             for figure in row.figures:
                 line, column = figure.cell
-                facts.append(
-                    ParsedFact(
-                        report=report,
-                        statement=name,
-                        row_no=row_no,
-                        label=row.label,
-                        occurrence=seen[row.label],
-                        year=figure.year,
-                        value=figure.value,
-                        printed=figure.printed,
-                        currency=figure.unit.currency,
-                        scale=figure.unit.scale,
-                        marks=row.marks + figure.marks,
-                        page_pdf=page.page,
-                        page_printed=page.page - printed_offset,
-                        box=page.grid[line][column].box,
-                        parser="docling",
-                    )
+                fact = ParsedFact(
+                    report=report,
+                    statement=name,
+                    row_no=row_no,
+                    label=row.label,
+                    occurrence=seen[row.label],
+                    year=figure.year,
+                    value=figure.value,
+                    printed=figure.printed,
+                    currency=figure.unit.currency,
+                    scale=figure.unit.scale,
+                    marks=row.marks + figure.marks,
+                    page_pdf=page.page,
+                    page_printed=page.page - printed_offset,
+                    box=page.grid[line][column].box,
+                    parser="docling",
                 )
+                facts.append(fact)
+                if number in rows or not row.label:
+                    doubtful.append(fact.id)
             row_no += 1
-    return Statement(report, name, tuple(facts), tuple(problems))
+    return Statement(report, name, tuple(facts), tuple(problems), tuple(doubtful))
 
 
-def _misplaced_labels(page: PageTable, table: Table) -> list[str]:
-    """Compare heights on the page. Docling can put a line of one label into the row above."""
+def _misplaced_labels(page: PageTable, table: Table) -> tuple[list[str], set[int]]:
+    """Compare heights on the page. Docling can put a line of one label into the row above.
+
+    Also returns the rows in doubt: the one with the wrong line, and its neighbours, because one
+    of them has lost that line.
+    """
     problems = []
-    for row in table.rows:
+    rows: set[int] = set()
+    for number, row in enumerate(table.rows):
         for figure in row.figures:
             line, column = figure.cell
             label, printed = page.grid[line][0], page.grid[line][column]
             if label.box and printed.box and _shared_height(label.box, printed.box) < SAME_LINE:
                 problems.append(f"{label.text!r} stands at another height than {figure.printed}")
-    return problems
+                rows |= {number - 1, number, number + 1}
+    return problems, rows
 
 
 def _shared_height(one: Box, other: Box) -> float:
