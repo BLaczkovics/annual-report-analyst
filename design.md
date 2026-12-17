@@ -72,6 +72,7 @@ evaluation/
 tests/             unit/, graph/, ingest/, ui/, recordings/
 tools/             evidence.py, verification.py
 docs/
+  manual-checks.yaml  checks done by a person, with the date
   user-guide.md    how to operate each feature, with screenshots
   verification.md  generated: requirement, test, proof, result
   evidence/        one folder per acceptance case
@@ -346,7 +347,7 @@ def test_second_failure_removes_the_sentence(): ...
 
 **2. Acceptance cases leave a record.** Each case below is run by a command, which writes a folder such as `docs/evidence/AC-06/`. It holds the proof and a `run.json` with the date, commit, command, configuration and hardware.
 
-**3. One page joins them.** `docs/verification.md` is generated from the requirements, the test results and the evidence folders. Nobody edits it by hand. CI fails if a requirement has neither a test, an evidence folder nor a named manual check.
+**3. One page joins them.** `docs/verification.md` is generated from the requirements, the test results and the evidence folders. Nobody edits it by hand. CI fails if a requirement has neither a test, an evidence folder nor a named manual check once all tasks covering it are done. Until then the page shows it as open, or as in progress if some proof exists.
 
 | Requirement | Test | Proof | Result | Commit |
 |---|---|---|---|---|

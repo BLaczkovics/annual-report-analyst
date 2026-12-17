@@ -17,6 +17,8 @@ A task is **done** when all five are true. Four out of five is *not done*.
 
 A task is **blocked**, not done, when something it needs is missing. Then the next task that does not depend on it is taken.
 
+A finished task carries the line *Status: done*. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
+
 **Before a task:** read the project goals it serves and its own goal. If the work planned does not serve them, stop and change the plan.
 **After a task:** run the whole fast test set, not only the new tests.
 **After a milestone:** the check in the last section.
@@ -66,6 +68,7 @@ flowchart LR
 - **Done when:** the GPU is visible inside a container; WSL version, free disk, idle GPU memory and any Ollama on the host are known. Every deviation from the design is listed.
 - **Proof:** `docs/evidence/T01/machine.txt`, written by `machine.sh` beside it
 - **Covers:** MD-3 (first look) · **Goals:** G10, G13
+- **Status:** done
 
 ### T02 Check the reports
 - **Goal:** know that the data exists and has the shape the parser expects.
@@ -74,6 +77,7 @@ flowchart LR
 - **Done when:** four PDFs and four ESEF packages are downloaded and opened; page ranges are in the manifest; each primary statement has been looked at and compared with the parsing rules. If MVM fails, Magyar Telekom has replaced it.
 - **Proof:** `ingest/manifest.yaml`; `docs/evidence/T02/statements.md`, one row per statement: layout, scale, year columns, note column, surprises.
 - **Covers:** CO-1, CO-2, CO-4 · **Goals:** G09
+- **Status:** done
 
 ### T03 Confirm the design
 - **Goal:** no known error is left in the design when coding starts.
@@ -93,7 +97,8 @@ flowchart LR
 - **Tests:** import rule: `analyst` never imports `ingest` or `evaluation`; manifest test: complete entries, and matching checksums where the files are present.
 - **Done when:** lint, type check and tests run locally and in CI with one command; versions are locked.
 - **Proof:** green CI run.
-- **Covers:** WW-3, WW-4, WW-5, PK-5 · **Goals:** G18, G19
+- **Covers:** WW-4, WW-5, PK-5 (code) · **Goals:** G18, G19
+- **Status:** done
 
 ### T05 Proof tools
 - **Goal:** proof is a by-product of the work, not an extra job at the end.
@@ -102,6 +107,7 @@ flowchart LR
 - **Done when:** `docs/verification.md` is generated and lists every requirement, most of them still open.
 - **Proof:** the page itself.
 - **Covers:** PR-1, PR-2, PR-3 · **Goals:** G19
+- **Status:** done
 
 ### T06 Access to the LLM
 - **Goal:** one place that talks to the model, and tests that run without it.
@@ -117,7 +123,7 @@ flowchart LR
 - **Tests:** Compose files are valid; services become healthy; the app image has no Docling, Arelle or PyTorch.
 - **Done when:** it starts with CPU, with GPU, and with an Ollama reached through a host port. No Ollama is installed on this machine, so a separate container stands in for it.
 - **Proof:** three terminal logs, image sizes; AC-13.
-- **Covers:** PK-1, PK-2, PK-3, PK-4 · **Goals:** G13, G14
+- **Covers:** PK-1, PK-2, PK-3, PK-4, PK-5 (images) · **Goals:** G13, G14
 
 ### T08 Thin version, end to end
 - **Goal:** something complete can be shown from Friday on.
@@ -133,7 +139,7 @@ flowchart LR
 - **Tests:** the test script runs on recorded answers.
 - **Done when:** the three candidates are compared on valid plans, references followed and tokens per second; the chosen one runs fully on the GPU together with bge-m3; settings are pinned.
 - **Proof:** results table, `ollama ps` output.
-- **Covers:** MD-1, MD-2, MD-3 · **Goals:** G10, G11
+- **Covers:** MD-1, MD-2, MD-3, PK-5 (models) · **Goals:** G10, G11
 
 ---
 
@@ -245,7 +251,7 @@ flowchart LR
 - **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told.
 - **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
-- **Covers:** GR-4, GR-5 · **Goals:** G05
+- **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
 
 ---
 
