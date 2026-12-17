@@ -231,7 +231,7 @@ flowchart LR
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
 - **Needs:** T15.
-- **Tests:** each ratio against a hand calculation; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers.
+- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers.
 - **Done when:** lookup, ratio and change tools work alone and inside the graph.
 - **Proof:** table of hand calculations against the tool.
 - **Covers:** TL-1, TL-2, TL-4, TL-5, GR-6 · **Goals:** G08
