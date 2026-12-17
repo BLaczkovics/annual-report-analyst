@@ -2,6 +2,7 @@
 
 import json
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +30,8 @@ class StandIn:
         self.texts: list[str] = []
         self.requests: list[dict[str, Any]] = []
         self.done_reason = "stop"
+        self.writing_seconds = 0.0
+        self.delay = 0.0
         self.status = 200
         stand_in = self
 
@@ -36,6 +39,7 @@ class StandIn:
             def do_POST(self) -> None:
                 body = self.rfile.read(int(self.headers["Content-Length"]))
                 stand_in.requests.append({"path": self.path, **json.loads(body)})
+                time.sleep(stand_in.delay)
                 self.send_response(stand_in.status)
                 self.end_headers()
                 self.wfile.write(json.dumps(stand_in.answer()).encode())
@@ -53,6 +57,7 @@ class StandIn:
             "message": {"role": "assistant", "content": self.texts.pop(0)},
             "done_reason": self.done_reason,
             "total_duration": 2_500_000_000,
+            "eval_duration": self.writing_seconds * 1e9,
             "prompt_eval_count": 40,
             "eval_count": 12,
         }
@@ -160,6 +165,13 @@ def test_missing_model_and_missing_server_are_told_apart(ollama: StandIn, tmp_pa
         llm("live", tmp_path).complete("Greet.")
 
 
+def test_time_to_the_first_token_leaves_out_the_writing(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.texts, ollama.delay, ollama.writing_seconds = ["Hello."], 0.1, 0.06
+    (call,) = llm("live", tmp_path, ollama.url).complete("Greet.").calls
+    assert call.seconds >= 0.1
+    assert call.first_token_seconds == pytest.approx(call.seconds - 0.06)
+
+
 def test_request_is_pinned(ollama: StandIn, tmp_path: Path) -> None:
     ollama.texts = [GOOD]
     llm("live", tmp_path, ollama.url, seed=3, context=4096).complete("Plan.", Step)
@@ -184,3 +196,17 @@ def test_settings_come_from_the_environment() -> None:
     assert settings.model == Settings().model, "an empty variable counts as not set"
     with pytest.raises(ValidationError, match="LLM_MODE"):
         Settings.from_env({"LLM_MODE": "offline"})
+
+
+@pytest.mark.req("WW-2")
+def test_real_model_answers_in_text(model: LLM) -> None:
+    reply = model.complete("What is an operating margin? Answer in one sentence.")
+    assert "revenue" in reply.value.lower()
+    assert reply.calls[0].output_tokens > 0
+
+
+@pytest.mark.req("WW-2")
+def test_real_model_answers_as_an_object(model: LLM) -> None:
+    question = "Which company and which year is this about? How did MVM do in 2024?"
+    reply = model.complete(question, Step)
+    assert reply.value == Step(company="MVM", year=2024)

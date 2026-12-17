@@ -1,13 +1,23 @@
-"""Writes what each test showed to .build/tests.json, for tools/verification.py."""
+"""Gives tests the language model, and writes what each test showed to .build/tests.json."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 
+from analyst.config import Settings
+from analyst.llm import LLM
+
 RESULTS = Path(__file__).parents[1] / ".build" / "tests.json"
 _requirements: dict[str, list[str]] = {}
 _outcomes: dict[str, str] = {}
+
+
+@pytest.fixture
+def model() -> LLM:
+    """The real model, answering from tests/recordings unless LLM_MODE says otherwise."""
+    return LLM(Settings.from_env({"LLM_MODE": "replay"} | dict(os.environ)))
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

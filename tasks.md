@@ -86,6 +86,7 @@ flowchart LR
 - **Done when:** every item in section 17 of the design is answered; corrections are made and logged; **the design is approved**.
 - **Proof:** commit and tag `m0-design`.
 - **Covers:** WW-6 · **Goals:** G01
+- **Status:** done
 
 ---
 
@@ -116,6 +117,7 @@ flowchart LR
 - **Done when:** live, record and replay work with the same call.
 - **Proof:** test report.
 - **Covers:** WW-2 · **Goals:** G10, G11
+- **Status:** done
 
 ### T07 Containers
 - **Goal:** the same start command works on any machine.
