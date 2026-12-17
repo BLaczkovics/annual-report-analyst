@@ -74,20 +74,25 @@ def record(
     return result.returncode
 
 
-def main() -> int:
+def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run a command and keep its output as proof.")
     parser.add_argument("case", help="acceptance case or task, such as AC-06 or T02")
     parser.add_argument("--req", action="append", default=[], help="requirement shown to be met")
     parser.add_argument("--config", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--output", default="output.txt", help="name of the output file")
     parser.add_argument("command", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
-    command = args.command[1:] if args.command[:1] == ["--"] else args.command
-    if not command:
+    args = parser.parse_args(argv)
+    args.command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not args.command:
         parser.error("no command given")
-    config = dict(item.split("=", 1) for item in args.config)
+    args.config = dict(item.split("=", 1) for item in args.config)
+    return args
+
+
+def main() -> int:
+    args = parse(sys.argv[1:])
     folder = ROOT / "docs" / "evidence"
-    code = record(args.case, command, args.req, config, folder, args.output)
+    code = record(args.case, args.command, args.req, args.config, folder, args.output)
     print(f"docs/evidence/{args.case}/run.json, exit code {code}")
     return code
 

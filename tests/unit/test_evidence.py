@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.evidence import record
+from tools.evidence import parse, record
 
 
 @pytest.mark.req("PR-2")
@@ -37,3 +37,19 @@ def test_failed_command_is_stored_as_failed(tmp_path: Path) -> None:
     assert record("AC-02", command, [], {}, tmp_path) == 3
     assert json.loads((tmp_path / "AC-02" / "run.json").read_text())["exit_code"] == 3
     assert (tmp_path / "AC-02" / "output.txt").read_text() == "why\n"
+
+
+@pytest.mark.req("PR-2")
+def test_options_may_follow_the_case_name() -> None:
+    """They used to be taken as the beginning of the command."""
+    line = "T02 --req CO-1 --req CO-4 --config a=b=c --output files.txt -- tool --req X -- y"
+    args = parse(line.split())
+    assert (args.case, args.req, args.output) == ("T02", ["CO-1", "CO-4"], "files.txt")
+    assert args.config == {"a": "b=c"}
+    assert args.command == ["tool", "--req", "X", "--", "y"]
+
+
+def test_missing_command_is_an_error(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        parse(["T02", "--req", "CO-1"])
+    assert "no command given" in capsys.readouterr().err
