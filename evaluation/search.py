@@ -49,8 +49,8 @@ def run(store: Store, llm: LLM, searches: list[dict[str, Any]]) -> Iterator[str]
         place_of = (report.company, [report.fiscal_year])
         (vector,) = llm.embed([text])
         fitting = (search["kind"], search["pages"])
-        meaning = rank(store.search(*place_of, vector, FIRST), *fitting)  # type: ignore[arg-type]
-        found = find(store, llm, text, *place_of, limit=FIRST)  # type: ignore[arg-type]
+        meaning = rank(store.search(*place_of, vector, FIRST), *fitting)
+        found = find(store, llm, text, *place_of, limit=FIRST)
         place = rank(found, *fitting)
         hits += place is not None
         alone += meaning is not None

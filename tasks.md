@@ -199,10 +199,11 @@ flowchart LR
 ### T15 One ingestion command
 - **Goal:** the data can be rebuilt by anyone and extended without code.
 - **Needs:** T13, T14.
-- **Tests:** two runs give the same content; an unchanged file is skipped.
+- **Tests:** two runs give the same content; an unchanged file is skipped; an added report gives the same as reading all at once, with the statuses of the year before; a broken report does not cost the others; an interrupted download continues.
 - **Done when:** three reports are ingested, then the fourth is added through configuration only. The data file is committed and under 100 MB.
 - **Proof:** AC-09; ingestion report with seconds per stage.
 - **Covers:** ING-9, ING-10, ING-11, LT-6 · **Goals:** G09, G18
+- **Status: done**
 
 ### T16 Measure extraction against XBRL
 - **Goal:** a number for how good the extraction is, from an independent source.

@@ -27,6 +27,7 @@ COPY src ./src
 COPY ingest ./ingest
 USER analyst
 # Docling downloads its own models here, about 500 MB. Compose keeps them in a volume.
+ENV TQDM_DISABLE=1
 RUN mkdir /home/analyst/.cache
 ENTRYPOINT ["python", "-m", "ingest.run"]
 

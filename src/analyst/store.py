@@ -5,7 +5,7 @@ from pathlib import Path
 
 import duckdb
 
-from analyst.types import Company, Fact, Item, Passage
+from analyst.types import Fact, Item, Passage
 
 _FACT = """
     SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
@@ -32,8 +32,18 @@ _SEARCH = """
 class Store:
     def __init__(self, path: Path) -> None:
         self._connection = duckdb.connect(str(path), read_only=True)
+        db = self._connection
+        # A new report adds its company and years here, so the app needs no change for it.
+        self.companies = [
+            str(name)
+            for (name,) in db.execute("SELECT DISTINCT company FROM reports ORDER BY 1").fetchall()
+        ]
+        self.years = [
+            int(year)
+            for (year,) in db.execute("SELECT DISTINCT year FROM facts ORDER BY 1").fetchall()
+        ]
 
-    def fact(self, company: Company, item: Item, year: int) -> Fact | None:
+    def fact(self, company: str, item: Item, year: int) -> Fact | None:
         """Return the figure from the latest report that has it."""
         cursor = self._connection.cursor()  # one for each call, so threads do not mix
         row = cursor.execute(_FACT, [company, item, year]).fetchone()
@@ -44,7 +54,7 @@ class Store:
 
     def search(
         self,
-        company: Company,
+        company: str,
         years: Sequence[int],
         vector: Sequence[float],
         limit: int | None = None,

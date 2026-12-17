@@ -9,7 +9,7 @@ import pytest
 
 from analyst.config import Settings
 from analyst.graph.build import Analyst
-from analyst.graph.nodes import REFUSAL, REMOVED
+from analyst.graph.nodes import REMOVED
 from analyst.graph.state import State
 from analyst.llm import LLM, Call, Reply
 from analyst.store import Store
@@ -64,7 +64,9 @@ def test_question_outside_the_reports_is_refused(analyst: Analyst) -> None:
     names, state = nodes_run(analyst, "Should I buy MOL shares?")
     assert names == ["plan"]
     assert state["answer"].refused
-    assert state["answer"].text == REFUSAL
+    text = state["answer"].text
+    assert text.startswith("I cannot answer this")
+    assert "of MOL and MVM for the years 2023 to 2025" in text
 
 
 @pytest.mark.req("GR-3")

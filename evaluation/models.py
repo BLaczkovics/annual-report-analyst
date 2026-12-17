@@ -16,7 +16,6 @@ from pydantic import BaseModel, Field
 
 from analyst.config import Settings
 from analyst.llm import LLM, Call, InvalidAnswer
-from analyst.types import Company, Year
 
 CASES = Path(__file__).with_name("model_test.yaml")
 RUNS = 3
@@ -33,7 +32,8 @@ Ratio = Literal[
     "return_on_equity", "cash_flow_to_profit", "revenue_growth", "operating_profit_growth",
     "net_profit_growth",
 ]  # fmt: skip
-Years = list[Year]
+Company = Literal["MOL", "MVM"]
+Years = list[Literal[2023, 2024, 2025]]
 
 
 class FactStep(BaseModel):

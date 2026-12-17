@@ -64,9 +64,8 @@ src/analyst/
   ui/app.py        Streamlit
 ingest/
   manifest.yaml    files, checksums, page ranges
-  seed.py, seed/   one balance sheet entered by hand, until T15 replaces it
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  parse.py  normalise.py  check.py  fallback.py  chunk.py  run.py
+  download.py  parse.py  normalise.py  check.py  fallback.py  chunk.py  database.py  run.py
 evaluation/
   xbrl.py  extraction.py  questions.yaml  score.py  baseline.py  load.py
   results/         committed outputs, with date and configuration
@@ -89,9 +88,9 @@ data/
 
 | Table | Columns |
 |---|---|
-| `reports` | id, company, fiscal_year, title, sha256, url |
+| `reports` | id, company, fiscal_year, title, sha256, url, fingerprint (of the settings it was read with) |
 | `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), year, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
-| `checks` | id, report_id, statement, rule, fact_ids, expected, actual, tolerance, passed |
+| `checks` | id, report_id, statement, year, rule, fact_ids, expected, actual, passed, missing (lines that were not read), hints |
 | `chunks` | id, report_id, kind (commentary or notes), section, text, page_pdf, page_printed, embedding FLOAT[1024] |
 
 - Values are stored in full units as DECIMAL, never float. The printed scale is kept for display.
@@ -102,9 +101,11 @@ data/
 
 ## 5. Ingestion
 
-**Download.** A file counts as downloaded only when its length and checksum match the manifest. On 17 December the stock exchange server repeatedly closed connections early and still answered 200.
+**Download.** A file counts as downloaded only when its length and checksum match the manifest. On 17 December the stock exchange server repeatedly closed connections early and still answered 200. So a download continues where the last one stopped, and a file with other content is reported, never replaced.
 
 **Parse.** `DocumentConverter.convert(page_range=…)` once per range in the manifest. Page titles are not used to find statements: MOL's governance pages carry the title "Consolidated Financial Statements", and MVM's file also contains the parent company's statements. Table structure in accurate mode. Page number and bounding box come from each item's provenance. OCR is off; a page without a text layer is an error, not a silent fallback.
+
+**Fonts.** Two of the four PDFs do not contain Arial. Docling looks for tables in a picture of the page that it draws itself, with the fonts of the machine. In an image without fonts it drew empty boxes and found no table on page 8 of MVM's 2024 report. The image therefore has DejaVu fonts. The figures do not depend on this, because they come from the text of the PDF.
 
 **Misplaced labels.** Docling can put one line of a label into the row above. No figure is wrong then, so nothing looks suspicious: in MOL's 2025 cash flow, profit before tax from continuing operations got a label ending in "discontinued operation". The positions show it. A label has to share at least 40% of its height with its figures. On the 18 pages it is 52% or more where the label is right, and 24% or less where it is wrong.
 
@@ -179,7 +180,14 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 
 Figures in passages are not facts: no sum checks them, and the answer marks them as quoted (UI-9). The last 21 pages of MVM's notes are left out. They break figures down by single company and activity under the same row names as the group's, and a search would mix them up.
 
-**Add a report.** Manifest entry, plus a company file if the company is new. Files whose checksum and config are unchanged are skipped.
+**Store.** `python -m ingest.run` does all of this in one run and writes `data/analyst.duckdb`:
+
+- A new file is built beside the old one and replaces it at the end. The database is never half written.
+- A report is copied from the old file if its fingerprint is the same. The fingerprint covers its manifest entry with the checksum, its company file and the name of the embedding model, because vectors of two models cannot be compared. It does not cover the program itself: after a change of the code, `--all` reads everything again. A test compares the committed figures with what the code makes of saved pages, so this cannot be forgotten for figures. For passages it can.
+- The status of every figure is set again in each run, also for copied reports. A new report can turn figures of the year before into `restated`.
+- A report that cannot be read does not stop the others. It keeps the data it had, is named in the report of the run, and the exit code is 1.
+
+**Add a report.** A manifest entry, plus a company file if the company is new. The app takes the companies and years it can be asked about from the database, and the planner is held to them by the schema. The PDF is downloaded, only the new report is read, and the result is the same as reading all reports at once.
 
 ## 6. Main graph
 

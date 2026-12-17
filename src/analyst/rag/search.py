@@ -12,7 +12,7 @@ from collections.abc import Sequence
 
 from analyst.llm import LLM
 from analyst.store import Store
-from analyst.types import Company, Passage
+from analyst.types import Passage
 
 # The usual values from the literature, not adjusted to our questions.
 REPEATS = 1.2  # BM25, k1: how much a word counts that occurs more than once
@@ -71,7 +71,7 @@ def combine(*rankings: Sequence[Passage], limit: int) -> list[Passage]:
 
 
 def search(
-    store: Store, llm: LLM, question: str, company: Company, years: Sequence[int], limit: int = 20
+    store: Store, llm: LLM, question: str, company: str, years: Sequence[int], limit: int = 20
 ) -> list[Passage]:
     """Search the reports of one company for these years."""
     (vector,) = llm.embed([question])
