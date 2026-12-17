@@ -1,7 +1,7 @@
 """Asks a question on the running page, like a person would, and takes a picture.
 
-    uvx --from playwright==1.* playwright install chromium-headless-shell
-    uv run --with playwright python docs/evidence/AC-01/page.py "What were MOL's total assets in 2025?"
+uvx playwright install --with-deps chromium-headless-shell
+uv run --with playwright python docs/evidence/AC-01/page.py QUESTION [EXPECTED TEXT ...]
 """
 
 import sys
