@@ -54,16 +54,17 @@ src/analyst/
   config.py        settings from environment, one place
   types.py         Fact, Chunk, Step, StepResult, Answer (Pydantic)
   store.py         read-only access to DuckDB: facts, chunks, vector search
+  verify.py        pure functions, no LLM
   tools.py         lookup_fact, compute_ratio, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
   llm.py           one client, three modes: live, record, replay
-  graph/           state.py, nodes.py, routing.py, build.py
+  graph/           state.py, prompts.py, nodes.py, routing.py, build.py
   rag/             state.py, nodes.py, build.py    (runs on its own)
-  verify.py        pure functions, no LLM
   trace.py         one JSON line per event
   ui/app.py        Streamlit
 ingest/
   manifest.yaml    files, checksums, page ranges
+  seed.py, seed/   one balance sheet entered by hand, until T15 replaces it
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
   parse.py  normalise.py  checks.py  chunk.py  run.py
 evaluation/
@@ -88,7 +89,7 @@ data/
 | Table | Columns |
 |---|---|
 | `reports` | id, company, fiscal_year, title, sha256, url |
-| `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), period, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
+| `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), year, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
 | `checks` | id, report_id, statement, rule, fact_ids, expected, actual, tolerance, passed |
 | `chunks` | id, report_id, section, text, page_pdf, page_printed, embedding FLOAT[1024] |
 
