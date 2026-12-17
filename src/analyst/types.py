@@ -53,6 +53,23 @@ class Fact(BaseModel):
         return f"{self.currency} {self.printed}{SCALE_NAMES[self.scale]}"
 
 
+class Passage(BaseModel):
+    """A piece of commentary or of the notes. Figures in it are not checked by any sum."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    company: Company
+    report: str  # title of the report
+    year: int  # financial year of the report
+    kind: Literal["commentary", "notes"]
+    section: str  # the headings above it
+    text: str
+    page_pdf: int
+    page_printed: int
+    score: float  # cosine similarity with the search, 1 is the same direction
+
+
 class FactStep(BaseModel):
     """Look up one line of the statements of one company, for one or more years."""
 

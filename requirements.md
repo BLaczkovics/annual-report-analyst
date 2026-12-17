@@ -33,7 +33,7 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 |---|---|---|
 | G01 | Solve a problem analysts really have | Section 1, `docs/users.md` |
 | G02 | Find out whether an agent is worth its extra cost here | Section 1, EV-6 |
-| G03 | Keep retrieval a module of its own, usable without the rest | RAG-1 to RAG-5 |
+| G03 | Keep retrieval a module of its own, usable without the rest | RAG-1 to RAG-6 |
 | G04 | Make the workflow visible as a graph with one job per node | GR-1 |
 | G05 | Let the system choose its own path through the steps | GR-2, GR-5, RAG-4 |
 | G06 | Split a question into steps that run and fail independently | GR-1, GR-7 |
@@ -122,6 +122,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **RAG-3** Company and fiscal year from the plan are applied as filters before similarity search.
 - **RAG-4** Re-retrieval happens at most once, with a changed query. If the second pass also finds nothing relevant, it returns "no evidence".
 - **RAG-5** Returns chunks with text, page, retrieval score, rerank score and grade.
+- **RAG-6** The search joins two rankings: by meaning (vectors) and by exact words (BM25). Neither needs a service of its own.
 
 ## 8. Tools
 

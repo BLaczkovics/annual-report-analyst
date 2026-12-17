@@ -28,6 +28,7 @@ class StandIn:
 
     def __init__(self) -> None:
         self.texts: list[str] = []
+        self.vectors: list[list[float]] = []
         self.requests: list[dict[str, Any]] = []
         self.done_reason = "stop"
         self.writing_seconds = 0.0
@@ -59,6 +60,8 @@ class StandIn:
     def answer(self) -> dict[str, Any]:
         if self.status != 200:
             return {"error": "model not found"}
+        if self.requests[-1]["path"] == "/api/embed" and self.vectors:
+            return {"embeddings": self.vectors[: len(self.requests[-1]["input"])]}
         return {
             "message": {"role": "assistant", "content": self.texts.pop(0)},
             "done_reason": self.done_reason,
@@ -209,6 +212,31 @@ def test_request_is_pinned(ollama: StandIn, tmp_path: Path) -> None:
     assert request["format"] == Step.model_json_schema()
     expected = {"temperature": 0, "seed": 3, "num_ctx": 4096, "num_predict": 1024}
     assert request["options"] == expected
+
+
+@pytest.mark.req("ING-8")
+def test_texts_become_vectors_in_parts_and_in_order(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.vectors = [[float(n), 1.0] for n in range(32)]
+    found = llm("live", tmp_path, ollama.url).embed([f"passage {n}" for n in range(40)])
+    assert found == ollama.vectors + ollama.vectors[:8]
+    assert [len(request["input"]) for request in ollama.requests] == [32, 8]
+    assert all(request["truncate"] is False for request in ollama.requests), "an error, not a cut"
+
+
+@pytest.mark.req("ING-8", "WW-2")
+def test_vectors_are_recorded_and_replayed(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.vectors = [[0.5, 0.25]]
+    assert llm("record", tmp_path, ollama.url).embed(["net debt"]) == [[0.5, 0.25]]
+    assert llm("replay", tmp_path).embed(["net debt"]) == [[0.5, 0.25]]
+    with pytest.raises(NotRecorded, match="gross debt"):
+        llm("replay", tmp_path).embed(["gross debt"])
+
+
+@pytest.mark.req("ING-8")
+def test_missing_vector_is_an_error(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.vectors = [[0.5, 0.25]]
+    with pytest.raises(InvalidAnswer, match="2 texts, 1 vectors"):
+        llm("live", tmp_path, ollama.url).embed(["one", "two"])
 
 
 def test_live_mode_stores_nothing(ollama: StandIn, tmp_path: Path) -> None:

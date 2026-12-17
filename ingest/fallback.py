@@ -10,7 +10,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Protocol
 
 from ingest.check import Company, check_report, plain
 from ingest.normalise import NOTES_HEADER, UNIT, UnreadableTable, parse_year
@@ -45,8 +45,16 @@ class Choice:
     kept: str
 
 
-def _lines(words: Iterable[Word]) -> list[list[Word]]:
-    lines: list[list[Word]] = []
+class Placed(Protocol):
+    @property
+    def top(self) -> float: ...
+    @property
+    def bottom(self) -> float: ...
+
+
+def group_lines[W: Placed](words: Iterable[W]) -> list[list[W]]:
+    """Put words at the same height together, from the top of the page to the bottom."""
+    lines: list[list[W]] = []
     for word in sorted(words, key=lambda word: word.top + word.bottom):
         middle = (word.top + word.bottom) / 2
         if lines and middle - (lines[-1][0].top + lines[-1][0].bottom) / 2 < SAME_LINE:
@@ -86,7 +94,7 @@ def table_from_words(page: int, words: Iterable[Word], region: Box) -> PageTable
         if left <= (word.left + word.right) / 2 <= right
         and top <= (word.top + word.bottom) / 2 <= bottom
     ]
-    lines = [_cells(line) for line in _lines(inside)]
+    lines = [_cells(line) for line in group_lines(inside)]
     headers = _headers(page, lines)
     grid = []
     for line in lines:

@@ -1,10 +1,11 @@
 """Read-only access to the figures in the DuckDB file."""
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import duckdb
 
-from analyst.types import Company, Fact, Item
+from analyst.types import Company, Fact, Item, Passage
 
 _FACT = """
     SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
@@ -15,6 +16,16 @@ _FACT = """
     FROM facts f JOIN reports r ON r.id = f.report_id
     WHERE r.company = ? AND f.item = ? AND f.year = ?
     ORDER BY r.fiscal_year DESC
+"""
+
+_SEARCH = """
+    SELECT c.id, r.company, r.title AS report, r.fiscal_year AS year, c.kind, c.section, c.text,
+           c.page_pdf, c.page_printed,
+           array_cosine_similarity(c.embedding, $vector::FLOAT[1024]) AS score
+    FROM chunks c JOIN reports r ON r.id = c.report_id
+    WHERE r.company = $company AND list_contains($years, r.fiscal_year)
+    ORDER BY score DESC, c.id
+    LIMIT $limit
 """
 
 
@@ -30,3 +41,17 @@ class Store:
             return None
         names = [column[0] for column in cursor.description or []]
         return Fact.model_validate(dict(zip(names, row, strict=True)))
+
+    def search(
+        self,
+        company: Company,
+        years: Sequence[int],
+        vector: Sequence[float],
+        limit: int | None = None,
+    ) -> list[Passage]:
+        """Return the passages of the company's reports for these years, the closest first."""
+        cursor = self._connection.cursor()
+        values = {"company": company, "years": list(years), "vector": list(vector), "limit": limit}
+        rows = cursor.execute(_SEARCH, values).fetchall()
+        names = [column[0] for column in cursor.description or []]
+        return [Passage.model_validate(dict(zip(names, row, strict=True))) for row in rows]

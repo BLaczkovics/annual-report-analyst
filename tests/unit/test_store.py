@@ -8,7 +8,9 @@ import pytest
 import yaml
 
 from analyst.store import Store
-from ingest.seed import SEED, build
+from ingest.chunk import Kind, write_passages
+from ingest.chunk import Passage as Chunk
+from ingest.seed import SCHEMA, SEED, build
 
 ROOT = Path(__file__).parents[2]
 DATABASE = ROOT / "data" / "analyst.duckdb"
@@ -46,6 +48,47 @@ def test_figure_comes_with_its_source() -> None:
 
 def test_unknown_figure_is_none() -> None:
     assert Store(DATABASE).fact("MVM", "cash", 2025) is None
+
+
+@pytest.fixture
+def searchable(tmp_path: Path) -> Store:
+    """Four passages whose vectors point into known directions."""
+    path = tmp_path / "search.duckdb"
+    with duckdb.connect(str(path)) as db:
+        db.execute(SCHEMA)
+        for report_id, company, year in (("mol-2025", "MOL", 2025), ("mvm-2025", "MVM", 2025)):
+            db.execute(
+                "INSERT INTO reports VALUES (?, ?, ?, ?, '', '')",
+                [report_id, company, year, f"{company} annual report {year}"],
+            )
+        rows: list[tuple[str, Kind, int, tuple[float, float]]] = [
+            ("mol-2025", "commentary", 8, (1.0, 0.0)),
+            ("mol-2025", "notes", 216, (0.8, 0.6)),
+            ("mol-2025", "notes", 251, (0.0, 1.0)),
+            ("mvm-2025", "notes", 109, (1.0, 0.0)),
+        ]
+        found = [
+            Chunk(report, kind, 0, "Debt", "text", page, page - 4) for report, kind, page, _ in rows
+        ]
+        write_passages(db, found, [[*vector, *[0.0] * 1022] for *_, vector in rows])
+    return Store(path)
+
+
+@pytest.mark.req("ING-8", "RAG-3")
+def test_nearest_passages_of_one_company_come_first(searchable: Store) -> None:
+    found = searchable.search("MOL", [2025], [2.0, *[0.0] * 1023], limit=2)
+    assert [passage.page_pdf for passage in found] == [8, 216]
+    assert [round(passage.score, 2) for passage in found] == [1.0, 0.8]
+    first = found[0]
+    assert (first.company, first.report, first.year) == ("MOL", "MOL annual report 2025", 2025)
+    assert (first.kind, first.section, first.page_printed) == ("commentary", "Debt", 4)
+
+
+@pytest.mark.req("RAG-3")
+def test_search_stays_inside_company_and_year(searchable: Store) -> None:
+    vector = [1.0, *[0.0] * 1023]
+    assert {p.company for p in searchable.search("MVM", [2024, 2025], vector)} == {"MVM"}
+    assert searchable.search("MVM", [2024], vector) == []
 
 
 def test_database_cannot_be_changed() -> None:

@@ -30,6 +30,10 @@ CREATE TABLE checks (
     fact_ids VARCHAR[], expected DECIMAL(38, 2), actual DECIMAL(38, 2), tolerance DECIMAL(38, 2),
     passed BOOLEAN
 );
+CREATE TABLE chunks (
+    id VARCHAR PRIMARY KEY, report_id VARCHAR, kind VARCHAR, section VARCHAR, text VARCHAR,
+    page_pdf INTEGER, page_printed INTEGER, embedding FLOAT[1024]
+);
 """
 
 
