@@ -106,6 +106,8 @@ data/
 
 **Parse.** `DocumentConverter.convert(page_range=…)` once per range in the manifest. Page titles are not used to find statements: MOL's governance pages carry the title "Consolidated Financial Statements", and MVM's file also contains the parent company's statements. Table structure in accurate mode. Page number and bounding box come from each item's provenance. OCR is off; a page without a text layer is an error, not a silent fallback.
 
+**Misplaced labels.** Docling can put one line of a label into the row above. No figure is wrong then, so nothing looks suspicious: in MOL's 2025 cash flow, profit before tax from continuing operations got a label ending in "discontinued operation". The positions show it. A label has to share at least 40% of its height with its figures. On the 18 pages it is 52% or more where the label is right, and 24% or less where it is wrong.
+
 **Normalise.** Pure functions, in this order:
 
 1. Read each page with its own header, then join the rows. MVM's balance sheet and cash flow run over two pages, with the header repeated.

@@ -97,6 +97,26 @@ uv run python -m evaluation.models qwen3:8b
 
 **Proof.** `tests/unit/test_models.py`, and [the comparison the choice rests on](evidence/T09/models.txt).
 
+## Read the statements of the reports
+
+**What it does.** Reads the pages named in `ingest/manifest.yaml`, and turns every figure into a record with label, year, value, unit, page and position. Nothing is stored yet, the result is printed.
+
+**How to operate it.** The PDFs must be in `data/raw/`, under the names in the manifest. Docling is installed only for this step, about 1 GB without GPU libraries:
+
+```bash
+uv sync --group parse
+```
+
+```bash
+uv run --no-sync python -m ingest.parse
+```
+
+Add the id of a report, such as `mol-2025`, to read only that one, and `--sample 20` to get 20 random figures to compare with the PDF.
+
+**What you should see.** One line for each statement with the number of figures and problems, and each problem with its page. All four reports take about 90 seconds and give 1,152 figures. Four statements have problems: there the table was misread, and the program says so instead of guessing.
+
+**Proof.** `tests/ingest/test_parse.py`, and [the output for all four reports](evidence/T11/facts.txt).
+
 ## See what is proven
 
 **What it does.** `docs/verification.md` lists every requirement with its task, tests, stored proof and result. A requirement is called *passed* only when every task covering it is done and the proof is there.

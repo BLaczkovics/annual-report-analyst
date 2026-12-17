@@ -1,0 +1,31 @@
+{
+  "id": "T11",
+  "requirements": [
+    "CO-3",
+    "ING-1",
+    "ING-2"
+  ],
+  "date": "2026-12-17T19:49:49+01:00",
+  "seconds": 87.0,
+  "commit": "d80938b",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "ingest.parse",
+    "--sample",
+    "20",
+    "--seed",
+    "20251217"
+  ],
+  "exit_code": 0,
+  "output": "facts.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

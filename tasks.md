@@ -162,10 +162,11 @@ flowchart LR
 ### T11 Parse statements into facts
 - **Goal:** each figure becomes a record that knows where it came from.
 - **Needs:** T10, manifest.
-- **Tests:** saved tables, one per layout; period, scale, page and box are right; a statement over two pages; a label that occurs twice.
+- **Tests:** saved tables, one per layout; period, scale, page and box are right; a statement over two pages; a label that occurs twice; a label that stands at another height than its figures is reported.
 - **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
 - **Proof:** the list of 20 with page and result.
 - **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
+- **Open:** the check by eye. Figure 8 of the sample has a label known to be wrong (MOL 2025, page 201). It is reported by the program and repaired in T13; until then not all 20 can match.
 
 ### T12 Accounting checks
 - **Goal:** misread figures are caught before anyone asks about them.
@@ -178,7 +179,7 @@ flowchart LR
 ### T13 Second parser
 - **Goal:** a failed table gets one more honest chance.
 - **Needs:** T12.
-- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, and MOL 2024, page 52; the better version wins; a tie keeps the first.
+- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, MOL 2024, page 52, and MOL 2025, page 201; the better version wins; a tie keeps the first.
 - **Done when:** it runs on every failing table, and what still fails is marked `failed`.
 - **Proof:** AC-08.
 - **Covers:** ING-7 · **Goals:** G09
