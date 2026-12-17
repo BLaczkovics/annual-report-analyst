@@ -5,7 +5,7 @@ Next document: `design.md`.
 
 ## 1. Problem and user
 
-**User.** An analyst or auditor who receives annual reports as PDF and has to answer questions such as "Did operating margin improve, and what does management say caused it?"
+**User.** A credit analyst in a small team, or an auditor, who receives annual reports as PDF and has to answer questions such as "Did operating margin improve, and what does management say caused it?" How they work today, which tools exist and what follows from that is in `docs/users.md`.
 
 **Need.** Every figure must be traceable to a page and must be right. A plausible wrong number is worse than no answer.
 
@@ -31,7 +31,7 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 
 | ID | Goal | Requirement |
 |---|---|---|
-| G01 | Solve a problem analysts really have | Section 1 |
+| G01 | Solve a problem analysts really have | Section 1, `docs/users.md` |
 | G02 | Find out whether an agent is worth its extra cost here | Section 1, EV-6 |
 | G03 | Keep retrieval a module of its own, usable without the rest | RAG-1 to RAG-5 |
 | G04 | Make the workflow visible as a graph with one job per node | GR-1 |
@@ -42,10 +42,10 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 | G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-12 |
 | G10 | Run on one desktop GPU, with open-source models only | MD-1 to MD-4 |
 | G11 | State what a local model costs in quality, and work without one for a demonstration | MD-5, PK-7, WW-2 |
-| G12 | Show the user what the agent did and what it found | UI-1 to UI-5 |
+| G12 | Show the user what the agent did and what it found | UI-1 to UI-8 |
 | G13 | Run in containers | PK-1 to PK-3 |
 | G14 | Start all parts with one command | PK-1, PK-4 |
-| G15 | Measure how good the answers and the extracted figures are, and draw conclusions | EV-1 to EV-9 |
+| G15 | Measure how good the answers and the extracted figures are, and draw conclusions | EV-1 to EV-10 |
 | G16 | Know how fast it is, what limits it and what would help | LT-1 to LT-6 |
 | G17 | Explain itself to someone who only has the repository | DOC-1, DOC-2 |
 | G18 | Give the same results on another machine | PK-5, PK-6, PR-4 |
@@ -136,8 +136,10 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **UI-2** Live view of the steps: plan, node running, tool inputs and results, verification outcome, time per node, including the steps inside the subgraph.
 - **UI-3** RAG panel: rewritten query, chunks with scores, which were kept and which were dropped.
 - **UI-4** Ratio answers show formula and inputs.
-- **UI-5** (should) The cited table region is shown as an image.
+- **UI-5** The cited table region is shown as an image.
 - **UI-6** An answer can be downloaded as a spreadsheet: every figure with company, year, page and status, and ratios as formulas on those figures.
+- **UI-7** Each source links to its page in the original PDF on the publisher's site.
+- **UI-8** Before the first question, the page names the companies and years it knows, shows one example for each kind of question, and says what it cannot answer.
 
 ## 10. Models and hardware
 
@@ -175,6 +177,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 - **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric). No LLM judge: a local 8B model grading its own output is weak evidence.
 - **EV-8** Results are reported as counts, not only percentages, with failures listed and explained. Twenty questions show failure types; they do not support fine comparisons. Both systems run three times, because equal requests do not always give equal answers; questions whose score changes between runs are named.
 - **EV-9** The report ends with conclusions: what the system does reliably, what it does not, whether the agent is worth its latency compared with the baseline, and what should change next.
+- **EV-10** Checking time: a person checks ten figures against the PDF, five with the links and pictures of the product and five with the PDF alone. Both times are reported, with the number of people who did it.
 
 ## 13. Load test
 
@@ -214,7 +217,7 @@ The steps behind each day, with their tests and proof, are in `tasks.md`.
 | Tue 22 | Load test, optimisation, README, clean-clone test | ready to release |
 | Wed 23 | Buffer, release | `v1.0` is tagged |
 
-If time runs short, cut in this order: the screen recording, UI-5, MD-2 (use one model), ING-7 (leave tables `failed`), the third concurrency level in LT-3, Arelle (use xBRL-JSON). Not cut: the verifier, the baseline, the clean-clone test.
+If time runs short, cut in this order: the screen recording, MD-2 (use one model), ING-7 (leave tables `failed`), the third concurrency level in LT-3, Arelle (use xBRL-JSON). Not cut: the verifier, the baseline, the clean-clone test.
 
 ## 16. Risks
 

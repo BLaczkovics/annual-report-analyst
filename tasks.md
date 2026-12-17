@@ -264,10 +264,10 @@ flowchart LR
 ### T23 Finish the interface
 - **Goal:** a viewer understands what the agent did without reading code.
 - **Needs:** T22.
-- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio.
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer.
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
-- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6 · **Goals:** G12
+- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8 · **Goals:** G12
 
 ### T24 User guide
 - **Goal:** a stranger can operate every feature.
@@ -281,9 +281,9 @@ flowchart LR
 - **Goal:** know how good it is, and whether the agent is worth its time.
 - **Needs:** T22, T17.
 - **Tests:** scoring of figure and page on known right and wrong answers.
-- **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, and conclusions are written.
+- **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, the checking time is measured (EV-10), and conclusions are written.
 - **Proof:** AC-11.
-- **Covers:** EV-6, EV-7, EV-8, EV-9 · **Goals:** G02, G15
+- **Covers:** EV-6, EV-7, EV-8, EV-9, EV-10 · **Goals:** G02, G15
 
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.
