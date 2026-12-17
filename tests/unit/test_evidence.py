@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from tools.evidence import parse, record
+from tools.repo import ROOT
 
 
 @pytest.mark.req("PR-2")
@@ -22,7 +23,7 @@ def test_run_is_stored_with_its_circumstances(
     text = (tmp_path / "AC-01" / "run.json").read_text()
     run = json.loads(text)
     assert run["requirements"] == ["GR-5", "UI-1"]
-    assert run["command"] == command
+    assert run["command"][1:] == command[1:]
     assert run["exit_code"] == 0
     assert run["configuration"]["LLM_MODE"] == "replay"
     assert run["configuration"]["model"] == "m"
@@ -53,3 +54,11 @@ def test_missing_command_is_an_error(capsys: pytest.CaptureFixture[str]) -> None
     with pytest.raises(SystemExit):
         parse(["T02", "--req", "CO-1"])
     assert "no command given" in capsys.readouterr().err
+
+
+@pytest.mark.req("PR-2")
+def test_folders_of_the_person_who_ran_it_are_not_stored(tmp_path: Path) -> None:
+    code = f"print({str(ROOT / 'src')!r}, {str(Path.home() / 'other')!r})"
+    record("AC-03", [sys.executable, "-c", code], [], {}, tmp_path)
+    assert (tmp_path / "AC-03" / "output.txt").read_text() == "./src ~/other\n"
+    assert str(Path.home()) not in (tmp_path / "AC-03" / "run.json").read_text()

@@ -40,6 +40,11 @@ def hardware() -> dict[str, str]:
     return found
 
 
+def without_folders(text: str) -> str:
+    """Shorten local paths, which say nothing about the result and name the user."""
+    return text.replace(str(ROOT), ".").replace(str(Path.home()), "~")
+
+
 def record(
     case: str,
     command: list[str],
@@ -55,7 +60,7 @@ def record(
     )
     target = folder / case
     target.mkdir(parents=True, exist_ok=True)
-    (target / output_name).write_text(result.stdout, encoding="utf-8")
+    (target / output_name).write_text(without_folders(result.stdout), encoding="utf-8")
     environment = {k: v for k, v in sorted(os.environ.items()) if k.startswith(SETTINGS)}
     run: dict[str, Any] = {
         "id": case,
@@ -70,7 +75,7 @@ def record(
         "hardware": hardware(),
     }
     text = json.dumps(run, indent=2, ensure_ascii=False) + "\n"
-    (target / "run.json").write_text(text, encoding="utf-8")
+    (target / "run.json").write_text(without_folders(text), encoding="utf-8")
     return result.returncode
 
 

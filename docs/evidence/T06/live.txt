@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ./.venv/bin/python
+cachedir: .pytest_cache
+rootdir: .
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 18 items / 16 deselected / 2 selected
+
+tests/unit/test_llm.py::test_real_model_answers_in_text PASSED           [ 50%]
+tests/unit/test_llm.py::test_real_model_answers_as_an_object PASSED      [100%]
+
+======================= 2 passed, 16 deselected in 1.26s =======================

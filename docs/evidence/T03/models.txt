@@ -1,0 +1,22 @@
+Ollama 0.40.23
+GPU memory, no model loaded: 1680 MiB, 12288 MiB
+first embedding, loading included: 2.8 s
+first answer, loading included: 3.8 s
+
+call  embedding s  answer s  prompt tokens/s  output tokens/s
+   1         0.01      1.48             1143             58.7
+   2         0.01      1.53             2051             58.3
+   3         0.01      1.47             2036             58.4
+   4         0.01      1.37             2020             58.7
+   5         0.79      1.49             1973             58.6
+   6         0.01      1.45             1959             58.5
+   7         0.01      1.49             1964             58.6
+   8         0.01      1.32             2062             58.6
+   9         0.01      1.48             1915             58.5
+  10         0.01      1.50             2006             57.6
+
+GPU memory, both loaded: 8594 MiB, 12288 MiB
+qwen3:8b: 6.3 GB, 100% on the GPU, context 8192, digest 500a1f067a9f
+bge-m3:latest: 0.7 GB, 100% on the GPU, context 4096, digest 790764642607
+
+result: both models are completely on the GPU

@@ -43,6 +43,7 @@ class Call:
     key: str
     text: str
     seconds: float  # as seen from here, waiting included; 0 when replayed
+    first_token_seconds: float  # waiting, loading and reading the prompt; 0 when replayed
     model_seconds: float  # as reported by Ollama
     prompt_tokens: int
     output_tokens: int
@@ -123,6 +124,7 @@ class LLM:
             key=key,
             text=response["message"]["content"],
             seconds=seconds,
+            first_token_seconds=max(0.0, seconds - response["eval_duration"] / 1e9),
             model_seconds=response["total_duration"] / 1e9,
             prompt_tokens=response.get("prompt_eval_count", 0),
             output_tokens=response["eval_count"],

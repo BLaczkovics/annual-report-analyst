@@ -35,7 +35,13 @@ make check
 
 **What you should see.** In replay mode, a request that was never recorded, or that has changed since, stops with a message that names the prompt. It is never answered from an old recording.
 
-**Proof.** `tests/unit/test_llm.py`.
+**Record again.** Tests that use the real model replay by default. After a change of prompt, start Ollama and run the tests that failed once in record mode, then commit the new files in `tests/recordings/`:
+
+```bash
+LLM_MODE=record uv run pytest -k real_model
+```
+
+**Proof.** `tests/unit/test_llm.py`, and [a run against the real model](evidence/T06/live.txt).
 
 ## See what is proven
 
