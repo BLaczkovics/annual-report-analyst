@@ -1,0 +1,25 @@
+# A report that nobody had looked at while the program was written. Only the tests read it.
+reports:
+  - id: mol-2023
+    company: MOL
+    fiscal_year: 2023
+    pdf:
+      file: mol-2023.pdf
+      url: https://molgroup.info/en/show/publications/annual_reports/2023/integrated-annual-report-2023-eng.pdf
+      sha256: cb7a2a7298db566073d9a1f4508f98c6fb143eb94c0f9416bd38ea2d81acec3b
+      bytes: 6507280
+      pdf_pages: 183
+    esef:
+      file: mol-2023-esef.zip
+      url: https://filings.xbrl.org/213800R83KX5FQFGXS67/2023-12-31/ESEF/HU/0/213800R83KX5FQFGXS67-2023-12-31-en.zip
+      sha256: 4ff1ef3dac41a7b54a252594f0587be6e1eb5465c755c0b22abd3343aa190c3d
+      bytes: 1922775
+    statements:
+      income_statement: {pages: [54, 54], printed_offset: 0}
+      other_comprehensive_income: {pages: [55, 55], printed_offset: 0}
+      balance_sheet: {pages: [56, 56], printed_offset: 0}
+      cash_flow: {pages: [58, 58], printed_offset: 0}
+    commentary:
+      - {pages: [7, 35], printed_offset: 0}
+    notes:
+      - {pages: [59, 135], printed_offset: 0}

@@ -1,5 +1,6 @@
 """The images are pinned, and the default start needs no GPU."""
 
+import json
 import re
 import shutil
 import subprocess
@@ -47,6 +48,27 @@ def test_compose_files_are_valid(second: list[str]) -> None:
     command = ["docker", "compose", "-f", "docker-compose.yml", *second, "config", "--quiet"]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.req("PK-1")
+@pytest.mark.skipif(not shutil.which("docker"), reason="needs Docker")
+def test_one_setting_gives_every_command_the_gpu() -> None:
+    """With -f on one command only, the next command started Ollama again without the GPU."""
+    command = ["docker", "compose", "--env-file", "docker/gpu.env", "--profile", "ingest"]
+    result = subprocess.run(
+        [*command, "config", "--format", "json"], cwd=ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    ollama = json.loads(result.stdout)["services"]["ollama"]
+    assert ollama["deploy"]["resources"]["reservations"]["devices"][0]["driver"] == "nvidia"
+
+
+@pytest.mark.req("PK-1")
+def test_guide_never_names_the_gpu_file_in_a_command() -> None:
+    guide = (ROOT / "docs/user-guide.md").read_text(encoding="utf-8")
+    assert "-f docker-compose.gpu.yml" not in guide
+    assert "cp docker/gpu.env .env" in guide
+    assert ".env" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
 @pytest.mark.req("ING-9", "PK-3")

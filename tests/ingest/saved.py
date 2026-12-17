@@ -1,4 +1,6 @@
-"""The 18 statement pages as both parsers saw them, so that tests need neither parser nor PDF.
+"""Statement pages as both parsers saw them, so that tests need neither parser nor PDF.
+
+18 pages are from the four reports of the app, 4 from MOL's report for 2023, which is in unseen/.
 
 docling/  Docling's real output, reduced to text and position
 words/    the words of the same pages with left, top, right and bottom, from pdfplumber
@@ -17,6 +19,8 @@ from ingest.parse import Statement, page_tables, read_statement
 HERE = Path(__file__).parent
 MANIFEST = {report.id: report for report in load().reports}
 REPORTS = list(MANIFEST)
+(UNSEEN,) = load(HERE / "unseen" / "manifest.yaml").reports
+SAVED = {**MANIFEST, UNSEEN.id: UNSEEN}
 
 
 def words(report_id: str, page: int) -> list[Word]:
@@ -36,7 +40,7 @@ def _first(report: Report) -> list[Statement]:
 
 
 # What each parser made of the statements, by report.
-DOCLING = {report_id: _first(report) for report_id, report in MANIFEST.items()}
+DOCLING = {report_id: _first(report) for report_id, report in SAVED.items()}
 
 
 def again(report_id: str) -> dict[str, Statement]:
@@ -48,7 +52,7 @@ def again(report_id: str) -> dict[str, Statement]:
 
 
 def company_of(report_id: str) -> Company:
-    return load_company(MANIFEST[report_id].company)
+    return load_company(SAVED[report_id].company)
 
 
 def checks_of(*report_ids: str) -> list[Check]:
