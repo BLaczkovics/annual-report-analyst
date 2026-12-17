@@ -11,7 +11,7 @@ One section for each thing a person can do. It grows with the project.
 | You have | Command |
 |---|---|
 | any machine | `docker compose up` |
-| an NVIDIA GPU with 12 GB | `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up` |
+| an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too |
 | Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app` |
 | no wish to download models | `LLM_MODE=replay docker compose up --no-deps app` |
 
@@ -25,7 +25,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Looks up a line of a balance sheet and answers in a sentence. At the moment the database holds one statement: MOL's balance sheet for 2025.
+**What it does.** Looks up lines of the balance sheets of MOL and MVM for 2023 to 2025 and answers in a sentence. It can compare companies and years. The other statements are in the database too, but cannot be asked about yet.
 
 **How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
 
@@ -38,7 +38,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | synthesise | the sentence, with references such as `[f1]` in place of figures |
 | verify | whether every figure has a source. If not, the sentence is written again once, then left out |
 
-Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with.
+Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value, with the status `restated`.
 
 **Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
 
@@ -96,6 +96,91 @@ uv run python -m evaluation.models qwen3:8b
 **What you should see.** One table row for each model, then every answer marked `ok` or `FAIL`, with the reason. It takes about a minute for each model on an RTX 3060.
 
 **Proof.** `tests/unit/test_models.py`, and [the comparison the choice rests on](evidence/T09/models.txt).
+
+## Read the statements of the reports
+
+**What it does.** Reads the pages named in `ingest/manifest.yaml`, and turns every figure into a record with label, year, value, unit, page and position. Nothing is stored yet, the result is printed.
+
+**How to operate it.** The PDFs must be in `data/raw/`, under the names in the manifest; the command in the next section downloads them. Docling is installed only for this step, about 1 GB without GPU libraries:
+
+```bash
+uv sync --group parse
+```
+
+```bash
+uv run --no-sync python -m ingest.parse
+```
+
+Add the id of a report, such as `mol-2025`, to read only that one, and `--sample 20` to get 20 random figures to compare with the PDF.
+
+**What you should see.** One line for each statement with the number of figures and problems, and each problem with its page. All four reports take about 90 seconds and give 1,152 figures. Four statements have problems: there the table was misread, and the program says so instead of guessing. The next section repairs them.
+
+**Proof.** `tests/ingest/test_parse.py`, and [the output for all four reports](evidence/T11/facts.txt).
+
+## Build the data, or add a report
+
+**What it does.** One command downloads the reports, reads every statement with two parsers, recalculates every total, cuts commentary and notes into passages, gives these their embeddings, and writes everything to `data/analyst.duckdb`. Where the first parser made a mistake, the version with more correct sums is kept. The finished file is in the repository, so this is only needed for a new report. Each figure gets a status:
+
+| Status | Meaning |
+|---|---|
+| `validated` | at least one sum covers it, and all of them are right |
+| `restated` | the same, but the next report gives another value for that year |
+| `unchecked` | no sum covers it, such as earnings per share |
+| `failed` | a sum is wrong, the label may belong to another line, or two statements differ and the parsers do not agree on the figure |
+
+A company sometimes prints two values for the same line in two statements, such as depreciation with and without discontinued operations. If each fits the sums of its own statement and both parsers read it the same way, both stay `validated`, and the report lists the difference.
+
+**How to operate it.** Docker is enough. The image takes 2.4 GB, and Docling downloads 500 MB of its own models on the first run. On a machine with an NVIDIA GPU, `.env` has to be there, as described under [Start it](#start-it). Otherwise this command starts Ollama again on the CPU.
+
+```bash
+docker compose run --rm ingest
+```
+
+| You want | Do this |
+|---|---|
+| add a report | add an entry to `ingest/manifest.yaml`: link, checksum, size, and the pages of statements, commentary and notes; then run the command |
+| add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item. The app takes companies and years from the data |
+| read everything again, after a change of the program | add `--all` |
+| see every sum that was right | add `--rules` |
+| use the new data in the app | `docker compose up --build` |
+
+It also works without Docker, after `uv sync --group parse`, with `uv run --no-sync python -m ingest.run` and `OLLAMA_BASE_URL` set. Docling then uses the fonts of your machine, which can change what it recognises in reports that do not contain their fonts.
+
+**What you should see.** One line for each report and stage while it runs, then a report: one row for each statement, every sum that is wrong or impossible, every line printed differently in two statements, every figure that changed between two reports, the figures that no sum covers, the tables that had to be read again, and the seconds of each stage. Reports that have not changed are skipped. If a sum would fit with more digits at the end of one figure, that figure is named. Nothing is corrected.
+
+All four reports take about 4 minutes with a GPU for the embeddings, one new report about a minute. Of 1,160 figures, 1,132 pass, 28 are unchecked and none fails. Four tables had to be read again.
+
+**Proof.** `tests/ingest/test_run.py`, `tests/ingest/test_check.py`, `tests/ingest/test_fallback.py`, [the fourth report added to three](evidence/AC-09/adding.md), and [every sum and every second reading](evidence/AC-08/reading.md). [With one parser alone](evidence/T12/checks.md), 8 figures failed and 8 were missing.
+
+## Compare the figures with the official data
+
+**What it does.** The companies also publish their statements with a machine-readable tag on every figure (XBRL). This compares each figure in the database with the tagged one. Pairs are found by statement, label and year, never by the value, so a figure under the wrong label counts as an error. The app never uses these tags.
+
+**How to operate it.**
+
+```bash
+docker compose run --rm evaluate evaluation.extraction
+```
+
+Add `--first-reading` to see what the first parser alone would have given; this reads the PDFs again and takes about two minutes. The tagged figures are in `evaluation/tagged/`. For a new report, `docker compose run --rm evaluate evaluation.xbrl` downloads its package and reads it.
+
+**What you should see.** A line for each statement and company with the figures found, right, wrong, with the wrong sign or scale, and missing, then every figure that is not right. Of 1,160 figures, all are right. With the first parser alone, 1 is wrong and 14 are missing.
+
+**Proof.** `tests/evaluation/test_extraction.py`, [the comparison](evidence/T16/comparison.md), [the cause of every difference](evidence/T16/causes.md), and [a report the program had never seen](evidence/T16/unseen.md).
+
+## Test the search
+
+**What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The app does not use the passages yet.
+
+**How to operate it.** It needs an Ollama that can be reached from the command line, with the model `bge-m3`:
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.search
+```
+
+**What you should see.** A table with the place of the first fitting passage for each question, by meaning alone and with both rankings, and the number of questions with a fitting passage among the first 20. The searches are in `evaluation/search_test.yaml`.
+
+**Proof.** `tests/ingest/test_chunk.py`, `tests/rag/test_search.py`, and [the ten searches](evidence/T14/searches.md).
 
 ## See what is proven
 

@@ -47,6 +47,22 @@ def test_page_beyond_the_end_is_rejected(raw_manifest: Any) -> None:
         Manifest.model_validate(raw_manifest)
 
 
+@pytest.mark.req("CO-2")
+def test_every_report_names_its_notes(raw_manifest: Any) -> None:
+    assert all(report.notes for report in load().reports)
+    del raw_manifest["reports"][0]["notes"]
+    with pytest.raises(ValidationError, match="notes"):
+        Manifest.model_validate(raw_manifest)
+
+
+@pytest.mark.req("CO-2")
+def test_page_listed_twice_is_rejected(raw_manifest: Any) -> None:
+    """A page that is both a statement and a note would be read twice, once without checks."""
+    raw_manifest["reports"][0]["notes"][0]["pages"] = [55, 130]
+    with pytest.raises(ValidationError, match="page 55 is listed twice"):
+        Manifest.model_validate(raw_manifest)
+
+
 def test_file_used_twice_is_rejected(raw_manifest: Any) -> None:
     reports = raw_manifest["reports"]
     reports[1]["pdf"]["file"] = reports[0]["pdf"]["file"]

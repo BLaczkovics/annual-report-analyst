@@ -1,0 +1,326 @@
+# Cell texts of nine statement pages as Docling 2.159.1 returned them on 17 December 2026,
+# with its mistakes. One table row per line, cells separated by |.
+
+== mvm-2024 8
+Consolidated Statement of Financial Position (in HUF million) | Note III. | 31.12.2024 | 31.12.2023
+Property, plant and equipment | 1. | 2,825,390 | 2,520,947
+Investment property | 2. | 3,785 | 3,884
+Goodwill | 3. | 97,087 | 98,662
+Other intangible assets | 3. | 352,634 | 259,485
+Interests in associates and joint ventures | 5. | 216,085 | 204,411
+Interests in other entities | 6. | 3,133 | 2,588
+Non-current loans and receivables | 7. | 7,641 | 14,478
+Derivative financial assets | 28. | 35,685 | 27,099
+Deferred tax assets | 8. | 25,948 | 82,376
+Non-current assets |  | 3,567,388 | 3,213,930
+Inventories | 9. | 360,700 | 665,022
+Derivative financial assets | 28. | 198,757 | 208,995
+Trade receivables and other non-derivative financial assets | 28. | 873,021 | 1,565,280
+Other non-financial assets | 10. | 556,751 | 1,037,501
+Current tax assets |  | 15,120 | 15,319
+Non-current assets held for sale | 11. | 30,820 | 1,519
+Restricted cash | 12. | 75,651 | 72,304
+Cash and cash equivalents | 13. | 297,501 | 245,582
+Current assets |  | 2,408,321 | 3,811,522
+Total assets |  | 5,975,709 | 7,025,452
+== mvm-2024 9
+Consolidated Statement of Financial Position (in HUF million) | Note III. | 31.12.2024 | 31.12.2023
+Share capital | 14. | 849,379 | 849,379
+Capital reserve | 14. | 51,892 | 51,892
+Retained earnings | 14. | 483,513 | 482,705
+Other reserves | 14. | 784,273 | 552,608
+Equity attributable to the owners of the Company |  | 2,169,057 | 1,936,584
+Non-controlling interests | 4. | 297 | 142
+Equity |  | 2,169,354 | 1,936,726
+Non-current loans and borrowings | 15. | 1,160,428 | 1,333,217
+Non-current derivative financial liabilities | 28. | 17,185 | 71,850
+Non-current provisions | 18. | 196,216 | 128,332
+Deferred tax liabilities | 8. | 286,344 | 336,494
+Liabilities related to long-term employee benefits | 17. | 24,846 | 22,898
+Other non-current financial liabilities | 16. | 21,329 | 53,040
+Non-current liabilities |  | 1,706,348 | 1,945,831
+Current loans and borrowings | 15. | 260,825 | 329,883
+Current derivative financial liabilities | 28. | 86,757 | 496,411
+Trade payables and other non-derivative financial liabilities | 28. | 604,386 | 688,753
+Current provisions | 18. | 51,555 | 55,663
+Liabilities related to short-term employee benefits | 17. | 36,352 | 32,188
+Liabilities held for sale | 11. | 15,086 | 0
+Current tax liabilities |  | 67,052 | 173,988
+Other current non-financial liabilities | 19. | 977,994 | 1,366,009
+Current liabilities |  | 2,100,007 | 3,142,895
+Liabilities Total equity and liabilities |  | 3,806,355 5,975,709 | 5,088,726 7,025,452
+== mvm-2024 10
+Consolidated Statement of Comprehensive Income (in HUF million) | Note III. | 2024 | 2023
+Sales revenue | 20. | 4,533,736 | 5,079,039
+Other operating income | 21. | 882,978 | 1,238,002
+Operating expenses |  | 4,859,355 | 5,672,486
+Material-type expenses | 22. | 3,838,338 | 4,676,215
+Staff costs | 23. | 335,856 | 307,447
+Depreciation/Amortisation | 1.,2.,3. | 268,045 | 265,926
+Recognition and release of provisions | 18. | 21,269 | -23,535
+Recognition and reversal of impairment | 24. | 50,200 | 27,374
+-of which recognition and reversal of impairment under IFRS 9 | 24. | 18,830 | 11,224
+Payment to Central Nuclear Financial Fund (hereinafter referred to as: CNFF) | 25. | 32,934 | 31,070
+Other operating expenses | 26. | 429,128 | 477,692
+Own performance capitalised |  | -116,415 | -89,703
+Operating profit |  | 557,359, | 644,555
+Finance income | 27. | 361,931 | 422,534
+Finance costs | 27. | 441,222 | 525,334
+Net finance costs |  | -79,291 | -102,800
+Share of profit/loss of associates and joint ventures | 5. | 13,517 | 3,817
+Profit before tax |  | 491,585 | 545,572
+Income tax expense | 8. | 167,863 | 176,450
+Profit after tax |  | 323,722 | 369,122
+Profit after tax attributable to the owners of the Company |  | 323,867 | 369,160
+Loss after tax attributable to non-controlling interests |  | -145 | -38
+Other comprehensive income that cannot be accounted for in profit or loss in subsequent periods: |  | -111,586 | -197,127
+Revaluation of tangible assets (net of tax) | 8. | -107,595 | -195,664
+Revaluation of employee benefits (net of tax) | 8. | -2,402 | -1,352
+Changes in fair value of interests measured at fair value through other comprehensive income (net of tax) | 8. | -1,589 | -111
+Other comprehensive income that can be accounted for in profit or loss in subsequent periods: |  | 344,215 | -361,607
+Foreign currency translation differences (net of tax) |  | 49,753 | -99,099
+Loss on hedges of a net investment in a foreign operation | 28. | -31,301 | -
+Change in cash flow hedge (net of tax) | 8. | 324,498 | -261,988
+Equity-accounted investees - share of OCI |  | 1,265 | -520
+Other comprehensive income for the year, net of tax |  | 232,629 | -558,734
+Total comprehensive income |  | 556,351 | -189,612
+Total comprehensive income attributable to the owners of the Company |  | 556,473 | -189,562
+Total comprehensive income attributable to non-controlling interests |  | -122 | -50
+== mvm-2024 11
+Consolidated Statement of Cash Flows (in HUF million) | Note III. | 2024 | 2023
+Profit for the period (profit after tax) |  | 323,722 | 369,122
+Depreciation/ Amortisation | 1., 2., 3. | 268,045 | 265,926
+Impairment and scrapping of property, plant, equipment and intangible assets | 24. | 25,396 | 6,743
+Impairment of goodwill | 24. | 2,601 | 0
+Development grant received | 21. | -6,266 | -14,332
+Impairment (+)/reversal (-) of purchased CO2 allowances |  | 699 | 47
+Impairment of inventories (+) and reversal thereof (-) | 24. | 3,367 | 8,060
+Impairment of receivables (+) and reversal thereof (-), derecognition of bad debts | 24. | 18,830 | 12,564
+Impairment of non-current assets held for sale | 24. | 6 | 7
+Gain (-)/Loss (+) on the derecognition of property, plant and equipment and other intangible assets |  | 1,444 | 7,345
+Gain (-)/Loss (+) on the derecognition of non-current assets held for sale |  | -2,420 | -24,689
+CO2 allowances and certified energy savings used |  | 112,117 | 85,685
+Changes in allocated CO2 allowances |  | 376 | -189
+Green certificate generated in the reporting year | 21. | -448 | -655
+Share of profit (-)/loss (+) of equity-accounted investees, net of tax | 5. | -13,185 | -3,817
+Gains/Losses on loss of control over subsidiaries |  | -3,621 | 0
+Gains/Losses on the sale of interests in associates and joint ventures |  | -332 | 6
+Gain (-)/Loss (+) on the derecognition of interests in other entities |  | 0 | -14
+Liabilities assumed without consideration |  | -8,351 | 0
+Unrealised foreign exchange gains (-)/losses (+) |  | 93,904 | -11,376
+Negative goodwill | 31. | -500 | -100
+Dividends received | 27. | -19 | -119
+Interest income | 27. | -22,759 | -31,651
+Interest expense | 27. | 82,454 | 102,751
+Income tax expense | 8. | 167,863 | 176,450
+Cash flows from operating activities before changes in working capital |  | 1,042,923 | 947,764
+Changes in inventories | 9. | 280,214 | 187,350
+Purchase of CO2 allowances and certified energy savings | 3. | -171,415 | -94,771
+Changes in trade receivables and other non-derivative financial assets |  | 449,564 | 117,201
+Changes in other non-financial assets | 10. | 487,556 | 262,392
+Changes in trade payables and other non-derivative financial liabilities |  | -97,509 | -471,943
+Changes in provisions | 18. | 22,050 | -26,303
+Changes in other non-current financial liabilities | 16. | -29,875 | -33,563
+Changes in other non-financial liabilities | 19. | -418,350 | -467,020
+== mvm-2024 12
+Consolidated Statement of Cash Flows (in HUF million) | Note III. | 2024 | 2023
+Changes in liabilities related to employee benefits | 17. | 1,069 | -2,135
+Changes in derivative financial assets and liabilities | 28. | -31,807 | 5,270
+Changes in restricted cash | 12. | -3,347 | 37,861
+Cash flows from operating activities |  | 1,531,073 | 462,103
+Income tax paid |  | -292,574 | -84,452
+Net cash flows from operating activities |  | 1,238,499 | 377,651
+Dividends received |  | 11,007 | 7,327
+Interest received |  | 23,982 | 30,302
+Acquisition of property, plant and equipment, intangible assets |  | -294,544 | -336,196
+Sale of property, plant and equipment, intangible assets |  | 1,353 | 2,420
+Sale of non-current assets held for sale |  | 3,620 | 29,181
+Development grant received |  | 38,311 | 84,194
+Granting and repayment of loans |  | 3,700 | -1,004
+Acquisition of subsidiaries and business units, net of cash received | 31. | -360,894 | -45,233
+Proceeds from sale of subsidiary, net of transferred financial assets |  | -771 | 0
+Proceeds from sale of associates and joint ventures, disinvestment |  | 1,263 | 3
+Acquisition of interests in associates and joint ventures | 5. | -4,629 | -16,617
+Sale of interests in other entities | 6. | 1 | 14
+Acquisition of interests in other entities | 6. | -1,876 | 0
+Cash flows from investing activities |  | -579,477 | -245,609
+Dividends, interim dividends paid | 4.,14. | -141,068 | -417,058
+Interest paid |  | -74,984 | -88,368
+Capital increase | 14. | 0 | 0
+Transactions with the shareholder |  | 0 | 0
+Loans and borrowings | 15. | 1,464,642 | 2,674,132
+Repayment of loans and borrowings | 15. | -1,862,047 | -2,456,319
+Payment of lease liability |  | -11,438 | -10,051
+Transactions with non-controlling interests | 4. | 345 | 37
+Cash flows from financing activities |  | -624,550 | -297,627
+Net increase/decrease in cash and cash equivalents |  | 34,472 | -165,585
+Cash and cash equivalents at the beginning of the year | 13. | 244,196 | 404,556
+Effect of movements in exchange rates on cash held |  | 2,273 | 5,225
+Cash and cash equivalents at the end of the year | 13. | 280,941 | 244,196
+== mol-2024 51
+ |  | 2024 | 2023
+Net sales | Notes | HUF million 9,178,677 | HUF million 8,908,499
+Other operating income |  | 69,837 | 57,537
+Total operating income | 3 | 9,248,514 | 8,966,036
+Raw materials and consumables used |  | 7,360,586 | 6,761,197
+Employee benefits expense |  | 444,386 | 384,356
+Depreciation, depletion, amortisation and impairment |  | 506,442 | 471,684
+Other operating expenses |  | 627,988 | 672,547
+Change in inventory of finished goods and work in progress |  | (118,501) | 101,601
+Work performed by the enterprise and capitalised |  | (157,259) | (102,924)
+Total operating expenses | 4 | 8,663,642 | 8,288,461
+Profit from operation |  | 584,872 | 677,575
+Finance income |  | 88,800 | 195,177
+Finance expense |  | 155,716 | 182,651
+Total finance expense, net | 5 | (66,916) | 12,526
+Share of after-tax results of associates and joint ventures | 6 | 24,347 | 1,317
+Profit/(Loss) before tax |  | 542,303 | 691,418
+Income tax expense | 7 | 145,600 | 123,514
+Profit/(Loss) for the year from continuing operations |  | 396,703 | 567,904
+Profit / (Loss) for the period from discontinued operations | 19 | (40,893) | (449)
+PROFIT / (LOSS) FOR THE PERIOD |  | 355,810 | 567,455
+Attributable to: |  |  | 
+Owners of parent from continuing operations |  | 368,158 | 530,367
+Non-controlling interest from continuing operations |  | 28,545 | 37,537
+Owners of parent from discontinued operations |  | (40,893) | (449)
+Non-controlling interest from discontinued operations |  | - | -
+Owners of parent |  | 327,265 | 529,918
+Non-controlling interest |  | 28,545 | 37,537
+Basic earnings per share attributable to owners of the parent (HUF) cont.op. | 27 | 496.19 | 715.42
+Diluted earnings per share attributable to owners of the parent (HUF) cont.op. |  | 496.19 | 715.42
+Basic earnings per share attributable to owners of the parent (HUF) discont.op. |  | (55.11) | (0.61)
+Diluted earnings per share attributable to owners of the parent (HUF) discont.op. |  | (55.11) | (0.61)
+Basic earnings per share attributable to owners of the parent (HUF) |  | 441.08 | 714.81
+Diluted earnings per share attributable to owners of the parent (HUF) | 27 | 441.08 | 714.81
+== mol-2024 52
+ |  | 2024 | 2023
+Profit/(Loss) for the year from continuing operations | Notes | HUF million 396,703 | HUF million 567,904
+Profit/(Loss) for the year from discontinued operations |  |  | (449)
+Profit/(Loss) for the year |  | (40,893) | 
+ |  | 355,810 | 567,455
+Other comprehensive income |  |  | 
+Other comprehensive income to be reclassified to profit or loss in subsequent periods: |  |  | 
+Exchange differences on translating foreign operations, |  |  | 
+net of tax | 8 | 250,958 | (145,942)
+Exchange differences on translating discontinued operations, net of tax |  | - | -
+Net investment hedge, net of tax | 8 | (19,557) | 18,626
+Changes in fair value of debt instruments at fair value through other comprehensive |  |  | 
+income, net of tax | 8 | (530) | 4,118
+Changes in fair value of cash flow hedges, net of tax | 8 | (681) | (787)
+Share of other comprehensive income of associates and joint ventures | 8 | 13,200 | (13,125)
+Other comprehensive income from continuing operation / (loss) for the year, net of tax |  | 243,390 | (137,110)
+Net other comprehensive income to be reclassified to profit or loss in subsequent periods |  | 243,390 | (137,110)
+Other comprehensive income not to be reclassified to profit or loss in subsequent |  |  | 
+periods: Changes in fair value of equity instruments at fair value through other comprehensive |  |  | 
+income, net of tax | 8 | 12,028 | 17,340
+Remeasurement of post-employment benefit obligations | 8 | 97 | (2,470)
+Net other comprehensive income not to be reclassified |  |  | 
+to profit or loss in subsequent periods |  | 12,125 | 14,870
+Other comprehensive income from continuing operation / (loss) for the year, net of tax |  | 255,515 | (122,240)
+Other comprehensive income for the period, net of tax |  | 255,515 | (122,240)
+Total comprehensive income from continuing operation for the period |  | 652,218 | 445,664
+Total comprehensive income from discontinued operation for the period |  | (40,893) | (449)
+Total comprehensive income for the period |  | 611,325 | 445,215
+Attributable to: |  |  | 
+Owners of parent from continuing operation |  | 596,131 | 426,536
+Non-controlling interest from continuing operation |  | 56,087 | 19,128
+Owners of parent from discontinued operation |  | (40,893) | (449)
+Non-controlling interest from discontinued operation |  | - | -
+Owners of parent |  | 555,238 | 426,087
+Non-controlling interest |  | 56,087 | 19,128
+== mol-2024 53
+ | Notes | 31 Dec 2024 | 31 Dec 2023
+NON-CURRENT ASSETS |  | HUF million | HUF million
+Property, plant and equipment | 9 | 4,632,771 | 3,997,801
+Investment property | 9 | 18,612 | 15,959
+Intangible assets | 9 | 517,440 | 525,569
+Investments in associates and joint ventures | 6 | 244,754 | 204,187
+Other non-current financial assets | 21 | 289,653 | 312,084
+Deferred tax assets | 7 | 135,262 | 135,123
+Other non-current assets | 14 | 74,943 | 71,995
+Total non-current assets |  | 5,913,435 | 5,262,718
+CURRENT ASSETS |  |  | 
+Inventories | 11 | 880,527 | 830,573
+Trade and other receivables | 23 | 953,910 | 959,082
+Securities | 21 | 6,711 | 3,763
+Other current financial assets | 21 | 71,263 | 64,643
+Income tax receivable |  | 72,157 | 25,197
+Cash and cash equivalents | 24 | 433,610 | 412,977
+Other current assets | 15 | 140,864 | 134,400
+Assets classified as held for sale | 19 | 1,524 | 9,772
+Total current assets |  | 2,560,566 | 2,440,407
+Total assets |  | 8,474,001 | 7,703,125
+EQUITY | 20 |  | 
+Share capital |  | 79,443 | 79,192
+Retained earnings and other reserves |  | 3,836,873 | 3,227,876
+(Loss) / Profit for the year attr. to owners of parent |  | 327,265 | 529,918
+Equity attributable to owners of parent |  | 4,243,581 | 3,836,986
+Non-controlling interest |  | 415,527 | 360,326
+Total equity |  | 4,659,108 | 4,197,312
+NON-CURRENT LIABILITIES |  |  | 
+Long-term debt | 21 | 962,758 | 913,181
+Other non-current financial liabilities | 21 | 7,175 | 5,142
+Non-current provisions | 16 | 707,255 | 557,215
+Deferred tax liabilities | 7 | 177,556 | 147,067
+Other non-current liabilities | 17 | 46,571 | 40,290
+Total non-current liabilities |  | 1,901,315 | 1,662,895
+CURRENT LIABILITIES |  |  | 
+Short-term debt | 21 | 290,246 | 185,401
+Trade and other payables | 21 | 901,377 | 961,965
+Other current financial liabilities | 21 | 239,574 | 204,916
+Current provisions | 16 | 117,599 | 114,748
+Income tax payable |  | 35,210 | 60,832
+Liabilities classified as held for sale | 19 | - | -
+Other current liabilities | 18 | 329,572 | 315,056
+Total current liabilities |  | 1,913,578 | 1,842,918
+Total liabilities |  | 3,814,893 | 3,505,813
+Total equity and liabilities |  | 8,474,001 | 7,703,125
+== mol-2024 55
+ |  | 2024 | 2023
+ | Notes | HUF million | HUF million
+Profit/(Loss) before tax from continuing operation |  | 542,303 | 691,418
+Profit/(Loss) before tax from discontinued operation |  | (40,893) | (449)
+Profit/(Loss) before tax |  | 501,410 | 690,969
+Adjustments to reconcile profit before tax to net cash provided by operating activities |  |  | 
+Depreciation, depletion, amortisation and impairment | 4 | 506,442 | 471,684
+Increase/(decrease) in provisions | 16 | (1,846) | (22,331)
+Net (gain)/loss on asset disposal and divestments |  | (28,674) | (9,135)
+Net interest expense/(income) | 5 | 34,440 | (2,233)
+Other finance expense/(income) | 5 | 34,063 | (12,315)
+Share of after-tax results of associates and joint ventures | 6 | (24,347) | (1,317)
+Other items | 26 | 88,740 | 7,516
+Income taxes paid | 7 | (195,639) | (455,505)
+Cash flows from operations before changes in working capital |  | 914,589 | 667,333
+Change in working capital |  | (94,089) | 86,683
+(Increase)/decrease in inventories | 11 | (32,170) | 160,853
+(Increase)/decrease in trade and other receivables | 23 | 34,862 | (62,968)
+Increase/(decrease) in trade and other payables | 21 | (158,688) | 64,449
+(Increase)/decrease in other assets and liabilities | 15, 18 | 61,907 | (75,651)
+Cash flows from operations |  | 820,500 | 754,016
+Capital expenditures | 2 | (599,017) | (503,118)
+Proceeds from disposal of fixed assets |  | 42,600 | 35,975
+Acquisition of businesses (net of cash) | 10 | (2,184) | (124,817)
+Proceeds from disposal of businesses (net of cash) | 13, 19 | 268 | 46,228
+(Increase)/Decrease in other financial assets | 21 | (4,461) | 19,230
+Interest received and other finance income | 5 | 27,232 | 36,347
+Dividends received | 5 | 23,136 | 6,212
+Cash flows used in investing activities |  | (512,426) | (483,943)
+Proceeds from issue of bonds, notes and debentures |  | - | -
+Repayments of bonds, notes and debentures |  | - | (279,735)
+Proceeds from borrowings |  | 2,004,706 | 1,020,713
+Repayments of borrowings |  | (2,061,963) | (805,764)
+Interest paid and other finance expense | 5 | (29,915) | (61,371)
+Dividends paid to owners of parent | 20 | (194,982) | (229,485)
+Dividends paid to non-controlling interest | 20 | (48,173) | (38,894)
+Transactions with non-controlling interest |  | 18 | -
+Net issue / repurchase of treasury shares |  | - | -
+Other changes in equity |  | - | -
+Cash flows used in financing activities |  | (330,309) | (394,536)
+Currency translation differences relating to cash and cash equivalents |  | 40,051 | (66,256)
+Increase/(decrease) in cash and cash equivalents |  | 17,816 | (190,719)
+Cash and cash equivalents at the beginning of the year |  | 412,977 | 595,244
+Cash and cash equivalents at the end of the year |  | 433,610 | 412,977
+Change in Cash and cash equivalents |  | 20,633 | (182,267)
+Change in cash and cash equivalents classified as asset held for sale |  | - | -
+Change in Overdraft |  | (2,817) | (8,452)
+Increase/(decrease) in cash and cash equivalents |  | 17,816 | (190,719)

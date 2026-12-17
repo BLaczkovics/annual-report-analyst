@@ -1,5 +1,6 @@
 """The images are pinned, and the default start needs no GPU."""
 
+import json
 import re
 import shutil
 import subprocess
@@ -47,6 +48,46 @@ def test_compose_files_are_valid(second: list[str]) -> None:
     command = ["docker", "compose", "-f", "docker-compose.yml", *second, "config", "--quiet"]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.req("PK-1")
+@pytest.mark.skipif(not shutil.which("docker"), reason="needs Docker")
+def test_one_setting_gives_every_command_the_gpu() -> None:
+    """With -f on one command only, the next command started Ollama again without the GPU."""
+    command = ["docker", "compose", "--env-file", "docker/gpu.env", "--profile", "ingest"]
+    result = subprocess.run(
+        [*command, "config", "--format", "json"], cwd=ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    ollama = json.loads(result.stdout)["services"]["ollama"]
+    assert ollama["deploy"]["resources"]["reservations"]["devices"][0]["driver"] == "nvidia"
+
+
+@pytest.mark.req("PK-1")
+def test_guide_never_names_the_gpu_file_in_a_command() -> None:
+    guide = (ROOT / "docs/user-guide.md").read_text(encoding="utf-8")
+    assert "-f docker-compose.gpu.yml" not in guide
+    assert "cp docker/gpu.env .env" in guide
+    assert ".env" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+
+@pytest.mark.req("ING-9", "PK-3")
+def test_images_that_read_pdfs_have_fonts() -> None:
+    """Two reports do not contain Arial. Without any font, Docling sees boxes in place of text,
+    and finds no table on page 8 of the MVM report for 2024."""
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    reader = dockerfile.split("FROM base AS reader\n")[1].split("\nFROM ")[0]
+    assert "fonts-dejavu-core" in reader
+    assert "FROM reader AS ingest\n" in dockerfile
+    assert "FROM reader AS evaluate\n" in dockerfile
+
+
+@pytest.mark.req("PK-3")
+def test_only_the_app_starts_by_default() -> None:
+    services = compose("docker-compose.yml")["services"]
+    assert services["ingest"]["profiles"] == ["ingest"]
+    assert services["evaluate"]["profiles"] == ["evaluate"]
+    assert "profiles" not in services["app"]
 
 
 @pytest.mark.req("PK-2")

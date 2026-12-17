@@ -1,9 +1,9 @@
 """Everything the language model is told. A change here needs new recordings."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import get_args
 
-from analyst.types import Company, Fact, Item, Year
+from analyst.types import Fact, Item
 
 PLAN = """\
 You plan how to answer a question about the annual reports of {companies}.
@@ -33,10 +33,15 @@ Your last draft was rejected:
 Write it again without this mistake."""
 
 
-def plan(question: str) -> str:
+def names(words: Sequence[str]) -> str:
+    """A, B and C"""
+    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+
+
+def plan(question: str, companies: Sequence[str], years: Sequence[int]) -> str:
     return PLAN.format(
-        companies=" and ".join(get_args(Company)),
-        years=", ".join(str(year) for year in get_args(Year)),
+        companies=names(companies),
+        years=", ".join(map(str, years)),
         items="\n".join(f"- {item}" for item in get_args(Item)),
         question=question,
     )

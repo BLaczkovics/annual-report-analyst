@@ -1,0 +1,174 @@
+# How MOL's statements add up, and which lines have a name of their own in the app.
+# Written by hand from the reports for 2024 and 2025. The format is explained in design.md.
+company: MOL
+
+items:
+  income_statement:
+    revenue: Net sales
+    depreciation: Depreciation, depletion, amortisation and impairment
+    operating_profit: Profit from operation
+    finance_income: Finance income
+    finance_costs: Finance expense
+    profit_before_tax: Profit/(Loss) before tax
+    income_tax: Income tax expense
+    net_profit: PROFIT / (LOSS) FOR THE PERIOD
+  balance_sheet:
+    property_plant_equipment: Property, plant and equipment
+    non_current_assets: Total non-current assets
+    inventories: Inventories
+    cash: Cash and cash equivalents
+    current_assets: Total current assets
+    total_assets: Total assets
+    equity: Total equity
+    long_term_debt: Long-term debt
+    non_current_liabilities: Total non-current liabilities
+    short_term_debt: Short-term debt
+    current_liabilities: Total current liabilities
+    total_liabilities: Total liabilities
+  cash_flow:
+    operating_cash_flow: Cash flows from operations
+    capital_expenditure: Capital expenditures
+    investing_cash_flow: Cash flows used in investing activities
+    interest_paid: Interest paid and other finance expense
+    financing_cash_flow: Cash flows used in financing activities
+
+checks:
+  income_statement:
+    - {total: Total operating income, first: Net sales}
+    - {total: Total operating expenses, first: Raw materials and consumables used}
+    - total: Profit from operation
+      parts: [Total operating income]
+      minus: [Total operating expenses]
+    - {total: "Total finance expense, net", parts: [Finance income], minus: [Finance expense]}
+    - total: Profit/(Loss) before tax
+      first: Profit from operation
+      without: [Finance income, Finance expense]
+    - total: Profit/(Loss) for the year from continuing operations
+      parts: [Profit/(Loss) before tax]
+      minus: [Income tax expense]
+    - total: PROFIT / (LOSS) FOR THE PERIOD
+      first: Profit/(Loss) for the year from continuing operations
+    - total: Profit/(Loss) for the year from continuing operations
+      parts:
+        - Owners of parent from continuing operations
+        - Non-controlling interest from continuing operations
+    - total: Profit / (Loss) for the period from discontinued operations
+      parts:
+        - Owners of parent from discontinued operations
+        - Non-controlling interest from discontinued operations
+    - total: Owners of parent
+      parts:
+        - Owners of parent from continuing operations
+        - Owners of parent from discontinued operations
+    - total: Non-controlling interest
+      parts:
+        - Non-controlling interest from continuing operations
+        - Non-controlling interest from discontinued operations
+    - total: PROFIT / (LOSS) FOR THE PERIOD
+      parts: [Owners of parent, Non-controlling interest]
+
+  other_comprehensive_income:
+    - total: Profit/(Loss) for the year
+      first: Profit/(Loss) for the year from continuing operations
+    - total: &continuing Other comprehensive income from continuing operation / (loss) for the year, net of tax
+      first: Exchange differences on translating foreign operations, net of tax
+      without: ["Exchange differences on translating discontinued operations, net of tax"]
+    - total: Net other comprehensive income to be reclassified to profit or loss in subsequent periods
+      parts:
+        - *continuing
+        - Exchange differences on translating discontinued operations, net of tax
+    - total: Net other comprehensive income not to be reclassified to profit or loss in subsequent periods
+      first: Changes in fair value of equity instruments at fair value through other comprehensive income, net of tax
+    # The same label stands twice: before and after the part that is not reclassified.
+    - total: Other comprehensive income from continuing operation / (loss) for the year, net of tax (2nd)
+      parts:
+        - *continuing
+        - Net other comprehensive income not to be reclassified to profit or loss in subsequent periods
+    - total: Other comprehensive income for the period, net of tax
+      parts:
+        - Net other comprehensive income to be reclassified to profit or loss in subsequent periods
+        - Net other comprehensive income not to be reclassified to profit or loss in subsequent periods
+    - total: Total comprehensive income from continuing operation for the period
+      parts:
+        - Profit/(Loss) for the year from continuing operations
+        - Other comprehensive income from continuing operation / (loss) for the year, net of tax (2nd)
+    - total: Total comprehensive income from discontinued operation for the period
+      parts:
+        - Profit/(Loss) for the year from discontinued operations
+        - Exchange differences on translating discontinued operations, net of tax
+    - total: Total comprehensive income for the period
+      first: Total comprehensive income from continuing operation for the period
+    - total: Total comprehensive income for the period
+      parts:
+        - Profit/(Loss) for the year
+        - Other comprehensive income for the period, net of tax
+    - total: Total comprehensive income from continuing operation for the period
+      parts:
+        - Owners of parent from continuing operation
+        - Non-controlling interest from continuing operation
+    - total: Total comprehensive income from discontinued operation for the period
+      parts:
+        - Owners of parent from discontinued operation
+        - Non-controlling interest from discontinued operation
+    - total: Owners of parent
+      parts:
+        - Owners of parent from continuing operation
+        - Owners of parent from discontinued operation
+    - total: Non-controlling interest
+      parts:
+        - Non-controlling interest from continuing operation
+        - Non-controlling interest from discontinued operation
+    - total: Total comprehensive income for the period
+      parts: [Owners of parent, Non-controlling interest]
+    - total: Profit/(Loss) for the year
+      parts: [{income_statement: PROFIT / (LOSS) FOR THE PERIOD}]
+
+  balance_sheet:
+    - {total: Total non-current assets, first: "Property, plant and equipment"}
+    - {total: Total current assets, first: Inventories}
+    - {total: Total assets, parts: [Total non-current assets, Total current assets]}
+    - {total: Equity attributable to owners of parent, first: Share capital}
+    - {total: Total equity, first: Equity attributable to owners of parent}
+    - {total: Total non-current liabilities, first: Long-term debt}
+    - {total: Total current liabilities, first: Short-term debt}
+    - {total: Total liabilities, parts: [Total non-current liabilities, Total current liabilities]}
+    - {total: Total equity and liabilities, parts: [Total equity, Total liabilities]}
+    - {total: Total assets, parts: [Total equity and liabilities]}
+    - total: (Loss) / Profit for the year attr. to owners of parent
+      parts: [{income_statement: Owners of parent}]
+
+  cash_flow:
+    - total: Profit/(Loss) before tax
+      first: Profit/(Loss) before tax from continuing operation
+    - total: Cash flows from operations before changes in working capital
+      first: Profit/(Loss) before tax
+    - total: Change in working capital # stands above its parts
+      first: (Increase)/decrease in inventories
+      last: (Increase)/decrease in other assets and liabilities
+    - total: Cash flows from operations
+      parts:
+        - Cash flows from operations before changes in working capital
+        - Change in working capital
+    - {total: Cash flows used in investing activities, first: Capital expenditures}
+    - total: Cash flows used in financing activities
+      first: Proceeds from issue of bonds, notes and debentures
+    # MOL counts exchange differences as part of the change in cash.
+    - total: Increase/(decrease) in cash and cash equivalents
+      parts:
+        - Cash flows from operations
+        - Cash flows used in investing activities
+        - Cash flows used in financing activities
+        - Currency translation differences relating to cash and cash equivalents
+    - total: Change in Cash and cash equivalents
+      parts: [Cash and cash equivalents at the end of the year]
+      minus: [Cash and cash equivalents at the beginning of the year]
+    - total: Increase/(decrease) in cash and cash equivalents (2nd)
+      first: Change in Cash and cash equivalents
+    - total: Increase/(decrease) in cash and cash equivalents
+      parts: [Increase/(decrease) in cash and cash equivalents (2nd)]
+    - total: Profit/(Loss) before tax from continuing operation
+      parts: [{income_statement: Profit/(Loss) before tax}]
+    - total: Depreciation, depletion, amortisation and impairment
+      parts: [{income_statement: "Depreciation, depletion, amortisation and impairment"}]
+    - total: Cash and cash equivalents at the end of the year
+      parts: [{balance_sheet: Cash and cash equivalents}]

@@ -79,8 +79,11 @@ def read_tasks(text: str) -> dict[str, tuple[bool, list[str]]]:
     found = {}
     for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         covers = re.search(r"^- \*\*Covers:\*\*(.*?)(·|$)", block, flags=re.MULTILINE)
+        task = block.split()[0]
         done = re.search(r"^- \*\*Status:\*\* done\b", block, flags=re.MULTILINE) is not None
-        found[block.split()[0]] = (done, ID.findall(covers.group(1)) if covers else [])
+        if not done and re.search(r"^\W*Status\b", block, flags=re.MULTILINE):
+            raise ValueError(f"{task}: write the status as '- **Status:** done', or leave it out")
+        found[task] = (done, ID.findall(covers.group(1)) if covers else [])
     return found
 
 

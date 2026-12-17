@@ -1,13 +1,15 @@
 """One question through the whole graph, with recorded answers of the real model."""
 
+import shutil
 from collections.abc import Iterable
 from pathlib import Path
 
+import duckdb
 import pytest
 
 from analyst.config import Settings
 from analyst.graph.build import Analyst
-from analyst.graph.nodes import REFUSAL, REMOVED
+from analyst.graph.nodes import REMOVED
 from analyst.graph.state import State
 from analyst.llm import LLM, Call, Reply
 from analyst.store import Store
@@ -62,14 +64,60 @@ def test_question_outside_the_reports_is_refused(analyst: Analyst) -> None:
     names, state = nodes_run(analyst, "Should I buy MOL shares?")
     assert names == ["plan"]
     assert state["answer"].refused
-    assert state["answer"].text == REFUSAL
+    text = state["answer"].text
+    assert text.startswith("I cannot answer this")
+    assert "of MOL and MVM for the years 2023 to 2025" in text
+
+
+@pytest.mark.req("GR-3")
+def test_second_company_is_answered_too(analyst: Analyst) -> None:
+    answer = analyst.answer("How much cash did MVM have at the end of 2025?")["answer"]
+    (fact,) = answer.facts
+    assert (fact.company, fact.item, fact.year, fact.status) == ("MVM", "cash", 2025, "validated")
+    assert f"{fact.amount} (MVM annual report 2025, PDF page 8)" in answer.text
+
+
+@pytest.mark.req("ING-5")
+def test_figure_that_was_changed_later_comes_from_the_later_report(analyst: Analyst) -> None:
+    answer = analyst.answer("What were MVM's total assets in 2024?")["answer"]
+    assert "HUF 5,704,646 million (MVM annual report 2025, PDF page 8)" in answer.text
+    assert answer.facts[0].status == "restated"
 
 
 @pytest.mark.req("GR-6")
-def test_missing_figure_is_named(analyst: Analyst) -> None:
-    state = analyst.answer("How much cash did MVM have at the end of 2025?")
+def test_missing_figure_is_named(model: LLM, tmp_path: Path) -> None:
+    path = Path(shutil.copy(DATABASE, tmp_path / "without.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute("DELETE FROM facts WHERE item = 'cash' AND report_id LIKE 'mvm%'")
+    state = Analyst(model, Store(path)).answer("How much cash did MVM have at the end of 2025?")
     assert state["answer"].text == "Not in the reports I have: MVM, cash, 2025."
     assert state["answer"].facts == []
+
+
+@pytest.mark.req("ING-11")
+def test_added_company_and_year_can_be_asked_about_without_new_code(tmp_path: Path) -> None:
+    path = Path(shutil.copy(DATABASE, tmp_path / "more.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute("INSERT INTO reports VALUES ('abc-2026', 'ABC', 2026, 'ABC report', '', '', '')")
+        db.execute("""
+            INSERT INTO facts SELECT * REPLACE ('new' AS id, 'abc-2026' AS report_id, 2026 AS year)
+            FROM facts WHERE id = 'mol-2025/balance_sheet/0/2025'
+        """)
+
+    class Planner(Scripted):
+        def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+            if schema is None:
+                return super().complete(prompt)
+            self.prompts.append(prompt)
+            step = {"kind": "fact", "company": "ABC", "item": "property_plant_equipment"}
+            plan = {"answerable": True, "steps": [step | {"years": [2026]}]}
+            return Reply(schema.model_validate(plan), ())  # type: ignore[attr-defined]
+
+    llm = Planner(["It was [f1]."])
+    state = Analyst(llm, Store(path)).answer("What is ABC's property worth in 2026?")
+    assert "HUF 4,361,592 million (ABC report, PDF page 199)" in state["answer"].text
+    assert "reports of ABC, MOL and MVM." in llm.prompts[0]
+    assert "for the years 2023, 2024, 2025, 2026:" in llm.prompts[0]
 
 
 class Scripted(LLM):

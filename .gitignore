@@ -11,3 +11,9 @@ __pycache__/
 
 # Test results read by tools/verification.py
 .build/
+
+# The database while it is being written
+data/*.new
+
+# Settings of this machine, such as the GPU
+.env

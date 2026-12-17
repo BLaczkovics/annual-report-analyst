@@ -9,11 +9,11 @@ from analyst.graph.routing import MAX_DRAFTS, first_open_step, step_id
 from analyst.graph.state import State, Timing
 from analyst.llm import LLM, Call
 from analyst.store import Store
-from analyst.types import Answer, Fact, Plan, StepResult
+from analyst.types import Answer, Fact, Plan, StepResult, plan_for
 
 REFUSAL = (
-    "I cannot answer this from the reports I have. I look up lines of the balance sheet of MOL"
-    " and MVM for the years 2023 to 2025, such as total assets, equity or cash."
+    "I cannot answer this from the reports I have. I look up lines of the balance sheet of"
+    " {companies} for the years {first} to {last}, such as total assets, equity or cash."
 )
 REMOVED = "Part of the answer was left out, because it could not be supported by the reports."
 
@@ -44,10 +44,16 @@ class Nodes:
 
     def plan(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Split the question into steps, or refuse it."""
-        reply = self._llm.complete(prompts.plan(state["question"]), Plan)
-        update: State = {"plan": reply.value, "attempts": 0}
-        if reply.value.out_of_scope:
-            update["answer"] = Answer(text=REFUSAL, refused=True)
+        companies, years = self._store.companies, self._store.years
+        prompt = prompts.plan(state["question"], companies, years)
+        reply = self._llm.complete(prompt, plan_for(companies, years))
+        found = Plan.model_validate(reply.value.model_dump())
+        update: State = {"plan": found, "attempts": 0}
+        if found.out_of_scope:
+            text = REFUSAL.format(
+                companies=prompts.names(companies), first=years[0], last=years[-1]
+            )
+            update["answer"] = Answer(text=text, refused=True)
         return update, reply.calls
 
     def facts(self, state: State) -> tuple[State, tuple[Call, ...]]:

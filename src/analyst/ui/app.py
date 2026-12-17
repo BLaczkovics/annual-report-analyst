@@ -68,10 +68,10 @@ def show_source(fact: Fact) -> None:
         st.markdown(
             f"**Source:** {fact.report}, PDF page {fact.page_pdf}, "
             f"printed page {fact.page_printed}  \n"
-            f"**Status:** {fact.status}, read {fact.parser}"
+            f"**Status:** {fact.status}, read with {fact.parser}"
         )
-        for rule in fact.checks:
-            st.markdown(f"- {rule}")
+        for check in fact.checks:
+            st.markdown(f"- {'right' if check.passed else '**wrong**'}: {check.rule}")
 
 
 def show_answer(answer: Answer) -> None:

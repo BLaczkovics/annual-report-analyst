@@ -1,0 +1,26 @@
+{
+  "id": "AC-08",
+  "requirements": [
+    "ING-13",
+    "ING-7"
+  ],
+  "date": "2026-12-17T20:39:29+01:00",
+  "seconds": 93.6,
+  "commit": "5303891 with uncommitted changes",
+  "command": [
+    "python",
+    "-m",
+    "ingest.run"
+  ],
+  "exit_code": 0,
+  "output": "reading.md",
+  "configuration": {
+    "first": "docling==2.159.1",
+    "second": "pdfplumber==0.11.11"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

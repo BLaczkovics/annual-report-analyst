@@ -2,6 +2,7 @@
 # Starts the containers in four ways and asks one question in each. The models must be downloaded.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
+export COMPOSE_FILE=docker-compose.yml # the settings in .env do not count here
 gpu="-f docker-compose.yml -f docker-compose.gpu.yml"
 
 check() {

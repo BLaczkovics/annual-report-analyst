@@ -5,6 +5,7 @@ Run `python -m ingest.manifest data/raw` to compare downloaded files with it.
 
 import hashlib
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -60,6 +61,7 @@ class Report(Strict):
     esef: Source
     statements: dict[StatementName, PageRange]
     commentary: Annotated[list[PageRange], Field(min_length=1)]
+    notes: Annotated[list[PageRange], Field(min_length=1)]
 
     @model_validator(mode="after")
     def complete(self) -> "Report":
@@ -69,9 +71,12 @@ class Report(Strict):
             raise ValueError(f"{self.id}: income statements are missing or listed twice")
         if not {"balance_sheet", "cash_flow"} <= names:
             raise ValueError(f"{self.id}: balance sheet or cash flow is missing")
-        last = max(r.pages[1] for r in [*self.statements.values(), *self.commentary])
-        if last > self.pdf.pdf_pages:
+        ranges = [*self.statements.values(), *self.commentary, *self.notes]
+        if (last := max(r.pages[1] for r in ranges)) > self.pdf.pdf_pages:
             raise ValueError(f"{self.id}: page {last} is beyond the end of the PDF")
+        pages = Counter(page for r in ranges for page in range(r.pages[0], r.pages[1] + 1))
+        if twice := [page for page, times in pages.items() if times > 1]:
+            raise ValueError(f"{self.id}: page {min(twice)} is listed twice")
         return self
 
 

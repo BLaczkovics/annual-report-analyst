@@ -1,0 +1,52 @@
+mol-2024 income_statement: 64 figures, 0 problems
+mol-2024 other_comprehensive_income: 50 figures, 4 problems
+    page 52: 'Profit/(Loss) for the year' stands at another height than (40,893)
+    page 52: figures without a label: 355,810 | 567,455
+    page 52: Profit/(Loss) for the year from discontinued operations: no figure for 2024, although the row has others
+    page 52: Profit/(Loss) for the year: no figure for 2023, although the row has others
+mol-2024 balance_sheet: 80 figures, 0 problems
+mol-2024 cash_flow: 90 figures, 0 problems
+mol-2024: 25 s
+mol-2025 income_statement: 64 figures, 0 problems
+mol-2025 other_comprehensive_income: 50 figures, 0 problems
+mol-2025 balance_sheet: 80 figures, 0 problems
+mol-2025 cash_flow: 90 figures, 2 problems
+    page 201: 'discontinued operation' stands at another height than 482,821
+    page 201: 'discontinued operation' stands at another height than 542,303
+mol-2025: 19 s
+mvm-2024 comprehensive_income: 70 figures, 0 problems
+mvm-2024 balance_sheet: 86 figures, 2 problems
+    page 9: Liabilities Total equity and liabilities: cannot read '3,806,355 5,975,709' for 2024
+    page 9: Liabilities Total equity and liabilities: cannot read '5,088,726 7,025,452' for 2023
+mvm-2024 cash_flow: 134 figures, 0 problems
+mvm-2024: 18 s
+mvm-2025 comprehensive_income: 70 figures, 0 problems
+mvm-2025 balance_sheet: 86 figures, 2 problems
+    page 9: Liabilities Total equity and liabilities: cannot read '3,673,036 5,717,106' for 2025
+    page 9: Liabilities Total equity and liabilities: cannot read '3,535,292 5,704,646' for 2024
+mvm-2025 cash_flow: 138 figures, 0 problems
+mvm-2025: 19 s
+1152 figures
+
+| No. | Report | PDF page | Line | Year | Figure |
+|---|---|---|---|---|---|
+| 1 | mol-2024 | 52 | Other comprehensive income from continuing operation / (loss) for the year, net of tax | 2023 | (137,110) |
+| 2 | mol-2024 | 53 | Other non-current liabilities | 2023 | 40,290 |
+| 3 | mol-2024 | 55 | Other changes in equity | 2023 | - |
+| 4 | mol-2024 | 55 | Currency translation differences relating to cash and cash equivalents | 2024 | 40,051 |
+| 5 | mol-2025 | 197 | Net sales | 2024 | 9,178,677 |
+| 6 | mol-2025 | 199 | Share capital | 2025 | 79,650 |
+| 7 | mol-2025 | 199 | Short-term debt | 2025 | 381,397 |
+| 8 | mol-2025 | 201 | Profit/(Loss) before tax from continuing operation discontinued operation | 2025 | 482,821 |
+| 9 | mol-2025 | 201 | Net (gain)/loss on asset disposal and divestments | 2025 | 198 |
+| 10 | mol-2025 | 201 | Other finance expense/(income) | 2024 | 34,063 |
+| 11 | mol-2025 | 201 | Change in working capital | 2024 | (94,089) |
+| 12 | mvm-2024 | 9 | Share capital | 2024 | 849,379 |
+| 13 | mvm-2024 | 10 | Recognition and reversal of impairment | 2024 | 50,200 |
+| 14 | mvm-2024 | 11 | Changes in provisions | 2024 | 22,050 |
+| 15 | mvm-2024 | 12 | Cash flows from investing activities | 2024 | -579,477 |
+| 16 | mvm-2024 | 12 | Cash flows from investing activities | 2023 | -245,609 |
+| 17 | mvm-2025 | 9 | Deferred tax liabilities | 2024 | 286,344 |
+| 18 | mvm-2025 | 10 | Own performance capitalised | 2024 | -116,415 |
+| 19 | mvm-2025 | 12 | Changes in liabilities related to employee benefits | 2025 | 3,425 |
+| 20 | mvm-2025 | 12 | Dividends, interim dividends paid | 2025 | -345,047 |

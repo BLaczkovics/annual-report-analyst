@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from tools.repo import commit
-from tools.verification import collect, gaps, read_requirements, render
+from tools.verification import collect, gaps, read_requirements, read_tasks, render
 
 REQUIREMENTS = """## 1. Part one
 - **AA-1** The first rule. More text.
@@ -109,6 +109,13 @@ def test_unknown_requirement_and_partial_run_are_reported(project: Project) -> N
     partial, unknown = project.problems()
     assert "only a part" in partial
     assert unknown == "test_b names ZZ-9, which is not in requirements.md"
+
+
+@pytest.mark.parametrize("line", ["- **Status: done**", "- **Status:** finished", "Status: done"])
+def test_status_in_another_form_is_an_error(line: str) -> None:
+    """It was ignored before, so five finished tasks were not checked for proof."""
+    with pytest.raises(ValueError, match="T01: write the status as"):
+        read_tasks(f"### T01 First\n{line}\n")
 
 
 @pytest.mark.req("PR-3")

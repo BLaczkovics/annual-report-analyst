@@ -1,5 +1,4 @@
-# The first statement in the database, entered by hand so that the whole way from question to
-# answer works before the parser does. T15 replaces it with parsed data.
+# One statement entered by hand. The parser has to give the same labels and figures.
 #
 # Source: MOL, Integrated Annual Report 2025, consolidated statement of financial position.
 # Checked twice on 2026-12-17: the figures were read from a picture of the page, then compared
@@ -8,60 +7,46 @@ report: mol-2025
 statement: balance_sheet
 page_pdf: 199
 year: 2025
-currency: HUF
-scale: 1000000
+unit: HUF million
 
 rows:
-  - {label: "Property, plant and equipment", printed: "4,361,592", item: property_plant_equipment}
+  - {label: "Property, plant and equipment", printed: "4,361,592"}
   - {label: "Investment property", printed: "17,872"}
   - {label: "Intangible assets", printed: "486,175"}
   - {label: "Investments in associates and joint ventures", printed: "215,559"}
   - {label: "Other non-current financial assets", printed: "311,575"}
   - {label: "Deferred tax assets", printed: "154,949"}
   - {label: "Other non-current assets", printed: "76,576"}
-  - {label: "Total non-current assets", printed: "5,624,298", item: non_current_assets}
-  - {label: "Inventories", printed: "780,213", item: inventories}
+  - {label: "Total non-current assets", printed: "5,624,298"}
+  - {label: "Inventories", printed: "780,213"}
   - {label: "Trade and other receivables", printed: "894,131"}
   - {label: "Securities", printed: "168,758"}
   - {label: "Other current financial assets", printed: "37,264"}
   - {label: "Income tax receivable", printed: "9,926"}
-  - {label: "Cash and cash equivalents", printed: "360,767", item: cash}
+  - {label: "Cash and cash equivalents", printed: "360,767"}
   - {label: "Other current assets", printed: "156,242"}
   - {label: "Assets classified as held for sale", printed: "161,839"}
-  - {label: "Total current assets", printed: "2,569,140", item: current_assets}
-  - {label: "Total assets", printed: "8,193,438", item: total_assets}
+  - {label: "Total current assets", printed: "2,569,140"}
+  - {label: "Total assets", printed: "8,193,438"}
   - {label: "Share capital", printed: "79,650"}
   - {label: "Retained earnings and other reserves", printed: "3,772,480"}
   - {label: "(Loss) / Profit for the year attr. to owners of parent", printed: "298,053"}
   - {label: "Equity attributable to owners of parent", printed: "4,150,183"}
   - {label: "Non-controlling interest", printed: "412,210"}
-  - {label: "Total equity", printed: "4,562,393", item: equity}
-  - {label: "Long-term debt", printed: "654,194", item: long_term_debt}
+  - {label: "Total equity", printed: "4,562,393"}
+  - {label: "Long-term debt", printed: "654,194"}
   - {label: "Other non-current financial liabilities", printed: "26,078"}
   - {label: "Non-current provisions", printed: "693,046"}
   - {label: "Deferred tax liabilities", printed: "161,701"}
   - {label: "Other non-current liabilities", printed: "45,881"}
-  - {label: "Total non-current liabilities", printed: "1,580,900", item: non_current_liabilities}
-  - {label: "Short-term debt", printed: "381,397", item: short_term_debt}
+  - {label: "Total non-current liabilities", printed: "1,580,900"}
+  - {label: "Short-term debt", printed: "381,397"}
   - {label: "Trade and other payables", printed: "805,499"}
   - {label: "Other current financial liabilities", printed: "259,141"}
   - {label: "Current provisions", printed: "141,352"}
   - {label: "Income tax payable", printed: "21,605"}
   - {label: "Liabilities classified as held for sale", printed: "116,516"}
   - {label: "Other current liabilities", printed: "324,635"}
-  - {label: "Total current liabilities", printed: "2,050,145", item: current_liabilities}
-  - {label: "Total liabilities", printed: "3,631,045", item: total_liabilities}
+  - {label: "Total current liabilities", printed: "2,050,145"}
+  - {label: "Total liabilities", printed: "3,631,045"}
   - {label: "Total equity and liabilities", printed: "8,193,438"}
-
-# total = all rows from `first` to the row above the total, or the rows named in `parts`
-checks:
-  - {total: "Total non-current assets", first: "Property, plant and equipment"}
-  - {total: "Total current assets", first: "Inventories"}
-  - {total: "Total assets", parts: ["Total non-current assets", "Total current assets"]}
-  - {total: "Equity attributable to owners of parent", first: "Share capital"}
-  - {total: "Total equity", first: "Equity attributable to owners of parent"}
-  - {total: "Total non-current liabilities", first: "Long-term debt"}
-  - {total: "Total current liabilities", first: "Short-term debt"}
-  - {total: "Total liabilities", parts: ["Total non-current liabilities", "Total current liabilities"]}
-  - {total: "Total equity and liabilities", parts: ["Total equity", "Total liabilities"]}
-  - {total: "Total equity and liabilities", parts: ["Total assets"]}

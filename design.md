@@ -42,7 +42,7 @@ Two rules hold everywhere:
 |---|---|---|---|
 | D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
 | D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
-| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | A few hundred chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
+| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,800 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
 | D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU; `bge-reranker-v2-m3` int8 as the alternative | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 569 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
 | D31 | Main model: `qwen3:8b`, chosen in T09 from `qwen3:8b`, `granite4.2:8b` and `ministral-3:8b` | All Apache 2.0. 17 cases, three runs, same prompts: 39, 27 and 39 of 51 right. The rule written before the test says that the faster model wins when the best two are close (1.2 s and 1.3 s for each call). The result is a narrow one: `docs/evidence/T09/`. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
@@ -55,7 +55,7 @@ src/analyst/
   types.py         Fact, Chunk, Step, StepResult, Answer (Pydantic)
   store.py         read-only access to DuckDB: facts, chunks, vector search
   verify.py        pure functions, no LLM
-  tools.py         lookup_fact, compute_ratio, search_reports
+  tools.py         lookup_fact, compute_ratio, explain_change, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
   llm.py           one client, three modes: live, record, replay
   graph/           state.py, prompts.py, nodes.py, routing.py, build.py
@@ -64,17 +64,17 @@ src/analyst/
   ui/app.py        Streamlit
 ingest/
   manifest.yaml    files, checksums, page ranges
-  seed.py, seed/   one balance sheet entered by hand, until T15 replaces it
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  parse.py  normalise.py  checks.py  chunk.py  run.py
+  download.py  parse.py  normalise.py  check.py  fallback.py  chunk.py  database.py  run.py
 evaluation/
-  xbrl.py  extraction.py  questions.yaml  score.py  baseline.py  load.py
+  xbrl.py  tagged/  extraction.py  add_report.py  search.py  questions.yaml  score.py  baseline.py  load.py
   results/         committed outputs, with date and configuration
 tests/             unit/, graph/, ingest/, ui/, recordings/
 tools/             evidence.py, verification.py
 docs/
   manual-checks.yaml  checks done by a person, with the date
   user-guide.md    how to operate each feature, with screenshots
+  improvements.md  what would make the product better after v1.0
   verification.md  generated: requirement, test, proof, result
   evidence/        one folder per acceptance case
 data/
@@ -88,63 +88,108 @@ data/
 
 | Table | Columns |
 |---|---|
-| `reports` | id, company, fiscal_year, title, sha256, url |
+| `reports` | id, company, fiscal_year, title, sha256, url, fingerprint (of the settings it was read with) |
 | `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), year, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
-| `checks` | id, report_id, statement, rule, fact_ids, expected, actual, tolerance, passed |
-| `chunks` | id, report_id, section, text, page_pdf, page_printed, embedding FLOAT[1024] |
+| `checks` | id, report_id, statement, year, rule, fact_ids, expected, actual, passed, missing (lines that were not read), hints |
+| `chunks` | id, report_id, kind (commentary or notes), section, text, page_pdf, page_printed, embedding FLOAT[1024] |
 
 - Values are stored in full units as DECIMAL, never float. The printed scale is kept for display.
 - A label alone does not identify a row: MVM's balance sheet has two lines called "Derivative financial assets". `occurrence` counts repeats from the top of the statement.
 - `marks` keeps what was removed from the printed text: a footnote star or a stray comma.
-- `checks` makes every status explainable: for any fact, the rules that covered it can be listed.
+- `checks` makes every status explainable: for any fact, the rules that covered it can be listed. `passed` is empty for a rule that was impossible. The page must not show such a rule as one that was passed.
 - The app opens the file read-only, so concurrent readers are safe.
 
 ## 5. Ingestion
 
-**Download.** A file counts as downloaded only when its length and checksum match the manifest. On 17 December the stock exchange server repeatedly closed connections early and still answered 200.
+**Download.** A file counts as downloaded only when its length and checksum match the manifest. On 17 December the stock exchange server repeatedly closed connections early and still answered 200. So a download continues where the last one stopped, and a file with other content is reported, never replaced.
 
 **Parse.** `DocumentConverter.convert(page_range=…)` once per range in the manifest. Page titles are not used to find statements: MOL's governance pages carry the title "Consolidated Financial Statements", and MVM's file also contains the parent company's statements. Table structure in accurate mode. Page number and bounding box come from each item's provenance. OCR is off; a page without a text layer is an error, not a silent fallback.
 
+**Fonts.** Two of the four PDFs do not contain Arial. Docling looks for tables in a picture of the page that it draws itself, with the fonts of the machine. In an image without fonts it drew empty boxes and found no table on page 8 of MVM's 2024 report. The image therefore has DejaVu fonts. The figures do not depend on this, because they come from the text of the PDF.
+
+**Misplaced labels.** Docling can put one line of a label into the row above. No figure is wrong then, so nothing looks suspicious: in MOL's 2025 cash flow, profit before tax from continuing operations got a label ending in "discontinued operation". The positions show it. A label has to share at least 40% of its height with its figures. On the 18 pages it is 52% or more where the label is right, and 24% or less where it is wrong.
+
 **Normalise.** Pure functions, in this order:
 
-1. Join the pages of a statement. MVM's balance sheet and cash flow run over two pages, with the header repeated.
+1. Read each page with its own header, then join the rows. MVM's balance sheet and cash flow run over two pages, with the header repeated.
 2. Find the header rows and read the period for each value column: `2024`, `31 Dec 2024` or `31.12.2024`.
-3. Drop the note-reference column, found by its header "Notes" or "Note III.". Its cells hold `28.`, `15, 18` or `1.,2.,3.`, so it cannot be recognised as short integers.
+3. Drop the note-reference column, found by its header "Notes" or "Note III.". Its cells hold `28.`, `15, 18` or `1.,2.,3.`, so it cannot be recognised as short integers. Docling can move the header "Notes" into the first row of figures, so it is looked for there too. Before the column is dropped, each cell must look like a note list. Anything else is reported, because it may be a figure that slipped one column to the left.
 4. Read scale and currency from the column header (MOL) or the title cell (MVM). Docling can put this text into the first data row, as in `HUF million 9,178,677`, so it is searched for and removed there too. Missing scale is an error. A row whose label says "(HUF)", such as earnings per share, is in HUF and not in millions.
-5. Parse numbers: `1,234`, `(1,234)`, `-1,234`, `496.19`, and `-` or `0` for nil. One stray comma or point after a complete number is removed and recorded in `marks`: MVM printed its 2024 operating profit as `557,359,`. Anything else stays unparsed and is reported.
-6. Join wrapped labels. Docling does this for MVM but not for MOL. In the fallback, MVM's value stands beside the middle of the label, between its lines.
+5. Parse numbers: `1,234`, `(1,234)`, `-1,234`, `496.19`, and `-` or `0` for nil. One stray comma or point after a complete number is removed and recorded in `marks`: MVM printed its 2024 operating profit as `557,359,`. Digits must be grouped by commas and a point has one or two digits after it, which keeps out years, note numbers and `1.234`. Anything else stays unparsed and is reported.
+6. Join wrapped labels. Docling does this for MVM but not for MOL. For MOL the figures stand beside the last line, which begins with a small letter. In the fallback, MVM's figures stand between the two lines of the label. Lines without figures are kept as headings. A row with figures for one year only, or without a label, is reported: it is the trace of a shifted cell.
 7. Map label to item through the company file, by label and occurrence. Exact match after lower-casing, whitespace clean-up and removal of a footnote star. An item may list several labels, because wording changes between years ("Loss on hedges …" became "Gain on hedges …"). No fuzzy matching: an unmapped label is reported, not guessed.
 
-**Check.** The structure is written by hand in the company file:
+**Check.** The structure is written by hand in `ingest/companies/`, one file per company:
 
 ```yaml
 balance_sheet:
-  - total: Total assets
-    parts: [Total non-current assets, Total current assets]
-  - equal: [Total assets, Total equity and liabilities]
-income_statement:
-  - total: Profit from operation
-    parts: [Total operating income]
-    minus: [Total operating expenses]     # costs are printed as positive numbers
+  - {total: Current assets, first: Inventories}      # all lines from here to the one above
+  - {total: Total assets, parts: [Non-current assets, Current assets]}
+comprehensive_income:
+  - total: Operating expenses                        # stands above its parts
+    first: Material-type expenses
+    last: Own performance capitalised
+    without: [-of which recognition and reversal of impairment under IFRS 9]
+  - total: Operating profit
+    parts: [Sales revenue, Other operating income]
+    minus: [Operating expenses]                      # costs are printed as positive numbers
+cash_flow:
+  - {total: Cash flows from investing activities, first: Dividends received (2nd)}
+  - total: Profit for the period (profit after tax)
+    parts: [{comprehensive_income: Profit after tax}]   # a line of another statement
 ```
 
-A total may stand above its parts, and "of which" rows belong to no sum. Both are written in the file, not inferred.
+`(2nd)` means the second line with this label. `same_line` lists other wordings of a line, because MVM's "Loss on hedges …" became "Gain on hedges …".
 
 The cash rule differs by company. MVM: opening cash + net change + exchange differences = closing cash. MOL includes exchange differences in the change, and closing minus opening cash equals that change only after its overdraft and held-for-sale lines. Closing cash equals the balance sheet line for MOL but not for MVM, so that rule is used for MOL only.
 
-Tolerance is zero. All 228 subtotals tried in the four reports are exact, and any slack would let a misread last digit pass as `validated`. A company file can allow a difference for one rule, with the reason written beside it.
+The tolerance is zero. All 332 sums in the four reports are exact, and any slack would let a misread last digit pass as `validated`. No rule needs an exception, so there is no way to write one.
 
-**Fall back.** If any rule on a statement fails, all its pages are parsed again with pdfplumber and run through the same normaliser. The fallback works from word positions, because MOL's tables have no cell borders. Two figures in one cell count as a failure in themselves. The version with more passing rules wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`.
+A rule whose lines were not all read says nothing: it neither passes nor fails, and is reported as impossible. The fallback is tried for it as well.
 
-A trial run on 17 December showed that this is needed. Docling merged "Liabilities" and "Total equity and liabilities" on MVM's 2024 balance sheet into one row, and moved a figure to the wrong row in MOL's 2024 other comprehensive income.
+**Labels in doubt.** A sum proves figures, not labels: a line with the right figure and a wrong label still adds up. So a line whose label stands at another height is `failed` whatever the sums say, together with its two neighbours, because one of them has lost the misplaced words. The same goes for figures without a label. Such a line also counts as missing in every sum, so that it is no evidence against figures that were read correctly.
 
-**Restated.** FY2024 values are compared across the two reports. A difference where both reports pass their own checks gives `restated`. Both values are kept. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
+**Read twice.** Docling works from the picture of a table and can merge or shift rows. So every statement is read a second time with pdfplumber, which knows only the words and their positions:
+
+- Words whose middles are at the same height form a line. Words closer than 5 points form a cell.
+- A cell belongs to the column whose header ends at the same place, because figures are aligned on the right. This works without cell borders, which MOL's tables do not have.
+- Only the area where Docling found the table is read, with a margin of one line. This keeps out page numbers.
+- The cells then go through the same normaliser and the same checks.
+
+**Choose.** If a rule on a statement fails or is impossible, or the parser reported a problem, both versions are compared. The one with more correct sums in the whole report wins. On a tie it is the one with fewer problems and labels in doubt, and if that is equal too, Docling's. Facts still covered by a failing rule become `failed`. If nothing is wrong, Docling's version stays, and every line where the two readings differ is listed for a person (ING-13).
+
+On 17 December this repaired all four misread tables: MVM's balance sheet in both reports, where Docling merged "Liabilities" with "Total equity and liabilities", and one table in each of MOL's reports, where it moved a figure or a label to the wrong row. On the other ten tables the two readings agree completely.
+
+Both parsers read the same text inside the PDF. If that text differed from what is printed, both would be wrong in the same way. The comparison with XBRL covers this.
+
+**Two statements that differ.** A few rules compare a line with the same line in another statement. MOL's report for 2023, read as a test, prints two values for depreciation in 2022: with and without discontinued operations. So a difference between two statements is reported, but is no evidence against a figure that fits the sums of its own statement. There is one condition: both parsers read the figure alike. Two figures in the wrong order also fit all sums of their own statement, and then this comparison is the only one that sees them.
+
+**Restated.** FY2024 values are compared across the two reports. A difference where both figures pass the checks of their own report gives `restated`, for both of them. If one of them failed, it was probably misread, and the other one keeps its status. Both values are kept. Equal values do not make an `unchecked` figure `validated`. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
 
 **Ratios on restated figures (TL-2).** `compute_ratio` accepts `restated` inputs, takes all inputs from the later report, and returns the result on the original figures beside it. Otherwise MVM's current ratio for FY2024 would be refused, although both versions pass every check. `failed` and `unchecked` inputs are refused.
 
-**Chunk.** Commentary is split on headings, then to about 350 tokens with one sentence of overlap, never across pages, so that every chunk has exactly one page number. Tables in the commentary are skipped and counted. The ranges in the manifest hold 122 pages, or roughly 290 passages.
+**What moved a result (TL-5).** `explain_change` uses the same hand-written structure as the checks: a result line, the parts that are added and the parts that are subtracted. Each part's change counts with its sign, so the changes add up exactly to the change of the result. It answers "what changed" from the figures; the commentary says why. Both years are taken from the later of the two reports, so a restated year is not compared with an original one.
 
-**Add a report.** Manifest entry, plus a company file if the company is new. Files whose checksum and config are unchanged are skipped.
+**Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
+
+**Passages.** Commentary (122 pages) and notes (492 pages) are cut into 1,790 passages of at most 1,400 characters, about 350 tokens.
+
+- The text comes from the PDF's text layer through pdfplumber. It takes about a minute for all four reports. Docling would take most of an hour and adds nothing here.
+- Headings are lines in bold or clearly larger type without figures. A passage keeps the last numbered heading and the last one below it, also from the page before.
+- Text below 6.5 points is left out: marks of footnotes and labels of charts. So are lines that stand at the top or bottom of at least half of the pages.
+- A passage never crosses a page, so it has exactly one page number. When a passage is cut, the last line is repeated in the next one.
+- **Tables stay in the text**, one row on one line, also in the commentary: the EBITDA of MVM's segments stands nowhere else. When a table is cut, the line with its years is repeated, because otherwise nobody can tell which figure belongs to which year.
+
+Figures in passages are not facts: no sum checks them, and the answer marks them as quoted (UI-9). The last 21 pages of MVM's notes are left out. They break figures down by single company and activity under the same row names as the group's, and a search would mix them up.
+
+**Store.** `python -m ingest.run` does all of this in one run and writes `data/analyst.duckdb`:
+
+- A new file is built beside the old one and replaces it at the end. The database is never half written. If nothing has changed, the old file stays as it is.
+- A report is copied from the old file if its fingerprint is the same. The fingerprint covers its manifest entry with the checksum, its company file and the name of the embedding model, because vectors of two models cannot be compared. It does not cover the program itself: after a change of the code, `--all` reads everything again. A test compares the committed figures with what the code makes of saved pages, so this cannot be forgotten for figures. For passages it can.
+- The status of every figure is set again in each run, also for copied reports. A new report can turn figures of the year before into `restated`.
+- A report that cannot be read does not stop the others. It keeps the data it had, is named in the report of the run, and the exit code is 1.
+
+**Add a report.** A manifest entry, plus a company file if the company is new. The app takes the companies and years it can be asked about from the database, and the planner is held to them by the schema. The PDF is downloaded, only the new report is read, and the result is the same as reading all reports at once.
 
 ## 6. Main graph
 
@@ -167,7 +212,7 @@ class State(TypedDict):
 fact(company, item, years)   ratio(company, name, years)   narrative(company, years, topic)
 ```
 
-Ratio inputs are not planned by the LLM. Code adds them from `ratios.py`. An invalid plan is retried once with the validation error, then refused. `plan` writes the refusal itself, so the graph can end there.
+A change is planned as a `ratio` step with the name `change`, so the plan needs no new step type. Ratio inputs are not planned by the LLM. Code adds them from `ratios.py`. An invalid plan is retried once with the validation error, then refused. `plan` writes the refusal itself, so the graph can end there.
 
 **Routing.** One function, used by every conditional edge before `synthesise`:
 
@@ -210,9 +255,11 @@ flowchart LR
 | Node | What it does |
 |---|---|
 | `rewrite` | topic → search query. On the second pass it also gets the first query and is told that it failed |
-| `retrieve` | filter by company and year in SQL, then exact cosine search, top 20 |
+| `retrieve` | filter by company and year in SQL, rank by meaning (exact cosine) and by words (BM25), join both by reciprocal rank fusion, top 20 |
 | `rerank` | cross-encoder on 20 pairs, keep 6 |
 | `grade` | one LLM call for all 6, returning relevant or not for each |
+
+**Two rankings.** Vectors find a passage that says the same in other words, but blur fixed terms such as "margin call". In the test of T14, meaning alone found a fitting passage for 7 of 10 questions, both rankings together for all 10. The settings are the usual ones from the literature. The words are counted in memory for each search, so no index, extension or service is needed.
 
 One call for six passages instead of six calls: this is the cheapest latency saving available, so it is in from the start. `20`, `6` and the cut-offs are settings.
 
@@ -246,9 +293,9 @@ One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(
 | `app` | Python slim, about 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
 | `ollama` | official image, pinned | models in a named volume, health check |
 | `models` | same image, runs once | pulls pinned models, then exits |
-| `ingest`, `evaluate` | own build targets, behind Compose profiles | not started by default; `evaluate` is added in T16, with its first code |
+| `ingest`, `evaluate` | own build targets, behind Compose profiles; both start from one stage with fonts | 2.4 GB each, not started by default |
 
-- `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation.
+- `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation, and `docker/gpu.env`, copied to `.env`, adds that file to every command. With `-f` on one command only, the next one started Ollama again on the CPU.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
 - `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. The same command with `LLM_MODE=replay` starts the app alone with recorded answers.
 - The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 87 s until the models are ready, every later one 4 s.
@@ -261,7 +308,12 @@ One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(
 
 **Extraction.** Tagged facts come from the consolidated primary statements, without extra dimensions. Pairing: statement, period, then normalised label and occurrence, against the row label printed beside the tagged figure in the filing's XHTML. The packages hold labels only for the companies' own extra tags, 21 to 72 per filing, so the label files cannot be used. What does not pair is listed as missing, never matched by value.
 
-Signs are compared as printed in that row. The tagged value follows the definition of its tag, so dividends paid are printed as negative and tagged as positive.
+Signs are compared as printed in that row. The tagged value follows the definition of its tag, so dividends paid are printed as negative and tagged as positive. This is the case for 138 of the 1,098 figures other than zero.
+
+- **Reading.** Arelle reads the packages. The tagged rows are stored in `evaluation/tagged/`, about 80 KB for each report, so the comparison runs in CI without Arelle, the packages or the internet.
+- **Statement.** Each statement has its own tables in the filing. The sheet of the taxonomy that most figures of a table belong to names the statement. A sheet is recognised by a concept only it can have, such as total assets. Tables with extra dimensions are the changes in equity and are left out.
+- **Year.** The year of a column is the one most of its figures are tagged for. Opening cash is tagged a year earlier than the column it stands in. Cells over two columns count as two.
+- **Result.** 1,160 tagged figures, and all of them found with the right value and sign. With the first parser alone 1,145.
 
 **Questions.** `questions.yaml` holds question, type, expected steps, expected facts with page, and rubric points. Scoring by code for figure and page; by hand, 0 to 2, for explanation. The baseline runs on the same file.
 

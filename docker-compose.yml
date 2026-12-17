@@ -1,5 +1,5 @@
 # docker compose up                                            CPU, works on any machine
-# docker compose -f docker-compose.yml -f docker-compose.gpu.yml up      with an NVIDIA GPU
+# cp docker/gpu.env .env               once, on a machine with an NVIDIA GPU
 # docker compose up --no-deps app      only the app: recorded answers, or Ollama on the host
 name: annual-report-analyst
 
@@ -43,11 +43,29 @@ services:
     depends_on:
       ollama: {condition: service_healthy}
 
+  # docker compose run --rm ingest       reads new reports into data/analyst.duckdb
   ingest:
     build: {context: ., target: ingest}
     image: annual-report-analyst-ingest
     profiles: [ingest]
-    volumes: ["./data:/app/data"]
+    init: true
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    volumes: ["./data:/app/data", "./ingest:/app/ingest:ro", "ingest-cache:/home/analyst/.cache"]
+    depends_on:
+      ollama: {condition: service_healthy}
+      models: {condition: service_completed_successfully}
+
+  # docker compose run --rm evaluate evaluation.extraction       compares figures with the XBRL data
+  evaluate:
+    build: {context: ., target: evaluate}
+    image: annual-report-analyst-evaluate
+    profiles: [evaluate]
+    init: true
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    volumes: ["./data:/app/data", "./evaluation:/app/evaluation", "ingest-cache:/home/analyst/.cache"]
 
 volumes:
   models:
+  ingest-cache:

@@ -17,10 +17,10 @@ A task is **done** when all five are true. Four out of five is *not done*.
 
 A task is **blocked**, not done, when something it needs is missing. Then the next task that does not depend on it is taken.
 
-A finished task carries the line *Status: done*. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
+A finished task carries the line `- **Status:** done`. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
 
 **Before a task:** read the project goals it serves and its own goal. If the work planned does not serve them, stop and change the plan.
-**After a task:** run the whole fast test set, not only the new tests.
+**After a task:** run the whole fast test set, not only the new tests. Then ask what would make this part better, and add it to `docs/improvements.md`.
 **After a milestone:** the check in the last section.
 
 ## Order
@@ -157,46 +157,53 @@ flowchart LR
 - **Done when:** every case passes, and unknown formats are reported instead of guessed.
 - **Proof:** test report.
 - **Covers:** ING-3 · **Goals:** G09
+- **Status:** done
 
 ### T11 Parse statements into facts
 - **Goal:** each figure becomes a record that knows where it came from.
 - **Needs:** T10, manifest.
-- **Tests:** saved tables, one per layout; period, scale, page and box are right; a statement over two pages; a label that occurs twice.
+- **Tests:** saved tables, one per layout; period, scale, page and box are right; a statement over two pages; a label that occurs twice; a label that stands at another height than its figures is reported.
 - **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
 - **Proof:** the list of 20 with page and result.
 - **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
+- **Status:** done. 19 of the 20 were right when checked by eye. The label of figure 8 was repaired in T13.
 
 ### T12 Accounting checks
 - **Goal:** misread figures are caught before anyone asks about them.
 - **Needs:** T11; company files written by hand.
-- **Tests:** each rule with a passing and a failing example, with subtracted parts and both cash rules; a last digit off by one fails; each status; MVM's FY2024 total assets become `restated`.
+- **Tests:** each rule with a passing and a failing example, with subtracted parts and both cash rules; a last digit off by one fails; each status; MVM's FY2024 total assets become `restated`; a figure with its last digits cut off is named as the likely cause of the failed sum.
 - **Done when:** every fact has a status, and the rules behind it can be listed.
 - **Proof:** table of checks per statement.
-- **Covers:** ING-4, ING-5, ING-6 · **Goals:** G09
+- **Covers:** ING-4, ING-5, ING-6, ING-12 · **Goals:** G09
+- **Status:** done
 
 ### T13 Second parser
 - **Goal:** a failed table gets one more honest chance.
 - **Needs:** T12.
-- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, and MOL 2024, page 52; the better version wins; a tie keeps the first.
+- **Tests:** a saved bad parse triggers the fallback, taken from Docling's real output for MVM 2024, page 9, MOL 2024, page 52, and MOL 2025, page 201; the better version wins; a tie keeps the first; two swapped labels are noticed although the sums fit.
 - **Done when:** it runs on every failing table, and what still fails is marked `failed`.
 - **Proof:** AC-08.
-- **Covers:** ING-7 · **Goals:** G09
+- **Covers:** ING-7, ING-13 · **Goals:** G09
+- **Status:** done
 
 ### T14 Commentary search data
 - **Goal:** text can be found by meaning and traced to a page.
 - **Needs:** T11 for the parsing set-up; T07 for bge-m3.
-- **Tests:** no passage crosses a page; every passage has company, year and page.
-- **Done when:** five test queries each return a fitting passage among the first 20.
-- **Proof:** the five queries with their results.
-- **Covers:** ING-8 · **Goals:** G09
+- **Tests:** no passage crosses a page; every passage has company, year, page and kind (commentary or notes); a table row stays on one line; a table that is cut repeats its years; a search by words finds what the search by meaning puts last.
+- **Done when:** ten test queries, five for commentary and five for notes, each return a fitting passage among the first 20. They are taken from the 20 analyst questions that are not used in the evaluation.
+- **Limit:** if the notes queries do not work by Saturday evening, the notes go back to `docs/improvements.md`, and the commentary is searched alone.
+- **Proof:** the ten queries with their results.
+- **Covers:** ING-8, RAG-6 · **Goals:** G09
+- **Status:** done
 
 ### T15 One ingestion command
 - **Goal:** the data can be rebuilt by anyone and extended without code.
 - **Needs:** T13, T14.
-- **Tests:** two runs give the same content; an unchanged file is skipped.
+- **Tests:** two runs give the same content; an unchanged file is skipped; an added report gives the same as reading all at once, with the statuses of the year before; a broken report does not cost the others; an interrupted download continues.
 - **Done when:** three reports are ingested, then the fourth is added through configuration only. The data file is committed and under 100 MB.
 - **Proof:** AC-09; ingestion report with seconds per stage.
 - **Covers:** ING-9, ING-10, ING-11, LT-6 · **Goals:** G09, G18
+- **Status:** done
 
 ### T16 Measure extraction against XBRL
 - **Goal:** a number for how good the extraction is, from an independent source.
@@ -205,6 +212,7 @@ flowchart LR
 - **Done when:** the table exists per statement and company, before and after the fallback, and each mismatch has a cause.
 - **Proof:** results file; tag `m2-ingestion`.
 - **Covers:** EV-1, EV-2, EV-3, PK-3 (evaluation as a build target of its own) · **Goals:** G15
+- **Status:** done
 
 ---
 
@@ -221,7 +229,7 @@ flowchart LR
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice.
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December).
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
 - **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
@@ -229,10 +237,10 @@ flowchart LR
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
 - **Needs:** T15.
-- **Tests:** each ratio against a hand calculation; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first.
-- **Done when:** both tools work alone and inside the graph.
+- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers; "MVM net debt 2025" is debt minus cash, calculated by the tool. On 17 December the model subtracted equity instead, in words and with right figures.
+- **Done when:** lookup, ratio and change tools work alone and inside the graph.
 - **Proof:** table of hand calculations against the tool.
-- **Covers:** TL-1, TL-2, TL-4, GR-6 · **Goals:** G08
+- **Covers:** TL-1, TL-2, TL-4, TL-5, GR-6 · **Goals:** G08
 
 ### T20 RAG subgraph
 - **Goal:** a search module that judges its own results.
@@ -253,7 +261,7 @@ flowchart LR
 ### T22 Verify and loop back
 - **Goal:** nothing unsupported reaches the user.
 - **Needs:** T21.
-- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told.
+- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told; a sentence that calculates in words, such as "net debt was [f1] plus [f2] minus [f3]", is rejected even if every figure is right.
 - **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
 - **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
@@ -265,10 +273,10 @@ flowchart LR
 ### T23 Finish the interface
 - **Goal:** a viewer understands what the agent did without reading code.
 - **Needs:** T22.
-- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown.
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; a figure that two statements print differently is shown as such, not as a wrong sum; the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
-- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5 · **Goals:** G12
+- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12
 
 ### T24 User guide
 - **Goal:** a stranger can operate every feature.
@@ -282,9 +290,9 @@ flowchart LR
 - **Goal:** know how good it is, and whether the agent is worth its time.
 - **Needs:** T22, T17.
 - **Tests:** scoring of figure and page on known right and wrong answers.
-- **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, and conclusions are written.
+- **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, the checking time is measured (EV-10), and conclusions are written.
 - **Proof:** AC-11.
-- **Covers:** EV-6, EV-7, EV-8, EV-9 · **Goals:** G02, G15
+- **Covers:** EV-6, EV-7, EV-8, EV-9, EV-10 · **Goals:** G02, G15
 
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.
@@ -361,6 +369,7 @@ Read the project goals again. Then answer in writing, in the decision log:
 3. **Excess:** what was built that no goal asks for? Remove it or write down why it stays.
 4. **Gaps:** which goal is still open, and which task closes it?
 5. **Requirements:** did one turn out wrong? Change it, with a reason, before the next milestone.
+6. **Improvements:** what would make it better if time were no limit? Update and sort `docs/improvements.md`.
 
 If a goal is at risk, it comes before any extra.
 
@@ -368,3 +377,28 @@ If a goal is at risk, it comes before any extra.
 
 The core comes first: T18 to T22, T07, T23 (steps and passages), T25 (agent only), T28, T29 (proposals without measurement), T30, T31.
 What goes first is listed in `requirements.md`, section 15.
+
+## Improvements
+
+The plan aims at the complete product, and `v1.0` is that product, not a first version of it. `docs/improvements.md` is a separate list: what would make it better still. An entry does not have to be realistic in the time available.
+
+**What does not belong there.** A mistake, an unmet goal or work that a task asks for is done in that task. What is cut for lack of time stays with its own task too. The list is not a place to put unfinished work.
+
+| When | What happens |
+|---|---|
+| Any time | An idea is written down at once with its use and a way to measure it. Its time is estimated, and the rule below decides where it goes |
+| After each task | One question: *if time were no limit, what would make this part better?* "Nothing" is a valid answer |
+| After each milestone | Use the product like the analyst in `requirements.md`, then go through failed questions, new weak points in the decision log and anything that was annoying to use. Add, merge, delete and sort the entries |
+| When an idea turns out to be needed, or small after all | It becomes a requirement with a task, by a decision in the log |
+| After `v1.0` | The list is worked through from the top. The README names the first three as next steps |
+
+**Project or improvement.** The estimate covers everything: code, tests, documents, checking by hand, runs of the evaluation or the load test, and waiting for a person or a download.
+
+- **30 minutes or less:** it becomes part of the project, with a requirement and a test. It is built at once, or in the task that creates what it builds on.
+- **More than 30 minutes, or nobody can say:** it goes on the list, with the reason.
+- If building takes more than twice the estimate, it is stopped and moved to the list.
+- A small idea still has to serve a goal. If a goal of the current milestone is at risk, the goal comes first.
+
+For comparison: T06 and T10 took about 10 minutes each, with tests, documents and CI. What takes long is rarely the code. An idea that changes a prompt is small before the evaluation has run, and large afterwards.
+
+**Building an improvement.** One improvement, one branch, one pull request. It is merged only if it is finished, all checks pass, and the measure named in the list shows that it helped. If it can change an answer or the latency, the evaluation or the load test runs again first.

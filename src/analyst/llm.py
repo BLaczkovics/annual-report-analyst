@@ -8,6 +8,7 @@ whole request, so after a change of prompt, model, schema or option it is not fo
 import hashlib
 import json
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, overload
@@ -18,6 +19,8 @@ from pydantic import BaseModel, ValidationError
 from analyst.config import Settings
 
 Message = dict[str, str]
+
+EMBEDDED_AT_ONCE = 32  # texts in one request, so that a long list shows progress and fits in memory
 
 
 class LLMError(Exception):
@@ -119,6 +122,25 @@ class LLM:
         self._send("POST", "/api/generate", request | {"options": options})
         self._send("POST", "/api/embed", {"model": self.settings.embedding_model, "input": "-"})
 
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        """Turn texts into vectors that are close if the meaning is close."""
+        result: list[list[float]] = []
+        for start in range(0, len(texts), EMBEDDED_AT_ONCE):
+            part = list(texts[start : start + EMBEDDED_AT_ONCE])
+            # Without this, Ollama silently ignores the end of a text that is too long.
+            request = {"model": self.settings.embedding_model, "input": part, "truncate": False}
+            path = self.settings.recordings / f"{_key(request)}.json"
+            if self.settings.mode == "replay":
+                response = _recorded(path, part[0])
+            else:
+                response = self._send("POST", "/api/embed", request)
+                if self.settings.mode == "record":
+                    _store(path, request, response)
+            if len(response["embeddings"]) != len(part):
+                raise InvalidAnswer(f"{len(part)} texts, {len(response['embeddings'])} vectors")
+            result += response["embeddings"]
+        return result
+
     def _call(self, messages: list[Message], schema: type[BaseModel] | None) -> Call:
         request: dict[str, Any] = {
             "model": self.settings.model,
@@ -138,7 +160,7 @@ class LLM:
         path = self.settings.recordings / f"{key}.json"
 
         if self.settings.mode == "replay":
-            response, seconds = _recorded(path, messages), 0.0
+            response, seconds = _recorded(path, messages[0]["content"]), 0.0
         else:
             started = time.perf_counter()
             response = self._send("POST", "/api/chat", request)
@@ -182,10 +204,10 @@ def _store(path: Path, request: dict[str, Any], response: dict[str, Any]) -> Non
     path.write_text(json.dumps(recording, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _recorded(path: Path, messages: list[Message]) -> dict[str, Any]:
+def _recorded(path: Path, text: str) -> dict[str, Any]:
     if not path.is_file():
         raise NotRecorded(
-            f"no recording {path.name} for the prompt beginning {messages[0]['content'][:80]!r}."
+            f"no recording {path.name} for the prompt beginning {text[:80]!r}."
             " It was never recorded, or the prompt, model, schema or options have changed."
             " Record it again with LLM_MODE=record."
         )

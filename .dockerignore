@@ -4,5 +4,6 @@
 !uv.lock
 !src
 !ingest
+!evaluation
 !data/analyst.duckdb
 **/__pycache__

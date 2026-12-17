@@ -1,0 +1,16 @@
+# Ten searches that show whether passages can be found (T14).
+#
+# The questions are taken word for word from analyst_questions.md, from the 20 that are not used in
+# the evaluation. The pages were read in the PDF and written down before any search was run.
+# A search passes if a passage from one of these pages is among the first 20.
+searches:
+  - {question: 25, report: mol-2025, kind: commentary, pages: [19, 20]}   # 94.7 mboepd incl. JVs
+  - {question: 27, report: mol-2025, kind: commentary, pages: [10, 11, 12]}   # risk management
+  - {question: 31, report: mvm-2025, kind: commentary, pages: [228, 231, 232]}   # merger, transfer
+  - {question: 34, report: mol-2025, kind: commentary, pages: [25]}   # seaborne crude
+  - {question: 35, report: mvm-2025, kind: commentary, pages: [228, 230, 232, 234, 236, 238]}
+  - {question: 19, report: mol-2025, kind: notes, pages: [233]}   # impairments by asset
+  - {question: 22, report: mvm-2025, kind: notes, pages: [40, 41, 118, 132]}   # nuclear fund
+  - {question: 28, report: mvm-2025, kind: notes, pages: [162, 163]}   # related parties
+  - {question: 33, report: mol-2025, kind: notes, pages: [222]}   # effective tax rate 30%
+  - {question: 37, report: mvm-2025, kind: notes, pages: [91, 156, 157, 161]}   # hedges, margin calls

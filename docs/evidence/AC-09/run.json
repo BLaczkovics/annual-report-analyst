@@ -1,0 +1,27 @@
+{
+  "id": "AC-09",
+  "requirements": [
+    "ING-11",
+    "ING-9",
+    "LT-6"
+  ],
+  "date": "2026-12-17T21:56:25+01:00",
+  "seconds": 429.3,
+  "commit": "96c59d9",
+  "command": [
+    "python",
+    "-m",
+    "evaluation.add_report"
+  ],
+  "exit_code": 0,
+  "output": "adding.md",
+  "configuration": {
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11437",
+    "embedding": "bge-m3:latest"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
