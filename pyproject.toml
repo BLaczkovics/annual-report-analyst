@@ -34,7 +34,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PTH", "RET"]
 
 [tool.mypy]
 strict = true
-files = ["src", "ingest", "evaluation", "tests"]
+files = ["src", "ingest", "evaluation", "tools", "tests"]
 mypy_path = "src"
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
