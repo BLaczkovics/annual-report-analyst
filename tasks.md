@@ -135,6 +135,7 @@ flowchart LR
 - **Done when:** "What were MOL's total assets in 2025?" gives the right value, unit and page in the browser, started through Compose.
 - **Proof:** first version of AC-01; tag `m1-skeleton`.
 - **Covers:** GR-3 (first version) · **Goals:** G04, G07, G12
+- **Status:** done
 
 ### T09 Choose the model
 - **Goal:** pick the main model on evidence from this project.
@@ -143,6 +144,7 @@ flowchart LR
 - **Done when:** the three candidates are compared on valid plans, references followed and tokens per second; the chosen one runs fully on the GPU together with bge-m3; settings are pinned.
 - **Proof:** results table, `ollama ps` output.
 - **Covers:** MD-1, MD-3, PK-5 (models) · **Goals:** G10, G11
+- **Status:** done
 
 ---
 
