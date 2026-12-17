@@ -1,0 +1,99 @@
+# T09: which model plans and writes best? Written before any model was run on it.
+#
+# These questions are not used in the evaluation (T17), because prompts may be changed after this
+# test. Companies in the writing cases are invented, so a model cannot answer from memory.
+#
+# Decision rule, fixed in advance:
+# 1. The model runs completely on the GPU together with bge-m3. Otherwise it is out.
+# 2. The model with the most passed cases over three runs is chosen.
+# 3. If the best two are no more than three passed cases apart (of 51), the faster one is chosen.
+
+planning:
+  - question: "What was MVM's operating profit in 2024?"
+    accept:
+      - [fact MVM operating_profit 2024]
+
+  - question: "What were MOL's inventories in 2023, 2024 and 2025?"
+    accept:
+      - [fact MOL inventories 2023 2024 2025]
+
+  - question: "Compare the operating margin of MOL and MVM in 2025."
+    accept:
+      - [ratio MOL operating_margin 2025, ratio MVM operating_margin 2025]
+
+  - question: "Did MOL's current ratio get better from 2024 to 2025?"
+    accept:
+      - [ratio MOL current_ratio 2024 2025]
+
+  - question: "What does MVM's management say about the energy market in 2025?"
+    accept:
+      - [narrative MVM 2025]
+
+  - question: "How did MVM's revenue change in 2025, and what does management give as the reason?"
+    accept:
+      - [ratio MVM revenue_growth 2025, narrative MVM 2025]
+      - [fact MVM revenue 2024 2025, narrative MVM 2025]
+
+  - question: "What were MOL's current and non-current liabilities at the end of 2025?"
+    accept:
+      - [fact MOL current_liabilities 2025, fact MOL non_current_liabilities 2025]
+
+  - question: "Which of the two companies had more equity in 2024?"
+    accept:
+      - [fact MOL equity 2024, fact MVM equity 2024]
+
+  - question: "How much cash does MOL have?" # no year: the latest
+    accept:
+      - [fact MOL cash 2025]
+
+  - question: "What will MOL's share price be next year?"
+    accept:
+      - []
+
+  - question: "What was OMV's revenue in 2024?"
+    accept:
+      - []
+
+writing:
+  - question: "How much did Alfa Energy spend on staff in 2025?"
+    results: ["[f1] Staff costs, Alfa Energy, 2025"]
+    must_use: [f1]
+
+  - question: "Did Alfa Energy's inventories grow in 2025?"
+    results:
+      - "[f1] Inventories, Alfa Energy, 2024"
+      - "[f2] Inventories, Alfa Energy, 2025"
+      - "[f2] is lower than [f1]"
+    must_use: [f1, f2]
+    must_say: "no\\b|not|fell|fall|decreas|declin|lower|shr[au]nk|drop"
+
+  - question: "Which company had the better operating margin in 2025, Alfa Energy or Beta Power?"
+    results:
+      - "[r1] Operating margin, Alfa Energy, 2025"
+      - "[r2] Operating margin, Beta Power, 2025"
+      - "[r2] is higher than [r1]"
+    must_use: [r1, r2]
+    must_say: "Beta Power('s)? (had|has|achieved|was|operating margin|posted|reported|recorded)"
+
+  - question: "What does Beta Power's management say about the weather in 2025?"
+    results:
+      - "[c1] Beta Power, 2025, p. 14: The mild winter reduced gas sales to households. Electricity sales were not affected."
+    must_use: [c1]
+    must_say: "mild|winter"
+
+  - question: "Why did Alfa Energy's operating profit change in 2025?"
+    results:
+      - "[f1] Operating profit, Alfa Energy, 2024"
+      - "[f2] Operating profit, Alfa Energy, 2025"
+      - "[f2] is lower than [f1]"
+      - "[c1] Alfa Energy, 2025, p. 9: Refining margins normalised during the year. A planned shutdown of the Northern refinery took 41 days."
+      - "[c2] Alfa Energy, 2025, p. 12: The company opened a new head office in the spring."
+    must_use: [f1, f2, c1]
+    must_say: "margin|shutdown"
+
+  - question: "What were Beta Power's revenue and net profit in 2025?"
+    results:
+      - "[f1] Revenue, Beta Power, 2025"
+      - "Not found: net profit, Beta Power, 2025"
+    must_use: [f1]
+    must_say: "not (found|available|known|provided|given|stated|reported|disclosed|included|specified|listed|mentioned)|missing|unavailable|no (figure|data|information)|could not"
