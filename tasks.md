@@ -165,10 +165,10 @@ flowchart LR
 ### T12 Accounting checks
 - **Goal:** misread figures are caught before anyone asks about them.
 - **Needs:** T11; company files written by hand.
-- **Tests:** each rule with a passing and a failing example, with subtracted parts and both cash rules; a last digit off by one fails; each status; MVM's FY2024 total assets become `restated`.
+- **Tests:** each rule with a passing and a failing example, with subtracted parts and both cash rules; a last digit off by one fails; each status; MVM's FY2024 total assets become `restated`; a figure with its last digits cut off is named as the likely cause of the failed sum.
 - **Done when:** every fact has a status, and the rules behind it can be listed.
 - **Proof:** table of checks per statement.
-- **Covers:** ING-4, ING-5, ING-6 · **Goals:** G09
+- **Covers:** ING-4, ING-5, ING-6, ING-12 · **Goals:** G09
 
 ### T13 Second parser
 - **Goal:** a failed table gets one more honest chance.
@@ -225,10 +225,10 @@ flowchart LR
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
 - **Needs:** T15.
-- **Tests:** each ratio against a hand calculation; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first.
-- **Done when:** both tools work alone and inside the graph.
+- **Tests:** each ratio against a hand calculation; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers.
+- **Done when:** lookup, ratio and change tools work alone and inside the graph.
 - **Proof:** table of hand calculations against the tool.
-- **Covers:** TL-1, TL-2, TL-4, GR-6 · **Goals:** G08
+- **Covers:** TL-1, TL-2, TL-4, TL-5, GR-6 · **Goals:** G08
 
 ### T20 RAG subgraph
 - **Goal:** a search module that judges its own results.
@@ -261,10 +261,10 @@ flowchart LR
 ### T23 Finish the interface
 - **Goal:** a viewer understands what the agent did without reading code.
 - **Needs:** T22.
-- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown.
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio.
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
-- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5 · **Goals:** G12
+- **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6 · **Goals:** G12
 
 ### T24 User guide
 - **Goal:** a stranger can operate every feature.
@@ -374,10 +374,19 @@ The plan aims at the complete product, and `v1.0` is that product, not a first v
 
 | When | What happens |
 |---|---|
-| Any time | An idea is written down at once with its use, its origin and a way to measure it. It is not built, and the task goes on |
+| Any time | An idea is written down at once with its use and a way to measure it. Its time is estimated, and the rule below decides where it goes |
 | After each task | One question: *if time were no limit, what would make this part better?* "Nothing" is a valid answer |
 | After each milestone | Use the product like the analyst in `requirements.md`, then go through failed questions, new weak points in the decision log and anything that was annoying to use. Add, merge, delete and sort the entries |
-| When an idea turns out to be needed | It becomes a requirement with a task, by a decision in the log |
+| When an idea turns out to be needed, or small after all | It becomes a requirement with a task, by a decision in the log |
 | After `v1.0` | The list is worked through from the top. The README names the first three as next steps |
 
-**Building one.** One improvement, one branch, one pull request. It is merged only if it is finished, all checks pass, and the measure named in the list shows that it helped. If it can change an answer or the latency, the evaluation or the load test runs again first.
+**Project or improvement.** The estimate covers everything: code, tests, documents, checking by hand, runs of the evaluation or the load test, and waiting for a person or a download.
+
+- **30 minutes or less:** it becomes part of the project, with a requirement and a test. It is built at once, or in the task that creates what it builds on.
+- **More than 30 minutes, or nobody can say:** it goes on the list, with the reason.
+- If building takes more than twice the estimate, it is stopped and moved to the list.
+- A small idea still has to serve a goal. If a goal of the current milestone is at risk, the goal comes first.
+
+For comparison: T06 and T10 took about 10 minutes each, with tests, documents and CI. What takes long is rarely the code. An idea that changes a prompt is small before the evaluation has run, and large afterwards.
+
+**Building an improvement.** One improvement, one branch, one pull request. It is merged only if it is finished, all checks pass, and the measure named in the list shows that it helped. If it can change an answer or the latency, the evaluation or the load test runs again first.

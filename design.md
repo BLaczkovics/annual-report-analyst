@@ -54,7 +54,7 @@ src/analyst/
   config.py        settings from environment, one place
   types.py         Fact, Chunk, Step, StepResult, Answer (Pydantic)
   store.py         read-only access to DuckDB: facts, chunks, vector search
-  tools.py         lookup_fact, compute_ratio, search_reports
+  tools.py         lookup_fact, compute_ratio, explain_change, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
   llm.py           one client, three modes: live, record, replay
   graph/           state.py, nodes.py, routing.py, build.py
@@ -142,6 +142,10 @@ A trial run on 17 December showed that this is needed. Docling merged "Liabiliti
 
 **Ratios on restated figures (TL-2).** `compute_ratio` accepts `restated` inputs, takes all inputs from the later report, and returns the result on the original figures beside it. Otherwise MVM's current ratio for FY2024 would be refused, although both versions pass every check. `failed` and `unchecked` inputs are refused.
 
+**What moved a result (TL-5).** `explain_change` uses the same hand-written structure as the checks: a result line, the parts that are added and the parts that are subtracted. Each part's change counts with its sign, so the changes add up exactly to the change of the result. It answers "what changed" from the figures; the commentary says why. Both years are taken from the later of the two reports, so a restated year is not compared with an original one.
+
+**Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
+
 **Chunk.** Commentary is split on headings, then to about 350 tokens with one sentence of overlap, never across pages, so that every chunk has exactly one page number. Tables in the commentary are skipped and counted. The ranges in the manifest hold 122 pages, or roughly 290 passages.
 
 **Add a report.** Manifest entry, plus a company file if the company is new. Files whose checksum and config are unchanged are skipped.
@@ -167,7 +171,7 @@ class State(TypedDict):
 fact(company, item, years)   ratio(company, name, years)   narrative(company, years, topic)
 ```
 
-Ratio inputs are not planned by the LLM. Code adds them from `ratios.py`. An invalid plan is retried once with the validation error, then refused. `plan` writes the refusal itself, so the graph can end there.
+A change is planned as a `ratio` step with the name `change`, so the plan needs no new step type. Ratio inputs are not planned by the LLM. Code adds them from `ratios.py`. An invalid plan is retried once with the validation error, then refused. `plan` writes the refusal itself, so the graph can end there.
 
 **Routing.** One function, used by every conditional edge before `synthesise`:
 

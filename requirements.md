@@ -38,8 +38,8 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 | G05 | Let the system choose its own path through the steps | GR-2, GR-5, RAG-4 |
 | G06 | Split a question into steps that run and fail independently | GR-1, GR-7 |
 | G07 | Keep every intermediate result, so an answer can be explained | GR-3 |
-| G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-4 |
-| G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-11 |
+| G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-5 |
+| G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-12 |
 | G10 | Run on one desktop GPU, with open-source models only | MD-1 to MD-4 |
 | G11 | State what a local model costs in quality, and work without one for a demonstration | MD-5, PK-7, WW-2 |
 | G12 | Show the user what the agent did and what it found | UI-1 to UI-5 |
@@ -92,6 +92,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **ING-9** Ingestion is one command, gives the same output on repeat runs, and writes a report: facts per statement, check results, fallbacks used, seconds per stage.
 - **ING-10** At the end of day two ingestion work stops. Tables that still fail stay `failed`, and the README lists them.
 - **ING-11** Adding a report means adding a manifest entry and, for a new company, a mapping and subtotal config. No code changes. Only new or changed files are processed. The README states how long one new report took to add.
+- **ING-12** When a sum fails, the report names each figure that would make it fit if digits had been cut off at its end. This is a hint for a person. The figure is not changed and stays `failed`.
 
 ## 6. Main graph
 
@@ -127,6 +128,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **TL-2** `compute_ratio`: ratio name, company, period(s) → result, formula, inputs with pages. Accepts `validated` and `restated` inputs. With a restated input, all inputs come from the later report, and the result on the original figures is returned beside it. Ratios: operating margin, net margin, current ratio, liabilities to equity, return on closing equity, year-on-year growth, operating cash flow to operating profit.
 - **TL-3** `search_reports`: the RAG subgraph.
 - **TL-4** If an input is missing, `unchecked` or `failed`, the tool returns an error naming it. The LLM never calculates.
+- **TL-5** `explain_change`: company, result line, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. It runs in `calculate`, so no node is added.
 
 ## 9. Answers and UI
 
@@ -135,6 +137,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **UI-3** RAG panel: rewritten query, chunks with scores, which were kept and which were dropped.
 - **UI-4** Ratio answers show formula and inputs.
 - **UI-5** (should) The cited table region is shown as an image.
+- **UI-6** An answer can be downloaded as a spreadsheet: every figure with company, year, page and status, and ratios as formulas on those figures.
 
 ## 10. Models and hardware
 
