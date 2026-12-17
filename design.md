@@ -226,7 +226,7 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 
 - One function: `complete(prompt, schema=None) -> str | BaseModel`. Nothing else talks to Ollama.
 - Structured output uses Ollama's `format` with a JSON schema [6]. The result is always validated again with Pydantic, because a reported bug made Ollama ignore `format` for one model family with thinking off [7]. The model test covers this case.
-- Thinking off, temperature 0, fixed seed, context length pinned.
+- Thinking off, temperature 0, fixed seed, context length pinned. This makes answers nearly, not completely, repeatable: the same request gave "financial metric" or "financial ratio", depending on what the server had handled before. The evaluation therefore runs three times.
 - Modes: `live`; `record` writes each response to `tests/recordings`; `replay` reads it back. The key is a hash of the whole request: model, messages, schema and options. Changing any of them makes the old recording invalid, and the test says so.
 - An answer that does not fit the schema is sent back once together with the reason. Repeating the same prompt would not help, because temperature 0 and a fixed seed give the same answer again. An answer cut off at the token limit is reported, not retried.
 
@@ -250,11 +250,14 @@ One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(
 | `app` | Python slim, about 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
 | `ollama` | official image, pinned | models in a named volume, health check |
 | `models` | same image, runs once | pulls pinned models, then exits |
-| `ingest`, `evaluate` | own build targets, behind Compose profiles | not started by default |
+| `ingest`, `evaluate` | own build targets, behind Compose profiles | not started by default; `evaluate` is added in T16, with its first code |
 
 - `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation.
-- `OLLAMA_BASE_URL` points to an Ollama on the host.
-- `LLM_MODE=replay` starts only `app`.
+- The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
+- `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. The same command with `LLM_MODE=replay` starts the app alone with recorded answers.
+- The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 87 s until the models are ready, every later one 4 s.
+- Images are pinned by digest. For models, Ollama offers only the tag, so the ID is compared after the download, and a different one gives a warning.
+- The app's port is open to this machine only, Ollama's not at all. Streamlit's usage statistics are turned off.
 - The reference machine has no Ollama outside Docker. The host case is tested against an Ollama container that publishes its port on the host.
 - Image sizes are measured and written in the README.
 
@@ -333,7 +336,7 @@ Checked on 17 December 2026. Proof: `docs/evidence/T01/` and `docs/evidence/T02/
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | GPU visible in a container; main model and bge-m3 loaded together, fully on the GPU | Yes to both. `qwen3:8b` with 8,192 tokens of context and `bge-m3` use 8.6 of 12 GB, of which 1.7 GB belong to Windows. 58 output tokens per second, no swapping when they are used in turn. The first answer after loading takes about 4 s, and took 35 s when the model was not yet in the file cache. Proof: `docs/evidence/T03/` |
+| 1 | GPU visible in a container; main model and bge-m3 loaded together, fully on the GPU | Yes to both. `qwen3:8b` with 8,192 tokens of context and `bge-m3` use 8.6 of 12 GB, of which 1.7 GB belong to Windows. 58 output tokens per second, no swapping when they are used in turn. The first answer after loading takes about 4 s. In a new container it takes over a minute, unless the driver's compiled GPU code is kept (section 10). Proof: `docs/evidence/T03/` |
 | 2 | Text layer, and statements fit the parsing rules | All four have a text layer. The rules did not fit and were corrected in section 5 |
 | 3 | MVM's FY2024 ESEF package | Opens, and is also in the filings.xbrl.org index. Its label file covers own tags only, so pairing uses the printed row label (section 11) |
 | 4 | Current versions, and calls that still exist | LangGraph 1.3.4, Docling 2.159.1, DuckDB 2.0.1, Streamlit 1.68.0, ONNX Runtime 1.32.0, Ollama 0.40.23. All calls named here work. tokenizers 1.0 has a new interface: `compile()` first, padding and truncation per call |

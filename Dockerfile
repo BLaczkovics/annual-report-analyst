@@ -1,0 +1,39 @@
+# Targets: app (default) and ingest. The app image holds no PDF, XBRL or PyTorch code.
+FROM ghcr.io/astral-sh/uv:0.13.17@sha256:8378047194bd6f361220fb1a9af9cebb3f348ae967f2c7d5997d47fc3dd64fe9 AS uv
+
+FROM python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
+ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN useradd --uid 1000 --create-home analyst
+
+FROM base AS build
+COPY --from=uv /uv /bin/uv
+ENV UV_PROJECT_ENVIRONMENT=/venv UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-default-groups --no-install-project
+COPY src ./src
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups
+
+FROM build AS build-ingest
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group ingest
+
+FROM base AS ingest
+COPY --from=build-ingest /venv /venv
+COPY src ./src
+COPY ingest ./ingest
+USER analyst
+CMD ["python", "-m", "ingest.manifest", "data/raw"]
+
+FROM base AS app
+ENV STREAMLIT_SERVER_HEADLESS=true \
+    STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
+    STREAMLIT_SERVER_FILE_WATCHER_TYPE=none \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+COPY --from=build /venv /venv
+COPY src ./src
+USER analyst
+EXPOSE 8501
+HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --start-interval=1s CMD \
+    ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+CMD ["streamlit", "run", "src/analyst/ui/app.py"]

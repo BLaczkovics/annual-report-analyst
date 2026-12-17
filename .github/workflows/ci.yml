@@ -18,3 +18,15 @@ jobs:
         with:
           version: "0.13.17"
       - run: make check
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose build app
+      - run: python3 -m tools.image
+      # Starts without models and without a GPU, and has to become healthy.
+      - run: docker compose up --detach --wait --no-deps app
+        env:
+          LLM_MODE: replay

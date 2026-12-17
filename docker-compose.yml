@@ -1,0 +1,53 @@
+# docker compose up                                            CPU, works on any machine
+# docker compose -f docker-compose.yml -f docker-compose.gpu.yml up      with an NVIDIA GPU
+# docker compose up --no-deps app      only the app: recorded answers, or Ollama on the host
+name: annual-report-analyst
+
+x-ollama: &ollama
+  image: ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+
+services:
+  app:
+    build: {context: ., target: app}
+    image: annual-report-analyst-app
+    init: true
+    ports: ["127.0.0.1:${APP_PORT:-8501}:8501"]
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      LLM_MODE: ${LLM_MODE:-live}
+      LLM_MODEL: ${LLM_MODEL:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      ollama: {condition: service_healthy}
+
+  ollama:
+    <<: *ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1" # models stay loaded
+      OLLAMA_MAX_LOADED_MODELS: "2" # one for answers, one for search
+      OLLAMA_NUM_PARALLEL: "1"
+      CUDA_CACHE_PATH: /root/.ollama/cuda-cache # compiled GPU code, kept in the volume
+    volumes: ["models:/root/.ollama"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  # Downloads the models on the first start (6.4 GB), then ends.
+  models:
+    <<: *ollama
+    entrypoint: ["sh", "/docker/pull-models.sh"]
+    environment: {OLLAMA_HOST: "http://ollama:11434"}
+    volumes: ["./docker:/docker:ro"]
+    depends_on:
+      ollama: {condition: service_healthy}
+
+  ingest:
+    build: {context: ., target: ingest}
+    image: annual-report-analyst-ingest
+    profiles: [ingest]
+    volumes: ["./data:/app/data"]
+
+volumes:
+  models:

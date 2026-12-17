@@ -173,7 +173,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 - **EV-5** Questions and expected answers are written from the PDFs and committed before any prompt tuning.
 - **EV-6** The plain-RAG baseline (one retrieval, one LLM call, same models) answers the same 20 questions.
 - **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric). No LLM judge: a local 8B model grading its own output is weak evidence.
-- **EV-8** Results are reported as counts, not only percentages, with failures listed and explained. Twenty questions show failure types; they do not support fine comparisons.
+- **EV-8** Results are reported as counts, not only percentages, with failures listed and explained. Twenty questions show failure types; they do not support fine comparisons. Both systems run three times, because equal requests do not always give equal answers; questions whose score changes between runs are named.
 - **EV-9** The report ends with conclusions: what the system does reliably, what it does not, whether the agent is worth its latency compared with the baseline, and what should change next.
 
 ## 13. Load test

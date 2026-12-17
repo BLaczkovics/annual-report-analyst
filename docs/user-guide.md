@@ -2,6 +2,27 @@
 
 One section for each thing a person can do. It grows with the project.
 
+## Start it
+
+**What it does.** One command starts the app and Ollama in containers. The first start also downloads the models, 6.4 GB. They stay in a Docker volume.
+
+**How to operate it.** You need Docker with Compose. Choose one:
+
+| You have | Command |
+|---|---|
+| any machine | `docker compose up` |
+| an NVIDIA GPU with 12 GB | `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up` |
+| Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app` |
+| no wish to download models | `LLM_MODE=replay docker compose up --no-deps app` |
+
+Then open <http://localhost:8501>. If the port is taken, put `APP_PORT=8502` before the command. `docker compose down` stops everything and keeps the models.
+
+On Linux, Ollama on the host has to accept connections from containers: start it with `OLLAMA_HOST=0.0.0.0`, and mind that other machines in the network can then reach it too.
+
+**What you should see.** The page opens at once. While models are missing it names them, then it loads them and says whether they run on the GPU. On a GPU the very first start needs about a minute and a half for this, later ones a few seconds. Without a GPU it works, but a long answer takes much longer.
+
+**Proof.** [All ways to start, with times](evidence/T07/start.txt).
+
 ## Check the code
 
 **What it does.** Runs lint, type check, all tests and the proof check, with the same locked versions as CI. It needs no GPU, no model and no downloaded reports.

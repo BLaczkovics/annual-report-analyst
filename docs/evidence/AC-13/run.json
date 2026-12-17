@@ -1,0 +1,22 @@
+{
+  "id": "AC-13",
+  "requirements": [
+    "PK-3"
+  ],
+  "date": "2026-12-17T16:59:44+01:00",
+  "seconds": 0.7,
+  "commit": "ad99a91",
+  "command": [
+    "python",
+    "-m",
+    "tools.image"
+  ],
+  "exit_code": 0,
+  "output": "image.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
