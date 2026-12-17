@@ -1,0 +1,186 @@
+"""The model is reached in one way, and tests run without it."""
+
+import json
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Literal
+
+import pytest
+from pydantic import BaseModel, ValidationError
+
+from analyst.config import Settings
+from analyst.llm import LLM, InvalidAnswer, NotRecorded, Unavailable
+
+GOOD = '{"company": "MOL", "year": 2025}'
+WRONG_COMPANY = '{"company": "OMV", "year": 2025}'
+
+
+class Step(BaseModel):
+    company: Literal["MOL", "MVM"]
+    year: int
+
+
+class StandIn:
+    """Answers like Ollama, with the texts it was given, and keeps the requests."""
+
+    def __init__(self) -> None:
+        self.texts: list[str] = []
+        self.requests: list[dict[str, Any]] = []
+        self.done_reason = "stop"
+        self.status = 200
+        stand_in = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                body = self.rfile.read(int(self.headers["Content-Length"]))
+                stand_in.requests.append({"path": self.path, **json.loads(body)})
+                self.send_response(stand_in.status)
+                self.end_headers()
+                self.wfile.write(json.dumps(stand_in.answer()).encode())
+
+            def log_message(self, *args: Any) -> None:
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+
+    def answer(self) -> dict[str, Any]:
+        if self.status != 200:
+            return {"error": "model not found"}
+        return {
+            "message": {"role": "assistant", "content": self.texts.pop(0)},
+            "done_reason": self.done_reason,
+            "total_duration": 2_500_000_000,
+            "prompt_eval_count": 40,
+            "eval_count": 12,
+        }
+
+
+@pytest.fixture
+def ollama() -> Iterator[StandIn]:
+    stand_in = StandIn()
+    thread = threading.Thread(target=stand_in.server.serve_forever, args=(0.01,))
+    thread.start()
+    yield stand_in
+    stand_in.server.shutdown()
+    thread.join()
+    stand_in.server.server_close()
+
+
+def llm(mode: str, folder: Path, url: str = "http://127.0.0.1:9", **changes: Any) -> LLM:
+    """Port 9 has no server, so anything that reaches for the network fails."""
+    return LLM(
+        Settings.model_validate(
+            {"mode": mode, "ollama_url": url, "recordings": folder, "timeout": 5} | changes
+        )
+    )
+
+
+@pytest.mark.req("WW-2")
+def test_replay_returns_the_recorded_answer_without_a_model(
+    ollama: StandIn, tmp_path: Path
+) -> None:
+    ollama.texts = ["Hello.", GOOD]
+    recorder = llm("record", tmp_path, ollama.url)
+    text, step = recorder.complete("Greet."), recorder.complete("Plan.", Step)
+
+    player = llm("replay", tmp_path)
+    assert player.complete("Greet.").value == text.value == "Hello."
+    assert player.complete("Plan.", Step).value == step.value == Step(company="MOL", year=2025)
+    assert len(ollama.requests) == 2
+    (call,) = player.complete("Greet.").calls
+    assert call.replayed
+    assert (call.seconds, call.model_seconds) == (0, 2.5)
+
+
+@pytest.mark.req("WW-2")
+@pytest.mark.parametrize(
+    "change", [{"model": "other:8b"}, {"context": 4096}, {"seed": 8}, {"max_tokens": 99}]
+)
+def test_changed_setting_is_not_answered_from_an_old_recording(
+    ollama: StandIn, tmp_path: Path, change: dict[str, Any]
+) -> None:
+    ollama.texts = ["Hello."]
+    llm("record", tmp_path, ollama.url).complete("Greet.")
+    with pytest.raises(NotRecorded):
+        llm("replay", tmp_path, **change).complete("Greet.")
+
+
+@pytest.mark.req("WW-2")
+def test_changed_prompt_or_schema_fails_loudly(ollama: StandIn, tmp_path: Path) -> None:
+    class Other(BaseModel):
+        company: str
+        year: int
+
+    ollama.texts = [GOOD]
+    llm("record", tmp_path, ollama.url).complete("Plan.", Step)
+    player = llm("replay", tmp_path)
+    with pytest.raises(NotRecorded, match=r"beginning 'Plan!'.*LLM_MODE=record"):
+        player.complete("Plan!", Step)
+    with pytest.raises(NotRecorded):
+        player.complete("Plan.", Other)
+
+
+@pytest.mark.req("WW-2")
+def test_invalid_answer_is_retried_once_with_the_reason(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.texts = [WRONG_COMPANY, GOOD]
+    reply = llm("record", tmp_path, ollama.url).complete("Plan.", Step)
+    assert reply.value.company == "MOL"
+    assert len(reply.calls) == 2
+
+    second = ollama.requests[1]["messages"]
+    assert [m["role"] for m in second] == ["user", "assistant", "user"]
+    assert second[1]["content"] == WRONG_COMPANY
+    assert "company: Input should be 'MOL' or 'MVM'" in second[2]["content"]
+    assert llm("replay", tmp_path).complete("Plan.", Step).value == reply.value
+
+
+@pytest.mark.req("WW-2")
+@pytest.mark.parametrize("bad", [WRONG_COMPANY, "The company is MOL.", ""])
+def test_second_invalid_answer_is_reported(ollama: StandIn, tmp_path: Path, bad: str) -> None:
+    ollama.texts = [bad, bad, GOOD]
+    with pytest.raises(InvalidAnswer, match="no valid Step after two attempts"):
+        llm("live", tmp_path, ollama.url).complete("Plan.", Step)
+    assert len(ollama.requests) == 2
+
+
+def test_cut_off_answer_is_reported(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.texts, ollama.done_reason = ["The margin fell bec"], "length"
+    with pytest.raises(InvalidAnswer, match="cut off after 12 tokens"):
+        llm("live", tmp_path, ollama.url).complete("Explain.")
+
+
+def test_missing_model_and_missing_server_are_told_apart(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.status = 404
+    with pytest.raises(Unavailable, match=r"refused: .*model not found"):
+        llm("live", tmp_path, ollama.url).complete("Greet.")
+    with pytest.raises(Unavailable, match="cannot be used"):
+        llm("live", tmp_path).complete("Greet.")
+
+
+def test_request_is_pinned(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.texts = [GOOD]
+    llm("live", tmp_path, ollama.url, seed=3, context=4096).complete("Plan.", Step)
+    (request,) = ollama.requests
+    assert request["path"] == "/api/chat"
+    assert request["think"] is False
+    assert request["format"] == Step.model_json_schema()
+    expected = {"temperature": 0, "seed": 3, "num_ctx": 4096, "num_predict": 1024}
+    assert request["options"] == expected
+
+
+def test_live_mode_stores_nothing(ollama: StandIn, tmp_path: Path) -> None:
+    ollama.texts = ["Hello."]
+    llm("live", tmp_path, ollama.url).complete("Greet.")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_settings_come_from_the_environment() -> None:
+    env = {"LLM_MODE": "replay", "LLM_CONTEXT": "4096", "LLM_MODEL": "", "HOME": "/x"}
+    settings = Settings.from_env(env)
+    assert (settings.mode, settings.context) == ("replay", 4096)
+    assert settings.model == Settings().model, "an empty variable counts as not set"
+    with pytest.raises(ValidationError, match="LLM_MODE"):
+        Settings.from_env({"LLM_MODE": "offline"})

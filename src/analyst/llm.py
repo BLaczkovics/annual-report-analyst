@@ -1,0 +1,174 @@
+"""The only place that talks to the language model.
+
+Three modes share one call. `live` asks Ollama. `record` does the same and stores the response.
+`replay` reads the stored response and needs no model. A response is stored under a hash of the
+whole request, so after a change of prompt, model, schema or option it is not found any more.
+"""
+
+import hashlib
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, overload
+
+import httpx
+from pydantic import BaseModel, ValidationError
+
+from analyst.config import Settings
+
+Message = dict[str, str]
+
+
+class LLMError(Exception):
+    """The model gave no usable answer."""
+
+
+class Unavailable(LLMError):
+    """Ollama cannot be reached, or refused the request."""
+
+
+class NotRecorded(LLMError):
+    """Replay was asked for a request that was never recorded."""
+
+
+class InvalidAnswer(LLMError):
+    """The answer was cut off, or did not fit the schema twice in a row."""
+
+
+@dataclass(frozen=True)
+class Call:
+    """One request to the model, as needed for the trace and the load test."""
+
+    key: str
+    text: str
+    seconds: float  # as seen from here, waiting included; 0 when replayed
+    model_seconds: float  # as reported by Ollama
+    prompt_tokens: int
+    output_tokens: int
+    replayed: bool
+
+
+@dataclass(frozen=True)
+class Reply[T]:
+    value: T
+    calls: tuple[Call, ...]
+
+
+class LLM:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self._http = httpx.Client(base_url=settings.ollama_url, timeout=settings.timeout)
+
+    @overload
+    def complete(self, prompt: str) -> Reply[str]: ...
+    @overload
+    def complete[M: BaseModel](self, prompt: str, schema: type[M]) -> Reply[M]: ...
+    def complete(self, prompt: str, schema: type[BaseModel] | None = None) -> Reply[Any]:
+        """Answer the prompt, as text or as an object of the given class.
+
+        An object is always validated here, whatever Ollama promises about `format`. If it does
+        not fit, the model is told why and asked once more: with temperature 0 and a fixed seed,
+        the same prompt would only give the same answer.
+        """
+        messages = [{"role": "user", "content": prompt}]
+        first = self._call(messages, schema)
+        if schema is None:
+            return Reply(first.text, (first,))
+        try:
+            return Reply(schema.model_validate_json(first.text), (first,))
+        except ValidationError as error:
+            messages += [
+                {"role": "assistant", "content": first.text},
+                {"role": "user", "content": _correction(error)},
+            ]
+        second = self._call(messages, schema)
+        try:
+            return Reply(schema.model_validate_json(second.text), (first, second))
+        except ValidationError as error:
+            raise InvalidAnswer(
+                f"no valid {schema.__name__} after two attempts: {_reasons(error)}"
+            ) from error
+
+    def _call(self, messages: list[Message], schema: type[BaseModel] | None) -> Call:
+        request: dict[str, Any] = {
+            "model": self.settings.model,
+            "messages": messages,
+            "stream": False,
+            "think": False,
+            "options": {
+                "temperature": 0,
+                "seed": self.settings.seed,
+                "num_ctx": self.settings.context,
+                "num_predict": self.settings.max_tokens,
+            },
+        }
+        if schema is not None:
+            request["format"] = schema.model_json_schema()
+        key = _key(request)
+        path = self.settings.recordings / f"{key}.json"
+
+        if self.settings.mode == "replay":
+            response, seconds = _recorded(path, messages), 0.0
+        else:
+            started = time.perf_counter()
+            response = self._ask(request)
+            seconds = time.perf_counter() - started
+            if self.settings.mode == "record":
+                _store(path, request, response)
+
+        if response["done_reason"] == "length":
+            raise InvalidAnswer(f"answer cut off after {response['eval_count']} tokens")
+        return Call(
+            key=key,
+            text=response["message"]["content"],
+            seconds=seconds,
+            model_seconds=response["total_duration"] / 1e9,
+            prompt_tokens=response.get("prompt_eval_count", 0),
+            output_tokens=response["eval_count"],
+            replayed=self.settings.mode == "replay",
+        )
+
+    def _ask(self, request: dict[str, Any]) -> dict[str, Any]:
+        url = self.settings.ollama_url
+        try:
+            response = self._http.post("/api/chat", json=request)
+            response.raise_for_status()
+        except httpx.HTTPStatusError as error:
+            raise Unavailable(f"Ollama at {url} refused: {error.response.text}") from error
+        except httpx.HTTPError as error:
+            raise Unavailable(f"Ollama at {url} cannot be used: {error!r}") from error
+        answer: dict[str, Any] = response.json()
+        return answer
+
+
+def _key(request: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def _store(path: Path, request: dict[str, Any], response: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    recording = {"request": request, "response": response}
+    path.write_text(json.dumps(recording, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _recorded(path: Path, messages: list[Message]) -> dict[str, Any]:
+    if not path.is_file():
+        raise NotRecorded(
+            f"no recording {path.name} for the prompt beginning {messages[0]['content'][:80]!r}."
+            " It was never recorded, or the prompt, model, schema or options have changed."
+            " Record it again with LLM_MODE=record."
+        )
+    response: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))["response"]
+    return response
+
+
+def _reasons(error: ValidationError) -> str:
+    return "; ".join(
+        f"{'.'.join(str(part) for part in e['loc']) or 'answer'}: {e['msg']}"
+        for e in error.errors()
+    )
+
+
+def _correction(error: ValidationError) -> str:
+    return f"This does not fit the schema. {_reasons(error)}. Answer again with JSON only."

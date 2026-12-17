@@ -4,10 +4,10 @@ version = "0.1.0"
 description = "Answers questions about annual reports, with a checked source for every figure"
 requires-python = ">=3.12,<3.13"
 # Dependencies are added by the step that first needs them.
-dependencies = []
+dependencies = ["httpx>=0.28,<1", "pydantic>=2.14,<3"]
 
 [dependency-groups]
-ingest = ["pydantic>=2.14,<3", "pyyaml>=6.0.3,<7"]
+ingest = ["pyyaml>=6.0.3,<7"]
 dev = [
     "mypy>=2.5,<3",
     "pytest>=9.2,<10",
@@ -31,6 +31,7 @@ extend-exclude = ["*.md"]  # documents are not reformatted
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PTH", "RET"]
+ignore = ["N818"]  # exceptions are named after what happened, without "Error"
 
 [tool.mypy]
 strict = true
