@@ -48,6 +48,7 @@ class Figure:
     printed: str
     unit: Unit
     marks: str  # what was removed from the printed text, such as a stray comma
+    cell: tuple[int, int]  # row and column in the grid it was read from
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,7 @@ class Table:
 
 @dataclass(frozen=True)
 class _Line:
+    row: int  # in the grid
     label: str
     cells: tuple[str, ...]  # one for each year, empty for a heading
 
@@ -116,18 +118,18 @@ def read_table(grid: Grid) -> Table:
     notes = _take_notes_header(top)
 
     lines = []
-    for row in rows[header + 1 :]:
+    for number, row in enumerate(rows[header + 1 :], start=header + 1):
         for column, cell in enumerate(row[1:], start=1):
             if not cell or column in columns or (column == notes and _NOTES.fullmatch(cell)):
                 continue
             kind = "note column" if column == notes else f"column {column + 1}, without a year"
             problems.append(f"{row[0] or 'row without label'}: {cell!r} in {kind}")
-        line = _Line(row[0], tuple(row[column] for column in columns))
+        line = _Line(number, row[0], tuple(row[column] for column in columns))
         if line.label or line.has_figures:
             lines.append(line)
 
     labelled, headings = _join_labels(lines, problems)
-    result = [_read_row(label, cells, years, unit, problems) for label, cells in labelled]
+    result = [_read_row(label, line, columns, unit, problems) for label, line in labelled]
     return Table(years, unit, tuple(result), tuple(headings), tuple(problems))
 
 
@@ -173,13 +175,13 @@ def _take_notes_header(top: list[list[str]]) -> int | None:
 
 def _join_labels(
     lines: list[_Line], problems: list[str]
-) -> tuple[list[tuple[str, tuple[str, ...]]], list[str]]:
+) -> tuple[list[tuple[str, _Line]], list[str]]:
     """Put wrapped labels together, and tell them from headings.
 
     Two layouts occur. MOL prints the figures beside the last line of the label, and that line then
     begins with a small letter. MVM prints them between the two lines of the label.
     """
-    result: list[tuple[str, tuple[str, ...]]] = []
+    result: list[tuple[str, _Line]] = []
     headings: list[str] = []
     waiting: list[str] = []  # lines without figures since the last row
     rest = iter(enumerate(lines))
@@ -209,7 +211,7 @@ def _join_labels(
             waiting += [heading] if heading else []
         headings += waiting
         waiting = []
-        result.append((label, line.cells))
+        result.append((label, line))
     headings += waiting
     problems += [f"{h}: unclear where this line belongs" for h in headings if h[0].islower()]
     return result, headings
@@ -226,13 +228,13 @@ def _split_heading(label: str) -> tuple[str, str]:
 
 
 def _read_row(
-    label: str, cells: tuple[str, ...], years: tuple[int, ...], unit: Unit, problems: list[str]
+    label: str, line: _Line, columns: dict[int, int], unit: Unit, problems: list[str]
 ) -> Row:
     name = label.rstrip("*")
     if f"({unit.currency})" in name:  # earnings per share are not in millions
         unit = Unit(unit.currency, 1)
     figures = []
-    for year, cell in zip(years, cells, strict=True):
+    for (column, year), cell in zip(columns.items(), line.cells, strict=True):
         if not cell:
             problems.append(f"{name}: no figure for {year}, although the row has others")
             continue
@@ -241,5 +243,6 @@ def _read_row(
         except UnreadableNumber:
             problems.append(f"{name}: cannot read {cell!r} for {year}")
             continue
-        figures.append(Figure(year, number * unit.scale, cell, unit, marks))
+        position = (line.row, column)
+        figures.append(Figure(year, number * unit.scale, cell, unit, marks, position))
     return Row(name, label[len(name) :], tuple(figures))
