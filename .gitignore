@@ -1,2 +1,13 @@
 # Downloaded reports: rebuilt from ingest/manifest.yaml
 data/raw/
+
+# Python and tool caches
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Test results read by tools/verification.py
+.build/
