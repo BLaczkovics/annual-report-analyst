@@ -97,6 +97,15 @@ def test_changed_settings_are_noticed(copy: Path) -> None:
     assert reader.read == [OLD.id], "vectors of two models do not mix"
 
 
+def test_run_without_changes_leaves_the_file_alone(copy: Path) -> None:
+    """Otherwise every run would look like a change of 10 MB to Git."""
+    before = copy.stat()
+    run(copy, BOTH, SavedReader())
+    assert copy.stat().st_ino == before.st_ino
+    assert copy.stat().st_mtime_ns == before.st_mtime_ns
+    assert [file.name for file in copy.parent.iterdir()] == [copy.name]
+
+
 def test_report_taken_out_of_the_manifest_is_gone(copy: Path, tmp_path: Path) -> None:
     run(copy, [OLD], SavedReader())
     run(tmp_path / "one.duckdb", [OLD], SavedReader())
