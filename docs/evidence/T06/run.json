@@ -1,0 +1,31 @@
+{
+  "id": "T06",
+  "requirements": [
+    "WW-2"
+  ],
+  "date": "2026-12-17T16:32:18+01:00",
+  "seconds": 1.9,
+  "commit": "3096576",
+  "command": [
+    "uv",
+    "run",
+    "--locked",
+    "pytest",
+    "tests/unit/test_llm.py",
+    "-k",
+    "real_model",
+    "-v"
+  ],
+  "exit_code": 0,
+  "output": "live.txt",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11435",
+    "model": "qwen3:8b"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
