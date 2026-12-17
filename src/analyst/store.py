@@ -1,0 +1,32 @@
+"""Read-only access to the figures in the DuckDB file."""
+
+from pathlib import Path
+
+import duckdb
+
+from analyst.types import Company, Fact, Item
+
+_FACT = """
+    SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
+           f.value_printed AS printed, f.currency, f.scale, f.page_pdf, f.page_printed,
+           f.parser, f.status,
+           (SELECT coalesce(list(c.rule ORDER BY c.id), [])
+            FROM checks c WHERE list_contains(c.fact_ids, f.id)) AS checks
+    FROM facts f JOIN reports r ON r.id = f.report_id
+    WHERE r.company = ? AND f.item = ? AND f.year = ?
+    ORDER BY r.fiscal_year DESC
+"""
+
+
+class Store:
+    def __init__(self, path: Path) -> None:
+        self._connection = duckdb.connect(str(path), read_only=True)
+
+    def fact(self, company: Company, item: Item, year: int) -> Fact | None:
+        """Return the figure from the latest report that has it."""
+        cursor = self._connection.cursor()  # one for each call, so threads do not mix
+        row = cursor.execute(_FACT, [company, item, year]).fetchone()
+        if row is None:
+            return None
+        names = [column[0] for column in cursor.description or []]
+        return Fact.model_validate(dict(zip(names, row, strict=True)))

@@ -23,6 +23,7 @@ class Settings(BaseModel):
     max_tokens: PositiveInt = Field(1024, alias="LLM_MAX_TOKENS")
     seed: int = Field(7, alias="LLM_SEED")
     timeout: PositiveFloat = Field(300, alias="LLM_TIMEOUT")
+    database: Path = Field(Path("data/analyst.duckdb"), alias="ANALYST_DATABASE")
     recordings: Path = Field(Path("tests/recordings"), alias="LLM_RECORDINGS")
 
     @classmethod
