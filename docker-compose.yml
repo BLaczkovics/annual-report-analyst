@@ -56,6 +56,16 @@ services:
       ollama: {condition: service_healthy}
       models: {condition: service_completed_successfully}
 
+  # docker compose run --rm evaluate evaluation.extraction       compares figures with the XBRL data
+  evaluate:
+    build: {context: ., target: evaluate}
+    image: annual-report-analyst-evaluate
+    profiles: [evaluate]
+    init: true
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    volumes: ["./data:/app/data", "./evaluation:/app/evaluation", "ingest-cache:/home/analyst/.cache"]
+
 volumes:
   models:
   ingest-cache:

@@ -67,7 +67,7 @@ ingest/
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
   download.py  parse.py  normalise.py  check.py  fallback.py  chunk.py  database.py  run.py
 evaluation/
-  xbrl.py  extraction.py  questions.yaml  score.py  baseline.py  load.py
+  xbrl.py  tagged/  extraction.py  add_report.py  search.py  questions.yaml  score.py  baseline.py  load.py
   results/         committed outputs, with date and configuration
 tests/             unit/, graph/, ingest/, ui/, recordings/
 tools/             evidence.py, verification.py
@@ -291,7 +291,7 @@ One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(
 | `app` | Python slim, about 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
 | `ollama` | official image, pinned | models in a named volume, health check |
 | `models` | same image, runs once | pulls pinned models, then exits |
-| `ingest`, `evaluate` | own build targets, behind Compose profiles | not started by default; `evaluate` is added in T16, with its first code |
+| `ingest`, `evaluate` | own build targets, behind Compose profiles; both start from one stage with fonts | 2.4 GB each, not started by default |
 
 - `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
@@ -306,7 +306,12 @@ One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(
 
 **Extraction.** Tagged facts come from the consolidated primary statements, without extra dimensions. Pairing: statement, period, then normalised label and occurrence, against the row label printed beside the tagged figure in the filing's XHTML. The packages hold labels only for the companies' own extra tags, 21 to 72 per filing, so the label files cannot be used. What does not pair is listed as missing, never matched by value.
 
-Signs are compared as printed in that row. The tagged value follows the definition of its tag, so dividends paid are printed as negative and tagged as positive.
+Signs are compared as printed in that row. The tagged value follows the definition of its tag, so dividends paid are printed as negative and tagged as positive. This is the case for 138 of the 1,098 figures other than zero.
+
+- **Reading.** Arelle reads the packages. The tagged rows are stored in `evaluation/tagged/`, about 80 KB for each report, so the comparison runs in CI without Arelle, the packages or the internet.
+- **Statement.** Each statement has its own tables in the filing. The sheet of the taxonomy that most figures of a table belong to names the statement. A sheet is recognised by a concept only it can have, such as total assets. Tables with extra dimensions are the changes in equity and are left out.
+- **Year.** The year of a column is the one most of its figures are tagged for. Opening cash is tagged a year earlier than the column it stands in. Cells over two columns count as two.
+- **Result.** 1,160 tagged figures, and all of them found with the right value and sign. With the first parser alone 1,145.
 
 **Questions.** `questions.yaml` holds question, type, expected steps, expected facts with page, and rubric points. Scoring by code for figure and page; by hand, 0 to 2, for explanation. The baseline runs on the same file.
 

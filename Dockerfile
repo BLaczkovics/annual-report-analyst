@@ -1,4 +1,4 @@
-# Targets: app (default) and ingest. The app image holds no PDF, XBRL or PyTorch code.
+# Targets: app (default), ingest and evaluate. The app image holds no PDF, XBRL or PyTorch code.
 FROM ghcr.io/astral-sh/uv:0.13.17@sha256:8378047194bd6f361220fb1a9af9cebb3f348ae967f2c7d5997d47fc3dd64fe9 AS uv
 
 FROM python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
@@ -18,18 +18,30 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-grou
 FROM build AS build-ingest
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group parse
 
-FROM base AS ingest
-# For reports that do not contain their fonts. Docling looks for tables in a picture of the page.
+FROM build-ingest AS build-evaluate
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups --group evaluate
+
+# What reads PDFs. For reports that do not contain their fonts, the image needs some: Docling looks
+# for tables in a picture of the page.
+FROM base AS reader
 RUN apt-get update && apt-get install --yes --no-install-recommends fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build-ingest /venv /venv
 COPY src ./src
 COPY ingest ./ingest
 USER analyst
 # Docling downloads its own models here, about 500 MB. Compose keeps them in a volume.
 ENV TQDM_DISABLE=1
 RUN mkdir /home/analyst/.cache
+
+FROM reader AS ingest
+COPY --from=build-ingest /venv /venv
 ENTRYPOINT ["python", "-m", "ingest.run"]
+
+# docker compose run --rm evaluate evaluation.extraction
+FROM reader AS evaluate
+COPY --from=build-evaluate /venv /venv
+COPY evaluation ./evaluation
+ENTRYPOINT ["python", "-m"]
 
 FROM base AS app
 ENV STREAMLIT_SERVER_HEADLESS=true \

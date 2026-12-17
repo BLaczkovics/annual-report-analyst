@@ -150,6 +150,22 @@ All four reports take about 4 minutes with a GPU for the embeddings, one new rep
 
 **Proof.** `tests/ingest/test_run.py`, `tests/ingest/test_check.py`, `tests/ingest/test_fallback.py`, [the fourth report added to three](evidence/AC-09/adding.md), and [every sum and every second reading](evidence/AC-08/reading.md). [With one parser alone](evidence/T12/checks.md), 8 figures failed and 8 were missing.
 
+## Compare the figures with the official data
+
+**What it does.** The companies also publish their statements with a machine-readable tag on every figure (XBRL). This compares each figure in the database with the tagged one. Pairs are found by statement, label and year, never by the value, so a figure under the wrong label counts as an error. The app never uses these tags.
+
+**How to operate it.**
+
+```bash
+docker compose run --rm evaluate evaluation.extraction
+```
+
+Add `--first-reading` to see what the first parser alone would have given; this reads the PDFs again and takes about two minutes. The tagged figures are in `evaluation/tagged/`. For a new report, `docker compose run --rm evaluate evaluation.xbrl` downloads its package and reads it.
+
+**What you should see.** A line for each statement and company with the figures found, right, wrong, with the wrong sign or scale, and missing, then every figure that is not right. Of 1,160 figures, all are right. With the first parser alone, 1 is wrong and 14 are missing.
+
+**Proof.** `tests/evaluation/test_extraction.py`, [the comparison](evidence/T16/comparison.md), and [the cause of every difference](evidence/T16/causes.md).
+
 ## Test the search
 
 **What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The app does not use the passages yet.
