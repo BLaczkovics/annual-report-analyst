@@ -125,7 +125,8 @@ flowchart LR
 - **Tests:** Compose files are valid; services become healthy; the app image has no Docling, Arelle or PyTorch.
 - **Done when:** it starts with CPU, with GPU, and with an Ollama reached through a host port. No Ollama is installed on this machine, so a separate container stands in for it.
 - **Proof:** three terminal logs, image sizes; AC-13.
-- **Covers:** PK-1, PK-2, PK-3, PK-4, PK-5 (images) · **Goals:** G13, G14
+- **Covers:** PK-1, PK-2, PK-3 (app and ingestion), PK-4, PK-5 (images) · **Goals:** G13, G14
+- **Status:** done
 
 ### T08 Thin version, end to end
 - **Goal:** something complete can be shown from Friday on.
@@ -201,7 +202,7 @@ flowchart LR
 - **Tests:** pairing never uses the value; repeated labels pair by occurrence; a figure printed negative and tagged positive is not a sign error; a planted wrong value is reported as wrong, not as missing.
 - **Done when:** the table exists per statement and company, before and after the fallback, and each mismatch has a cause.
 - **Proof:** results file; tag `m2-ingestion`.
-- **Covers:** EV-1, EV-2, EV-3 · **Goals:** G15
+- **Covers:** EV-1, EV-2, EV-3, PK-3 (evaluation as a build target of its own) · **Goals:** G15
 
 ---
 
@@ -279,7 +280,7 @@ flowchart LR
 - **Goal:** know how good it is, and whether the agent is worth its time.
 - **Needs:** T22, T17.
 - **Tests:** scoring of figure and page on known right and wrong answers.
-- **Done when:** both systems are scored on the 20 questions, every failure has a cause, and conclusions are written.
+- **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, and conclusions are written.
 - **Proof:** AC-11.
 - **Covers:** EV-6, EV-7, EV-8, EV-9 · **Goals:** G02, G15
 
@@ -329,7 +330,7 @@ flowchart LR
 - **Tests:** links, commands and quoted numbers are checked against the results files.
 - **Done when:** problem and reasons, architecture, decisions, model trade-offs, results with conclusions, limits and start-up are covered, with the Hungarian summary first.
 - **Proof:** the README, read once against the project goals line by line.
-- **Covers:** DOC-1, MD-5 · **Goals:** G01, G02, G11, G17
+- **Covers:** DOC-1, MD-5, PK-4 (sizes) · **Goals:** G01, G02, G11, G17
 
 ### T31 Fresh clone
 - **Goal:** it works for someone who has only the link.
