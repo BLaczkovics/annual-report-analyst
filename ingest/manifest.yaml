@@ -1,0 +1,96 @@
+# Source files and the pages that are parsed. Nothing outside these pages is read.
+# pages: PDF page numbers, counted from 1, both ends included.
+# printed_offset: printed page = PDF page - offset. MVM restarts its numbering in each
+# part of the file, so a printed page alone does not identify a page there.
+# Sources checked and downloaded on 2026-12-17 into data/raw/ (not committed).
+
+reports:
+  - id: mol-2024
+    company: MOL
+    fiscal_year: 2024
+    pdf:
+      file: mol-2024.pdf
+      url: https://molgroup.info/en/show/publications/annual_reports/2024/integrated-annual-report-2024-eng.pdf
+      sha256: 9c2fc1a23f32a8b34b9780ec072085816976696489abeee9a6699b3388b3c82b
+      bytes: 7453348
+      pdf_pages: 293
+    esef:
+      file: mol-2024-esef.zip
+      url: https://filings.xbrl.org/213800R83KX5FQFGXS67/2024-12-31/ESEF/HU/0/213800R83KX5FQFGXS67-2024-12-31-0-en.zip
+      sha256: b5365558bb88948432950efaf5b640a2d93604a334460e950def210273e10416
+      bytes: 6755545
+    statements:
+      income_statement: {pages: [51, 51], printed_offset: 0}
+      other_comprehensive_income: {pages: [52, 52], printed_offset: 0}
+      balance_sheet: {pages: [53, 53], printed_offset: 0}
+      cash_flow: {pages: [55, 55], printed_offset: 0}
+    commentary:
+      - {pages: [6, 32], printed_offset: 0}
+
+  - id: mol-2025
+    company: MOL
+    fiscal_year: 2025
+    pdf:
+      file: mol-2025.pdf
+      url: https://www.bse.hu/newkibdata/129436921/MOL_2025_Integrated%20Annual%20report_ENG.pdf
+      sha256: 86e60a27f0e428e4b0948647afb68c4e5f3de206ffbd57197e4e56306e54cc03
+      bytes: 6971871
+      pdf_pages: 294
+    esef:
+      file: mol-2025-esef.zip
+      url: https://filings.xbrl.org/213800R83KX5FQFGXS67/2025-12-31/ESEF/HU/0/213800R83KX5FQFGXS67-2025-12-31.zip
+      sha256: 0721cd034682a120c102e342c80e52ab16105a2b44dad0f3e6f82aee8f2806ea
+      bytes: 3115007
+    statements:
+      income_statement: {pages: [197, 197], printed_offset: 0}
+      other_comprehensive_income: {pages: [198, 198], printed_offset: 0}
+      balance_sheet: {pages: [199, 199], printed_offset: 0}
+      cash_flow: {pages: [201, 201], printed_offset: 0}
+    commentary:
+      - {pages: [7, 32], printed_offset: 0}
+
+  - id: mvm-2024
+    company: MVM
+    fiscal_year: 2024
+    pdf:
+      file: mvm-2024.pdf
+      url: https://bet.hu/newkibdata/129246666/MVM%20Group%202024%20annual%20report.pdf
+      sha256: 93df5ede558089e67eb72258f8d3f293434c9a5b079506f0b2a69d1dcf3b62dc
+      bytes: 6261690
+      pdf_pages: 573
+    esef:
+      file: mvm-2024-esef.zip
+      url: https://filings.xbrl.org/529900ELI5AQ9F74PF85/2024-12-31/ESEF/HU/0/529900ELI5AQ9F74PF85-2024-12-31-0-en.zip
+      mirror: https://bet.hu/newkibdata/129246666/529900ELI5AQ9F74PF85-2024-12-31-0-en.zip
+      sha256: 295b5190329b3ed7f9c2f639d5a61622fab57b348b976f34647ec1b7335f10ab
+      bytes: 10675133
+    statements:
+      # Profit or loss and other comprehensive income are one table here.
+      comprehensive_income: {pages: [10, 10], printed_offset: 4}
+      balance_sheet: {pages: [8, 9], printed_offset: 4}
+      cash_flow: {pages: [11, 12], printed_offset: 4}
+    commentary:
+      - {pages: [206, 226], printed_offset: 199}
+      - {pages: [228, 238], printed_offset: 199}
+
+  - id: mvm-2025
+    company: MVM
+    fiscal_year: 2025
+    pdf:
+      file: mvm-2025.pdf
+      url: https://bet.hu/newkibdata/129451475/MVM%20Group%202025%20annual%20report.pdf
+      sha256: 5bc769a8f56c7ba1c48f45eac53a1e9f245bc7a53a1c3e15fcafb51e4e602337
+      bytes: 10944366
+      pdf_pages: 597
+    esef:
+      file: mvm-2025-esef.zip
+      url: https://filings.xbrl.org/529900ELI5AQ9F74PF85/2025-12-31/ESEF/HU/0/529900ELI5AQ9F74PF85-2025-12-31.zip
+      sha256: 3091d6633890edeaf49eda8e2b2c6fae5cf91bc675a39438032bbb4b612262b3
+      bytes: 11800246
+    statements:
+      comprehensive_income: {pages: [10, 10], printed_offset: 4}
+      balance_sheet: {pages: [8, 9], printed_offset: 4}
+      cash_flow: {pages: [11, 12], printed_offset: 4}
+    commentary:
+      - {pages: [216, 239], printed_offset: 209}
+      - {pages: [241, 253], printed_offset: 209}
