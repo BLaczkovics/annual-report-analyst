@@ -142,7 +142,7 @@ flowchart LR
 - **Tests:** the test script runs on recorded answers.
 - **Done when:** the three candidates are compared on valid plans, references followed and tokens per second; the chosen one runs fully on the GPU together with bge-m3; settings are pinned.
 - **Proof:** results table, `ollama ps` output.
-- **Covers:** MD-1, MD-2, MD-3, PK-5 (models) · **Goals:** G10, G11
+- **Covers:** MD-1, MD-3, PK-5 (models) · **Goals:** G10, G11
 
 ---
 
@@ -220,7 +220,7 @@ flowchart LR
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total.
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice.
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
 - **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
@@ -237,9 +237,9 @@ flowchart LR
 - **Goal:** a search module that judges its own results.
 - **Needs:** T09, T14.
 - **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph.
-- **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared.
+- **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared. A small model for rewriting and grading is tried on the same labelled passages.
 - **Proof:** AC-07; comparison table.
-- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-4 · **Goals:** G03, G08
+- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
 
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.

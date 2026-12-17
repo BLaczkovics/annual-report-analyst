@@ -14,6 +14,9 @@ dependencies = [
 
 [dependency-groups]
 ingest = ["pyyaml>=6.0.3,<7"]
+# Needed only to read PDFs. Not part of dev, so CI and the app image stay small.
+# torch is listed because the CPU index below only applies to direct dependencies.
+parse = ["docling>=2.159.1,<3", "torch", "torchvision", { include-group = "ingest" }]
 dev = [
     "mypy>=2.5,<3",
     "pytest>=9.2,<10",
@@ -52,3 +55,17 @@ pythonpath = ["."]
 addopts = "--strict-markers --strict-config -ra"
 xfail_strict = true
 markers = ["req(*ids): requirements from requirements.md that the test shows to be met"]
+
+# PyTorch without CUDA: Docling runs on the CPU, the GPU belongs to the language model.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.mypy.overrides]]
+module = ["docling.*", "docling_core.*"]
+ignore_missing_imports = true

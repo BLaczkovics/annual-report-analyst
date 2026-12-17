@@ -83,6 +83,20 @@ LLM_MODE=record uv run pytest -k real_model
 
 **Proof.** `tests/unit/test_llm.py`, and [a run against the real model](evidence/T06/live.txt).
 
+## Compare models
+
+**What it does.** Gives every model the same 11 planning and 6 writing tasks three times, and counts the right ones. The tasks and the rule for choosing are in `evaluation/model_test.yaml`.
+
+**How to operate it.** The models must be downloaded, and `OLLAMA_BASE_URL` must point to an Ollama that runs them:
+
+```bash
+uv run python -m evaluation.models qwen3:8b
+```
+
+**What you should see.** One table row for each model, then every answer marked `ok` or `FAIL`, with the reason. It takes about a minute for each model on an RTX 3060.
+
+**Proof.** `tests/unit/test_models.py`.
+
 ## See what is proven
 
 **What it does.** `docs/verification.md` lists every requirement with its task, tests, stored proof and result. A requirement is called *passed* only when every task covering it is done and the proof is there.
