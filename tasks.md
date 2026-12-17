@@ -20,7 +20,7 @@ A task is **blocked**, not done, when something it needs is missing. Then the ne
 A finished task carries the line *Status: done*. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
 
 **Before a task:** read the project goals it serves and its own goal. If the work planned does not serve them, stop and change the plan.
-**After a task:** run the whole fast test set, not only the new tests.
+**After a task:** run the whole fast test set, not only the new tests. Then ask what would make this part better, and add it to `docs/improvements.md`.
 **After a milestone:** the check in the last section.
 
 ## Order
@@ -357,6 +357,7 @@ Read the project goals again. Then answer in writing, in the decision log:
 3. **Excess:** what was built that no goal asks for? Remove it or write down why it stays.
 4. **Gaps:** which goal is still open, and which task closes it?
 5. **Requirements:** did one turn out wrong? Change it, with a reason, before the next milestone.
+6. **Improvements:** what would make it better if time were no limit? Update and sort `docs/improvements.md`.
 
 If a goal is at risk, it comes before any extra.
 
@@ -365,15 +366,18 @@ If a goal is at risk, it comes before any extra.
 The core comes first: T18 to T22, T07, T23 (steps and passages), T25 (agent only), T28, T29 (proposals without measurement), T30, T31.
 What goes first is listed in `requirements.md`, section 15.
 
-## If time is left: improvements
+## Improvements
 
-Ideas that come up on the way are written here and not built at once. Work on them starts only when T32 is done and `v1.0` is tagged, so a complete version always exists.
+The plan aims at the complete product, and `v1.0` is that product, not a first version of it. `docs/improvements.md` is a separate list: what would make it better still. An entry does not have to be realistic in the time available.
 
-1. What was cut under "If time runs short" comes back first. New ideas come after that.
-2. One improvement, one branch, one pull request. It is merged only if it is finished and all checks pass. Otherwise it stays out, and `v1.0` is the result.
-3. An improvement that can change an answer or the latency needs the evaluation or the load test again. If there is no time for that, it is not merged.
-4. A wrong answer or a goal that is not met is not an improvement. It is fixed before `v1.0`.
+**What does not belong there.** A mistake, an unmet goal or work that a task asks for is done in that task. What is cut for lack of time stays with its own task too. The list is not a place to put unfinished work.
 
-| No. | Improvement | Use | Effort | Changes answers |
-|---|---|---|---|---|
-| 1 | When a sum fails, name each figure that would make it fit if digits had been cut off at its end, for example "fits if `557,359,` were 557,359,120". The figure stays `failed`; a person looks at the page and decides | finds the cause of a failed check faster | small | no |
+| When | What happens |
+|---|---|
+| Any time | An idea is written down at once with its use, its origin and a way to measure it. It is not built, and the task goes on |
+| After each task | One question: *if time were no limit, what would make this part better?* "Nothing" is a valid answer |
+| After each milestone | Use the product like the analyst in `requirements.md`, then go through failed questions, new weak points in the decision log and anything that was annoying to use. Add, merge, delete and sort the entries |
+| When an idea turns out to be needed | It becomes a requirement with a task, by a decision in the log |
+| After `v1.0` | The list is worked through from the top. The README names the first three as next steps |
+
+**Building one.** One improvement, one branch, one pull request. It is merged only if it is finished, all checks pass, and the measure named in the list shows that it helped. If it can change an answer or the latency, the evaluation or the load test runs again first.

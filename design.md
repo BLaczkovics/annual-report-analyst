@@ -74,6 +74,7 @@ tools/             evidence.py, verification.py
 docs/
   manual-checks.yaml  checks done by a person, with the date
   user-guide.md    how to operate each feature, with screenshots
+  improvements.md  what would make the product better after v1.0
   verification.md  generated: requirement, test, proof, result
   evidence/        one folder per acceptance case
 data/
