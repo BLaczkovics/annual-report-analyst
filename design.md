@@ -326,7 +326,7 @@ Checked on 17 December 2026. Proof: `docs/evidence/T01/` and `docs/evidence/T02/
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | GPU visible in a container; main model and bge-m3 loaded together, fully on the GPU | GPU: yes. Models together: open, the models were still downloading when this draft was written |
+| 1 | GPU visible in a container; main model and bge-m3 loaded together, fully on the GPU | Yes to both. `qwen3:8b` with 8,192 tokens of context and `bge-m3` use 8.6 of 12 GB, of which 1.7 GB belong to Windows. 58 output tokens per second, no swapping when they are used in turn. The first answer after loading takes about 4 s, and took 35 s when the model was not yet in the file cache. Proof: `docs/evidence/T03/` |
 | 2 | Text layer, and statements fit the parsing rules | All four have a text layer. The rules did not fit and were corrected in section 5 |
 | 3 | MVM's FY2024 ESEF package | Opens, and is also in the filings.xbrl.org index. Its label file covers own tags only, so pairing uses the printed row label (section 11) |
 | 4 | Current versions, and calls that still exist | LangGraph 1.3.4, Docling 2.159.1, DuckDB 2.0.1, Streamlit 1.68.0, ONNX Runtime 1.32.0, Ollama 0.40.23. All calls named here work. tokenizers 1.0 has a new interface: `compile()` first, padding and truncation per call |
