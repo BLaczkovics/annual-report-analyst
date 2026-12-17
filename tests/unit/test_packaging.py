@@ -49,6 +49,15 @@ def test_compose_files_are_valid(second: list[str]) -> None:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.req("ING-9", "PK-3")
+def test_ingestion_image_has_fonts() -> None:
+    """Two reports do not contain Arial. Without any font, Docling sees boxes in place of text,
+    and finds no table on page 8 of the MVM report for 2024."""
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    stage = dockerfile.split(" AS ingest\n")[1].split("\nFROM ")[0]
+    assert "fonts-dejavu-core" in stage
+
+
 @pytest.mark.req("PK-2")
 def test_one_variable_points_the_app_at_another_ollama() -> None:
     environment = compose("docker-compose.yml")["services"]["app"]["environment"]
