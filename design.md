@@ -156,11 +156,13 @@ A rule whose lines were not all read says nothing: it neither passes nor fails, 
 - Only the area where Docling found the table is read, with a margin of one line. This keeps out page numbers.
 - The cells then go through the same normaliser and the same checks.
 
-**Choose.** If a rule on a statement fails or is impossible, or the parser reported a problem, both versions are compared. The one with more correct sums in the whole report wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`. If nothing is wrong, Docling's version stays, and every line where the two readings differ is listed for a person (ING-13).
+**Choose.** If a rule on a statement fails or is impossible, or the parser reported a problem, both versions are compared. The one with more correct sums in the whole report wins. On a tie it is the one with fewer problems and labels in doubt, and if that is equal too, Docling's. Facts still covered by a failing rule become `failed`. If nothing is wrong, Docling's version stays, and every line where the two readings differ is listed for a person (ING-13).
 
 On 17 December this repaired all four misread tables: MVM's balance sheet in both reports, where Docling merged "Liabilities" with "Total equity and liabilities", and one table in each of MOL's reports, where it moved a figure or a label to the wrong row. On the other ten tables the two readings agree completely.
 
 Both parsers read the same text inside the PDF. If that text differed from what is printed, both would be wrong in the same way. The comparison with XBRL covers this.
+
+**Two statements that differ.** A few rules compare a line with the same line in another statement. MOL's report for 2023, read as a test, prints two values for depreciation in 2022: with and without discontinued operations. So a difference between two statements is reported, but is no evidence against a figure that fits the sums of its own statement. There is one condition: both parsers read the figure alike. Two figures in the wrong order also fit all sums of their own statement, and then this comparison is the only one that sees them.
 
 **Restated.** FY2024 values are compared across the two reports. A difference where both figures pass the checks of their own report gives `restated`, for both of them. If one of them failed, it was probably misread, and the other one keeps its status. Both values are kept. Equal values do not make an `unchecked` figure `validated`. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
 
@@ -293,7 +295,7 @@ One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(
 | `models` | same image, runs once | pulls pinned models, then exits |
 | `ingest`, `evaluate` | own build targets, behind Compose profiles; both start from one stage with fonts | 2.4 GB each, not started by default |
 
-- `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation.
+- `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation, and `docker/gpu.env`, copied to `.env`, adds that file to every command. With `-f` on one command only, the next one started Ollama again on the CPU.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
 - `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. The same command with `LLM_MODE=replay` starts the app alone with recorded answers.
 - The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 87 s until the models are ready, every later one 4 s.

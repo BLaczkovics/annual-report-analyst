@@ -14,7 +14,7 @@ import sys
 import time
 import traceback
 from collections import Counter
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -26,6 +26,7 @@ from analyst.config import Settings
 from analyst.llm import LLM
 from ingest import database
 from ingest.check import (
+    LABELS,
     Check,
     Company,
     Difference,
@@ -38,10 +39,18 @@ from ingest.check import (
 )
 from ingest.chunk import Passage, read_passages
 from ingest.download import fetch
-from ingest.fallback import Choice, Pdfplumber, Word, choose, disagreements, read_again
+from ingest.fallback import (
+    Choice,
+    Pdfplumber,
+    Word,
+    choose,
+    disagreements,
+    read_again,
+    unconfirmed,
+)
 from ingest.manifest import MANIFEST, PageRange, Report, load
 from ingest.normalise import UnreadableTable
-from ingest.parse import Docling, Statement, read_report
+from ingest.parse import Docling, ParsedFact, Statement, read_report
 
 Embed = Callable[[Sequence[str]], list[list[float]]]
 
@@ -192,6 +201,7 @@ def _read(
     with outcome.stage(report.id, "checks", pages):
         statements, choices = choose(company, first, second)
         checks = check_report(company, statements)
+        checks += unconfirmed(checks, statements, first, second)
     outcome.choices += choices
     replaced = {choice.statement for choice in choices if choice.kept != "docling"}
     for statement in first:
@@ -224,7 +234,10 @@ def find_differences(
 
 
 def _amount(value: Decimal | None, scale: int) -> str:
-    return "" if value is None else f"{value / scale:,f}"
+    if value is None:
+        return ""
+    text = f"{value / scale:,f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def show(
@@ -236,6 +249,13 @@ def show(
     """Describe the result in lines of Markdown."""
     facts = {fact.id: fact for statement in statements for fact in statement.facts}
     status = statuses(facts.values(), checks, differences)
+    differing = [
+        check
+        for check in checks
+        if check.passed is False
+        and check.between_statements
+        and not any(status[fact_id] == "failed" for fact_id in check.fact_ids)
+    ]
     names = get_args(Status)
     head = ["Report", "Statement", "Figures", *names, "Sums right", "wrong", "impossible"]
     yield f"| {' | '.join(head)} |"
@@ -247,8 +267,8 @@ def show(
         results = Counter(
             check.passed
             for check in checks
-            if check.year and (part is None or (check.report, check.statement)
-                               == (part.report, part.name))
+            if check.year and check not in differing
+            and (part is None or (check.report, check.statement) == (part.report, part.name))
         )  # fmt: skip
         title = f"{part.report} | {part.name.replace('_', ' ')}" if part else "**all** | "
         cells = [len(chosen), *(counts[name] for name in names)]
@@ -256,21 +276,10 @@ def show(
         yield f"| {title} | " + " | ".join(str(cell) for cell in cells) + " |"
 
     yield "\n## Wrong, or impossible because a line was not read\n"
-    if all(check.passed for check in checks):
-        yield "none"
-    for check in checks:
-        statement, year = check.statement.replace("_", " "), check.year or "all years"
-        place = f"- {check.report}, {statement}, {year}"
-        if check.passed is None:
-            yield f"{place}: {check.rule}, missing: {', '.join(check.missing)}"
-        elif not check.passed and check.year is None:
-            lines = dict.fromkeys(facts[f].label or "(no label)" for f in check.fact_ids)
-            yield f"{place}: label in doubt: {'; '.join(lines)}"
-        elif not check.passed:
-            scale = facts[check.fact_ids[0]].scale
-            yield f"{place}: {check.rule}: {_amount(check.expected, scale)} is printed, " \
-                  f"the parts give {_amount(check.actual, scale)}"  # fmt: skip
-            yield from (f"  - digits missing? {hint}" for hint in check.hints)
+    wrong = [check for check in checks if not check.passed and check not in differing]
+    yield from _problems(wrong, facts)
+    yield "\n## Printed differently in two statements\n"
+    yield from _problems(differing, facts)
 
     yield "\n## Same year, another value in the next report\n"
     yield "| Line | Year | Value | In the next report | Status |\n|---|---|---|---|---|"
@@ -288,6 +297,26 @@ def show(
         for check in checks:
             if check.passed and check.year:
                 yield f"- {check.report}, {check.year}: {check.rule}"
+
+
+def _problems(checks: Sequence[Check], facts: Mapping[str, ParsedFact]) -> Iterator[str]:
+    """One line for each check that is not right."""
+    if not checks:
+        yield "none"
+    for check in checks:
+        statement, year = check.statement.replace("_", " "), check.year or "all years"
+        place = f"- {check.report}, {statement}, {year}"
+        if check.passed is None:
+            yield f"{place}: {check.rule}, missing: {', '.join(check.missing)}"
+        elif check.year is None:
+            lines = dict.fromkeys(facts[f].label or "(no label)" for f in check.fact_ids)
+            reason = "label in doubt" if check.rule == LABELS else "read differently"
+            yield f"{place}: {reason}: {'; '.join(lines)}"
+        else:
+            scale = facts[check.fact_ids[0]].scale
+            yield f"{place}: {check.rule}: {_amount(check.expected, scale)} is printed, " \
+                  f"the parts give {_amount(check.actual, scale)}"  # fmt: skip
+            yield from (f"  - digits missing? {hint}" for hint in check.hints)
 
 
 def describe(outcome: Outcome, with_rules: bool = False) -> Iterator[str]:

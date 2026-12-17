@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NamedTuple, Protocol
 
-from ingest.check import Company, check_report, plain
+from ingest.check import READINGS, Check, Company, check_report, plain
 from ingest.normalise import NOTES_HEADER, UNIT, UnreadableTable, parse_year
 from ingest.parse import Box, Cell, PageTable, ParsedFact, Statement, read_statement
 
@@ -149,10 +149,11 @@ class Pdfplumber:
 def choose(
     company: Company, statements: Sequence[Statement], second: Mapping[str, Statement]
 ) -> tuple[list[Statement], list[Choice]]:
-    """Replace a statement that has a problem, if its second version has more sums right.
+    """Replace a statement that has a problem, if its second version is better.
 
     `second` holds the statements that the second parser could read. All sums of the report are
-    counted, because some of them compare two statements. On a tie the first version stays.
+    counted, because some of them compare two statements. If that number is equal, the version
+    with fewer problems and labels in doubt is better. If that is equal too, the first one stays.
     """
     current = list(statements)
     choices = []
@@ -167,11 +168,61 @@ def choose(
         if other := second.get(statement.name):
             changed = [*current[:index], other, *current[index + 1 :]]
             right_again = sum(check.passed is True for check in check_report(company, changed))
-            if right_again > right:
+            if (right_again, -_doubts(other)) > (right, -_doubts(statement)):
                 current, kept = changed, other
         parser = kept.facts[0].parser if kept.facts else ""
         choices.append(Choice(statement.report, statement.name, right, right_again, parser))
     return current, choices
+
+
+def _doubts(statement: Statement) -> int:
+    return len(statement.problems) + len(statement.doubtful)
+
+
+def _lines(statement: Statement) -> dict[tuple[str, int, int], ParsedFact]:
+    """The figures by label, occurrence and year."""
+    seen: Counter[tuple[str, int]] = Counter()
+    result = {}
+    for fact in statement.facts:
+        name = plain(fact.label)
+        seen[name, fact.year] += 1
+        result[name, seen[name, fact.year], fact.year] = fact
+    return result
+
+
+def unconfirmed(
+    checks: Iterable[Check],
+    statements: Iterable[Statement],
+    first: Iterable[Statement],
+    second: Mapping[str, Statement],
+) -> list[Check]:
+    """Fail the figures that differ between two statements, unless both parsers read them alike.
+
+    The company may have printed two values. But two figures in the wrong order look the same, and
+    the sums of their own statement still fit.
+    """
+    differing = {
+        fact_id
+        for check in checks
+        if check.passed is False and check.between_statements
+        for fact_id in check.fact_ids
+    }
+    readings = {statement.name: _lines(statement) for statement in first}
+    result = []
+    for statement in statements:
+        one = readings[statement.name]
+        other = _lines(second[statement.name]) if statement.name in second else {}
+        in_doubt = tuple(
+            fact.id
+            for key, fact in _lines(statement).items()
+            if fact.id in differing
+            and not (key in one and key in other and one[key].value == other[key].value)
+        )
+        if in_doubt:
+            result.append(
+                Check(statement.report, statement.name, None, READINGS, in_doubt, None, None, False)
+            )
+    return result
 
 
 def disagreements(first: Statement, second: Statement) -> list[str]:
@@ -179,17 +230,7 @@ def disagreements(first: Statement, second: Statement) -> list[str]:
 
     Sums cannot notice two labels that were swapped. Two parsers that work in different ways can.
     """
-
-    def lines(statement: Statement) -> dict[tuple[str, int, int], ParsedFact]:
-        seen: Counter[tuple[str, int]] = Counter()
-        result = {}
-        for fact in statement.facts:
-            name = plain(fact.label)
-            seen[name, fact.year] += 1
-            result[name, seen[name, fact.year], fact.year] = fact
-        return result
-
-    one, other = lines(first), lines(second)
+    one, other = _lines(first), _lines(second)
     result = []
     for key in dict.fromkeys([*one, *other]):
         values = [side[key].printed if key in side else "nothing" for side in (one, other)]

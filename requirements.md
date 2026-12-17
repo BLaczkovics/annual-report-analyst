@@ -88,7 +88,9 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
   | `restated` | differs from the later report's comparative column, and both reports pass their own checks | both values shown with both pages; in ratios, the later report's value |
   | `failed` | a check failed after the fallback | never shown as fact |
 
-- **ING-7** A table that fails is parsed again with pdfplumber on the same region. The result that passes the checks is kept, and the parser used is recorded.
+  A check between two statements is an exception: if the two values differ, but each passes the sums of its own statement and both parsers read it alike, the company printed both. They keep their status, and the difference is reported.
+
+- **ING-7** A table that fails is parsed again with pdfplumber on the same region. The result that passes more checks is kept, on a tie the one with fewer labels in doubt, and the parser used is recorded.
 - **ING-8** Facts go to DuckDB. Commentary and notes go as chunks to an embedded vector store with bge-m3 embeddings, with page numbers kept and marked as one or the other. No separate database service.
 - **ING-9** Ingestion is one command, gives the same output on repeat runs, and writes a report: facts per statement, check results, fallbacks used, seconds per stage.
 - **ING-10** At the end of day two ingestion work stops. Tables that still fail stay `failed`, and the README lists them.
@@ -157,7 +159,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 
 ## 11. Packaging and reproducibility
 
-- **PK-1** `docker compose up` works on a machine without an NVIDIA GPU, using `docker-compose.yml`. GPU reservation lives in `docker-compose.gpu.yml`, added with a second `-f`. A reservation in the default file makes Compose fail on any host without the NVIDIA runtime.
+- **PK-1** `docker compose up` works on a machine without an NVIDIA GPU, using `docker-compose.yml`. GPU reservation lives in `docker-compose.gpu.yml`. One line in `.env` adds it to every command, so that no command starts Ollama again without the GPU. A reservation in the default file makes Compose fail on any host without the NVIDIA runtime.
 - **PK-2** One environment variable points the app at an Ollama already running on the host.
 - **PK-3** Ingestion and evaluation dependencies (Docling, Arelle, pdfplumber) are in separate build targets. The app image contains none of them.
 - **PK-4** Models are pulled by an init step into a named volume. The README gives download and image sizes as measured.

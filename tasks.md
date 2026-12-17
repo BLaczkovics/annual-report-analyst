@@ -273,7 +273,7 @@ flowchart LR
 ### T23 Finish the interface
 - **Goal:** a viewer understands what the agent did without reading code.
 - **Needs:** T22.
-- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; a figure that two statements print differently is shown as such, not as a wrong sum; the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
 - **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12

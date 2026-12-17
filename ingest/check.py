@@ -20,6 +20,7 @@ from ingest.parse import ParsedFact, Statement
 COMPANIES = Path(__file__).with_name("companies")
 MINUS = "\N{MINUS SIGN}"
 LABELS = "Labels stand beside their figures"
+READINGS = "Both parsers read the same figure"
 
 Status = Literal["validated", "unchecked", "restated", "failed"]
 Label = str  # as printed; "(2nd)" at the end means the second line with this label
@@ -69,6 +70,10 @@ class Check:
     passed: bool | None  # None: a line is missing, so the rule says nothing
     missing: tuple[str, ...] = ()
     hints: tuple[str, ...] = ()
+
+    @property
+    def between_statements(self) -> bool:
+        return len({fact_id.split("/")[1] for fact_id in self.fact_ids}) > 1
 
     @property
     def difference(self) -> Decimal | None:
@@ -275,13 +280,22 @@ def statuses(
 ) -> dict[str, Status]:
     """Give `checks` of both reports with `differences`: a figure counts as restated only if both
     values passed. Otherwise the difference may be a misread figure, not a change by the company.
+
+    A company can print two values for one line, such as depreciation with and without discontinued
+    operations. So a check between two statements is no evidence against a figure that fits the sums
+    of its own statement.
     """
     passed: set[str] = set()
     failed: set[str] = set()
+    fits: set[str] = set()
+    contradicted: set[str] = set()
     for check in checks:
-        if check.passed is not None:
-            (passed if check.passed else failed).update(check.fact_ids)
-    passed -= failed
+        if check.passed:
+            (passed if check.between_statements else fits).update(check.fact_ids)
+        elif check.passed is False:
+            (contradicted if check.between_statements else failed).update(check.fact_ids)
+    failed |= contradicted - fits
+    passed = (passed | fits) - failed
     pairs = [{pair.earlier.id, pair.later.id} for pair in differences]
     restated = {fact_id for pair in pairs if pair <= passed for fact_id in pair}
 
