@@ -92,6 +92,32 @@ def test_missing_figure_is_named(model: LLM, tmp_path: Path) -> None:
     assert state["answer"].facts == []
 
 
+@pytest.mark.req("ING-11")
+def test_added_company_and_year_can_be_asked_about_without_new_code(tmp_path: Path) -> None:
+    path = Path(shutil.copy(DATABASE, tmp_path / "more.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute("INSERT INTO reports VALUES ('abc-2026', 'ABC', 2026, 'ABC report', '', '', '')")
+        db.execute("""
+            INSERT INTO facts SELECT * REPLACE ('new' AS id, 'abc-2026' AS report_id, 2026 AS year)
+            FROM facts WHERE id = 'mol-2025/balance_sheet/0/2025'
+        """)
+
+    class Planner(Scripted):
+        def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+            if schema is None:
+                return super().complete(prompt)
+            self.prompts.append(prompt)
+            step = {"kind": "fact", "company": "ABC", "item": "property_plant_equipment"}
+            plan = {"answerable": True, "steps": [step | {"years": [2026]}]}
+            return Reply(schema.model_validate(plan), ())  # type: ignore[attr-defined]
+
+    llm = Planner(["It was [f1]."])
+    state = Analyst(llm, Store(path)).answer("What is ABC's property worth in 2026?")
+    assert "HUF 4,361,592 million (ABC report, PDF page 199)" in state["answer"].text
+    assert "reports of ABC, MOL and MVM." in llm.prompts[0]
+    assert "for the years 2023, 2024, 2025, 2026:" in llm.prompts[0]
+
+
 class Scripted(LLM):
     """Plans one lookup, then gives the drafts it was told to."""
 
