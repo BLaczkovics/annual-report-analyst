@@ -20,7 +20,15 @@ LENGTH = 0.75  # BM25, b: how much a long passage is held back
 SMOOTHING = 60  # reciprocal rank fusion, k: how much the first places count more than the next
 
 _SMALL_WORDS = frozenset(
-    ["a", "an", "and", "any", "are", "as", "at", "be", "been", "but", "by", "can", "could", "did", "do", "does", "for", "from", "had", "has", "have", "how", "i", "if", "in", "is", "it", "its", "me", "much", "my", "no", "not", "of", "on", "or", "our", "s", "should", "so", "some", "than", "that", "the", "their", "them", "then", "there", "these", "they", "this", "those", "to", "us", "was", "we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "would", "you", "your"]
+    re.findall(
+        r"\w+",
+        """
+        a an and any are as at be been but by can could did do does for from had has have how i if
+        in is it its me much my no not of on or our s should so some than that the their them then
+        there these they this those to us was we were what when where which who why will with would
+        you your
+        """,
+    )
 )
 
 

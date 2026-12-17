@@ -74,6 +74,11 @@ def test_date_is_not_a_chapter_number() -> None:
     assert [found.heading for found in page_lines(words)] == [True, False, False]
 
 
+def test_titles_of_columns_are_no_heading() -> None:
+    words = [*line("3.3 UPSTREAM", 10, bold=True), *line("Total - FY Total - FY", 25, bold=True)]
+    assert [found.heading for found in page_lines(words)] == [True, False]
+
+
 # Passages
 
 

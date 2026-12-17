@@ -33,6 +33,7 @@ _LETTER = re.compile(r"[^\W\d_]")
 _NUMBERED = re.compile(r"(?:\d{1,2}\.)+(?:\d{1,2})? ")  # "5. Finance result", "2.4. Retail"
 _FIGURE = re.compile(r"\d{1,3}(?:,\d{3})+|\(\d|\d\.\d|[-+]\d| \d+$")
 _YEAR = re.compile(r"\b20\d\d\b")
+_COLUMNS = re.compile(r"\bFY\b")  # "FY 2025", in the titles of columns
 _LONE_NUMBER = re.compile(r"-?\d{1,3}%?")  # page numbers, scales of charts
 
 
@@ -122,6 +123,7 @@ def _is_heading(text: str, row: list[TextWord], usual: float) -> bool:
     stands_out = all(word.bold for word in row) or min(w.size for w in row) > usual + LARGER
     title = _NUMBERED.sub("", text)
     table = _FIGURE.search(title) or len(_YEAR.findall(title)) > 1 or UNIT.search(title)
+    table = table or _COLUMNS.search(title)
     return bool(stands_out and _LETTER.search(title) and not table and len(text) <= 120)
 
 
