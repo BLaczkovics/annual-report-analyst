@@ -1,0 +1,118 @@
+# User guide
+
+One section for each thing a person can do. It grows with the project.
+
+## Start it
+
+**What it does.** One command starts the app and Ollama in containers. The first start also downloads the models, 6.4 GB. They stay in a Docker volume.
+
+**How to operate it.** You need Docker with Compose. Choose one:
+
+| You have | Command |
+|---|---|
+| any machine | `docker compose up` |
+| an NVIDIA GPU with 12 GB | `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up` |
+| Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app` |
+| no wish to download models | `LLM_MODE=replay docker compose up --no-deps app` |
+
+Then open <http://localhost:8501>. If the port is taken, put `APP_PORT=8502` before the command. `docker compose down` stops everything and keeps the models.
+
+On Linux, Ollama on the host has to accept connections from containers: start it with `OLLAMA_HOST=0.0.0.0`, and mind that other machines in the network can then reach it too.
+
+**What you should see.** The page opens at once. While models are missing it names them, then it loads them and says whether they run on the GPU. On a GPU the very first start needs about a minute and a half for this, later ones a few seconds. Without a GPU it works, but a long answer takes much longer.
+
+**Proof.** [All ways to start, with times](evidence/T07/start.txt).
+
+## Ask for a figure
+
+**What it does.** Looks up a line of a balance sheet and answers in a sentence. At the moment the database holds one statement: MOL's balance sheet for 2025.
+
+**How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
+
+**What you should see.** First the steps as they finish, each with its time:
+
+| Step | What it did |
+|---|---|
+| plan | which lines of which company and year are needed, or that the question cannot be answered |
+| facts | the figures found, or what is missing |
+| synthesise | the sentence, with references such as `[f1]` in place of figures |
+| verify | whether every figure has a source. If not, the sentence is written again once, then left out |
+
+Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with.
+
+**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
+
+## Check the code
+
+**What it does.** Runs lint, type check, all tests and the proof check, with the same locked versions as CI. It needs no GPU, no model and no downloaded reports.
+
+**How to operate it.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
+```bash
+make check
+```
+
+**What you should see.** No error, and `passed` in the last line of the tests. Tests that need the downloaded reports are skipped if `data/raw/` is empty.
+
+**Proof.** The CI run on each pull request.
+
+## Set the model
+
+**What it does.** All access to the language model goes through one client. It reads its settings from environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LLM_MODE` | `live` | `live` asks Ollama, `record` also stores each response, `replay` reads stored responses and needs no model |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | where Ollama runs |
+| `LLM_MODEL` | `qwen3:8b` | model tag |
+| `LLM_CONTEXT` | `8192` | context length in tokens |
+| `LLM_MAX_TOKENS` | `1024` | longest answer in tokens |
+| `LLM_SEED` | `7` | fixed seed |
+| `LLM_TIMEOUT` | `300` | seconds to wait for an answer |
+| `LLM_RECORDINGS` | `tests/recordings` | folder of the stored responses |
+
+**How to operate it.** Set a variable before the command, for example `LLM_MODE=replay`.
+
+**What you should see.** In replay mode, a request that was never recorded, or that has changed since, stops with a message that names the prompt. It is never answered from an old recording.
+
+**Record again.** Tests that use the real model replay by default. After a change of prompt, start Ollama and run the tests that failed once in record mode, then commit the new files in `tests/recordings/`:
+
+```bash
+LLM_MODE=record uv run pytest -k real_model
+```
+
+**Proof.** `tests/unit/test_llm.py`, and [a run against the real model](evidence/T06/live.txt).
+
+## Compare models
+
+**What it does.** Gives every model the same 11 planning and 6 writing tasks three times, and counts the right ones. The tasks and the rule for choosing are in `evaluation/model_test.yaml`.
+
+**How to operate it.** The models must be downloaded, and `OLLAMA_BASE_URL` must point to an Ollama that runs them:
+
+```bash
+uv run python -m evaluation.models qwen3:8b
+```
+
+**What you should see.** One table row for each model, then every answer marked `ok` or `FAIL`, with the reason. It takes about a minute for each model on an RTX 3060.
+
+**Proof.** `tests/unit/test_models.py`, and [the comparison the choice rests on](evidence/T09/models.txt).
+
+## See what is proven
+
+**What it does.** `docs/verification.md` lists every requirement with its task, tests, stored proof and result. A requirement is called *passed* only when every task covering it is done and the proof is there.
+
+**How to operate it.** Open [verification.md](verification.md), pick a row and follow the link to the proof. To write the page again after a change:
+
+```bash
+make page
+```
+
+To run a command and keep its output as proof:
+
+```bash
+uv run python -m tools.evidence AC-00 --req XX-1 -- <command>
+```
+
+**What you should see.** A folder under `docs/evidence/` with the output and a `run.json`, which holds date, commit, command, configuration and hardware.
+
+**Proof.** `tests/unit/test_verification.py` and `tests/unit/test_evidence.py`.

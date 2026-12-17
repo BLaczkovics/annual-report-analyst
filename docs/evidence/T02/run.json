@@ -1,0 +1,25 @@
+{
+  "id": "T02",
+  "requirements": [
+    "CO-1",
+    "CO-2",
+    "CO-4"
+  ],
+  "date": "2026-12-17T15:20:36+01:00",
+  "seconds": 0.3,
+  "commit": "e376f45",
+  "command": [
+    "python",
+    "-m",
+    "ingest.manifest",
+    "data/raw"
+  ],
+  "exit_code": 0,
+  "output": "files.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

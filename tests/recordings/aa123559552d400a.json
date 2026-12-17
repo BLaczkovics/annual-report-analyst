@@ -1,0 +1,233 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You plan how to answer a question about the annual reports of MOL and MVM.\nThere are three kinds of step:\n- fact: look up a line of the financial statements, for 2023, 2024 or 2025.\n- ratio: calculate a ratio or a growth rate. Its inputs are looked up automatically.\n- narrative: search what management writes in the reports for 2024 or 2025, such as reasons.\n\nUse one step for each company and each line, ratio or topic, with all the years it needs. Plan only what the question asks for. If it names no year, use 2025. If the reports of MOL and MVM cannot answer it, set \"answerable\" to false and leave \"steps\" empty.\n\nQuestion: Did MOL's current ratio get better from 2024 to 2025?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "FactStep": {
+          "properties": {
+            "kind": {
+              "const": "fact",
+              "title": "Kind",
+              "type": "string"
+            },
+            "company": {
+              "enum": [
+                "MOL",
+                "MVM"
+              ],
+              "title": "Company",
+              "type": "string"
+            },
+            "item": {
+              "enum": [
+                "revenue",
+                "operating_profit",
+                "profit_before_tax",
+                "net_profit",
+                "staff_costs",
+                "depreciation",
+                "total_assets",
+                "non_current_assets",
+                "current_assets",
+                "inventories",
+                "cash",
+                "equity",
+                "total_liabilities",
+                "non_current_liabilities",
+                "current_liabilities",
+                "long_term_debt",
+                "short_term_debt",
+                "operating_cash_flow",
+                "investing_cash_flow",
+                "financing_cash_flow"
+              ],
+              "title": "Item",
+              "type": "string"
+            },
+            "years": {
+              "items": {
+                "enum": [
+                  2023,
+                  2024,
+                  2025
+                ],
+                "type": "integer"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "title": "Years",
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "company",
+            "item",
+            "years"
+          ],
+          "title": "FactStep",
+          "type": "object"
+        },
+        "NarrativeStep": {
+          "properties": {
+            "kind": {
+              "const": "narrative",
+              "title": "Kind",
+              "type": "string"
+            },
+            "company": {
+              "enum": [
+                "MOL",
+                "MVM"
+              ],
+              "title": "Company",
+              "type": "string"
+            },
+            "topic": {
+              "title": "Topic",
+              "type": "string"
+            },
+            "years": {
+              "items": {
+                "enum": [
+                  2023,
+                  2024,
+                  2025
+                ],
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "title": "Years",
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "company",
+            "topic",
+            "years"
+          ],
+          "title": "NarrativeStep",
+          "type": "object"
+        },
+        "RatioStep": {
+          "properties": {
+            "kind": {
+              "const": "ratio",
+              "title": "Kind",
+              "type": "string"
+            },
+            "company": {
+              "enum": [
+                "MOL",
+                "MVM"
+              ],
+              "title": "Company",
+              "type": "string"
+            },
+            "name": {
+              "enum": [
+                "operating_margin",
+                "net_margin",
+                "current_ratio",
+                "liabilities_to_equity",
+                "return_on_equity",
+                "cash_flow_to_profit",
+                "revenue_growth",
+                "operating_profit_growth",
+                "net_profit_growth"
+              ],
+              "title": "Name",
+              "type": "string"
+            },
+            "years": {
+              "items": {
+                "enum": [
+                  2023,
+                  2024,
+                  2025
+                ],
+                "type": "integer"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "title": "Years",
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "company",
+            "name",
+            "years"
+          ],
+          "title": "RatioStep",
+          "type": "object"
+        }
+      },
+      "description": "The plan as T18 will need it: all three kinds of step.",
+      "properties": {
+        "answerable": {
+          "title": "Answerable",
+          "type": "boolean"
+        },
+        "steps": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/FactStep"
+              },
+              {
+                "$ref": "#/$defs/RatioStep"
+              },
+              {
+                "$ref": "#/$defs/NarrativeStep"
+              }
+            ]
+          },
+          "maxItems": 6,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "answerable",
+        "steps"
+      ],
+      "title": "Plan",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-17T16:44:17.555327775Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"answerable\": true,\n  \"steps\": [\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MOL\",\n      \"item\": \"current_assets\",\n      \"years\": [2024, 2025]\n    },\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MOL\",\n      \"item\": \"current_liabilities\",\n      \"years\": [2024, 2025]\n    },\n    {\n      \"kind\": \"ratio\",\n      \"company\": \"MOL\",\n      \"name\": \"current_ratio\",\n      \"years\": [2024, 2025]\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2700271342,
+    "load_duration": 734052,
+    "prompt_eval_count": 209,
+    "prompt_eval_cached_count": 208,
+    "prompt_eval_duration": 31267000,
+    "eval_count": 147,
+    "eval_duration": 2646985000
+  }
+}

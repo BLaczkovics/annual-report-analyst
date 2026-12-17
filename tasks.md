@@ -17,6 +17,8 @@ A task is **done** when all five are true. Four out of five is *not done*.
 
 A task is **blocked**, not done, when something it needs is missing. Then the next task that does not depend on it is taken.
 
+A finished task carries the line *Status: done*. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
+
 **Before a task:** read the project goals it serves and its own goal. If the work planned does not serve them, stop and change the plan.
 **After a task:** run the whole fast test set, not only the new tests.
 **After a milestone:** the check in the last section.
@@ -66,6 +68,7 @@ flowchart LR
 - **Done when:** the GPU is visible inside a container; WSL version, free disk, idle GPU memory and any Ollama on the host are known. Every deviation from the design is listed.
 - **Proof:** `docs/evidence/T01/machine.txt`, written by `machine.sh` beside it
 - **Covers:** MD-3 (first look) · **Goals:** G10, G13
+- **Status:** done
 
 ### T02 Check the reports
 - **Goal:** know that the data exists and has the shape the parser expects.
@@ -74,6 +77,7 @@ flowchart LR
 - **Done when:** four PDFs and four ESEF packages are downloaded and opened; page ranges are in the manifest; each primary statement has been looked at and compared with the parsing rules. If MVM fails, Magyar Telekom has replaced it.
 - **Proof:** `ingest/manifest.yaml`; `docs/evidence/T02/statements.md`, one row per statement: layout, scale, year columns, note column, surprises.
 - **Covers:** CO-1, CO-2, CO-4 · **Goals:** G09
+- **Status:** done
 
 ### T03 Confirm the design
 - **Goal:** no known error is left in the design when coding starts.
@@ -82,6 +86,7 @@ flowchart LR
 - **Done when:** every item in section 17 of the design is answered; corrections are made and logged; **the design is approved**.
 - **Proof:** commit and tag `m0-design`.
 - **Covers:** WW-6 · **Goals:** G01
+- **Status:** done
 
 ---
 
@@ -93,7 +98,8 @@ flowchart LR
 - **Tests:** import rule: `analyst` never imports `ingest` or `evaluation`; manifest test: complete entries, and matching checksums where the files are present.
 - **Done when:** lint, type check and tests run locally and in CI with one command; versions are locked.
 - **Proof:** green CI run.
-- **Covers:** WW-3, WW-4, WW-5, PK-5 · **Goals:** G18, G19
+- **Covers:** WW-4, WW-5, PK-5 (code) · **Goals:** G18, G19
+- **Status:** done
 
 ### T05 Proof tools
 - **Goal:** proof is a by-product of the work, not an extra job at the end.
@@ -102,6 +108,7 @@ flowchart LR
 - **Done when:** `docs/verification.md` is generated and lists every requirement, most of them still open.
 - **Proof:** the page itself.
 - **Covers:** PR-1, PR-2, PR-3 · **Goals:** G19
+- **Status:** done
 
 ### T06 Access to the LLM
 - **Goal:** one place that talks to the model, and tests that run without it.
@@ -110,6 +117,7 @@ flowchart LR
 - **Done when:** live, record and replay work with the same call.
 - **Proof:** test report.
 - **Covers:** WW-2 · **Goals:** G10, G11
+- **Status:** done
 
 ### T07 Containers
 - **Goal:** the same start command works on any machine.
@@ -117,7 +125,8 @@ flowchart LR
 - **Tests:** Compose files are valid; services become healthy; the app image has no Docling, Arelle or PyTorch.
 - **Done when:** it starts with CPU, with GPU, and with an Ollama reached through a host port. No Ollama is installed on this machine, so a separate container stands in for it.
 - **Proof:** three terminal logs, image sizes; AC-13.
-- **Covers:** PK-1, PK-2, PK-3, PK-4 · **Goals:** G13, G14
+- **Covers:** PK-1, PK-2, PK-3 (app and ingestion), PK-4, PK-5 (images) · **Goals:** G13, G14
+- **Status:** done
 
 ### T08 Thin version, end to end
 - **Goal:** something complete can be shown from Friday on.
@@ -126,6 +135,7 @@ flowchart LR
 - **Done when:** "What were MOL's total assets in 2025?" gives the right value, unit and page in the browser, started through Compose.
 - **Proof:** first version of AC-01; tag `m1-skeleton`.
 - **Covers:** GR-3 (first version) · **Goals:** G04, G07, G12
+- **Status:** done
 
 ### T09 Choose the model
 - **Goal:** pick the main model on evidence from this project.
@@ -133,7 +143,8 @@ flowchart LR
 - **Tests:** the test script runs on recorded answers.
 - **Done when:** the three candidates are compared on valid plans, references followed and tokens per second; the chosen one runs fully on the GPU together with bge-m3; settings are pinned.
 - **Proof:** results table, `ollama ps` output.
-- **Covers:** MD-1, MD-2, MD-3 · **Goals:** G10, G11
+- **Covers:** MD-1, MD-3, PK-5 (models) · **Goals:** G10, G11
+- **Status:** done
 
 ---
 
@@ -193,7 +204,7 @@ flowchart LR
 - **Tests:** pairing never uses the value; repeated labels pair by occurrence; a figure printed negative and tagged positive is not a sign error; a planted wrong value is reported as wrong, not as missing.
 - **Done when:** the table exists per statement and company, before and after the fallback, and each mismatch has a cause.
 - **Proof:** results file; tag `m2-ingestion`.
-- **Covers:** EV-1, EV-2, EV-3 · **Goals:** G15
+- **Covers:** EV-1, EV-2, EV-3, PK-3 (evaluation as a build target of its own) · **Goals:** G15
 
 ---
 
@@ -210,7 +221,7 @@ flowchart LR
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan.
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice.
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
 - **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
@@ -227,14 +238,14 @@ flowchart LR
 - **Goal:** a search module that judges its own results.
 - **Needs:** T09, T14.
 - **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph.
-- **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared.
+- **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared. A small model for rewriting and grading is tried on the same labelled passages.
 - **Proof:** AC-07; comparison table.
-- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-4 · **Goals:** G03, G08
+- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
 
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
 - **Needs:** T18, T19, T20.
-- **Tests:** references become value, unit and page; a missing result is named.
+- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version.
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12
@@ -245,7 +256,7 @@ flowchart LR
 - **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told.
 - **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
-- **Covers:** GR-4, GR-5 · **Goals:** G05
+- **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
 
 ---
 
@@ -271,7 +282,7 @@ flowchart LR
 - **Goal:** know how good it is, and whether the agent is worth its time.
 - **Needs:** T22, T17.
 - **Tests:** scoring of figure and page on known right and wrong answers.
-- **Done when:** both systems are scored on the 20 questions, every failure has a cause, and conclusions are written.
+- **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, and conclusions are written.
 - **Proof:** AC-11.
 - **Covers:** EV-6, EV-7, EV-8, EV-9 · **Goals:** G02, G15
 
@@ -321,7 +332,7 @@ flowchart LR
 - **Tests:** links, commands and quoted numbers are checked against the results files.
 - **Done when:** problem and reasons, architecture, decisions, model trade-offs, results with conclusions, limits and start-up are covered, with the Hungarian summary first.
 - **Proof:** the README, read once against the project goals line by line.
-- **Covers:** DOC-1, MD-5 · **Goals:** G01, G02, G11, G17
+- **Covers:** DOC-1, MD-5, PK-4 (sizes) · **Goals:** G01, G02, G11, G17
 
 ### T31 Fresh clone
 - **Goal:** it works for someone who has only the link.

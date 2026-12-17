@@ -1,0 +1,3 @@
+# tag, and the ID that `ollama list` shows for the tested version
+qwen3:8b 500a1f067a9f
+bge-m3:latest 790764642607

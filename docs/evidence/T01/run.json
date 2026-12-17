@@ -1,0 +1,18 @@
+{
+  "id": "T01",
+  "requirements": [],
+  "date": "2026-12-17T15:20:35+01:00",
+  "seconds": 1.8,
+  "commit": "e376f45",
+  "command": [
+    "docs/evidence/T01/machine.sh"
+  ],
+  "exit_code": 0,
+  "output": "machine.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

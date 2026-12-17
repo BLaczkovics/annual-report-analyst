@@ -1,0 +1,6 @@
+# Requirements that only a person can check. An entry counts once `done` holds a date.
+#
+# XX-1:
+#   check: what was looked at, and what was expected
+#   done: 2026-12-31
+{}

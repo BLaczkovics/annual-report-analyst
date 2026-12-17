@@ -1,0 +1,31 @@
+{
+  "id": "T09",
+  "requirements": [
+    "MD-1",
+    "MD-3"
+  ],
+  "date": "2026-12-17T19:32:38+01:00",
+  "seconds": 431.9,
+  "commit": "4c12d9e",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.models",
+    "qwen3:8b",
+    "granite4.2:8b",
+    "ministral-3:8b"
+  ],
+  "exit_code": 0,
+  "output": "models.txt",
+  "configuration": {
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

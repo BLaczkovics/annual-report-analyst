@@ -1,0 +1,2 @@
+# These files are read inside Linux containers, also when the repository is cloned on Windows.
+docker/* text eol=lf

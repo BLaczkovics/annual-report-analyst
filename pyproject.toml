@@ -1,0 +1,54 @@
+[project]
+name = "annual-report-analyst"
+version = "0.1.0"
+description = "Answers questions about annual reports, with a checked source for every figure"
+requires-python = ">=3.12,<3.13"
+# Dependencies are added by the step that first needs them.
+dependencies = [
+    "duckdb>=2.0.1,<3",
+    "httpx>=0.28,<1",
+    "langgraph>=1.3,<2",
+    "pydantic>=2.14,<3",
+    "streamlit>=1.68,<2",
+]
+
+[dependency-groups]
+ingest = ["pyyaml>=6.0.3,<7"]
+dev = [
+    "mypy>=2.5,<3",
+    "pytest>=9.2,<10",
+    "ruff>=0.17.7,<0.18",
+    "types-pyyaml>=6.0",
+    { include-group = "ingest" },
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+# Only the app is installed as a package. ingest/ and evaluation/ stay outside it.
+[tool.hatch.build.targets.wheel]
+packages = ["src/analyst"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "."]
+extend-exclude = ["*.md"]  # documents are not reformatted
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PTH", "RET"]
+ignore = ["N818"]  # exceptions are named after what happened, without "Error"
+
+[tool.mypy]
+strict = true
+files = ["src", "ingest", "evaluation", "tools", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers --strict-config -ra"
+xfail_strict = true
+markers = ["req(*ids): requirements from requirements.md that the test shows to be met"]

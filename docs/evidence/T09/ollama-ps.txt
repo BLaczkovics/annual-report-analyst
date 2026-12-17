@@ -1,0 +1,3 @@
+NAME             ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL   
+qwen3:8b         500a1f067a9f    6.3 GB    100% GPU     8192       llamacpp    Forever    
+bge-m3:latest    790764642607    672 MB    100% GPU     4096       llamacpp    Forever    

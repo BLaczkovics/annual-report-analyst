@@ -1,0 +1,23 @@
+{
+  "id": "T07",
+  "requirements": [
+    "MD-3",
+    "PK-1",
+    "PK-2",
+    "PK-4"
+  ],
+  "date": "2026-12-17T16:57:08+01:00",
+  "seconds": 155.8,
+  "commit": "ad99a91",
+  "command": [
+    "docs/evidence/T07/start.sh"
+  ],
+  "exit_code": 0,
+  "output": "start.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

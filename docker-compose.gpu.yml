@@ -1,0 +1,8 @@
+# Kept apart, because a GPU reservation makes Compose fail on a machine without an NVIDIA GPU.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, count: 1, capabilities: [gpu]}

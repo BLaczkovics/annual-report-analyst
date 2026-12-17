@@ -1,0 +1,58 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Which company and which year is this about? How did MVM do in 2024?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "company": {
+          "enum": [
+            "MOL",
+            "MVM"
+          ],
+          "title": "Company",
+          "type": "string"
+        },
+        "year": {
+          "title": "Year",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "company",
+        "year"
+      ],
+      "title": "Step",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-17T16:25:01.635833722Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"company\": \"MVM\", \"year\": 2024}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 356101860,
+    "load_duration": 793948,
+    "prompt_eval_count": 37,
+    "prompt_eval_cached_count": 36,
+    "prompt_eval_duration": 29492000,
+    "eval_count": 17,
+    "eval_duration": 317906000
+  }
+}

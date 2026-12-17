@@ -1,0 +1,106 @@
+"""One question through the whole graph, with recorded answers of the real model."""
+
+from collections.abc import Iterable
+from pathlib import Path
+
+import pytest
+
+from analyst.config import Settings
+from analyst.graph.build import Analyst
+from analyst.graph.nodes import REFUSAL, REMOVED
+from analyst.graph.state import State
+from analyst.llm import LLM, Call, Reply
+from analyst.store import Store
+from analyst.types import FactStep, Plan
+
+DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
+
+
+def nodes_run(analyst: Analyst, question: str) -> tuple[list[str], State]:
+    steps = list(analyst.stream(question))
+    return [name for name, _ in steps], steps[-1][1]
+
+
+@pytest.fixture
+def analyst(model: LLM) -> Analyst:
+    return Analyst(model, Store(DATABASE))
+
+
+@pytest.mark.req("GR-3")
+def test_total_assets_with_unit_and_page(analyst: Analyst) -> None:
+    names, state = nodes_run(analyst, "What were MOL's total assets in 2025?")
+    assert names == ["plan", "facts", "synthesise", "verify"]
+    answer = state["answer"]
+    assert "HUF 8,193,438 million (MOL annual report 2025, PDF page 199)" in answer.text
+    assert answer.text.startswith("MOL"), "a sentence, not only the figure"
+    assert [fact.label for fact in answer.facts] == ["Total assets"]
+    assert answer.facts[0].status == "validated"
+
+
+@pytest.mark.req("GR-3")
+def test_state_keeps_plan_results_draft_and_times(analyst: Analyst) -> None:
+    state = analyst.answer("What were MOL's total assets in 2025?")
+    assert state["plan"].steps == [
+        FactStep(kind="fact", company="MOL", item="total_assets", years=[2025])
+    ]
+    assert list(state["results"]) == ["s1"]
+    assert "[f1]" in state["draft"]
+    assert (state["problems"], state["attempts"]) == ({}, 1)
+    timings = {timing.node: timing for timing in state["timings"]}
+    assert timings["plan"].model_seconds > 0
+    assert timings["facts"].model_seconds == 0
+
+
+def test_two_lines_are_two_steps(analyst: Analyst) -> None:
+    names, state = nodes_run(analyst, "How much equity and how much cash did MOL have in 2025?")
+    assert names == ["plan", "facts", "facts", "synthesise", "verify"]
+    assert "HUF 4,562,393 million" in state["answer"].text
+    assert "HUF 360,767 million" in state["answer"].text
+
+
+def test_question_outside_the_reports_is_refused(analyst: Analyst) -> None:
+    names, state = nodes_run(analyst, "Should I buy MOL shares?")
+    assert names == ["plan"]
+    assert state["answer"].refused
+    assert state["answer"].text == REFUSAL
+
+
+@pytest.mark.req("GR-6")
+def test_missing_figure_is_named(analyst: Analyst) -> None:
+    state = analyst.answer("How much cash did MVM have at the end of 2025?")
+    assert state["answer"].text == "Not in the reports I have: MVM, cash, 2025."
+    assert state["answer"].facts == []
+
+
+class Scripted(LLM):
+    """Plans one lookup, then gives the drafts it was told to."""
+
+    def __init__(self, drafts: Iterable[str]) -> None:
+        super().__init__(Settings(ollama_url="http://127.0.0.1:9"))
+        self.drafts = iter(drafts)
+        self.prompts: list[str] = []
+
+    def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+        self.prompts.append(prompt)
+        call = Call("", "", 0, 0, 0, 0, 0, replayed=True)
+        step = FactStep(kind="fact", company="MOL", item="total_assets", years=[2025])
+        plan = Plan(answerable=True, steps=[step])
+        return Reply(plan if schema else next(self.drafts), (call,))
+
+
+def test_rejected_draft_is_written_again_once() -> None:
+    llm = Scripted(["They were 8,193,438.", "They were [f1]."])
+    names, state = nodes_run(Analyst(llm, Store(DATABASE)), "Total assets?")
+    assert names == ["plan", "facts", "synthesise", "verify", "synthesise", "verify"]
+    assert "'8,193,438.' is typed as a number" in llm.prompts[-1]
+    assert state["answer"].text.startswith("They were HUF 8,193,438 million (MOL")
+    assert REMOVED not in state["answer"].text
+
+
+def test_sentence_rejected_twice_is_removed_and_the_user_is_told() -> None:
+    llm = Scripted(["They were 8.", "They were [f1]. That is 5 percent more."])
+    names, state = nodes_run(Analyst(llm, Store(DATABASE)), "Total assets?")
+    assert names.count("synthesise") == 2
+    text = state["answer"].text
+    assert "percent" not in text
+    assert text.endswith(REMOVED)
