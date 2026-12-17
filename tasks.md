@@ -17,7 +17,7 @@ A task is **done** when all five are true. Four out of five is *not done*.
 
 A task is **blocked**, not done, when something it needs is missing. Then the next task that does not depend on it is taken.
 
-A finished task carries the line *Status: done*. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
+A finished task carries the line `- **Status:** done`. From then on, `make proof` fails if a requirement that is fully covered by finished tasks has no proof.
 
 **Before a task:** read the project goals it serves and its own goal. If the work planned does not serve them, stop and change the plan.
 **After a task:** run the whole fast test set, not only the new tests. Then ask what would make this part better, and add it to `docs/improvements.md`.
@@ -166,7 +166,7 @@ flowchart LR
 - **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
 - **Proof:** the list of 20 with page and result.
 - **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
-- **Status: done.** 19 of the 20 were right when checked by eye. The label of figure 8 was repaired in T13.
+- **Status:** done. 19 of the 20 were right when checked by eye. The label of figure 8 was repaired in T13.
 
 ### T12 Accounting checks
 - **Goal:** misread figures are caught before anyone asks about them.
@@ -175,7 +175,7 @@ flowchart LR
 - **Done when:** every fact has a status, and the rules behind it can be listed.
 - **Proof:** table of checks per statement.
 - **Covers:** ING-4, ING-5, ING-6, ING-12 · **Goals:** G09
-- **Status: done**
+- **Status:** done
 
 ### T13 Second parser
 - **Goal:** a failed table gets one more honest chance.
@@ -184,7 +184,7 @@ flowchart LR
 - **Done when:** it runs on every failing table, and what still fails is marked `failed`.
 - **Proof:** AC-08.
 - **Covers:** ING-7, ING-13 · **Goals:** G09
-- **Status: done**
+- **Status:** done
 
 ### T14 Commentary search data
 - **Goal:** text can be found by meaning and traced to a page.
@@ -194,7 +194,7 @@ flowchart LR
 - **Limit:** if the notes queries do not work by Saturday evening, the notes go back to `docs/improvements.md`, and the commentary is searched alone.
 - **Proof:** the ten queries with their results.
 - **Covers:** ING-8, RAG-6 · **Goals:** G09
-- **Status: done**
+- **Status:** done
 
 ### T15 One ingestion command
 - **Goal:** the data can be rebuilt by anyone and extended without code.
@@ -203,7 +203,7 @@ flowchart LR
 - **Done when:** three reports are ingested, then the fourth is added through configuration only. The data file is committed and under 100 MB.
 - **Proof:** AC-09; ingestion report with seconds per stage.
 - **Covers:** ING-9, ING-10, ING-11, LT-6 · **Goals:** G09, G18
-- **Status: done**
+- **Status:** done
 
 ### T16 Measure extraction against XBRL
 - **Goal:** a number for how good the extraction is, from an independent source.
