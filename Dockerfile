@@ -29,9 +29,11 @@ FROM base AS app
 ENV STREAMLIT_SERVER_HEADLESS=true \
     STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
     STREAMLIT_SERVER_FILE_WATCHER_TYPE=none \
-    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    STREAMLIT_CLIENT_TOOLBAR_MODE=viewer
 COPY --from=build /venv /venv
 COPY src ./src
+COPY data/analyst.duckdb ./data/
 USER analyst
 EXPOSE 8501
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --start-interval=1s CMD \
