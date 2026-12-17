@@ -21,5 +21,5 @@ The checks of the statements had found all three without the XBRL data, and the 
 
 ## What the result does not say
 
-- The program was built with these four reports. For a report with another layout, the share can be lower. The checks say which figures to trust there.
+- The program was built with these four reports. On a fifth one, read for the first time, 97.9% were right, and the checks refused the rest: [an unseen report](unseen.md).
 - The tagged file is another document than the PDF, but both come from the same company. An error the company printed in both is not visible here.
