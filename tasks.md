@@ -166,7 +166,7 @@ flowchart LR
 - **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
 - **Proof:** the list of 20 with page and result.
 - **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
-- **Open:** the check by eye. Figure 8 of the sample has a label known to be wrong (MOL 2025, page 201). It is reported by the program and repaired in T13; until then not all 20 can match.
+- **Open:** the check by eye found 19 of 20 right (`docs/evidence/T11/check-by-eye.md`). Figure 8 has a wrong label (MOL 2025, page 201). The program reports it and marks it `failed`; T13 has to repair it.
 
 ### T12 Accounting checks
 - **Goal:** misread figures are caught before anyone asks about them.
@@ -175,6 +175,7 @@ flowchart LR
 - **Done when:** every fact has a status, and the rules behind it can be listed.
 - **Proof:** table of checks per statement.
 - **Covers:** ING-4, ING-5, ING-6, ING-12 · **Goals:** G09
+- **Status: done**
 
 ### T13 Second parser
 - **Goal:** a failed table gets one more honest chance.

@@ -117,6 +117,29 @@ Add the id of a report, such as `mol-2025`, to read only that one, and `--sample
 
 **Proof.** `tests/ingest/test_parse.py`, and [the output for all four reports](evidence/T11/facts.txt).
 
+## Check the figures
+
+**What it does.** Reads the statements as above, then recalculates every total. Each figure gets a status:
+
+| Status | Meaning |
+|---|---|
+| `validated` | at least one sum covers it, and all of them are right |
+| `restated` | the same, but the next report gives another value for that year |
+| `unchecked` | no sum covers it, such as earnings per share |
+| `failed` | a sum is wrong, or the label may belong to another line |
+
+**How to operate it.** Docling and the PDFs are needed as above.
+
+```bash
+uv run --no-sync python -m ingest.check
+```
+
+Add the id of a report to check only that one, and `--rules` to list every sum that was right. How a statement adds up is written in `ingest/companies/`. A new company needs a file of its own there.
+
+**What you should see.** A table with one row for each statement, then every sum that is wrong or impossible, every figure that changed between two reports, and the figures that no sum covers. If a sum would fit with more digits at the end of one figure, that figure is named. Nothing is corrected. All four reports take about 90 seconds. Of 1,152 figures, 1,116 pass, 28 are unchecked and 8 fail.
+
+**Proof.** `tests/ingest/test_check.py`, and [the result for all four reports](evidence/T12/checks.md).
+
 ## See what is proven
 
 **What it does.** `docs/verification.md` lists every requirement with its task, tests, stored proof and result. A requirement is called *passed* only when every task covering it is done and the proof is there.

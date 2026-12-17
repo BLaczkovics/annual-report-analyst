@@ -1,0 +1,27 @@
+{
+  "id": "T12",
+  "requirements": [
+    "ING-4",
+    "ING-5",
+    "ING-6"
+  ],
+  "date": "2026-12-17T20:23:34+01:00",
+  "seconds": 86.6,
+  "commit": "49980c8",
+  "command": [
+    "python",
+    "-m",
+    "ingest.check",
+    "--rules"
+  ],
+  "exit_code": 0,
+  "output": "checks.md",
+  "configuration": {
+    "parser": "docling==2.159.1"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

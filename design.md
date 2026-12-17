@@ -66,7 +66,7 @@ ingest/
   manifest.yaml    files, checksums, page ranges
   seed.py, seed/   one balance sheet entered by hand, until T15 replaces it
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  parse.py  normalise.py  checks.py  chunk.py  run.py
+  parse.py  normalise.py  check.py  chunk.py  run.py
 evaluation/
   xbrl.py  extraction.py  questions.yaml  score.py  baseline.py  load.py
   results/         committed outputs, with date and configuration
@@ -97,7 +97,7 @@ data/
 - Values are stored in full units as DECIMAL, never float. The printed scale is kept for display.
 - A label alone does not identify a row: MVM's balance sheet has two lines called "Derivative financial assets". `occurrence` counts repeats from the top of the statement.
 - `marks` keeps what was removed from the printed text: a footnote star or a stray comma.
-- `checks` makes every status explainable: for any fact, the rules that covered it can be listed.
+- `checks` makes every status explainable: for any fact, the rules that covered it can be listed. `passed` is empty for a rule that was impossible. The page must not show such a rule as one that was passed.
 - The app opens the file read-only, so concurrent readers are safe.
 
 ## 5. Ingestion
@@ -118,30 +118,41 @@ data/
 6. Join wrapped labels. Docling does this for MVM but not for MOL. For MOL the figures stand beside the last line, which begins with a small letter. In the fallback, MVM's figures stand between the two lines of the label. Lines without figures are kept as headings. A row with figures for one year only, or without a label, is reported: it is the trace of a shifted cell.
 7. Map label to item through the company file, by label and occurrence. Exact match after lower-casing, whitespace clean-up and removal of a footnote star. An item may list several labels, because wording changes between years ("Loss on hedges …" became "Gain on hedges …"). No fuzzy matching: an unmapped label is reported, not guessed.
 
-**Check.** The structure is written by hand in the company file:
+**Check.** The structure is written by hand in `ingest/companies/`, one file per company:
 
 ```yaml
 balance_sheet:
-  - total: Total assets
-    parts: [Total non-current assets, Total current assets]
-  - equal: [Total assets, Total equity and liabilities]
-income_statement:
-  - total: Profit from operation
-    parts: [Total operating income]
-    minus: [Total operating expenses]     # costs are printed as positive numbers
+  - {total: Current assets, first: Inventories}      # all lines from here to the one above
+  - {total: Total assets, parts: [Non-current assets, Current assets]}
+comprehensive_income:
+  - total: Operating expenses                        # stands above its parts
+    first: Material-type expenses
+    last: Own performance capitalised
+    without: [-of which recognition and reversal of impairment under IFRS 9]
+  - total: Operating profit
+    parts: [Sales revenue, Other operating income]
+    minus: [Operating expenses]                      # costs are printed as positive numbers
+cash_flow:
+  - {total: Cash flows from investing activities, first: Dividends received (2nd)}
+  - total: Profit for the period (profit after tax)
+    parts: [{comprehensive_income: Profit after tax}]   # a line of another statement
 ```
 
-A total may stand above its parts, and "of which" rows belong to no sum. Both are written in the file, not inferred.
+`(2nd)` means the second line with this label. `same_line` lists other wordings of a line, because MVM's "Loss on hedges …" became "Gain on hedges …".
 
 The cash rule differs by company. MVM: opening cash + net change + exchange differences = closing cash. MOL includes exchange differences in the change, and closing minus opening cash equals that change only after its overdraft and held-for-sale lines. Closing cash equals the balance sheet line for MOL but not for MVM, so that rule is used for MOL only.
 
-Tolerance is zero. All 228 subtotals tried in the four reports are exact, and any slack would let a misread last digit pass as `validated`. A company file can allow a difference for one rule, with the reason written beside it.
+The tolerance is zero. All 308 sums that can be calculated from the four reports are exact, and any slack would let a misread last digit pass as `validated`. No rule needs an exception, so there is no way to write one.
 
-**Fall back.** If any rule on a statement fails, all its pages are parsed again with pdfplumber and run through the same normaliser. The fallback works from word positions, because MOL's tables have no cell borders. Two figures in one cell count as a failure in themselves. The version with more passing rules wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`.
+A rule whose lines were not all read says nothing: it neither passes nor fails, and is reported as impossible. The fallback is tried for it as well.
+
+**Labels in doubt.** A sum proves figures, not labels: a line with the right figure and a wrong label still adds up. So a line whose label stands at another height is `failed` whatever the sums say, together with its two neighbours, because one of them has lost the misplaced words. The same goes for figures without a label. Such a line also counts as missing in every sum, so that it is no evidence against figures that were read correctly.
+
+**Fall back.** If any rule on a statement fails or is impossible, all its pages are parsed again with pdfplumber and run through the same normaliser. The fallback works from word positions, because MOL's tables have no cell borders. Two figures in one cell count as a failure in themselves. The version with more passing rules wins; on a tie, Docling's. Facts still covered by a failing rule become `failed`.
 
 A trial run on 17 December showed that this is needed. Docling merged "Liabilities" and "Total equity and liabilities" on MVM's 2024 balance sheet into one row, and moved a figure to the wrong row in MOL's 2024 other comprehensive income.
 
-**Restated.** FY2024 values are compared across the two reports. A difference where both reports pass their own checks gives `restated`. Both values are kept. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
+**Restated.** FY2024 values are compared across the two reports. A difference where both figures pass the checks of their own report gives `restated`, for both of them. If one of them failed, it was probably misread, and the other one keeps its status. Both values are kept. Equal values do not make an `unchecked` figure `validated`. This is a main case, not an exception: MVM changed 16 of its FY2024 figures in the 2025 report, among them total assets, current assets and liabilities. MOL changed none.
 
 **Ratios on restated figures (TL-2).** `compute_ratio` accepts `restated` inputs, takes all inputs from the later report, and returns the result on the original figures beside it. Otherwise MVM's current ratio for FY2024 would be refused, although both versions pass every check. `failed` and `unchecked` inputs are refused.
 
