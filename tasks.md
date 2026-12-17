@@ -220,7 +220,7 @@ flowchart LR
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan.
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total.
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
 - **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
@@ -244,7 +244,7 @@ flowchart LR
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
 - **Needs:** T18, T19, T20.
-- **Tests:** references become value, unit and page; a missing result is named.
+- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version.
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12

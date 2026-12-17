@@ -23,6 +23,25 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 **Proof.** [All ways to start, with times](evidence/T07/start.txt).
 
+## Ask for a figure
+
+**What it does.** Looks up a line of a balance sheet and answers in a sentence. At the moment the database holds one statement: MOL's balance sheet for 2025.
+
+**How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
+
+**What you should see.** First the steps as they finish, each with its time:
+
+| Step | What it did |
+|---|---|
+| plan | which lines of which company and year are needed, or that the question cannot be answered |
+| facts | the figures found, or what is missing |
+| synthesise | the sentence, with references such as `[f1]` in place of figures |
+| verify | whether every figure has a source. If not, the sentence is written again once, then left out |
+
+Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with.
+
+**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`.
+
 ## Check the code
 
 **What it does.** Runs lint, type check, all tests and the proof check, with the same locked versions as CI. It needs no GPU, no model and no downloaded reports.

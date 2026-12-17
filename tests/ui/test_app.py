@@ -56,3 +56,23 @@ def test_replay_mode_is_named_and_needs_no_server(monkeypatch: pytest.MonkeyPatc
     page = open_page(monkeypatch, "replay")
     assert "answers are recorded" in page.info[0].value
     assert not page.error
+
+
+@pytest.mark.req("UI-1")
+def test_question_is_answered_with_figure_page_and_steps(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    page.chat_input[0].set_value("What were MOL's total assets in 2025?").run(timeout=20)
+    assert not page.exception
+    text = "\n".join(element.value for element in page.markdown)
+    assert "HUF 8,193,438 million (MOL annual report 2025, PDF page 199)" in text
+    assert "**Status:** validated" in text
+    assert all(f"**{node}**" in text for node in ("plan", "facts", "synthesise", "verify"))
+
+
+def test_question_without_a_recording_is_an_error_on_the_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = open_page(monkeypatch, "replay")
+    page.chat_input[0].set_value("Something never recorded?").run(timeout=20)
+    assert not page.exception
+    assert "never recorded" in page.error[0].value
