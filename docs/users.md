@@ -30,6 +30,7 @@ Both ask the same kind of question: *what changed, what explains it, and where d
 3. **Being able to check is worth as much as being right.** Among 270 finance chiefs, 75% named missing auditability as a reason not to trust such tools fully, and 71% named accuracy. Their teams spend 26% of the week checking or correcting output [4]. A software vendor published this survey.
 4. **Sources and checks build trust, speed does not.** More than 100 decision-makers in UK finance were asked what gives them the most confidence: 32% chose a system that names its sources, 30% built-in error checking, 25% human oversight, 9% sophisticated language and 5% speed. Half named invented facts or wrong numbers as their main concern [8]. This was a live poll at the event of a company that sells such a system.
 5. **Analysts read for changes.** A training institute describes starting with the risk factors and comparing their wording with the year before, then management's explanations, then the statements [5].
+6. **Auditors cross-reference, add up and compare with last year, and tables are where their tool fails them.** This comes from the 25 reviews of DataSnipper shown first on Capterra [11]. Three value comparing with prior-year figures or with another version of the statements. Five say that tables are read wrongly or incompletely; a supervisor describes a line missed where a table continues on the next page. A proofreader misses a view of the arithmetic checks that an update removed.
 
 ## Existing tools
 
@@ -40,7 +41,7 @@ We have not used these products. *Claimed* means that the vendor says so.
 | AlphaSense, Hebbia | searching and questioning large collections of documents | answers linked to the passage (claimed) | reviewers mention a steep learning curve and a price for large firms [6], and answers that still need checking [7]. We found no independent test of accuracy |
 | Bloomberg document search | users of its terminal | source named with each answer (claimed) [9] | needs the terminal |
 | NotebookLM | anyone with their own documents | answers only from the documents one adds | one reviewer criticises that it hides the PDF page and cannot show its tables and pictures [10] |
-| DataSnipper | auditors who match figures with documents in Excel | the link from a figure to its place in the document stays | reviewers report slowness, and links to the wrong page when a number occurs more than once [11] |
+| DataSnipper | auditors who match figures with documents in Excel | cross-references and an audit trail next to the figures, inside Excel | tables read wrongly, and Excel slow or unstable with many files [11]. Links to the wrong page when a number occurs more than once [13] |
 | Kepler | financial research | the model writes a reference, and code supplies the number [12] | no independent test found |
 
 Writing references instead of numbers is therefore **not our invention**. What we can offer is narrower: it runs on one's own computer, every figure shows which sums it passed, and its errors are measured and published. The other tools cover far more documents and companies. The list is a selection, not a complete market overview.
@@ -55,7 +56,7 @@ Writing references instead of numbers is therefore **not our invention**. What w
 | We measure how long a person needs to check a figure, with the product and with the PDF alone | 3, 4 | EV-10, T25 |
 | What changed in the risk section since last year | 5 | `improvements.md`, takes longer |
 
-Already planned, and supported by what we found: the spreadsheet (UI-6), both values of a restated figure, and the parts behind a change (TL-5).
+Already planned, and supported by what we found: the spreadsheet (UI-6), both values of a restated figure, the parts behind a change (TL-5), and the sums shown under each figure. Those sums also catch what finding 6 describes: a missing line no longer adds up.
 
 ## What would prove us wrong
 
@@ -75,5 +76,6 @@ Marked *(summary)*: the page could not be opened, or we read only what a search 
 8. [Bloomberg, survey of UK finance leaders, 21 April 2026](https://www.bloomberg.com/professional/insights/press-announcement/bloomberg-survey-uk-finance-leaders-say-inaccurate-outputs-are-the-biggest-barrier-to-ai-adoption/)
 9. [Bloomberg, document search](https://www.bloomberg.com/professional/solutions/ai/document-search-and-analysis) *(summary)*
 10. [Android Authority, October 2025, one author's opinion](https://www.androidauthority.com/notebooklm-lacks-crucial-feature-3603778/)
-11. [Capterra](https://www.capterra.com/p/10002513/DataSnipper/reviews/), [G2](https://www.g2.com/products/datasnipper) and [GetApp](https://www.getapp.com/security-software/a/datasnipper/), DataSnipper reviews *(summary)*
+11. [Capterra, DataSnipper reviews](https://www.capterra.com/p/10002513/DataSnipper/reviews/), 25 of 132, read on 17 December 2026. Most are from 2023
 12. [Talk by the founder of Kepler](https://ai.engineer/talks/Tt2kX2sgQio-kepler-built-verifiable-ai-financial-services), written summary
+13. [GetApp, DataSnipper reviews](https://www.getapp.com/security-software/a/datasnipper/) *(summary)*
