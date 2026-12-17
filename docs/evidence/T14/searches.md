@@ -1,10 +1,10 @@
-mol-2024: 408 passages, read in 13 s, embedded in 8 s
+mol-2024: 408 passages, read in 13 s, embedded in 9 s
 mol-2025: 393 passages, read in 19 s, embedded in 8 s
 mvm-2024: 480 passages, read in 15 s, embedded in 10 s
-mvm-2025: 509 passages, read in 19 s, embedded in 11 s
+mvm-2025: 509 passages, read in 19 s, embedded in 10 s
 | No. | Question | Looked for in | By meaning alone | Place | First result |
 |---|---|---|---|---|---|
-| 25 | Quick check: MOL average daily hydrocarbon production 2025, and is that incl. JVs and associates? | mol-2025, commentary, p. 19, 20 | 12 | 1 | commentary, p. 20, 3.3 UPSTREAM > Total - FY Total - FY |
+| 25 | Quick check: MOL average daily hydrocarbon production 2025, and is that incl. JVs and associates? | mol-2025, commentary, p. 19, 20 | 16 | 2 | notes, p. 271, 29. Events after the reporting period > b) MOL Group and Lib |
 | 27 | MOL's biggest risks for lenders according to the 2025 report, not the boilerplate | mol-2025, commentary, p. 10, 11, 12 | 5 | 5 | notes, p. 251, 20. Financial risk and capital management > a) Key exposures |
 | 31 | What changed in MVM's group structure between the 2024 and 2025 reports: acquisitions, disposals, anything moved to or from the state | mvm-2025, commentary, p. 228, 231, 232 | not found | 17 | commentary, p. 250, 5.1. Risk management policy |
 | 34 | What does MOL say about how dependent it still is on Russian crude, and what would switching cost? Use the 2025 report | mol-2025, commentary, p. 25 | not found | 15 | notes, p. 204, 1. Material accounting policies and other explanatory inform |

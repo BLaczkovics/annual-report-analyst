@@ -42,7 +42,7 @@ Two rules hold everywhere:
 |---|---|---|---|
 | D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
 | D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
-| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,300 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
+| D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,800 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
 | D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU; `bge-reranker-v2-m3` int8 as the alternative | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 569 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
 | D31 | Main model: `qwen3:8b`, chosen in T09 from `qwen3:8b`, `granite4.2:8b` and `ministral-3:8b` | All Apache 2.0. 17 cases, three runs, same prompts: 39, 27 and 39 of 51 right. The rule written before the test says that the faster model wins when the best two are close (1.2 s and 1.3 s for each call). The result is a narrow one: `docs/evidence/T09/`. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
@@ -92,7 +92,7 @@ data/
 | `reports` | id, company, fiscal_year, title, sha256, url |
 | `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), year, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
 | `checks` | id, report_id, statement, rule, fact_ids, expected, actual, tolerance, passed |
-| `chunks` | id, report_id, section, text, page_pdf, page_printed, embedding FLOAT[1024] |
+| `chunks` | id, report_id, kind (commentary or notes), section, text, page_pdf, page_printed, embedding FLOAT[1024] |
 
 - Values are stored in full units as DECIMAL, never float. The printed scale is kept for display.
 - A label alone does not identify a row: MVM's balance sheet has two lines called "Derivative financial assets". `occurrence` counts repeats from the top of the statement.
@@ -169,9 +169,15 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
 
-**Chunk.** Commentary is split on headings, then to about 350 tokens with one sentence of overlap, never across pages, so that every chunk has exactly one page number. Tables in the commentary are skipped and counted. The commentary ranges in the manifest hold 122 pages, or roughly 290 passages.
+**Passages.** Commentary (122 pages) and notes (492 pages) are cut into 1,790 passages of at most 1,400 characters, about 350 tokens.
 
-**Notes.** The notes to the accounts are searched as text as well: 492 pages, roughly 1,050 passages. Analysts ask for what stands only there, such as maturities, covenants and levies. The text comes from the PDF's text layer, so a table row stays one line with its figures. These figures are not facts: no sum checks them, and the answer marks them as quoted (UI-9). MVM's last 21 pages are left out. They break figures down by single company and activity under the same row names as the group's, and a search would mix them up.
+- The text comes from the PDF's text layer through pdfplumber. It takes about a minute for all four reports. Docling would take most of an hour and adds nothing here.
+- Headings are lines in bold or clearly larger type without figures. A passage keeps the last numbered heading and the last one below it, also from the page before.
+- Text below 6.5 points is left out: marks of footnotes and labels of charts. So are lines that stand at the top or bottom of at least half of the pages.
+- A passage never crosses a page, so it has exactly one page number. When a passage is cut, the last line is repeated in the next one.
+- **Tables stay in the text**, one row on one line, also in the commentary: the EBITDA of MVM's segments stands nowhere else. When a table is cut, the line with its years is repeated, because otherwise nobody can tell which figure belongs to which year.
+
+Figures in passages are not facts: no sum checks them, and the answer marks them as quoted (UI-9). The last 21 pages of MVM's notes are left out. They break figures down by single company and activity under the same row names as the group's, and a search would mix them up.
 
 **Add a report.** Manifest entry, plus a company file if the company is new. Files whose checksum and config are unchanged are skipped.
 
@@ -239,9 +245,11 @@ flowchart LR
 | Node | What it does |
 |---|---|
 | `rewrite` | topic → search query. On the second pass it also gets the first query and is told that it failed |
-| `retrieve` | filter by company and year in SQL, then exact cosine search, top 20 |
+| `retrieve` | filter by company and year in SQL, rank by meaning (exact cosine) and by words (BM25), join both by reciprocal rank fusion, top 20 |
 | `rerank` | cross-encoder on 20 pairs, keep 6 |
 | `grade` | one LLM call for all 6, returning relevant or not for each |
+
+**Two rankings.** Vectors find a passage that says the same in other words, but blur fixed terms such as "margin call". In the test of T14, meaning alone found a fitting passage for 7 of 10 questions, both rankings together for all 10. The settings are the usual ones from the literature. The words are counted in memory for each search, so no index, extension or service is needed.
 
 One call for six passages instead of six calls: this is the cheapest latency saving available, so it is in from the start. `20`, `6` and the cut-offs are settings.
 

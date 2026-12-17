@@ -140,6 +140,20 @@ Add the id of a report to check only that one, and `--rules` to list every sum t
 
 **Proof.** `tests/ingest/test_check.py`, `tests/ingest/test_fallback.py`, and [the result for all four reports](evidence/AC-08/reading.md). [With one parser alone](evidence/T12/checks.md), 8 figures failed and 8 were missing.
 
+## Test the search
+
+**What it does.** Cuts commentary and notes of all reports into passages, gives each an embedding, and runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The app does not use these passages yet.
+
+**How to operate it.** The PDFs and the PDF tools are needed as above, and an Ollama that can be reached from the command line, with the model `bge-m3`:
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434 uv run --no-sync python -m evaluation.search data/search.duckdb
+```
+
+**What you should see.** A table with the place of the first fitting passage for each question, by meaning alone and with both rankings, and the number of questions with a fitting passage among the first 20. With a GPU it takes about two minutes. The searches are in `evaluation/search_test.yaml`.
+
+**Proof.** `tests/ingest/test_chunk.py`, `tests/rag/test_search.py`, and [the ten searches](evidence/T14/searches.md).
+
 ## See what is proven
 
 **What it does.** `docs/verification.md` lists every requirement with its task, tests, stored proof and result. A requirement is called *passed* only when every task covering it is done and the proof is there.

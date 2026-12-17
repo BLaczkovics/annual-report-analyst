@@ -189,11 +189,12 @@ flowchart LR
 ### T14 Commentary search data
 - **Goal:** text can be found by meaning and traced to a page.
 - **Needs:** T11 for the parsing set-up; T07 for bge-m3.
-- **Tests:** no passage crosses a page; every passage has company, year, page and kind (commentary or notes); a table row in the notes stays on one line.
+- **Tests:** no passage crosses a page; every passage has company, year, page and kind (commentary or notes); a table row stays on one line; a table that is cut repeats its years; a search by words finds what the search by meaning puts last.
 - **Done when:** ten test queries, five for commentary and five for notes, each return a fitting passage among the first 20. They are taken from the 20 analyst questions that are not used in the evaluation.
 - **Limit:** if the notes queries do not work by Saturday evening, the notes go back to `docs/improvements.md`, and the commentary is searched alone.
 - **Proof:** the ten queries with their results.
-- **Covers:** ING-8 · **Goals:** G09
+- **Covers:** ING-8, RAG-6 · **Goals:** G09
+- **Status: done**
 
 ### T15 One ingestion command
 - **Goal:** the data can be rebuilt by anyone and extended without code.
