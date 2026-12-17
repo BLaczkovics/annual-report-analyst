@@ -14,9 +14,9 @@ Grid = Sequence[Sequence[str]]  # rows of cell texts; the first column holds the
 
 SCALES = {"thousand": 10**3, "million": 10**6, "billion": 10**9}
 
-_UNIT = re.compile(r"\(?\b(?:in )?([A-Z]{3}) (thousand|million|billion)\b\)?")
+UNIT = re.compile(r"\(?\b(?:in )?([A-Z]{3}) (thousand|million|billion)\b\)?")
 _PERIOD = re.compile(r"(?:31 Dec |31\.12\.)?(20\d\d)")  # both companies' year ends in December
-_NOTES_HEADER = re.compile(r"Notes?(?: [IVX]+\.)?")
+NOTES_HEADER = re.compile(r"Notes?(?: [IVX]+\.)?")
 _NOTES_PART = re.compile(r"[IVX]+\.")  # the second line of the header "Note III."
 _NOTES = re.compile(r"\d{1,2}\.?(?:, ?\d{1,2}\.?)*")  # 9 | 15, 18 | 28. | 1.,2.,3.
 
@@ -139,7 +139,7 @@ def _find_years(rows: list[list[str]]) -> tuple[int, dict[int, int]]:
         found = {
             column: year
             for column, cell in enumerate(row)
-            if column > 0 and (year := parse_year(_UNIT.sub("", cell))) is not None
+            if column > 0 and (year := parse_year(UNIT.sub("", cell))) is not None
         }
         if found:
             if len(set(found.values())) != len(found):
@@ -153,8 +153,8 @@ def _take_unit(top: list[list[str]]) -> Unit:
     found = set()
     for row in top:
         for column, cell in enumerate(row):
-            found |= {Unit(currency, SCALES[scale]) for currency, scale in _UNIT.findall(cell)}
-            row[column] = _UNIT.sub("", cell).strip()
+            found |= {Unit(currency, SCALES[scale]) for currency, scale in UNIT.findall(cell)}
+            row[column] = UNIT.sub("", cell).strip()
     if len(found) != 1:
         raise UnreadableTable(f"expected one unit such as 'HUF million', found {len(found)}")
     return found.pop()
@@ -165,7 +165,7 @@ def _take_notes_header(top: list[list[str]]) -> int | None:
     found = None
     for row in top:
         for column, cell in enumerate(row):
-            if column > 0 and _NOTES_HEADER.fullmatch(cell):
+            if column > 0 and NOTES_HEADER.fullmatch(cell):
                 found = column
                 row[column] = ""
             elif column == found and _NOTES_PART.fullmatch(cell):

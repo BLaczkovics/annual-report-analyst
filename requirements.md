@@ -39,7 +39,7 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 | G06 | Split a question into steps that run and fail independently | GR-1, GR-7 |
 | G07 | Keep every intermediate result, so an answer can be explained | GR-3 |
 | G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-5 |
-| G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-12 |
+| G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-13 |
 | G10 | Run on one desktop GPU, with open-source models only | MD-1 to MD-4 |
 | G11 | State what a local model costs in quality, and work without one for a demonstration | MD-5, PK-7, WW-2 |
 | G12 | Show the user what the agent did and what it found | UI-1 to UI-9 |
@@ -93,6 +93,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **ING-10** At the end of day two ingestion work stops. Tables that still fail stay `failed`, and the README lists them.
 - **ING-11** Adding a report means adding a manifest entry and, for a new company, a mapping and subtotal config. No code changes. Only new or changed files are processed. The README states how long one new report took to add.
 - **ING-12** When a sum fails, the report names each figure that would make it fit if digits had been cut off at its end. This is a hint for a person. The figure is not changed and stays `failed`.
+- **ING-13** Every statement is read by both parsers, and each line where they disagree is listed. Sums cannot notice two labels that were swapped.
 
 ## 6. Main graph
 

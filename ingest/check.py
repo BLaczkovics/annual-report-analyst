@@ -1,27 +1,21 @@
 """Check every figure with the sums of its statement, and give it a status.
 
-    python -m ingest.check                  read all reports, check them, show what failed
-    python -m ingest.check mol-2025 --rules the same for one report, with every rule
-
 How a statement adds up is written by hand in ingest/companies. Nothing is inferred and nothing is
 corrected. The tolerance is zero, so a misread last digit fails.
 """
 
-import argparse
-import sys
 from collections import Counter
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from itertools import pairwise
 from pathlib import Path
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Literal
 
 import yaml
 from pydantic import Field, model_validator
 
-from ingest.manifest import Report, StatementName, Strict, load
-from ingest.parse import Docling, ParsedFact, Statement, read_report
+from ingest.manifest import StatementName, Strict
+from ingest.parse import ParsedFact, Statement
 
 COMPANIES = Path(__file__).with_name("companies")
 MINUS = "\N{MINUS SIGN}"
@@ -100,8 +94,9 @@ def load_company(name: str) -> Company:
     return Company.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
-def _plain(label: str) -> str:
-    return " ".join(label.split()).casefold()
+def plain(label: str) -> str:
+    """Labels are compared without case, spacing and kind of dash, which Docling changes."""
+    return " ".join(label.replace("\N{EN DASH}", "-").split()).casefold()
 
 
 class _Lines:
@@ -109,7 +104,7 @@ class _Lines:
 
     def __init__(self, company: Company, statements: Iterable[Statement]) -> None:
         same = {
-            _plain(other): _plain(name)
+            plain(other): plain(name)
             for name, others in company.same_line.items()
             for other in others
         }
@@ -124,7 +119,7 @@ class _Lines:
             seen: Counter[str] = Counter()
             keys = self.order[statement.name] = []
             for _, facts in sorted(rows.items()):
-                label = _plain(next(iter(facts.values())).label)
+                label = plain(next(iter(facts.values())).label)
                 name = same.get(label, label)
                 seen[name] += 1
                 key = (statement.name, name, seen[name])
@@ -135,7 +130,7 @@ class _Lines:
         self._same = same
 
     def key(self, statement: str, label: Label) -> Key:
-        name = _plain(label)
+        name = plain(label)
         first = name.removesuffix(" (2nd)")
         return statement, self._same.get(first, first), 1 if first == name else 2
 
@@ -315,113 +310,3 @@ def find_items(
                 continue
             found |= {fact.id: item for fact in facts.values()}
     return found, missing
-
-
-def read_and_check(reports: Sequence[Report], raw: Path) -> tuple[list[Statement], list[Check]]:
-    docling = Docling()
-    statements: list[Statement] = []
-    checks: list[Check] = []
-    for report in reports:
-        read = read_report(docling, report, raw)
-        statements += read
-        checks += check_report(load_company(report.company), read)
-        print(f"read {report.id}", file=sys.stderr, flush=True)
-    return statements, checks
-
-
-def find_differences(
-    reports: Sequence[Report], statements: Sequence[Statement]
-) -> list[Difference]:
-    """Compare each report with the next one of the same company."""
-    ordered = sorted(reports, key=lambda report: (report.company, report.fiscal_year))
-    result = []
-    for earlier, later in pairwise(ordered):
-        if (earlier.company, earlier.fiscal_year + 1) == (later.company, later.fiscal_year):
-            old, new = ([s for s in statements if s.report == r.id] for r in (earlier, later))
-            result += compare_reports(load_company(earlier.company), old, new)
-    return result
-
-
-def _amount(value: Decimal | None, scale: int) -> str:
-    return "" if value is None else f"{value / scale:,f}"
-
-
-def show(
-    statements: Sequence[Statement],
-    checks: Sequence[Check],
-    differences: Sequence[Difference],
-    with_rules: bool,
-) -> Iterator[str]:
-    """Describe the result in lines of Markdown."""
-    facts = {fact.id: fact for statement in statements for fact in statement.facts}
-    status = statuses(facts.values(), checks, differences)
-    names = get_args(Status)
-    head = ["Report", "Statement", "Figures", *names, "Sums right", "wrong", "impossible"]
-    yield f"| {' | '.join(head)} |"
-    yield "|---|---|" + "---|" * (len(names) + 4)
-    for part in [*statements, None]:
-        chosen = [f for f in facts if part is None or (facts[f].report, facts[f].statement)
-                  == (part.report, part.name)]  # fmt: skip
-        counts = Counter(status[f] for f in chosen)
-        results = Counter(
-            check.passed
-            for check in checks
-            if check.year and (part is None or (check.report, check.statement)
-                               == (part.report, part.name))
-        )  # fmt: skip
-        title = f"{part.report} | {part.name.replace('_', ' ')}" if part else "**all** | "
-        cells = [len(chosen), *(counts[name] for name in names)]
-        cells += [results[passed] for passed in (True, False, None)]
-        yield f"| {title} | " + " | ".join(str(cell) for cell in cells) + " |"
-
-    yield "\n## Wrong, or impossible because a line was not read\n"
-    for check in checks:
-        statement, year = check.statement.replace("_", " "), check.year or "all years"
-        place = f"- {check.report}, {statement}, {year}"
-        if check.passed is None:
-            yield f"{place}: {check.rule}, missing: {', '.join(check.missing)}"
-        elif not check.passed and check.year is None:
-            lines = dict.fromkeys(facts[f].label or "(no label)" for f in check.fact_ids)
-            yield f"{place}: label in doubt: {'; '.join(lines)}"
-        elif not check.passed:
-            scale = facts[check.fact_ids[0]].scale
-            yield f"{place}: {check.rule}: {_amount(check.expected, scale)} is printed, " \
-                  f"the parts give {_amount(check.actual, scale)}"  # fmt: skip
-            yield from (f"  - digits missing? {hint}" for hint in check.hints)
-
-    yield "\n## Same year, another value in the next report\n"
-    yield "| Line | Year | Value | In the next report | Status |\n|---|---|---|---|---|"
-    for pair in differences:
-        old, new = pair.earlier, pair.later
-        yield f"| {old.report}, {new.label} | {old.year} | {old.printed} | {new.printed} " \
-              f"| {status[old.id]}, {status[new.id]} |"  # fmt: skip
-
-    yield "\n## Figures that no sum covers\n"
-    uncovered = Counter((f.report, f.label) for f in facts.values() if status[f.id] == "unchecked")
-    yield from (f"- {report}: {label} ({count})" for (report, label), count in uncovered.items())
-
-    if with_rules:
-        yield "\n## All sums\n"
-        for check in checks:
-            if check.passed and check.year:
-                yield f"- {check.report}, {check.year}: {check.rule}"
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Check the statements with their own sums.")
-    parser.add_argument("reports", nargs="*", help="ids from the manifest; all if none is given")
-    parser.add_argument("--raw", type=Path, default=Path("data/raw"))
-    parser.add_argument("--rules", action="store_true", help="list every sum that was right")
-    options = parser.parse_args()
-
-    reports = [r for r in load().reports if not options.reports or r.id in options.reports]
-    if unknown := set(options.reports) - {report.id for report in reports}:
-        parser.error(f"not in the manifest: {', '.join(sorted(unknown))}")
-    statements, checks = read_and_check(reports, options.raw)
-    differences = find_differences(reports, statements)
-    print("\n".join(show(statements, checks, differences, options.rules)))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

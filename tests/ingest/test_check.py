@@ -4,11 +4,9 @@ The small statements at the top show one rule at a time. Below them, the rules o
 run on Docling's real output for all four reports.
 """
 
-import json
 from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -19,18 +17,16 @@ from ingest.check import (
     Rule,
     check_report,
     compare_reports,
-    find_differences,
     find_items,
     load_company,
-    show,
     status_of,
 )
 from ingest.manifest import load
-from ingest.parse import ParsedFact, Statement, page_tables, read_statement
+from ingest.parse import ParsedFact, Statement
+from ingest.run import find_differences, show
+from tests.ingest.saved import DOCLING, REPORTS, checks_of, company_of
 
-SAVED = Path(__file__).parent / "docling"
 MILLION = 10**6
-REPORTS = ["mol-2024", "mol-2025", "mvm-2024", "mvm-2025"]
 
 
 def small(name: str, *rows: tuple[str, int], year: int = 2025) -> Statement:
@@ -58,38 +54,10 @@ def run(rule: dict[str, object], *statements: Statement) -> Check:
     return check
 
 
-def saved(report_id: str) -> list[Statement]:
-    """The statements of a real report, from Docling's saved output."""
-    report = next(report for report in load().reports if report.id == report_id)
-    result = []
-    for name, place in report.statements.items():
-        tables = []
-        for page in range(place.pages[0], place.pages[1] + 1):
-            text = (SAVED / f"{report_id}-{page}.json").read_text(encoding="utf-8")
-            tables += page_tables(json.loads(text), [page])
-        result.append(read_statement(report_id, name, tables, place.printed_offset))
-    return result
-
-
-STATEMENTS = {report_id: saved(report_id) for report_id in REPORTS}
-
-
-def company_of(report_id: str) -> Company:
-    return load_company(report_id.split("-")[0].upper())
-
-
-def checks_of(*report_ids: str) -> list[Check]:
-    return [
-        check
-        for report_id in report_ids
-        for check in check_report(company_of(report_id), STATEMENTS[report_id])
-    ]
-
-
 def find(report_id: str, statement: str, label: str, year: int, occurrence: int = 1) -> ParsedFact:
     (fact,) = (
         fact
-        for parsed in STATEMENTS[report_id]
+        for parsed in DOCLING[report_id]
         for fact in parsed.facts
         if (parsed.name, fact.label, fact.year, fact.occurrence)
         == (statement, label, year, occurrence)
@@ -255,7 +223,7 @@ def test_every_line_named_in_a_rule_exists() -> None:
 @pytest.mark.req("ING-5")
 def test_one_unit_more_fails_for_every_validated_figure() -> None:
     """The tolerance is zero: a misread last digit never passes."""
-    for report_id, statements in STATEMENTS.items():
+    for report_id, statements in DOCLING.items():
         company = company_of(report_id)
         checks = check_report(company, statements)
         for statement in statements:
@@ -269,7 +237,7 @@ def test_one_unit_more_fails_for_every_validated_figure() -> None:
 @pytest.mark.req("ING-5")
 def test_each_company_has_its_own_cash_rule() -> None:
     def rules(report_id: str) -> list[str]:
-        checks = check_report(company_of(report_id), STATEMENTS[report_id])
+        checks = check_report(company_of(report_id), DOCLING[report_id])
         place = ("cash_flow", 2025, True)
         return [c.rule for c in checks if (c.statement, c.year, c.passed) == place]
 
@@ -283,7 +251,7 @@ def test_each_company_has_its_own_cash_rule() -> None:
 
 @pytest.mark.req("ING-6")
 def test_earnings_per_share_stay_unchecked() -> None:
-    checks = check_report(company_of("mol-2025"), STATEMENTS["mol-2025"])
+    checks = check_report(company_of("mol-2025"), DOCLING["mol-2025"])
     label = "Basic earnings per share attributable to owners of the parent (HUF)"
     assert status_of(find("mol-2025", "income_statement", label, 2025), checks) == "unchecked"
 
@@ -291,8 +259,8 @@ def test_earnings_per_share_stay_unchecked() -> None:
 @pytest.mark.req("ING-6")
 def test_wrong_label_fails_although_the_sums_fit() -> None:
     """Page 201: the figure is right, but its label has the end of the next one."""
-    checks = check_report(company_of("mol-2025"), STATEMENTS["mol-2025"])
-    (cash_flow,) = (s for s in STATEMENTS["mol-2025"] if s.name == "cash_flow")
+    checks = check_report(company_of("mol-2025"), DOCLING["mol-2025"])
+    (cash_flow,) = (s for s in DOCLING["mol-2025"] if s.name == "cash_flow")
     rows = {fact.row_no: status_of(fact, checks) for fact in cash_flow.facts if fact.year == 2025}
     assert (rows[0], rows[1]) == ("failed", "failed"), "the next line lost the end of its label"
     assert rows[2] == "validated"
@@ -301,7 +269,7 @@ def test_wrong_label_fails_although_the_sums_fit() -> None:
 @pytest.mark.req("ING-5", "ING-6")
 def test_changed_total_assets_become_restated() -> None:
     company = load_company("MVM")
-    differences = compare_reports(company, STATEMENTS["mvm-2024"], STATEMENTS["mvm-2025"])
+    differences = compare_reports(company, DOCLING["mvm-2024"], DOCLING["mvm-2025"])
     old = find("mvm-2024", "balance_sheet", "Total assets", 2024)
     new = find("mvm-2025", "balance_sheet", "Total assets", 2024)
     assert (old.printed, new.printed) == ("5,975,709", "5,704,646")
@@ -317,7 +285,7 @@ def test_changed_total_assets_become_restated() -> None:
 def test_misread_figure_does_not_make_the_right_one_restated() -> None:
     """On page 52 a figure has the wrong label. MOL has not changed anything."""
     company = load_company("MOL")
-    differences = compare_reports(company, STATEMENTS["mol-2024"], STATEMENTS["mol-2025"])
+    differences = compare_reports(company, DOCLING["mol-2024"], DOCLING["mol-2025"])
     checks = checks_of("mol-2024", "mol-2025")
     place = ("other_comprehensive_income", "Profit/(Loss) for the year", 2024)
     misread, right = find("mol-2024", *place), find("mol-2025", *place)
@@ -331,8 +299,8 @@ def test_misread_figure_does_not_make_the_right_one_restated() -> None:
 def test_difference_does_not_hide_a_failed_check() -> None:
     company = load_company("MVM")
     old = find("mvm-2024", "balance_sheet", "Total assets", 2024)
-    wrong = change(STATEMENTS["mvm-2024"], old, old.value + old.scale)
-    differences = compare_reports(company, wrong, STATEMENTS["mvm-2025"])
+    wrong = change(DOCLING["mvm-2024"], old, old.value + old.scale)
+    differences = compare_reports(company, wrong, DOCLING["mvm-2025"])
     fact = next(f for s in wrong for f in s.facts if f.id == old.id)
     assert status_of(fact, check_report(company, wrong), differences) == "failed"
 
@@ -341,19 +309,17 @@ def test_difference_does_not_hide_a_failed_check() -> None:
 def test_changed_wording_is_still_the_same_line() -> None:
     """'Loss on hedges' in one report is 'Gain on hedges' in the next. The figure did not change."""
     company = load_company("MVM")
-    checks = check_report(company, STATEMENTS["mvm-2025"])
+    checks = check_report(company, DOCLING["mvm-2025"])
     label = "Gain on hedges of a net investment in a foreign operation"
     fact = find("mvm-2025", "comprehensive_income", label, 2024)
     assert status_of(fact, checks) == "validated"
-    differences = compare_reports(company, STATEMENTS["mvm-2024"], STATEMENTS["mvm-2025"])
+    differences = compare_reports(company, DOCLING["mvm-2024"], DOCLING["mvm-2025"])
     assert fact.id not in {d.later.id for d in differences}
 
 
 @pytest.mark.req("ING-5")
 def test_mol_changed_nothing() -> None:
-    differences = compare_reports(
-        load_company("MOL"), STATEMENTS["mol-2024"], STATEMENTS["mol-2025"]
-    )
+    differences = compare_reports(load_company("MOL"), DOCLING["mol-2024"], DOCLING["mol-2025"])
     assert {d.earlier.statement for d in differences} <= {"other_comprehensive_income"}, (
         "only the page that was read wrongly"
     )
@@ -362,10 +328,10 @@ def test_mol_changed_nothing() -> None:
 @pytest.mark.req("ING-4")
 @pytest.mark.parametrize("report_id", REPORTS)
 def test_named_lines_are_found(report_id: str) -> None:
-    items, missing = find_items(company_of(report_id), STATEMENTS[report_id])
+    items, missing = find_items(company_of(report_id), DOCLING[report_id])
     unreadable = {"total_liabilities"} if report_id.startswith("mvm") else set()
     assert set(missing) == unreadable, "MVM's line is merged with another one on page 9"
-    total = next(f for s in STATEMENTS[report_id] for f in s.facts if f.label == "Total assets")
+    total = next(f for s in DOCLING[report_id] for f in s.facts if f.label == "Total assets")
     assert items[total.id] == "total_assets"
 
 
@@ -380,7 +346,7 @@ def test_both_companies_name_the_same_lines() -> None:
 
 @pytest.mark.req("ING-6", "ING-12")
 def test_result_can_be_read_by_a_person() -> None:
-    statements = [s for report_id in REPORTS for s in STATEMENTS[report_id]]
+    statements = [s for report_id in REPORTS for s in DOCLING[report_id]]
     differences = find_differences(load().reports, statements)
     text = "\n".join(show(statements, checks_of(*REPORTS), differences, with_rules=True))
     assert "| mvm-2024, Total assets | 2024 | 5,975,709 | 5,704,646 | restated, restated |" in text

@@ -69,11 +69,17 @@ class Statement:
     name: str
     facts: tuple[ParsedFact, ...]
     problems: tuple[str, ...]
-    doubtful: tuple[str, ...]  # ids of figures whose label may belong to another row
+    doubtful: tuple[str, ...] = ()  # ids of figures whose label may belong to another row
+    regions: tuple[tuple[int, Box], ...] = ()  # where the table stands, for each page
+    printed_offset: int = 0
 
 
 def read_statement(
-    report: str, name: str, tables: Sequence[PageTable], printed_offset: int
+    report: str,
+    name: str,
+    tables: Sequence[PageTable],
+    printed_offset: int,
+    parser: str = "docling",
 ) -> Statement:
     """Join the pages of one statement. Each page has its own header, and they must agree."""
     facts: list[ParsedFact] = []
@@ -108,13 +114,24 @@ def read_statement(
                     page_pdf=page.page,
                     page_printed=page.page - printed_offset,
                     box=page.grid[line][column].box,
-                    parser="docling",
+                    parser=parser,
                 )
                 facts.append(fact)
                 if number in rows or not row.label:
                     doubtful.append(fact.id)
             row_no += 1
-    return Statement(report, name, tuple(facts), tuple(problems), tuple(doubtful))
+    regions = tuple((page.page, _region(page)) for page in tables)
+    return Statement(
+        report, name, tuple(facts), tuple(problems), tuple(doubtful), regions, printed_offset
+    )
+
+
+def _region(page: PageTable) -> Box:
+    boxes = [cell.box for row in page.grid for cell in row if cell.box]
+    if not boxes:
+        raise UnreadableTable(f"page {page.page}: the table has no positions")
+    lefts, tops, rights, bottoms = zip(*boxes, strict=True)
+    return min(lefts), min(tops), max(rights), max(bottoms)
 
 
 def _misplaced_labels(page: PageTable, table: Table) -> tuple[list[str], set[int]]:
