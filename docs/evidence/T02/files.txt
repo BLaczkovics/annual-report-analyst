@@ -1,0 +1,8 @@
+mol-2024.pdf           ok  9c2fc1a23f32
+mol-2024-esef.zip      ok  b5365558bb88
+mol-2025.pdf           ok  86e60a27f0e4
+mol-2025-esef.zip      ok  0721cd034682
+mvm-2024.pdf           ok  93df5ede5580
+mvm-2024-esef.zip      ok  295b5190329b
+mvm-2025.pdf           ok  5bc769a8f56c
+mvm-2025-esef.zip      ok  3091d6633890
