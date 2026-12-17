@@ -125,7 +125,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 ## 8. Tools
 
 - **TL-1** `lookup_fact`: company, line item, period → value, unit, page, status.
-- **TL-2** `compute_ratio`: ratio name, company, period(s) → result, formula, inputs with pages. Accepts `validated` and `restated` inputs. With a restated input, all inputs come from the later report, and the result on the original figures is returned beside it. Ratios: operating margin, net margin, current ratio, liabilities to equity, return on closing equity, year-on-year growth, operating cash flow to operating profit.
+- **TL-2** `compute_ratio`: ratio name, company, period(s) → result, formula, inputs with pages. Accepts `validated` and `restated` inputs. With a restated input, all inputs come from the later report, and the result on the original figures is returned beside it. Ratios: operating margin, net margin, current ratio, liabilities to equity, return on closing equity, year-on-year growth, operating cash flow to operating profit, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest expense. EBITDA is operating profit plus depreciation and amortisation; net debt is long-term and short-term borrowings minus cash. The definition is shown with the result, because companies define both differently.
 - **TL-3** `search_reports`: the RAG subgraph.
 - **TL-4** If an input is missing, `unchecked` or `failed`, the tool returns an error naming it. The LLM never calculates.
 - **TL-5** `explain_change`: company, result line, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. It runs in `calculate`, so no node is added.
@@ -172,7 +172,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 **Layer 2: questions and answers**
 
 - **EV-4** 20 questions: 5 single figure, 5 ratio or comparison, 4 commentary, 3 combined ("what changed and why"), 3 that must be refused because the reports do not contain the answer.
-- **EV-5** Questions and expected answers are written from the PDFs and committed before any prompt tuning.
+- **EV-5** The questions come from outside the project: the 20 are chosen from `evaluation/analyst_questions.md` by a rule fixed beforehand. Expected answers are written from the PDFs. Both are committed before any prompt tuning.
 - **EV-6** The plain-RAG baseline (one retrieval, one LLM call, same models) answers the same 20 questions.
 - **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric). No LLM judge: a local 8B model grading its own output is weak evidence.
 - **EV-8** Results are reported as counts, not only percentages, with failures listed and explained. Twenty questions show failure types; they do not support fine comparisons. Both systems run three times, because equal requests do not always give equal answers; questions whose score changes between runs are named.

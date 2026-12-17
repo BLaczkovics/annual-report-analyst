@@ -46,3 +46,19 @@ It was committed before any question was chosen for the evaluation, and before a
 | 38 | MOL revenue and EBITDA every year since 2019 | probably not in the reports | I want a long trend chart for page one. | The years the two reports do cover; which years are missing; a note on any restated comparatives | Fills the gaps with numbers and doesn't flag them |
 | 39 | Who are MVM's ten largest corporate customers and what share of sales do they make up? | probably not in the reports | Concentration risk on the non-household side. | Any customer concentration disclosure there is; a clear statement that names aren't given, if so; related credit risk information, if available | Offers a list of big Hungarian companies that "likely" buy from MVM |
 | 40 | If I had to lend five-year unsecured to one of them, MOL or MVM, which has the stronger standalone credit on the 2024 and 2025 numbers? Give me the case for each, not a lecture | comparison or ratio | Friday afternoon sanity check on my own conclusion. | The same few credit metrics for both, with sources; state support kept out of the standalone view; the weakest point in each case | Says "both have strengths and weaknesses" and stops there |
+
+## Which of them are used
+
+The rule was fixed before the questions were written: the first of each kind, in their order, until the numbers of EV-4 are reached. The kind is the one the author gave, even where it turns out to be wrong.
+
+| Kind | Needed | Chosen |
+|---|---|---|
+| number | 5 | 1, 4, 6, 12, 17 |
+| comparison or ratio | 5 | 3, 9, 14, 18, 20 |
+| reasons | 4 | 8, 10, 15, 24 |
+| numbers and reasons | 3 | 2, 7, 13 |
+| probably not in the reports | 3 | 5, 11, 16 |
+
+The other 20 are used while building, to find out what is missing. The chosen ones are not used for that.
+
+What counts as the right answer is decided from the PDFs, not from the kind. A question whose answer is not in the reports is answered correctly by saying so.
