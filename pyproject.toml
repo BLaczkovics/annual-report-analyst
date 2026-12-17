@@ -27,6 +27,7 @@ packages = ["src/analyst"]
 [tool.ruff]
 line-length = 100
 src = ["src", "."]
+extend-exclude = ["*.md"]  # documents are not reformatted
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PTH", "RET"]
