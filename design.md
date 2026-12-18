@@ -14,10 +14,10 @@ flowchart LR
   end
   subgraph online [One question]
     Q([Question]) --> plan
-    plan -- fact or ratio step --> facts
+    plan -- fact, ratio or change step --> facts
     plan -- narrative step --> research[["research (RAG subgraph)"]]
     plan -- out of scope --> END1([Refusal])
-    facts -- ratio step --> calculate
+    facts -- ratio or change step --> calculate
     facts -- narrative step --> research
     facts --> synthesise
     calculate -- narrative step --> research
@@ -52,7 +52,10 @@ Two rules hold everywhere:
 ```
 src/analyst/
   config.py        settings from environment, one place
-  types.py         Fact, Chunk, Step, StepResult, Answer (Pydantic)
+  types.py         Fact, Passage, StepResult, Answer (Pydantic)
+  plans.py         kinds of step, the schema for the model, the order of the tasks
+  question.py      years and companies, as read in the question
+  settle.py        from the draft of the model to the plan of the app
   store.py         read-only access to DuckDB: facts, chunks, vector search
   verify.py        pure functions, no LLM
   tools.py         lookup_fact, compute_ratio, explain_change, search_reports
@@ -198,29 +201,54 @@ Figures in passages are not facts: no sum checks them, and the answer marks them
 ```python
 class State(TypedDict):
     question: str
-    plan: Plan | None
-    results: Annotated[dict[str, StepResult], merge]   # by step id
+    plan: Plan                                         # steps, what is not covered, refusal
+    tasks: list[Task]                                  # in order, with what each one needs
+    results: Annotated[dict[str, StepResult], merge]   # by task id
     draft: str | None
     verification: Verification | None
     attempts: int
     answer: Answer | None
 ```
 
-**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, items and ratios, so an unknown one cannot be produced. A step is one of:
+**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, lines and ratios, so an unknown one cannot be produced. If the question names companies that have a report, only these are allowed. The app knows four kinds of step:
 
 ```
-fact(company, item, years)   ratio(company, name, years)   narrative(company, years, topic)
+fact(company, item, years)     ratio(company, name, years)
+change(company, item, years)   narrative(company, years, topic)
 ```
 
-A change is planned as a `ratio` step with the name `change`, so the plan needs no new step type. Ratio inputs are not planned by the LLM. Code adds them from `ratios.py`. An invalid plan is retried once with the validation error, then refused. `plan` writes the refusal itself, so the graph can end there.
+`change` is a kind of its own, because it has to say which line changed. It runs in `calculate`, so it needs no node.
+
+The model writes less than that, because an 8B model is unreliable at choices that code can make:
+
+| The model writes | Code settles |
+|---|---|
+| `asks`: the words of the question each step answers, before the step itself | nothing; quoting first keeps it from planning everything that is related |
+| `figure` with the name of a line or a ratio | whether it is looked up or calculated |
+| `change` with the name of a line or a ratio | the change of a ratio is the ratio in both years |
+| the years of a step, and `period`, the words that name them | see below |
+| `other_companies`, and `outside` for what no annual report holds | whether these words are in the question; the answer names them as missing |
+
+**The question outranks the model.** Which years and companies a question names is written there, so code reads it (`question.py`, `settle.py`). The schema lists only companies and years that exist, so a model that is asked for 2019 would take another year without saying so. The rules:
+
+- Years in the question win, in any usual spelling: 2024, FY24, 2024/25, "since 2023", "from 2023 to 2025". Figures of other years are dropped, except the year before, to compare with.
+- If nothing in the question names a period, the latest report of that company is taken.
+- A change in one year is the change since the year before.
+- The statements hold full years. For a quarter or a half-year no figure is looked up.
+- If the question names no company, figures must be planned for all of them. Otherwise it probably means another company, and the app asks for the name.
+- What the question names and the reports do not have is listed beside the answer.
+
+Then code joins steps that differ only in the years, drops lookups that a calculation does anyway, adds the inputs of each calculation from `ratios.py` as tasks of their own, and puts lookups before calculations before searches. Each task names the tasks it needs.
+
+**Refusal.** `plan` writes it itself, with the reason and two examples of what can be asked, so the graph can end there. The reasons: the input asks for nothing; no annual report holds it, such as advice; the company or the year has no report; no company is named; no valid plan after one retry with the validation error. Whether the reports hold an answer is not decided here: if in doubt, the plan is a search, and the search says that it found nothing.
 
 **Routing.** One function, used by every conditional edge before `synthesise`:
 
 ```python
 def next_node(state) -> str:
-    if state["plan"].out_of_scope: return END
-    step = first_open_step(state)          # respects dependencies
-    return NODE_FOR[step.kind] if step else "synthesise"
+    if "answer" in state: return END       # refused
+    task = open_task(state)                # the first one whose own needs have a result
+    return NODE_FOR[task.step.kind] if task else "synthesise"
 ```
 
 No node has both a fixed and a conditional outgoing edge, because LangGraph then runs both paths [5].

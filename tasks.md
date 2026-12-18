@@ -230,7 +230,7 @@ flowchart LR
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December).
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December). The figure of another year or company is never given in place of the one asked for (found in the review on 18 December).
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
 - **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
@@ -246,7 +246,7 @@ flowchart LR
 ### T20 RAG subgraph
 - **Goal:** a search module that judges its own results.
 - **Needs:** T09, T14.
-- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph.
+- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph. Several searches for one question in the same reports do not multiply the time: 10 of 46 plans have more than one (found on 18 December).
 - **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared. A small model for rewriting and grading is tried on the same labelled passages.
 - **Proof:** AC-07; comparison table.
 - **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
@@ -254,7 +254,7 @@ flowchart LR
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
 - **Needs:** T18, T19, T20.
-- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version.
+- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version. The answer names the line a figure was read from, as printed, with company and year: for "MOL total dividends paid in 2024" and "MOL eps 2025" the planner can take a similar line, and the answer must not present it as the thing asked for (found on 18 December).
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12

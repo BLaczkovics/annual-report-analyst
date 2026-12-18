@@ -25,7 +25,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Looks up lines of the balance sheets of MOL and MVM for 2023 to 2025 and answers in a sentence. It can compare companies and years. The other statements are in the database too, but cannot be asked about yet.
+**What it does.** Splits the question into steps, looks up 25 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, and answers in a sentence. It can compare companies and years. Ratios, changes and searches in the text are planned, but not carried out yet, and the answer says so.
 
 **How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
 
@@ -33,12 +33,14 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 | Step | What it did |
 |---|---|
-| plan | which lines of which company and year are needed, or that the question cannot be answered |
+| plan | which figures, ratios, changes and searches are needed, or why the question cannot be answered |
 | facts | the figures found, or what is missing |
 | synthesise | the sentence, with references such as `[f1]` in place of figures |
 | verify | whether every figure has a source. If not, the sentence is written again once, then left out |
 
 Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value, with the status `restated`.
+
+If you name no year, the latest is taken. A company or a year without a report is named in the answer. Without a figure for any year you asked for, for a quarter, or if it is unclear which company you mean, the app says so and gives no figure.
 
 **Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
 
@@ -69,6 +71,22 @@ uv run python -m evaluation.questions
 **What you should see.** A table with 20 rows. The rubric for explanations, the traps and the quotes are in `evaluation/questions.yaml`. Where the questions come from is in `evaluation/analyst_questions.md`.
 
 **Proof.** [The list](evidence/T17/questions.md) and `tests/evaluation/test_questions.py`.
+
+## Compare plans
+
+**What it does.** Plans the 20 questions and compares each plan with the expected ones. Nothing is looked up, so it shows only whether the system takes the right steps.
+
+**How to operate it.** `building` instead of `evaluation` takes the questions the planner was built with:
+
+```bash
+uv run python -m evaluation.plans evaluation
+```
+
+With `LLM_MODE=replay` it uses the recorded answers and needs no model.
+
+**What you should see.** How many plans are right, how many miss nothing, how many search more than once, the time in the model, and a table with every plan. It takes about a minute on an RTX 3060.
+
+**Proof.** `tests/evaluation/test_plan_comparison.py`, and [the 20 plans](evidence/T18/plans.md).
 
 ## Set the model
 
