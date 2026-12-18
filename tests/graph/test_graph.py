@@ -8,7 +8,7 @@ import duckdb
 import pytest
 
 from analyst.config import Settings
-from analyst.graph.build import Analyst
+from analyst.graph.build import MAX_NODES, Analyst
 from analyst.graph.nodes import REMOVED
 from analyst.graph.state import State
 from analyst.llm import LLM, Call, InvalidAnswer, Reply
@@ -152,7 +152,7 @@ class Scripted(LLM):
 
 def test_rejected_draft_is_written_again_once() -> None:
     llm = Scripted(["They were 8,193,438.", "They were [f1]."])
-    names, state = nodes_run(Analyst(llm, Store(DATABASE)), "Total assets?")
+    names, state = nodes_run(Analyst(llm, Store(DATABASE)), "MOL total assets?")
     assert names == ["plan", "facts", "synthesise", "verify", "synthesise", "verify"]
     assert "'8,193,438.' is typed as a number" in llm.prompts[-1]
     assert state["answer"].text.startswith("They were HUF 8,193,438 million (MOL")
@@ -161,7 +161,7 @@ def test_rejected_draft_is_written_again_once() -> None:
 
 def test_sentence_rejected_twice_is_removed_and_the_user_is_told() -> None:
     llm = Scripted(["They were 8.", "They were [f1]. That is 5 percent more."])
-    names, state = nodes_run(Analyst(llm, Store(DATABASE)), "Total assets?")
+    names, state = nodes_run(Analyst(llm, Store(DATABASE)), "MOL total assets?")
     assert names.count("synthesise") == 2
     text = state["answer"].text
     assert "percent" not in text
@@ -213,15 +213,28 @@ def test_every_kind_of_step_runs_in_its_node() -> None:
 
 @pytest.mark.req("GR-2")
 def test_longest_plan_stays_within_the_limit_of_the_graph() -> None:
-    names = ["net_debt_to_ebitda", "ebitda_to_interest_paid", "current_ratio"]
-    steps = [
-        {"asks": "", "kind": "figure", "company": company, "name": name, "years": [2025]}
-        for company in ("MOL", "MVM")
-        for name in names
-    ]
-    nodes, state = nodes_run(Analyst(Planner(written(*steps)), Store(DATABASE)), "All, in 2025")
-    assert nodes.count("calculate") == 6
-    assert not state["answer"].refused
+    names = ["net_debt_to_ebitda", "current_ratio", "net_margin"]  # no input in common
+    draft = written(
+        *(
+            {"asks": "", "kind": "figure", "company": company, "name": name, "years": [2025]}
+            for company in ("MOL", "MVM")
+            for name in names
+        )
+    )
+    planner = Planner(draft)
+    planner.drafts = iter(["It was 5.", "It was 5."])  # rejected twice
+    nodes, _ = nodes_run(Analyst(planner, Store(DATABASE)), "All of MOL and MVM, in 2025")
+    assert (nodes.count("facts"), nodes.count("calculate"), len(nodes)) == (18, 6, 29)
+    assert len(nodes) < MAX_NODES
+
+
+def test_same_step_twice_runs_once() -> None:
+    ratio = {"asks": "", "kind": "figure", "company": "MOL", "name": "net_debt", "years": [2025]}
+    cash = ratio | {"name": "cash"}
+    draft = written(ratio, cash, ratio)
+    nodes, state = nodes_run(Analyst(Planner(draft), Store(DATABASE)), "MOL in 2025")
+    assert (nodes.count("facts"), nodes.count("calculate")) == (3, 1)
+    assert len(state["plan"].steps) == 1
 
 
 @pytest.mark.req("GR-6")

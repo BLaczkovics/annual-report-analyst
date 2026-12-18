@@ -12,23 +12,13 @@ from analyst.graph.routing import NODE_FOR, next_node, open_task
 from analyst.graph.state import State
 from analyst.plans import (
     ChangeStep,
-    Draft,
     FactStep,
     NarrativeStep,
-    Plan,
     RatioStep,
     Step,
-    WrittenChange,
     WrittenFigure,
-    WrittenNarrative,
-    WrittenOutside,
     inputs,
-    named,
-    not_covered,
-    only_names,
     plan_for,
-    refusal,
-    settled,
     tasks,
     tidy,
 )
@@ -43,14 +33,6 @@ CASH = FactStep(company="MOL", item="cash", years=[2025])
 MARGIN = RatioStep(company="MOL", name="operating_margin", years=[2025])
 CHANGE = ChangeStep(company="MVM", item="revenue", years=[2024, 2025])
 REASONS = NarrativeStep(company="MVM", topic="reasons", years=[2025])
-
-
-def plan(*steps: Step, others: tuple[str, ...] = (), outside: tuple[str, ...] = ()) -> Plan:
-    return Plan(other_companies=list(others), steps=list(steps), outside=list(outside))
-
-
-def draft(*steps: WrittenFigure | WrittenNarrative | WrittenOutside, period: str = "2025") -> Draft:
-    return Draft(period=period, other_companies=[], steps=list(steps))
 
 
 # What the model may write
@@ -101,46 +83,6 @@ def test_text_can_only_be_searched_in_years_that_have_a_report() -> None:
     assert schema.model_validate(frame | {"steps": [search]}).steps
     with pytest.raises(ValidationError):
         schema.model_validate(frame | {"steps": [search | {"years": [2023]}]})
-
-
-def test_topic_outside_the_reports_is_no_step() -> None:
-    written = Plan.of(draft(FIGURE, WrittenOutside(asks="share price", kind="outside")), "", 2025)
-    assert (written.steps, written.outside) == ([CASH], ["share price"])
-
-
-def test_figure_becomes_a_lookup_or_a_calculation() -> None:
-    margin = FIGURE.model_copy(update={"name": "operating_margin"})
-    search = WrittenNarrative(
-        asks="why", kind="narrative", company="MVM", topic="reasons", years=[2025]
-    )
-    assert Plan.of(draft(FIGURE, margin, search), "in 2025", 2025).steps == [CASH, MARGIN, REASONS]
-
-
-@pytest.mark.parametrize(
-    ("question", "period", "years"),
-    [
-        ("cash MOL", "", [2025]),
-        ("cash MOL", "none", [2025]),
-        ("cash MOL", "last three years", [2025]),
-        ("Cash of MOL since 2023", "since 2023", [2023, 2024, 2025]),
-    ],
-)
-def test_several_years_only_if_the_question_names_a_period(
-    question: str, period: str, years: list[int]
-) -> None:
-    every = FIGURE.model_copy(update={"years": [2023, 2024, 2025]})
-    (step,) = Plan.of(draft(every, period=period), question, 2025).steps
-    assert step.years == years
-
-
-def test_change_of_a_ratio_is_the_ratio_in_both_years() -> None:
-    values = {"asks": "", "kind": "change", "company": "MOL", "years": [2025]}
-    line = WrittenChange.model_validate(values | {"name": "revenue"})
-    ratio = WrittenChange.model_validate(values | {"name": "current_ratio"})
-    assert settled(line, [2025]) == ChangeStep(company="MOL", item="revenue", years=[2024, 2025])
-    assert settled(ratio, [2025]) == RatioStep(
-        company="MOL", name="current_ratio", years=[2024, 2025]
-    )
 
 
 def test_no_name_is_both_a_line_and_a_ratio() -> None:
@@ -258,51 +200,3 @@ def test_step_waits_for_what_it_needs() -> None:
 @pytest.mark.req("GR-2")
 def test_refused_question_ends_at_once() -> None:
     assert next_node({"answer": Answer(text="", refused=True)}) == END
-
-
-# Reasons to refuse
-
-
-@pytest.mark.req("GR-2")
-@pytest.mark.parametrize(
-    ("question", "written", "reason"),
-    [
-        ("cash MOL", plan(CASH), None),
-        ("test", plan(), "no_question"),
-        ("Share price?", plan(outside=("Share price",)), "off_topic"),
-        ("OMV's revenue?", plan(others=("OMV",)), "not_covered"),
-        ("OMV's cash?", plan(CASH, others=("OMV",)), "not_covered"),
-        ("Cash of MOL and OMV?", plan(CASH, others=("OMV",)), None),
-        ("MOL's cash in 2019?", plan(CASH), "not_covered"),
-        ("MOL's cash in 2019 and 2025?", plan(CASH), None),
-        ("MOL's cash every year since 2019", plan(CASH), None),
-        ("Cash and share price?", plan(CASH, outside=("share price",)), None),
-        ("What is planned for 2030?", plan(REASONS), None),
-        ("Revenue in 2030, and why?", plan(CHANGE, REASONS), None),
-    ],
-)
-def test_reason_to_refuse(question: str, written: Plan, reason: str | None) -> None:
-    assert refusal(question, written, ["MOL", "MVM"], YEARS) == reason
-
-
-@pytest.mark.parametrize(
-    ("text", "nothing"),
-    [("MOL", True), ("mol, MVM?", True), (" ", True), ("cash MOL", False), ("MOL 2025", False)],
-)
-def test_name_alone_asks_for_nothing(text: str, nothing: bool) -> None:
-    assert only_names(text, ["MOL", "MVM"]) == nothing
-
-
-def test_companies_are_found_as_whole_words() -> None:
-    companies = ["ABC", "MOL", "MVM"]
-    assert named("Is mvm's debt higher than MOL's?", companies) == ["MOL", "MVM"]
-    assert named("How many molecules?", companies) == []
-
-
-@pytest.mark.req("GR-6")
-def test_what_the_reports_do_not_cover_is_named() -> None:
-    companies = ["MOL", "MVM"]
-    written = plan(CASH, others=("OMV", "Shell", "MOL", "OMV", ""), outside=("bonds",))
-    question = "Cash and bonds of MOL and omv since 2019, 2025"
-    assert not_covered(question, written, companies, YEARS) == ["OMV", "bonds", "2019"]
-    assert not_covered("What is planned for 2030?", plan(REASONS), companies, YEARS) == []

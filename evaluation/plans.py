@@ -19,7 +19,17 @@ from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
 from analyst.llm import LLM
-from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Refusal, Step, tidy
+from analyst.plans import (
+    ChangeStep,
+    FactStep,
+    NarrativeStep,
+    Plan,
+    RatioStep,
+    Refusal,
+    Step,
+    inputs,
+    tidy,
+)
 from analyst.store import Store
 from evaluation import questions
 
@@ -33,7 +43,9 @@ class Case(questions.Strict):
     question: str
     plans: list[list[questions.Step]]
     more: bool = False  # further steps are right too
-    refused: Refusal | None = None  # the reason, if only one is right
+    # The reasons that are right if the question may be refused. To call a real question none, or
+    # to find no plan for it, is a mistake.
+    refused: tuple[Refusal, ...] = ("off_topic", "not_covered")
     not_covered: list[str] | None = None  # what the answer has to name as missing
 
 
@@ -65,52 +77,69 @@ def read(text: str) -> Step:
     return NarrativeStep.model_validate(values | {"topic": ""})
 
 
+def joined(steps: Iterable[Step]) -> list[Step]:
+    """All searches in the reports of a company as one, because their wording is free."""
+    return tidy(
+        step.model_copy(update={"topic": ""}) if isinstance(step, NarrativeStep) else step
+        for step in steps
+    )
+
+
 def write(steps: Iterable[Step]) -> list[str]:
-    """Describe the steps as in the files. All searches in the same reports count as one."""
-    free = [s.model_copy(update={"topic": ""}) if s.kind == "narrative" else s for s in steps]
+    """Describe the steps as in the files."""
     found = []
-    for step in tidy(free):
+    for step in joined(steps):
         name = step.model_dump().get("item") or step.model_dump().get("name")
-        found.append(" ".join([step.kind, step.company, *filter(None, [name])]))
-        found[-1] += "".join(f" {year}" for year in step.years)
+        words = [step.kind, step.company, *filter(None, [name]), *map(str, step.years)]
+        found.append(" ".join(words))
     return sorted(found)
 
 
-def contains(planned: Sequence[str], expected: Sequence[str]) -> bool:
+def searches(steps: Iterable[Step]) -> int:
+    """Count the searches beyond the first in the same reports. Each costs time."""
+    found = [step for step in steps if isinstance(step, NarrativeStep)]
+    return len(found) - len({step.company for step in found})
+
+
+def contains(planned: Sequence[Step], expected: Sequence[Step]) -> bool:
     """Say whether everything expected is planned, maybe for more years or with more steps."""
     if not expected:
         return not planned
-    words = [set(step.split()) for step in planned]
-    return all(any(set(step.split()) <= step_words for step_words in words) for step in expected)
+    looked_up = {figure for step in planned for figure in inputs(step)}
+
+    def found(step: Step) -> bool:
+        if isinstance(step, FactStep):  # also if a ratio looks it up
+            return inputs(step) <= looked_up
+        ignored = {"years", "topic"}
+        return any(
+            step.model_dump(exclude=ignored) == other.model_dump(exclude=ignored)
+            and set(step.years) <= set(other.years)
+            for other in joined(planned)
+        )
+
+    return all(found(step) for step in expected)
 
 
 @dataclass(frozen=True)
 class Outcome:
     case: Case
-    planned: list[str]
-    reason: str | None  # of a refusal
-    not_covered: list[str]
-    seconds: float
-    right: bool  # as expected, step for step
+    plan: Plan
+    seconds: float  # in the model
+    right: bool  # as expected
     complete: bool  # nothing that is needed is missing
 
 
 def judge(case: Case, state: State) -> Outcome:
     """Compare the state after planning with what was expected."""
-    plan = state.get("plan")
-    refused = "answer" in state
-    planned = [] if refused or plan is None else write(plan.steps)
-    reason = state["refusal"] if refused else None
-    options = [write(read(step) for step in option) for option in case.plans]
-    named = state.get("not_covered", [])
-    complete = any(contains(planned, option) for option in options)
-    if case.refused is not None:
-        complete = complete and reason == case.refused
+    plan = state["plan"]
+    options = [[read(step) for step in option] for option in case.plans]
+    complete = any(contains(plan.steps, option) for option in options)
+    if plan.refusal:
+        complete = complete and plan.refusal in case.refused
     if case.not_covered is not None:
-        complete = complete and sorted(named) == sorted(case.not_covered)
-    right = complete and (planned in options or case.more)
-    seconds = state["timings"][0].seconds
-    return Outcome(case, planned, reason, named, seconds, right, complete)
+        complete = complete and sorted(plan.not_covered) == sorted(case.not_covered)
+    right = complete and (case.more or write(plan.steps) in [write(option) for option in options])
+    return Outcome(case, plan, state["timings"][0].model_seconds, right, complete)
 
 
 def run(analyst: Analyst, cases: Iterable[Case]) -> list[Outcome]:
@@ -122,24 +151,30 @@ def report(outcomes: Sequence[Outcome]) -> Iterator[str]:
     """The table of all plans, with the sums above it."""
     total = len(outcomes)
     seconds = sorted(outcome.seconds for outcome in outcomes)
-    yield f"- Right, step for step: {sum(o.right for o in outcomes)} of {total}"
+    several = sum(searches(outcome.plan.steps) > 0 for outcome in outcomes)
+    yield f"- Right, with no step too many: {sum(o.right for o in outcomes)} of {total}"
     yield f"- Nothing needed is missing: {sum(o.complete for o in outcomes)} of {total}"
-    yield f"- Time for a plan: median {seconds[total // 2]:.1f} s, longest {seconds[-1]:.1f} s"
+    yield f"- Several searches in the reports of one company, counted as one: {several} of {total}"
+    yield f"- Model time: median {seconds[total // 2]:.1f} s, longest {seconds[-1]:.1f} s"
     yield ""
     yield "| No. | Question | Planned | Result | Expected, if different |"
     yield "|---|---|---|---|---|"
     for o in outcomes:
-        planned = "<br>".join(o.planned) or f"refused: {o.reason}"
-        if o.not_covered:
-            planned += f"<br>not covered: {', '.join(o.not_covered)}"
+        planned = "<br>".join(write(o.plan.steps)) or f"refused: {o.plan.refusal}"
+        if extra := searches(o.plan.steps):
+            planned += f"<br>(and {extra} more search{'es' if extra > 1 else ''})"
+        planned += named(o.plan.not_covered)
         result = "right" if o.right else "extra steps" if o.complete else "**wrong**"
-        expected = (
-            "" if o.right else "<br>or ".join(", ".join(p) or "refused" for p in o.case.plans)
-        )
-        if not o.right and o.case.refused:
-            expected += f": {o.case.refused}"
-        number = o.case.number or ""
-        yield f"| {number} | {o.case.question} | {planned} | {result} | {expected} |"
+        expected = ""
+        if not o.right:
+            refused = f"refused: {' or '.join(o.case.refused)}"
+            expected = "<br>or ".join(", ".join(plan) or refused for plan in o.case.plans)
+            expected += named(o.case.not_covered or [])
+        yield f"| {o.case.number or ''} | {o.case.question} | {planned} | {result} | {expected} |"
+
+
+def named(not_covered: Sequence[str]) -> str:
+    return f"<br>not covered: {', '.join(not_covered)}" if not_covered else ""
 
 
 def main() -> int:

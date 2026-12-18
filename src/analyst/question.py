@@ -1,0 +1,88 @@
+"""What code reads in a question itself, so that it does not depend on the model.
+
+The model chooses the steps. Which years and companies the question names is written there for
+everyone to see, and a model that takes another year gives a right figure for a wrong question.
+"""
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+_FULL = re.compile(r"(?<![\d.,])((?:19|20)\d\d)(?!\d|[.,]\d)")
+_SECOND = re.compile(r"(20)(\d\d)\s*/\s*(\d\d)(?!\d)")  # 2024/25
+_SHORT = re.compile(r"\bFY\s?'?(\d\d)(?:\s*/\s*(\d\d))?(?!\d)", re.IGNORECASE)  # FY24, FY24/25
+_RANGE = re.compile(r"(\d{4})\s*(?:to|until|till|through|and|-|–)\s*(\d{4})", re.IGNORECASE)  # noqa: RUF001
+_OPEN = re.compile(r"\b(?:since|from|after)\s+(?:FY\s?)?(\d{4})", re.IGNORECASE)
+_PART_OF_A_YEAR = re.compile(
+    r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|quarter(?:ly)?|half[- ]year"
+    r"|(?:first|second) half)(?![a-z])",
+    re.IGNORECASE,
+)
+_ADVICE = re.compile(
+    r"\b(?:should|buy|sell|invest|recommend|will|predict|forecast|today|tomorrow|now|next)\b",
+    re.IGNORECASE,
+)
+_ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
+_NO_PERIOD = frozenset({"in", "the", "of", "at", "for", "a", "none", "year", "over", "and"})
+
+
+@dataclass(frozen=True)
+class Years:
+    named: tuple[int, ...]  # as the question gives them
+    meant: frozenset[int]  # with the years between, such as "since 2023"
+
+
+def years(question: str, latest: int) -> Years:
+    """Find 2024, FY24, 2024/25, "from 2023 to 2025" and "since 2023"."""
+    text = _SHORT.sub(lambda m: " ".join(f"20{y}" for y in m.groups() if y), question)
+    text = _SECOND.sub(r"\1\2 \1\3", text)
+    named = [int(year) for year in _FULL.findall(text)]
+    meant = set(named)
+    for first, last in _RANGE.findall(text):
+        meant |= set(range(int(first), int(last) + 1))
+    if (start := _OPEN.search(text)) and int(start[1]) == max(named, default=0):
+        meant |= set(range(int(start[1]), latest + 1))
+    return Years(tuple(dict.fromkeys(named)), frozenset(meant))
+
+
+def names_a_period(question: str, period: str) -> bool:
+    """Say whether words for a period, as the model quotes them, are in the question."""
+    return bool((_words(period) - _NO_PERIOD) & _words(question))
+
+
+def parts_of_a_year(question: str) -> list[str]:
+    """Find quarters and half-years. The statements hold full years only."""
+    return _PART_OF_A_YEAR.findall(question)
+
+
+def companies(question: str, known: Iterable[str]) -> list[str]:
+    """The known companies the question names, also as "MOL's" or "mols"."""
+    return [name for name in known if _pattern(name).search(question)]
+
+
+def asks_for_nothing(question: str, known: Iterable[str]) -> bool:
+    """Say whether the question is empty, or nothing but names of companies."""
+    for name in known:
+        question = _pattern(name).sub("", question)
+    return not _words(question)
+
+
+def means_all_companies(question: str) -> bool:
+    return bool(_ALL_COMPANIES.search(question))
+
+
+def asks_for_advice(question: str) -> bool:
+    """Say whether it is about what to do, or about what nobody knows yet."""
+    return bool(_ADVICE.search(question))
+
+
+def contains(question: str, words: str) -> bool:
+    return bool(words.strip()) and words.casefold() in question.casefold()
+
+
+def _pattern(name: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<!\w){re.escape(name)}(?:['’]?s)?(?!\w)", re.IGNORECASE)  # noqa: RUF001
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"\w+", text.casefold()))

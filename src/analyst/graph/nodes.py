@@ -15,13 +15,11 @@ from analyst.plans import (
     Plan,
     RatioStep,
     Refusal,
-    named,
-    not_covered,
-    only_names,
     plan_for,
-    refusal,
     tasks,
 )
+from analyst.question import asks_for_nothing, companies
+from analyst.settle import Reports, settle
 from analyst.store import Store
 from analyst.types import Answer, Fact, StepResult
 
@@ -29,6 +27,7 @@ REFUSED: dict[Refusal, str] = {
     "no_question": "That is not a question I can look up.",
     "off_topic": "I cannot answer this from the reports I have.",
     "not_covered": "The reports I have do not cover {names}.",
+    "no_company": "Please name the company. I have reports of {companies}.",
     "no_plan": "I could not split this question into steps. Please ask it in smaller parts.",
 }
 ABOUT = (
@@ -70,34 +69,36 @@ class Nodes:
     def plan(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Split the question into steps, or refuse it with the reason."""
         question, store = state["question"], self._store
-        if only_names(question, store.companies):
-            return {"refusal": "no_question", "answer": self._refusal("no_question")}, ()
-        prompt = prompts.plan(question, store.companies, store.years, store.report_years)
-        companies = named(question, store.companies) or store.companies
-        schema = plan_for(companies, store.years, store.report_years)
-        try:
-            reply = self._llm.complete(prompt, schema)
-        except InvalidAnswer as error:  # twice, the second time with the reason
-            return {"refusal": "no_plan", "answer": self._refusal("no_plan")}, error.calls
-        plan = Plan.of(reply.value, question, store.report_years[-1])
-        missing = not_covered(question, plan, store.companies, store.years)
-        update: State = {"plan": plan, "not_covered": missing, "attempts": 0}
-        if reason := refusal(question, plan, store.companies, store.years):
-            update |= {"refusal": reason, "answer": self._refusal(reason, missing)}
+        calls: tuple[Call, ...] = ()
+        if asks_for_nothing(question, store.companies):
+            plan = Plan(refusal="no_question")
         else:
-            update["tasks"] = tasks(plan.steps)
-        return update, reply.calls
+            prompt = prompts.plan(question, store.companies, store.years, store.report_years)
+            allowed = companies(question, store.companies) or store.companies
+            schema = plan_for(allowed, store.years, store.report_years)
+            try:
+                reply = self._llm.complete(prompt, schema)
+                plan = settle(question, reply.value, Reports(store.years, store.reports))
+                calls = reply.calls
+            except InvalidAnswer as error:  # twice, the second time with the reason
+                plan, calls = Plan(refusal="no_plan"), error.calls
+        update: State = {"plan": plan, "tasks": tasks(plan.steps), "attempts": 0}
+        if plan.refusal:
+            update["answer"] = self._refuse(plan.refusal, plan.not_covered)
+        return update, calls
 
-    def _refusal(self, reason: Refusal, names: Sequence[str] = ()) -> Answer:
+    def _refuse(self, reason: Refusal, not_covered: Sequence[str]) -> Answer:
         store = self._store
+        own = prompts.names(store.companies)
+        text = REFUSED[reason].format(names=prompts.names(not_covered), companies=own)
         about = ABOUT.format(
-            companies=prompts.names(store.companies),
+            companies=own,
             years=prompts.names([str(year) for year in store.years]),
             report_years=prompts.names([str(year) for year in store.report_years]),
             company=store.companies[0],
             last=store.report_years[-1],
         )
-        return Answer(text=REFUSED[reason].format(names=prompts.names(names)) + about, refused=True)
+        return Answer(text=text + about, refused=True)
 
     def facts(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Look up the figures of the next step. No model."""
@@ -149,7 +150,9 @@ class Nodes:
             parts.append(REMOVED)
         results = state["results"].values()
         parts += dict.fromkeys(result.error for result in results if result.error)
-        missing = state["not_covered"] + [name for result in results for name in result.missing]
+        missing = state["plan"].not_covered + [
+            name for result in results for name in result.missing
+        ]
         if missing:
             parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
         return {"problems": problems, "answer": Answer(text=" ".join(parts), facts=used)}, ()

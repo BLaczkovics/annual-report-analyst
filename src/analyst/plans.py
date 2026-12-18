@@ -1,9 +1,8 @@
 """Plans: what the model may write, and what code makes of it. No model is involved here."""
 
-import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from typing import Any, Literal, Self
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, create_model
 
@@ -13,10 +12,7 @@ from analyst.types import Item
 MAX_STEPS = 6
 MAX_YEARS = 5
 
-Refusal = Literal["no_question", "off_topic", "not_covered", "no_plan"]
-
-_YEAR = re.compile(r"\b(?:19|20)\d\d\b")
-_SINCE = re.compile(r"\b(?:since|from|after)\s+((?:19|20)\d\d)\b", re.IGNORECASE)
+Refusal = Literal["no_question", "no_company", "off_topic", "not_covered", "no_plan"]
 
 
 class FactStep(BaseModel):
@@ -25,7 +21,7 @@ class FactStep(BaseModel):
     kind: Literal["fact"] = "fact"
     company: str
     item: Item
-    years: list[int] = Field(min_length=1, max_length=MAX_YEARS)
+    years: list[int] = Field(min_length=1)
 
 
 class RatioStep(BaseModel):
@@ -34,7 +30,7 @@ class RatioStep(BaseModel):
     kind: Literal["ratio"] = "ratio"
     company: str
     name: Ratio
-    years: list[int] = Field(min_length=1, max_length=MAX_YEARS)
+    years: list[int] = Field(min_length=1)
 
 
 class ChangeStep(BaseModel):
@@ -43,7 +39,7 @@ class ChangeStep(BaseModel):
     kind: Literal["change"] = "change"
     company: str
     item: Item
-    years: list[int] = Field(min_length=1, max_length=MAX_YEARS)
+    years: list[int] = Field(min_length=1)
 
 
 class NarrativeStep(BaseModel):
@@ -52,7 +48,7 @@ class NarrativeStep(BaseModel):
     kind: Literal["narrative"] = "narrative"
     company: str
     topic: str
-    years: list[int] = Field(min_length=1, max_length=MAX_YEARS)
+    years: list[int] = Field(min_length=1)
 
 
 Step = FactStep | RatioStep | ChangeStep | NarrativeStep
@@ -109,43 +105,11 @@ class Draft(BaseModel):
 
 
 class Plan(BaseModel):
-    """A plan as the app uses it. Without steps if there is nothing it could look up."""
+    """A plan as the app uses it."""
 
     steps: list[Step] = []
-    other_companies: list[str] = []
-    outside: list[str] = []  # parts of the question that no annual report answers
-
-    @classmethod
-    def of(cls, draft: Draft, question: str, latest: int) -> Self:
-        """Settle what the model leaves open: line or ratio, and the year if none was named."""
-        period = draft.period.strip().casefold()
-        named_years = bool(period) and period in question.casefold()
-        steps = [
-            settled(written, written.years if named_years else [latest])
-            for written in draft.steps
-            if not isinstance(written, WrittenOutside)
-        ]
-        outside = [step.asks for step in draft.steps if isinstance(step, WrittenOutside)]
-        return cls(steps=tidy(steps), other_companies=draft.other_companies, outside=outside)
-
-
-def settled(written: WrittenFigure | WrittenChange | WrittenNarrative, years: list[int]) -> Step:
-    """Turn a step of the model into a step of the app."""
-    company = written.company
-    if isinstance(written, WrittenNarrative):
-        return NarrativeStep(company=company, topic=written.topic, years=years)
-    if written.kind == "change":
-        years = since_the_year_before(years)
-    if written.name in RATIOS:  # a ratio has no parts that could explain its change
-        return RatioStep.model_validate({"company": company, "name": written.name, "years": years})
-    step = ChangeStep if written.kind == "change" else FactStep
-    return step.model_validate({"company": company, "item": written.name, "years": years})
-
-
-def since_the_year_before(years: Iterable[int]) -> list[int]:
-    """A change in one year is the change since the year before."""
-    found = set(years)
-    return sorted(found if len(found) > 1 else {min(found) - 1, *found})
+    not_covered: list[str] = []  # named in the question, but not in the reports
+    refusal: Refusal | None = None  # why nothing is looked up
 
 
 class Task(BaseModel):
@@ -167,7 +131,7 @@ def plan_for(
 
     def limited(step: type[BaseModel], allowed: Sequence[int]) -> Any:
         year: Any = Literal[tuple(sorted(allowed, reverse=True))]
-        years: Any = (list[year], Field(min_length=1, max_length=len(allowed)))
+        years: Any = (list[year], Field(min_length=1, max_length=min(len(allowed), MAX_YEARS)))
         return create_model(
             step.__name__, __base__=step, __doc__=step.__doc__, company=(company, ...), years=years
         )
@@ -180,17 +144,6 @@ def plan_for(
     )
     steps: Any = (list[step], Field(max_length=MAX_STEPS))
     return create_model("Draft", __base__=Draft, steps=steps)
-
-
-def named(question: str, companies: Iterable[str]) -> list[str]:
-    """The companies the question names. The model may plan for these only."""
-    words = re.findall(r"\w+", question.casefold())
-    return [company for company in companies if company.casefold() in words]
-
-
-def only_names(question: str, companies: Iterable[str]) -> bool:
-    """Say whether the input is empty, or nothing but names of companies."""
-    return not set(re.findall(r"\w+", question.casefold())) - {c.casefold() for c in companies}
 
 
 def inputs(step: Step) -> set[tuple[str, Item, int]]:
@@ -231,9 +184,6 @@ def tasks(steps: Sequence[Step]) -> list[Task]:
     """
     needed: defaultdict[tuple[str, Item], set[int]] = defaultdict(set)
     for step in steps:
-        if isinstance(step, FactStep):
-            needed[step.company, step.item] |= set(step.years)
-    for step in steps:
         for company, item, year in sorted(inputs(step)):
             needed[company, item].add(year)
 
@@ -254,51 +204,3 @@ def tasks(steps: Sequence[Step]) -> list[Task]:
         if isinstance(step, NarrativeStep):
             add(step)
     return result
-
-
-def not_covered(
-    question: str, plan: Plan, companies: Sequence[str], years: Sequence[int]
-) -> list[str]:
-    """Companies, topics and years the question names and the reports do not have.
-
-    The model names companies and topics. Code ignores those that are not in the question, and
-    companies that do have a report. A year only counts if figures are looked up for it: a text of
-    2025 can well say something about 2030.
-    """
-    names = _others(question, plan, companies)
-    names += [topic for topic in plan.outside if topic.casefold() in question.casefold()]
-    if not plan.steps or any(not isinstance(step, NarrativeStep) for step in plan.steps):
-        names += [year for year in _YEAR.findall(question) if int(year) not in years]
-    return list(dict.fromkeys(names))
-
-
-def _others(question: str, plan: Plan, companies: Sequence[str]) -> list[str]:
-    known = {company.casefold() for company in companies}
-    return [
-        name
-        for name in plan.other_companies
-        if name and name.casefold() in question.casefold() and name.casefold() not in known
-    ]
-
-
-def refusal(
-    question: str, plan: Plan, companies: Sequence[str], years: Sequence[int]
-) -> Refusal | None:
-    """Say why a plan is not carried out, or return None.
-
-    The model cannot plan for a company or a year without a report. If the question names only
-    such ones, the model has taken others without saying so, and the plan is refused.
-    """
-    others = _others(question, plan, companies)
-    if others and not named(question, companies):
-        return "not_covered"
-    asked = {int(year) for year in _YEAR.findall(question)}
-    if since := _SINCE.search(question):
-        asked |= set(range(int(since[1]), max(years) + 1))
-    other_years = bool(asked) and not asked & set(years)
-    if plan.steps:
-        searches = any(isinstance(step, NarrativeStep) for step in plan.steps)
-        return "not_covered" if other_years and not searches else None
-    if plan.outside:
-        return "off_topic"
-    return "not_covered" if other_years or others else "no_question"

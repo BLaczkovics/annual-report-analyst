@@ -7,7 +7,7 @@ import pytest
 from analyst.graph.build import Analyst
 from analyst.graph.state import State, Timing
 from analyst.llm import LLM
-from analyst.plans import Plan, RatioStep
+from analyst.plans import Plan, RatioStep, Refusal
 from analyst.store import Store
 from evaluation.plans import Case, building, contains, evaluation, judge, read, report, run, write
 
@@ -15,9 +15,9 @@ DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
 DEBT = RatioStep(company="MOL", name="net_debt", years=[2025])
 
 
-def state(*steps: str, **more: object) -> State:
-    plan = Plan(steps=[read(step) for step in steps])
-    return {"plan": plan, "timings": [Timing("plan", 1, 1)], **more}  # type: ignore[typeddict-item]
+def state(*steps: str, refusal: Refusal | None = None, missing: tuple[str, ...] = ()) -> State:
+    plan = Plan(steps=[read(step) for step in steps], refusal=refusal, not_covered=list(missing))
+    return {"plan": plan, "timings": [Timing("plan", 1, 1)]}
 
 
 def case(*plans: list[str], **more: object) -> Case:
@@ -37,11 +37,30 @@ def test_double_work_and_the_wording_of_a_search_do_not_count() -> None:
     assert write(searches) == ["narrative MOL 2024 2025"]
 
 
-def test_more_than_needed_contains_what_is_needed() -> None:
-    assert contains(["fact MOL cash 2024 2025", "narrative MOL 2025"], ["fact MOL cash 2025"])
-    assert not contains(["fact MOL cash 2024"], ["fact MOL cash 2025"])
-    assert contains([], [])
-    assert not contains(["fact MOL cash 2024"], [])
+@pytest.mark.parametrize(
+    ("planned", "expected", "enough"),
+    [
+        (["fact MOL cash 2024 2025", "narrative MOL 2025"], ["fact MOL cash 2025"], True),
+        (["fact MOL cash 2024"], ["fact MOL cash 2025"], False),
+        (["ratio MOL net_debt 2025"], ["fact MOL cash 2025"], True),  # it looks up the cash
+        (["fact MOL cash 2025"], ["ratio MOL net_debt 2025"], False),
+        (["narrative MOL 2024", "narrative MOL 2025"], ["narrative MOL 2024 2025"], True),
+        ([], [], True),
+        (["fact MOL cash 2024"], [], False),
+    ],
+)
+def test_more_than_needed_contains_what_is_needed(
+    planned: list[str], expected: list[str], enough: bool
+) -> None:
+    assert contains([read(s) for s in planned], [read(s) for s in expected]) == enough
+
+
+def test_several_searches_count_as_one_and_are_shown() -> None:
+    outcome = judge(case(["narrative MOL 2025"]), state("narrative MOL 2025", "narrative MOL 2025"))
+    assert outcome.right
+    table = "\n".join(report([outcome]))
+    assert "counted as one: 1 of 1" in table
+    assert "narrative MOL 2025<br>(and 1 more search)" in table
 
 
 def test_any_expected_plan_is_right_and_extra_steps_are_not() -> None:
@@ -56,12 +75,19 @@ def test_any_expected_plan_is_right_and_extra_steps_are_not() -> None:
     ]
 
 
-def test_refusal_needs_the_right_reason_and_names() -> None:
-    expected = case([], refused="not_covered", not_covered=["OMV"])
-    answer = {"answer": None, "refusal": "not_covered", "not_covered": ["OMV"]}
-    assert judge(expected, state(**answer)).right
-    assert not judge(expected, state(**answer | {"refusal": "off_topic"})).right
-    assert not judge(expected, state(**answer | {"not_covered": []})).right
+def test_refusal_needs_a_right_reason_and_names() -> None:
+    expected = case([], refused=["not_covered"], not_covered=["OMV"])
+    assert judge(expected, state(refusal="not_covered", missing=("OMV",))).right
+    assert not judge(expected, state(refusal="off_topic", missing=("OMV",))).right
+    unnamed = judge(expected, state(refusal="not_covered"))
+    assert not unnamed.right
+    assert "| refused: not_covered<br>not covered: OMV |" in list(report([unnamed]))[-1]
+
+
+def test_no_plan_is_never_a_right_refusal() -> None:
+    assert judge(case([]), state(refusal="off_topic")).right
+    assert not judge(case([]), state(refusal="no_plan")).complete
+    assert not judge(case([]), state(refusal="no_question")).complete
 
 
 def test_questions_for_building_are_not_those_of_the_evaluation() -> None:

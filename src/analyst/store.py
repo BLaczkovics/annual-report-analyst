@@ -34,16 +34,15 @@ class Store:
         self._connection = duckdb.connect(str(path), read_only=True)
         db = self._connection
         # A new report adds its company and years here, so the app needs no change for it.
-        self.companies = [
-            str(name)
-            for (name,) in db.execute("SELECT DISTINCT company FROM reports ORDER BY 1").fetchall()
-        ]
-        self.report_years = [
-            int(year)
-            for (year,) in db.execute(
-                "SELECT DISTINCT fiscal_year FROM reports ORDER BY 1"
+        self.reports: dict[str, tuple[int, ...]] = {
+            str(company): tuple(years)
+            for company, years in db.execute(
+                "SELECT company, list(fiscal_year ORDER BY fiscal_year) FROM reports"
+                " GROUP BY company ORDER BY company"
             ).fetchall()
-        ]
+        }
+        self.companies = list(self.reports)
+        self.report_years = sorted({year for years in self.reports.values() for year in years})
         self.years = [
             int(year)
             for (year,) in db.execute("SELECT DISTINCT year FROM facts ORDER BY 1").fetchall()

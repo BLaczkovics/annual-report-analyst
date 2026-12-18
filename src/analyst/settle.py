@@ -1,0 +1,172 @@
+"""From the draft of the model to the plan of the app. No model is involved.
+
+The model decides which steps a question needs. Code settles everything that can be read in the
+question itself: years, companies, and what the reports do not have.
+"""
+
+import re
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
+
+from analyst import question as read
+from analyst.plans import (
+    ChangeStep,
+    Draft,
+    FactStep,
+    NarrativeStep,
+    Plan,
+    RatioStep,
+    Refusal,
+    Step,
+    WrittenChange,
+    WrittenFigure,
+    WrittenNarrative,
+    WrittenOutside,
+    tidy,
+)
+from analyst.ratios import RATIOS, Ratio
+from analyst.types import Item
+
+# "EBIT" in small letters is taken for EBITDA by the model.
+_EBIT: dict[Item | Ratio, Item | Ratio] = {
+    "ebitda": "operating_profit",
+    "ebitda_margin": "operating_margin",
+}
+
+
+@dataclass(frozen=True)
+class Reports:
+    """What the database has."""
+
+    years: Sequence[int]  # of the figures
+    by_company: Mapping[str, Sequence[int]]  # the years that have a report
+
+    @property
+    def companies(self) -> list[str]:
+        return list(self.by_company)
+
+    @property
+    def latest(self) -> int:
+        return max(self.years)
+
+
+def settle(question: str, draft: Draft, reports: Reports) -> Plan:
+    """Turn a draft into steps that fit the question, or into a refusal with its reason."""
+    steps = tidy(_steps(question, draft, reports))
+    others = _others(question, draft.other_companies, reports.companies)
+    missing = _missing(question, draft, steps, others, reports)
+    if reason := _refusal(question, draft, steps, others, reports):
+        return Plan(not_covered=missing, refusal=reason)
+    return Plan(steps=steps, not_covered=missing)
+
+
+def _steps(question: str, draft: Draft, reports: Reports) -> Iterator[Step]:
+    asked = read.years(question, reports.latest)
+    period = read.names_a_period(question, draft.period)
+    for written in draft.steps:
+        if isinstance(written, WrittenNarrative):
+            years = written.years if period else ()
+            yield _search(written.company, written.topic, asked, reports, years)
+        elif isinstance(written, WrittenOutside):
+            # The reports may say something after all, such as a credit rating.
+            if not read.asks_for_advice(question):
+                for company in read.companies(question, reports.companies):
+                    yield _search(company, written.asks, asked, reports)
+        elif read.parts_of_a_year(question):
+            continue  # the statements hold full years only
+        elif years := _years_for(written, asked, period, reports):
+            yield _figure(written, years)
+
+
+def _missing(
+    question: str, draft: Draft, steps: Sequence[Step], others: Sequence[str], reports: Reports
+) -> list[str]:
+    """What the question names and the reports do not have."""
+    topics = [step.topic for step in steps if isinstance(step, NarrativeStep)]
+    figures = any(isinstance(w, WrittenFigure | WrittenChange) for w in draft.steps)
+    missing = [name for name in others if not any(read.contains(t, name) for t in topics)]
+    if not topics:
+        outside = [step.asks for step in draft.steps if isinstance(step, WrittenOutside)]
+        missing += [topic for topic in outside if read.contains(question, topic)]
+    if figures:
+        missing += read.parts_of_a_year(question)
+    for year in read.years(question, reports.latest).named:
+        # A report can well say something about a later year, so a search for it is no mistake.
+        if year not in reports.years and (figures or not topics or year < reports.latest):
+            missing.append(str(year))
+    return list(dict.fromkeys(missing))
+
+
+def _refusal(
+    question: str, draft: Draft, steps: Sequence[Step], others: Sequence[str], reports: Reports
+) -> Refusal | None:
+    if not steps:
+        outside = [step for step in draft.steps if isinstance(step, WrittenOutside)]
+        years = read.years(question, reports.latest).named
+        if others or len(outside) < len(draft.steps) or (years and not outside):
+            return "not_covered"
+        return "off_topic" if outside else "no_question"
+    if read.companies(question, reports.companies):
+        return None
+    if others and not read.means_all_companies(question):
+        return "not_covered"  # the model took companies of the reports instead
+    figures = [step for step in steps if not isinstance(step, NarrativeStep)]
+    if figures and {step.company for step in steps} != set(reports.companies):
+        return "no_company"  # it was told to plan for all of them, so the question means another
+    return None
+
+
+def _figure(written: WrittenFigure | WrittenChange, years: list[int]) -> Step:
+    """Decide between a line and a ratio."""
+    name = written.name
+    if name in _EBIT and re.search(r"\bebit\b", written.asks, re.IGNORECASE):
+        name = _EBIT[name]
+    values = {"company": written.company, "years": years}
+    if name in RATIOS:  # a ratio has no parts that could explain its change
+        return RatioStep.model_validate(values | {"name": name})
+    step = ChangeStep if written.kind == "change" else FactStep
+    return step.model_validate(values | {"item": name})
+
+
+def _years_for(
+    written: WrittenFigure | WrittenChange, asked: read.Years, period: bool, reports: Reports
+) -> list[int]:
+    """The years of a figure. Empty if the question names only years without figures."""
+    if asked.meant:
+        wanted = set(asked.meant) & set(reports.years)
+        if not wanted:
+            return []
+        if written.kind == "change" and len(asked.meant) == 1:
+            return _since_the_year_before(wanted)
+        before = {min(wanted) - 1} if len(asked.meant) == 1 else set()  # to compare with
+        years = set(written.years) & (wanted | before)
+        years = years if years & wanted else wanted
+    elif period:
+        years = set(written.years)
+    else:
+        years = {max(reports.by_company[written.company])}
+    return _since_the_year_before(years) if written.kind == "change" else sorted(years)
+
+
+def _since_the_year_before(years: Iterable[int]) -> list[int]:
+    """A change in one year is the change since the year before."""
+    found = set(years)
+    return sorted(found if len(found) > 1 else {min(found) - 1, *found})
+
+
+def _search(
+    company: str, topic: str, asked: read.Years, reports: Reports, written: Iterable[int] = ()
+) -> NarrativeStep:
+    """Search the reports that were asked for, else those the model chose, else the latest."""
+    own = set(reports.by_company[company])
+    chosen, wanted = set(written) & own, asked.meant & own
+    if wanted and not chosen & wanted:
+        chosen = set(wanted)
+    return NarrativeStep(company=company, topic=topic, years=sorted(chosen or {max(own)}))
+
+
+def _others(question: str, names: Iterable[str], known: Iterable[str]) -> list[str]:
+    """The companies without a report. Ignores what is not in the question."""
+    own = {name.casefold() for name in known}
+    found = [n for n in names if read.contains(question, n) and n.casefold() not in own]
+    return list(dict.fromkeys(found))
