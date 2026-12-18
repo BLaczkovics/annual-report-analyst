@@ -69,6 +69,18 @@ def test_question_is_answered_with_figure_page_and_steps(monkeypatch: pytest.Mon
     assert all(f"**{node}**" in text for node in ("plan", "facts", "synthesise", "verify"))
 
 
+def test_input_that_is_no_question_gets_a_note_and_no_figure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = open_page(monkeypatch, "replay")
+    page.chat_input[0].set_value("test").run(timeout=20)
+    assert not page.exception
+    text = "\n".join(element.value for element in page.markdown)
+    assert "That is not a question I can look up." in text
+    assert "refused: no question" in text
+    assert "HUF" not in text
+
+
 def test_question_without_a_recording_is_an_error_on_the_page(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

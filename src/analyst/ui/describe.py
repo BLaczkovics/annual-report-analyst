@@ -1,0 +1,37 @@
+"""Says in one line what a node has just done, for the page and for traces."""
+
+from analyst.graph.state import State
+from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
+
+
+def _step(step: Step) -> str:
+    years = ", ".join(map(str, step.years))
+    what: str
+    match step:
+        case FactStep():
+            what = step.item
+        case RatioStep():
+            what = step.name
+        case ChangeStep():
+            what = f"change of {step.item}"
+        case NarrativeStep():
+            what = f'search for "{step.topic}"'
+    return f"{step.company}, {what.replace('_', ' ')}, {years}"
+
+
+def describe(node: str, state: State) -> str:
+    """Say in one line what a node has just done."""
+    if node == "plan":
+        if "answer" in state:
+            return f"refused: {state['plan'].refusal}".replace("_", " ")
+        return "; ".join(_step(step) for step in state["plan"].steps)
+    if node in ("facts", "calculate", "research"):
+        result = list(state["results"].values())[-1]
+        found = [f"{fact.label} {fact.year}: {fact.amount}" for fact in result.facts]
+        found += [f"not found: {name}" for name in result.missing]
+        return "; ".join(found + ([result.error] if result.error else []))
+    if node == "synthesise":
+        return state["draft"] or "nothing to write"
+    if state["problems"]:
+        return "; ".join(f'rejected "{s}": {reason}' for s, reason in state["problems"].items())
+    return "every figure in the draft has a source"

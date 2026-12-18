@@ -6,9 +6,9 @@ from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
-from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
 from analyst.store import Store
 from analyst.types import Answer, Fact
+from analyst.ui.describe import describe
 
 EXAMPLE = "What were MOL's total assets in 2025?"
 
@@ -43,39 +43,6 @@ def show_models(llm: LLM) -> None:
         st.warning(f"{' and '.join(slow)}: not completely on a GPU, so answers take much longer.")
     else:
         st.success("Models are loaded on the GPU.")
-
-
-def describe_step(step: Step) -> str:
-    years = ", ".join(map(str, step.years))
-    what: str
-    match step:
-        case FactStep():
-            what = step.item
-        case RatioStep():
-            what = step.name
-        case ChangeStep():
-            what = f"change of {step.item}"
-        case NarrativeStep():
-            what = f'search for "{step.topic}"'
-    return f"{step.company}, {what.replace('_', ' ')}, {years}"
-
-
-def describe(node: str, state: State) -> str:
-    """Say in one line what a node has just done."""
-    if node == "plan":
-        if "answer" in state:
-            return "nothing to look up"
-        return "; ".join(describe_step(step) for step in state["plan"].steps)
-    if node in ("facts", "calculate", "research"):
-        result = list(state["results"].values())[-1]
-        found = [f"{fact.label} {fact.year}: {fact.amount}" for fact in result.facts]
-        found += [f"not found: {name}" for name in result.missing]
-        return "; ".join(found + ([result.error] if result.error else []))
-    if node == "synthesise":
-        return state["draft"] or "nothing to write"
-    if state["problems"]:
-        return "; ".join(f'rejected "{s}": {reason}' for s, reason in state["problems"].items())
-    return "every figure in the draft has a source"
 
 
 def show_source(fact: Fact) -> None:

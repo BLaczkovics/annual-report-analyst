@@ -325,19 +325,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-18T12:00:12.557258035Z",
+    "created_at": "2026-12-18T12:26:17.298612332Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"in 2024\", \"other_companies\": [\"OMV\"], \"steps\": [{\"asks\": \"revenue\", \"kind\": \"figure\", \"company\": \"MVM\", \"name\": \"revenue\", \"years\": [2024]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1166152828,
-    "load_duration": 720507,
+    "total_duration": 1448855803,
+    "load_duration": 727206,
     "prompt_eval_count": 1299,
     "prompt_eval_cached_count": 1273,
-    "prompt_eval_duration": 34879000,
+    "prompt_eval_duration": 342914000,
     "eval_count": 61,
-    "eval_duration": 1125127000
+    "eval_duration": 1100323000
   }
 }

@@ -316,19 +316,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-18T12:00:13.671639751Z",
+    "created_at": "2026-12-18T12:26:18.38522939Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"in 2019\", \"other_companies\": [], \"steps\": [{\"asks\": \"revenue\", \"kind\": \"figure\", \"company\": \"MOL\", \"name\": \"revenue\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1108611902,
-    "load_duration": 711462,
+    "total_duration": 1080062749,
+    "load_duration": 784939,
     "prompt_eval_count": 1299,
     "prompt_eval_cached_count": 1275,
-    "prompt_eval_duration": 30329000,
+    "prompt_eval_duration": 28629000,
     "eval_count": 58,
-    "eval_duration": 1072637999
+    "eval_duration": 1045821999
   }
 }

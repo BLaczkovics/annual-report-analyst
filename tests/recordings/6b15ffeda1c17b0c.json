@@ -316,19 +316,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-18T12:00:14.75861995Z",
+    "created_at": "2026-12-18T12:26:18.916104335Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"\", \"other_companies\": [], \"steps\": [{\"asks\": \"buy shares\", \"kind\": \"outside\"}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 537175481,
-    "load_duration": 724416,
+    "total_duration": 523661269,
+    "load_duration": 744568,
     "prompt_eval_count": 1293,
     "prompt_eval_cached_count": 1273,
-    "prompt_eval_duration": 30567000,
+    "prompt_eval_duration": 28028000,
     "eval_count": 28,
-    "eval_duration": 500807000
+    "eval_duration": 489271000
   }
 }

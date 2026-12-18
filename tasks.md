@@ -233,7 +233,8 @@ flowchart LR
 - **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December). The figure of another year or company is never given in place of the one asked for (found in the review on 18 December).
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
-- **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
+- **Covers:** GR-2, GR-7 · **Goals:** G04, G05, G06, G07
+- **Status:** done
 
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
@@ -249,7 +250,7 @@ flowchart LR
 - **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph. Several searches for one question in the same reports do not multiply the time: 10 of 46 plans have more than one (found on 18 December).
 - **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared. A small model for rewriting and grading is tried on the same labelled passages.
 - **Proof:** AC-07; comparison table.
-- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
+- **Covers:** GR-1, GR-3, RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
 
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
@@ -298,7 +299,7 @@ flowchart LR
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.
 - **Needs:** T25. **Limit:** half a day.
-- **Tests:** a failing test for each cause before its fix.
+- **Tests:** a failing test for each cause before its fix. Known from the one run of the planner on 18 December, left as they were so that the 20 questions are not used for tuning: in question 3, "both years" is not seen as a period, so code takes only the latest year although the model planned both; in questions 1 and 14 a similar line is looked up and the text is not searched.
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
 - **Proof:** before and after table; tag `m4-evaluation`.
 - **Covers:** WW-1 · **Goals:** G15

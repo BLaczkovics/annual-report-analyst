@@ -1,0 +1,33 @@
+{
+  "id": "T18",
+  "requirements": [
+    "GR-1",
+    "GR-2",
+    "GR-3",
+    "GR-7"
+  ],
+  "date": "2026-12-18T13:24:56+01:00",
+  "seconds": 40.5,
+  "commit": "d74273a with uncommitted changes",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.plans",
+    "evaluation"
+  ],
+  "exit_code": 0,
+  "output": "plans.md",
+  "configuration": {
+    "LLM_MODE": "record",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436",
+    "LLM_MODEL": "qwen3:8b"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

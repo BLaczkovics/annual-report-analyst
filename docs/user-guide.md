@@ -72,6 +72,20 @@ uv run python -m evaluation.questions
 
 **Proof.** [The list](evidence/T17/questions.md) and `tests/evaluation/test_questions.py`.
 
+## See the steps of an answer without the page
+
+**What it does.** Prints what each node does for a question, and the answer.
+
+**How to operate it.** Any number of questions, each in quotes:
+
+```bash
+uv run python -m tools.trace "What was OMV's revenue in 2024?" "cash MOL"
+```
+
+**What you should see.** One line for each node, then the answer or the reason for a refusal.
+
+**Proof.** [Questions the reports do not cover](evidence/AC-04/refusals.txt).
+
 ## Compare plans
 
 **What it does.** Plans the 20 questions and compares each plan with the expected ones. Nothing is looked up, so it shows only whether the system takes the right steps.

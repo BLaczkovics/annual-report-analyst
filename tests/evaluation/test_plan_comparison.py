@@ -108,3 +108,11 @@ def test_plans_of_the_building_questions(model: LLM) -> None:
     }
     assert sum(o.right for o in outcomes) >= 41
     assert "- Nothing needed is missing: 44 of 46" in list(report(outcomes))
+
+
+@pytest.mark.req("GR-2")
+def test_first_run_of_the_evaluation_questions_is_kept(model: LLM) -> None:
+    """The result of the one run after the prompt was finished. See docs/evidence/T18/plans.md."""
+    outcomes = run(Analyst(model, Store(DATABASE)), evaluation())
+    assert [o.case.number for o in outcomes if not o.complete] == [1, 3, 14]
+    assert sum(o.right for o in outcomes) == 15
