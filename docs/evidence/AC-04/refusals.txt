@@ -1,0 +1,38 @@
+Question: What was OMV's revenue in 2024?
+  plan       refused: not covered
+  refused: The reports I have do not cover OMV. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  figures in the answer: 0
+
+Question: What was MOL's revenue in 2019?
+  plan       refused: not covered
+  refused: The reports I have do not cover 2019. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  figures in the answer: 0
+
+Question: Should I buy MOL shares?
+  plan       refused: off topic
+  refused: I cannot answer this from the reports I have. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  figures in the answer: 0
+
+Question: Magyar Telekom net profit 2025
+  plan       refused: no company
+  refused: Please name the company. I have reports of MOL and MVM. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  figures in the answer: 0
+
+Question: MVM profit in first half of 2024
+  plan       refused: not covered
+  refused: The reports I have do not cover first half. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  figures in the answer: 0
+
+Question: What can you do?
+  plan       refused: no question
+  refused: That is not a question I can look up. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  figures in the answer: 0
+
+Question: Cash of MOL and OMV in 2025
+  plan       MOL, cash, 2025
+  facts      Cash and cash equivalents 2025: HUF 360,767 million
+  synthesise Cash and cash equivalents of MOL were [f1] in 2025.
+  verify     every figure in the draft has a source
+  answer: Cash and cash equivalents of MOL were HUF 360,767 million (MOL annual report 2025, PDF page 199) in 2025. Not in the reports I have: OMV.
+  figures in the answer: 1
+

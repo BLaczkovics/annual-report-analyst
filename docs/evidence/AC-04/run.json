@@ -1,0 +1,35 @@
+{
+  "id": "AC-04",
+  "requirements": [
+    "GR-2"
+  ],
+  "date": "2026-12-18T13:27:20+01:00",
+  "seconds": 1.8,
+  "commit": "02c061d",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "tools.trace",
+    "What was OMV's revenue in 2024?",
+    "What was MOL's revenue in 2019?",
+    "Should I buy MOL shares?",
+    "Magyar Telekom net profit 2025",
+    "MVM profit in first half of 2024",
+    "What can you do?",
+    "Cash of MOL and OMV in 2025"
+  ],
+  "exit_code": 0,
+  "output": "refusals.txt",
+  "configuration": {
+    "LLM_MODE": "replay",
+    "LLM_MODEL": "qwen3:8b"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
