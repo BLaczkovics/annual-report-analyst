@@ -6,6 +6,7 @@ from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
+from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
 from analyst.store import Store
 from analyst.types import Answer, Fact
 
@@ -44,18 +45,32 @@ def show_models(llm: LLM) -> None:
         st.success("Models are loaded on the GPU.")
 
 
+def describe_step(step: Step) -> str:
+    years = ", ".join(map(str, step.years))
+    what: str
+    match step:
+        case FactStep():
+            what = step.item
+        case RatioStep():
+            what = step.name
+        case ChangeStep():
+            what = f"change of {step.item}"
+        case NarrativeStep():
+            what = f'search for "{step.topic}"'
+    return f"{step.company}, {what.replace('_', ' ')}, {years}"
+
+
 def describe(node: str, state: State) -> str:
     """Say in one line what a node has just done."""
     if node == "plan":
-        steps = [
-            f"{step.item.replace('_', ' ')} of {step.company}, {', '.join(map(str, step.years))}"
-            for step in state["plan"].steps
-        ]
-        return "; ".join(steps) if not state["plan"].out_of_scope else "not a question I can answer"
-    if node == "facts":
+        if "answer" in state:
+            return "nothing to look up"
+        return "; ".join(describe_step(step) for step in state["plan"].steps)
+    if node in ("facts", "calculate", "research"):
         result = list(state["results"].values())[-1]
         found = [f"{fact.label} {fact.year}: {fact.amount}" for fact in result.facts]
-        return "; ".join(found + [f"not found: {name}" for name in result.missing])
+        found += [f"not found: {name}" for name in result.missing]
+        return "; ".join(found + ([result.error] if result.error else []))
     if node == "synthesise":
         return state["draft"] or "nothing to write"
     if state["problems"]:

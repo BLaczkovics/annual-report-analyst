@@ -18,19 +18,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-18T11:26:34.458556828Z",
+    "created_at": "2026-12-18T11:58:59.474423311Z",
     "message": {
       "role": "assistant",
       "content": "MOL's current liabilities were [f1] and non-current liabilities were [f2] at the end of 2025."
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 643580794,
-    "load_duration": 705285,
+    "total_duration": 630914175,
+    "load_duration": 647205,
     "prompt_eval_count": 156,
-    "prompt_eval_cached_count": 3,
-    "prompt_eval_duration": 109889000,
+    "prompt_eval_cached_count": 155,
+    "prompt_eval_duration": 18978000,
     "eval_count": 30,
-    "eval_duration": 514440000
+    "eval_duration": 503612000
   }
 }

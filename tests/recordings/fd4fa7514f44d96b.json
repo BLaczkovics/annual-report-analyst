@@ -18,19 +18,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:24:56.196577746Z",
+    "created_at": "2026-12-18T11:58:45.832438453Z",
     "message": {
       "role": "assistant",
       "content": "MOL's total assets were [f1] in 2025."
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 328608662,
-    "load_duration": 816959,
+    "total_duration": 427026302,
+    "load_duration": 721909,
     "prompt_eval_count": 132,
     "prompt_eval_cached_count": 131,
-    "prompt_eval_duration": 17258000,
+    "prompt_eval_duration": 19769000,
     "eval_count": 18,
-    "eval_duration": 291489000
+    "eval_duration": 305933000
   }
 }

@@ -1,7 +1,7 @@
 """One question through the whole graph, with recorded answers of the real model."""
 
 import shutil
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import duckdb
@@ -11,9 +11,9 @@ from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.nodes import REMOVED
 from analyst.graph.state import State
-from analyst.llm import LLM, Call, Reply
+from analyst.llm import LLM, Call, InvalidAnswer, Reply
+from analyst.plans import Draft, FactStep, WrittenFigure
 from analyst.store import Store
-from analyst.types import FactStep, Plan
 
 DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
 
@@ -42,9 +42,7 @@ def test_total_assets_with_unit_and_page(analyst: Analyst) -> None:
 @pytest.mark.req("GR-3")
 def test_state_keeps_plan_results_draft_and_times(analyst: Analyst) -> None:
     state = analyst.answer("What were MOL's total assets in 2025?")
-    assert state["plan"].steps == [
-        FactStep(kind="fact", company="MOL", item="total_assets", years=[2025])
-    ]
+    assert state["plan"].steps == [FactStep(company="MOL", item="total_assets", years=[2025])]
     assert list(state["results"]) == ["s1"]
     assert "[f1]" in state["draft"]
     assert (state["problems"], state["attempts"]) == ({}, 1)
@@ -60,13 +58,15 @@ def test_two_lines_are_two_steps(analyst: Analyst) -> None:
     assert "HUF 360,767 million" in state["answer"].text
 
 
+@pytest.mark.req("GR-2")
 def test_question_outside_the_reports_is_refused(analyst: Analyst) -> None:
     names, state = nodes_run(analyst, "Should I buy MOL shares?")
     assert names == ["plan"]
     assert state["answer"].refused
     text = state["answer"].text
     assert text.startswith("I cannot answer this")
-    assert "of MOL and MVM for the years 2023 to 2025" in text
+    assert "annual reports of MOL and MVM" in text
+    assert "HUF" not in text
 
 
 @pytest.mark.req("GR-3")
@@ -104,20 +104,32 @@ def test_added_company_and_year_can_be_asked_about_without_new_code(tmp_path: Pa
             FROM facts WHERE id = 'mol-2025/balance_sheet/0/2025'
         """)
 
-    class Planner(Scripted):
+    class Later(Scripted):
         def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
             if schema is None:
                 return super().complete(prompt)
             self.prompts.append(prompt)
-            step = {"kind": "fact", "company": "ABC", "item": "property_plant_equipment"}
-            plan = {"answerable": True, "steps": [step | {"years": [2026]}]}
+            step = {
+                "asks": "",
+                "kind": "figure",
+                "company": "ABC",
+                "name": "property_plant_equipment",
+            }
+            steps = [step | {"years": [2026]}]
+            plan = {
+                "asked_for": [],
+                "period": "2026",
+                "other_companies": [],
+                "verdict": "answer",
+                "steps": steps,
+            }
             return Reply(schema.model_validate(plan), ())  # type: ignore[attr-defined]
 
-    llm = Planner(["It was [f1]."])
+    llm = Later(["It was [f1]."])
     state = Analyst(llm, Store(path)).answer("What is ABC's property worth in 2026?")
     assert "HUF 4,361,592 million (ABC report, PDF page 199)" in state["answer"].text
     assert "reports of ABC, MOL and MVM." in llm.prompts[0]
-    assert "for the years 2023, 2024, 2025, 2026:" in llm.prompts[0]
+    assert "for any of the years 2023, 2024, 2025 and 2026." in llm.prompts[0]
 
 
 class Scripted(LLM):
@@ -131,8 +143,10 @@ class Scripted(LLM):
     def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
         self.prompts.append(prompt)
         call = Call("", "", 0, 0, 0, 0, 0, replayed=True)
-        step = FactStep(kind="fact", company="MOL", item="total_assets", years=[2025])
-        plan = Plan(answerable=True, steps=[step])
+        step = WrittenFigure(
+            asks="", kind="figure", company="MOL", name="total_assets", years=[2025]
+        )
+        plan = Draft(period="2025", other_companies=[], steps=[step])
         return Reply(plan if schema else next(self.drafts), (call,))
 
 
@@ -152,3 +166,67 @@ def test_sentence_rejected_twice_is_removed_and_the_user_is_told() -> None:
     text = state["answer"].text
     assert "percent" not in text
     assert text.endswith(REMOVED)
+
+
+def written(*steps: Mapping[str, object]) -> Draft:
+    return Draft.model_validate({"period": "2025", "other_companies": [], "steps": steps})
+
+
+class Planner(Scripted):
+    """Returns the draft it was given, or fails like a model that gave no valid plan twice."""
+
+    def __init__(self, draft: Draft | None, text: str = "It was [f1].") -> None:
+        super().__init__([text])
+        self.draft = draft
+
+    def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+        if schema is None:
+            return super().complete(prompt)
+        call = Call("", "", 0, 0, 1.5, 0, 0, replayed=True)
+        if self.draft is None:
+            raise InvalidAnswer("no valid Draft after two attempts", (call, call))
+        return Reply(self.draft, (call,))
+
+
+@pytest.mark.req("GR-2")
+def test_without_a_valid_plan_the_question_is_refused_and_the_time_counted() -> None:
+    names, state = nodes_run(Analyst(Planner(None), Store(DATABASE)), "Cash in 2025?")
+    assert names == ["plan"]
+    assert state["answer"].refused
+    assert state["answer"].text.startswith("I could not split this question into steps.")
+    assert state["timings"][0].model_seconds == 3
+
+
+@pytest.mark.req("GR-1", "GR-2", "GR-7")
+def test_every_kind_of_step_runs_in_its_node() -> None:
+    draft = written(
+        {"asks": "why", "kind": "narrative", "company": "MVM", "topic": "why", "years": [2025]},
+        {"asks": "", "kind": "figure", "company": "MOL", "name": "current_ratio", "years": [2025]},
+        {"asks": "", "kind": "change", "company": "MVM", "name": "revenue", "years": [2025]},
+    )
+    names, state = nodes_run(Analyst(Planner(draft), Store(DATABASE)), "What, in 2025?")
+    looked_up = ["facts"] * 3  # two inputs of the ratio, and revenue
+    calculated = ["calculate"] * 2
+    assert names == ["plan", *looked_up, *calculated, "research", "synthesise", "verify"]
+    assert list(state["results"]) == ["s1", "s2", "s3", "s4", "s5", "s6"]
+
+
+@pytest.mark.req("GR-2")
+def test_longest_plan_stays_within_the_limit_of_the_graph() -> None:
+    names = ["net_debt_to_ebitda", "ebitda_to_interest_paid", "current_ratio"]
+    steps = [
+        {"asks": "", "kind": "figure", "company": company, "name": name, "years": [2025]}
+        for company in ("MOL", "MVM")
+        for name in names
+    ]
+    nodes, state = nodes_run(Analyst(Planner(written(*steps)), Store(DATABASE)), "All, in 2025")
+    assert nodes.count("calculate") == 6
+    assert not state["answer"].refused
+
+
+@pytest.mark.req("GR-6")
+def test_company_without_a_report_is_named_beside_the_answer() -> None:
+    step = {"asks": "", "kind": "figure", "company": "MOL", "name": "cash", "years": [2025]}
+    draft = written(step).model_copy(update={"other_companies": ["OMV"]})
+    state = Analyst(Planner(draft), Store(DATABASE)).answer("Cash of MOL and OMV in 2025?")
+    assert state["answer"].text.endswith("Not in the reports I have: OMV.")

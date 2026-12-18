@@ -38,6 +38,12 @@ class Store:
             str(name)
             for (name,) in db.execute("SELECT DISTINCT company FROM reports ORDER BY 1").fetchall()
         ]
+        self.report_years = [
+            int(year)
+            for (year,) in db.execute(
+                "SELECT DISTINCT fiscal_year FROM reports ORDER BY 1"
+            ).fetchall()
+        ]
         self.years = [
             int(year)
             for (year,) in db.execute("SELECT DISTINCT year FROM facts ORDER BY 1").fetchall()

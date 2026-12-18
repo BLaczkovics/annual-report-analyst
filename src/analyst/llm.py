@@ -35,10 +35,6 @@ class NotRecorded(LLMError):
     """Replay was asked for a request that was never recorded."""
 
 
-class InvalidAnswer(LLMError):
-    """The answer was cut off, or did not fit the schema twice in a row."""
-
-
 @dataclass(frozen=True)
 class Call:
     """One request to the model, as needed for the trace and the load test."""
@@ -51,6 +47,14 @@ class Call:
     prompt_tokens: int
     output_tokens: int
     replayed: bool
+
+
+class InvalidAnswer(LLMError):
+    """The answer was cut off, or did not fit the schema twice in a row."""
+
+    def __init__(self, message: str, calls: tuple[Call, ...] = ()) -> None:
+        super().__init__(message)
+        self.calls = calls  # they took time, although they gave nothing
 
 
 @dataclass(frozen=True)
@@ -98,7 +102,8 @@ class LLM:
             return Reply(schema.model_validate_json(second.text), (first, second))
         except ValidationError as error:
             raise InvalidAnswer(
-                f"no valid {schema.__name__} after two attempts: {_reasons(error)}"
+                f"no valid {schema.__name__} after two attempts: {_reasons(error)}",
+                (first, second),
             ) from error
 
     def states(self) -> tuple[ModelState, ...]:

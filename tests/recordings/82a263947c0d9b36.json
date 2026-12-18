@@ -18,19 +18,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:24:58.551420276Z",
+    "created_at": "2026-12-18T11:58:48.38437302Z",
     "message": {
       "role": "assistant",
       "content": "MOL had [f1] in total equity and [f2] in cash and cash equivalents in 2025."
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 557987080,
-    "load_duration": 991100,
+    "total_duration": 683336851,
+    "load_duration": 653397,
     "prompt_eval_count": 153,
-    "prompt_eval_cached_count": 64,
-    "prompt_eval_duration": 58265000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 101725000,
     "eval_count": 28,
-    "eval_duration": 461417000
+    "eval_duration": 487724000
   }
 }

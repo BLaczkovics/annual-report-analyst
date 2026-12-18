@@ -1,10 +1,9 @@
 """The things the parts of the app hand to each other."""
 
-from collections.abc import Sequence
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, create_model
+from pydantic import BaseModel, ConfigDict
 
 Status = Literal["validated", "unchecked", "restated", "failed"]
 Item = Literal[
@@ -20,6 +19,19 @@ Item = Literal[
     "current_liabilities",
     "long_term_debt",
     "short_term_debt",
+    "revenue",
+    "depreciation",
+    "operating_profit",
+    "finance_income",
+    "finance_costs",
+    "profit_before_tax",
+    "income_tax",
+    "net_profit",
+    "operating_cash_flow",
+    "capital_expenditure",
+    "interest_paid",
+    "investing_cash_flow",
+    "financing_cash_flow",
 ]
 
 SCALE_NAMES = {1: "", 10**3: " thousand", 10**6: " million", 10**9: " billion"}
@@ -78,44 +90,10 @@ class Passage(BaseModel):
     score: float  # cosine similarity with the search, 1 is the same direction
 
 
-class FactStep(BaseModel):
-    """Look up one line of the statements of one company, for one or more years."""
-
-    kind: Literal["fact"]
-    company: str
-    item: Item
-    years: list[int] = Field(min_length=1, max_length=3)
-
-
-class Plan(BaseModel):
-    answerable: bool
-    steps: list[FactStep] = Field(max_length=6)
-
-    @property
-    def out_of_scope(self) -> bool:
-        return not self.answerable or not self.steps
-
-
-def plan_for(companies: Sequence[str], years: Sequence[int]) -> type[Plan]:
-    """A plan that can only name companies and years of the database.
-
-    The model is held to this schema while it writes, so it cannot invent a company.
-    """
-    company: Any = Literal[tuple(companies)]
-    year: Any = Literal[tuple(years)]
-    step = create_model(
-        "FactStep",
-        __base__=FactStep,
-        __doc__=FactStep.__doc__,
-        company=(company, ...),
-        years=(list[year], Field(min_length=1, max_length=3)),
-    )
-    return create_model("Plan", __base__=Plan, steps=(list[step], Field(max_length=6)))
-
-
 class StepResult(BaseModel):
     facts: list[Fact] = []
     missing: list[str] = []  # what was asked for and is not there
+    error: str | None = None  # why the step has no result, as a sentence for the user
 
 
 class Answer(BaseModel):

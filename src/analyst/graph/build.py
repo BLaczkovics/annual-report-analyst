@@ -3,13 +3,20 @@
 from collections.abc import Iterator
 from typing import Any, cast
 
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import START, StateGraph
+from langgraph.types import StreamMode
 
 from analyst.graph.nodes import Nodes, timed
 from analyst.graph.routing import after_verify, next_node
 from analyst.graph.state import State
 from analyst.llm import LLM
+from analyst.plans import MAX_STEPS
+from analyst.ratios import RATIOS
 from analyst.store import Store
+
+# The longest way through the graph: every step is a ratio with the most inputs.
+MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.values()))
 
 
 class Analyst:
@@ -18,11 +25,18 @@ class Analyst:
     def __init__(self, llm: LLM, store: Store) -> None:
         nodes = Nodes(llm, store)
         graph = StateGraph(State)
-        for node in (nodes.plan, nodes.facts, nodes.synthesise, nodes.verify):
+        for node in (
+            nodes.plan,
+            nodes.facts,
+            nodes.calculate,
+            nodes.research,
+            nodes.synthesise,
+            nodes.verify,
+        ):
             graph.add_node(node.__name__, cast(Any, timed(node)))
         graph.add_edge(START, "plan")
-        graph.add_conditional_edges("plan", next_node)
-        graph.add_conditional_edges("facts", next_node)
+        for name in ("plan", "facts", "calculate", "research"):
+            graph.add_conditional_edges(name, next_node)
         graph.add_edge("synthesise", "verify")
         graph.add_conditional_edges("verify", after_verify)
         self._graph = graph.compile()
@@ -31,7 +45,9 @@ class Analyst:
         """Yield the name of each node when it is done, with the state after it."""
         state: State = {}
         start: State = {"question": question}
-        for mode, chunk in self._graph.stream(start, stream_mode=["updates", "values"]):
+        limits: RunnableConfig = {"recursion_limit": MAX_NODES}
+        modes: list[StreamMode] = ["updates", "values"]
+        for mode, chunk in self._graph.stream(start, limits, stream_mode=modes):
             if mode == "updates":
                 (name,) = cast(dict[str, Any], chunk)
             else:

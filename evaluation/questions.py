@@ -14,6 +14,8 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from analyst.ratios import RATIOS
+
 QUESTIONS = Path(__file__).with_name("questions.yaml")
 
 Kind = Literal[
@@ -23,17 +25,13 @@ Kind = Literal[
     "numbers and reasons",
     "probably not in the reports",
 ]
-RATIOS = (
-    "operating_margin", "net_margin", "current_ratio", "liabilities_to_equity",
-    "return_on_equity", "growth", "cash_flow_to_profit", "ebitda", "ebitda_margin", "net_debt",
-    "net_debt_to_ebitda", "ebitda_to_interest_paid",
-)  # fmt: skip
 _YEARS = r"( 202[345])+"
 Step = Annotated[
     str,
     Field(
         pattern=rf"^(fact (MOL|MVM) [a-z_]+{_YEARS}"
         rf"|ratio (MOL|MVM) ({'|'.join(RATIOS)}){_YEARS}"
+        rf"|change (MOL|MVM) [a-z_]+{_YEARS}"
         rf"|narrative (MOL|MVM){_YEARS})$"
     ),
 ]
