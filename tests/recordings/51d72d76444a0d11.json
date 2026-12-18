@@ -1,0 +1,36 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Answer the question in one or two full sentences that name the company and the year. Use only these figures:\n[f1] Total current liabilities, MOL, 2025\n[f2] Total non-current liabilities, MOL, 2025\n\nYou do not see the values. Write a reference such as [f1] where the value belongs, and write the sentence as if the value stood there, for example: \"Inventories of ABC were [f1] in 2020.\" Never type a number yourself, except a year.\n\nQuestion: What were MOL's current and non-current liabilities at the end of 2025?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-18T11:26:34.458556828Z",
+    "message": {
+      "role": "assistant",
+      "content": "MOL's current liabilities were [f1] and non-current liabilities were [f2] at the end of 2025."
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 643580794,
+    "load_duration": 705285,
+    "prompt_eval_count": 156,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 109889000,
+    "eval_count": 30,
+    "eval_duration": 514440000
+  }
+}
