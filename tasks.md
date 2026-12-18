@@ -221,10 +221,11 @@ flowchart LR
 ### T17 Write the 20 questions first
 - **Goal:** the test is fixed before the system is tuned, so it cannot be bent to fit.
 - **Needs:** T15; the PDFs.
-- **Tests:** the file matches its schema; each expected figure exists in the facts or is marked as missing on purpose.
+- **Tests:** the file matches its schema; each expected figure is in the database, or printed on its page in the PDF, or follows from others by its formula; questions without an answer name the page that was looked at.
 - **Done when:** 20 questions with expected steps, figures, pages and rubric are committed, **before** any prompt is tuned.
 - **Proof:** commit date earlier than the first commit of T18.
 - **Covers:** EV-4, EV-5 · **Goals:** G02, G15
+- **Status:** done
 
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
