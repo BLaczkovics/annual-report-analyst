@@ -1,0 +1,278 @@
+"""What becomes of a draft of the model, for questions as people write them.
+
+The drafts are what the real model wrote, or close to it. They made the app give the figure of
+another year or company than was asked for, or refuse a question it could have answered.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from analyst.config import Settings
+from analyst.graph.nodes import Nodes
+from analyst.llm import LLM, Reply
+from analyst.plans import Draft
+from analyst.store import Store
+from evaluation.plans import write
+
+DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
+STORE = Store(DATABASE)
+
+
+class Planner(LLM):
+    def __init__(self, draft: Draft) -> None:
+        super().__init__(Settings(ollama_url="http://127.0.0.1:9"))
+        self.draft = draft
+
+    def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+        assert schema
+        return Reply(schema.model_validate(self.draft.model_dump()), ())  # type: ignore[attr-defined]
+
+
+def draft(steps: str, period: str = "", others: str = "") -> Draft:
+    """Read "figure MOL cash 2025; narrative MVM 2024 2025; outside dividend"."""
+    written: list[dict[str, object]] = []
+    for step in filter(None, steps.split("; ")):
+        kind, *rest = step.split()
+        if kind == "outside":
+            written.append({"asks": " ".join(rest), "kind": kind})
+            continue
+        years = [int(word) for word in rest if word.isdigit()]
+        words = [word for word in rest[1:] if not word.isdigit()]
+        key = "topic" if kind == "narrative" else "name"
+        value = " ".join(words) if kind == "narrative" else words[-1]
+        asks = words[0] if kind != "narrative" else "why"
+        written.append({"asks": asks, "kind": kind, "company": rest[0], key: value, "years": years})
+    return Draft.model_validate(
+        {
+            "period": period,
+            "other_companies": others.split(", ") if others else [],
+            "steps": written,
+        }
+    )
+
+
+def planned(question: str, written: Draft, store: Store = STORE) -> tuple[list[str], str]:
+    """The steps, and the text of a refusal."""
+    state, _ = Nodes(Planner(written), store).plan({"question": question})
+    if "answer" in state:
+        return [], state["answer"].text
+    return write(state["plan"].steps), ""
+
+
+@pytest.mark.parametrize(
+    ("question", "written", "steps"),
+    [
+        # The year was typed, only the model quotes it in other words.
+        (
+            "mvm fixed assets 2024",
+            draft("figure MVM property_plant_equipment 2024", "in 2024"),
+            ["fact MVM property_plant_equipment 2024"],
+        ),
+        (
+            "What was MOL's equity in\n2024?",
+            draft("figure MOL equity 2024", "in 2024"),
+            ["fact MOL equity 2024"],
+        ),
+        (
+            "MOL equity 2023 &  2024",
+            draft("figure MOL equity 2023 2024", "2023 & 2024"),
+            ["fact MOL equity 2023 2024"],
+        ),
+        (
+            "MOL equity FY24",
+            draft("figure MOL equity 2023", "FY24"),
+            ["fact MOL equity 2024"],
+        ),
+        (
+            "MVM cash 2024/25",
+            draft("figure MVM cash 2024 2025", "2024/25"),
+            ["fact MVM cash 2024 2025"],
+        ),
+        # No year, so the latest one, unless words name a period.
+        ("cash MOL", draft("figure MOL cash 2023 2024 2025", "none"), ["fact MOL cash 2025"]),
+        (
+            "mol cash in the last two years",
+            draft("figure MOL cash 2024 2025", "over the last two years"),
+            ["fact MOL cash 2024 2025"],
+        ),
+        # A change within one year is the change since the year before, also in the first year.
+        (
+            "How did MOL's revenue change in 2023?",
+            draft("change MOL revenue 2023 2024", "in 2023"),
+            ["change MOL revenue 2022 2023"],
+        ),
+        (
+            "How did MOL's revenue change in 2024?",
+            draft("change MOL revenue 2024", "in 2024"),
+            ["change MOL revenue 2023 2024"],
+        ),
+        (
+            "Has MOL's net margin improved in 2025?",
+            draft("figure MOL net_margin 2024 2025", "improved in 2025"),
+            ["ratio MOL net_margin 2024 2025"],
+        ),
+        # Both companies are meant.
+        (
+            "is mol's leverage higher than mvms",
+            draft("figure MOL net_debt_to_ebitda 2025; figure MVM net_debt_to_ebitda 2025"),
+            ["ratio MOL net_debt_to_ebitda 2025", "ratio MVM net_debt_to_ebitda 2025"],
+        ),
+        (
+            "How do the two companies compare with OMV on equity in 2025?",
+            draft("figure MOL equity 2025; figure MVM equity 2025", "in 2025", "OMV"),
+            ["fact MOL equity 2025", "fact MVM equity 2025"],
+        ),
+        # The reports do say something about these.
+        ("MOL dividend 2025", draft("outside dividend", "2025"), ["narrative MOL 2025"]),
+        ("whats MOLs credit rating", draft("outside credit rating"), ["narrative MOL 2025"]),
+        # EBIT is the operating profit, not EBITDA.
+        (
+            "mol ebit 2024",
+            draft("figure MOL ebit ebitda 2024", "2024"),
+            ["fact MOL operating_profit 2024"],
+        ),
+        (
+            "mvm ebit margin 2025",
+            draft("figure MVM ebit ebitda_margin 2025", "2025"),
+            ["ratio MVM operating_margin 2025"],
+        ),
+        # The figure of another year is not taken in place of the one asked for.
+        (
+            "What was MOL's revenue in 2019, and why did it fall?",
+            draft("figure MOL revenue 2024 2025; narrative MOL fall 2025", "in 2019"),
+            ["narrative MOL 2025"],
+        ),
+        (
+            "Why was MVM's first half of 2025 weak, and what was the profit?",
+            draft("narrative MVM weak 2025; figure MVM net_profit 2025", "first half of 2025"),
+            ["narrative MVM 2025"],
+        ),
+    ],
+)
+def test_the_right_steps_come_out(question: str, written: Draft, steps: list[str]) -> None:
+    assert planned(question, written) == (steps, "")
+
+
+NOT_COVERED = "The reports I have do not cover "
+
+
+@pytest.mark.req("GR-2", "GR-6")
+@pytest.mark.parametrize(
+    ("question", "written", "text"),
+    [
+        ("MOL equity FY2022", draft("figure MOL equity 2023", "FY2022"), NOT_COVERED + "2022."),
+        ("MOL equity FY22", draft("figure MOL equity 2023", "FY22"), NOT_COVERED + "2022."),
+        (
+            "MVM revenue 2019Q4",
+            draft("figure MVM revenue 2024 2025", "2019Q4"),
+            NOT_COVERED + "Q4 and 2019.",
+        ),
+        (
+            "How did MOL's revenue change from 2019 to 2021?",
+            draft("change MOL revenue 2023 2024 2025", "from 2019 to 2021"),
+            NOT_COVERED + "2019 and 2021.",
+        ),
+        (
+            "MVM profit in first half of 2024",
+            draft("figure MVM net_profit 2024", "first half of 2024"),
+            NOT_COVERED + "first half.",
+        ),
+        (
+            "What was OMV's revenue?",
+            draft("figure MOL revenue 2025", "", "OMV"),
+            NOT_COVERED + "OMV.",
+        ),
+        # No company of the reports is named, and the model takes one without saying so.
+        (
+            "Magyar Telekom net profit 2025",
+            draft("figure MOL net_profit 2025", "2025"),
+            "Please name the company. I have reports of MOL and MVM.",
+        ),
+        (
+            "Should I buy MOL shares?",
+            draft("outside buy MOL shares"),
+            "I cannot answer this from the reports I have.",
+        ),
+    ],
+)
+def test_question_is_refused_with_the_reason(question: str, written: Draft, text: str) -> None:
+    steps, answer = planned(question, written)
+    assert steps == []
+    assert answer.startswith(text), answer
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    ("question", "written", "missing"),
+    [
+        (
+            "What does MOL's 2019 report say about climate risks?",
+            draft("narrative MOL climate risks 2025", "2019"),
+            ["2019"],
+        ),
+        ("What is MOL planning for 2030?", draft("narrative MOL plans 2025", "2030"), []),
+        (
+            "how much did mol pay for the OMV Slovenia acquisition",
+            draft("narrative MOL acquisition of OMV Slovenia 2025", "", "OMV"),
+            [],
+        ),
+        (
+            "Cash of MOL and OMV since 2019",
+            draft("figure MOL cash 2023 2024 2025", "since 2019", "OMV"),
+            ["OMV", "2019"],
+        ),
+    ],
+)
+def test_what_is_missing_is_named_beside_the_answer(
+    question: str, written: Draft, missing: list[str]
+) -> None:
+    state, _ = Nodes(Planner(written), STORE).plan({"question": question})
+    assert "answer" not in state
+    assert state["plan"].not_covered == missing
+
+
+class Other(Store):
+    """The same database, as if it held other reports."""
+
+    def __init__(self, reports: dict[str, tuple[int, ...]], years: tuple[int, ...]) -> None:
+        super().__init__(DATABASE)
+        self.reports = reports
+        self.companies = list(reports)
+        self.years = list(years)
+        self.report_years = sorted({year for found in reports.values() for year in found})
+
+
+@pytest.mark.req("ING-11")
+def test_latest_year_is_the_latest_of_this_company() -> None:
+    store = Other({"MOL": (2024, 2025), "MVM": (2025, 2026)}, (2023, 2024, 2025, 2026))
+    assert planned("cash MOL", draft("figure MOL cash 2026"), store)[0] == ["fact MOL cash 2025"]
+    assert planned("cash MVM", draft("figure MVM cash 2025"), store)[0] == ["fact MVM cash 2026"]
+
+
+@pytest.mark.req("ING-11")
+def test_company_with_two_words_in_its_name_is_found() -> None:
+    store = Other({"MOL": (2025,), "Magyar Telekom": (2025,)}, (2024, 2025))
+    written = Draft.model_validate(
+        {
+            "period": "in 2025",
+            "other_companies": [],
+            "steps": [
+                {"asks": "", "kind": "figure", "company": name, "name": "equity", "years": [2025]}
+                for name in store.companies
+            ],
+        }
+    )
+    question = "Equity of MOL and Magyar Telekom in 2025"
+    assert len(planned(question, written, store)[0]) == 2
+    assert planned("Magyar Telekom?", written, store)[1].startswith("That is not a question")
+
+
+@pytest.mark.req("ING-11")
+def test_six_years_are_no_problem() -> None:
+    years = tuple(range(2020, 2026))
+    store = Other({"MOL": years}, years)
+    written = draft("figure MOL cash 2020 2021 2022 2023 2024; figure MOL cash 2025", "since 2020")
+    assert planned("Cash of MOL since 2020", written, store)[0] == [
+        "fact MOL cash 2020 2021 2022 2023 2024 2025"
+    ]
