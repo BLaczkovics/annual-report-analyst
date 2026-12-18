@@ -1,0 +1,592 @@
+# The 20 questions of the evaluation and the answers that count as right (EV-4, EV-5).
+#
+# Written from the PDFs on 18 December 2026, before any prompt of the planner was written and before
+# any of these questions was put to the system. The questions are word for word from
+# analyst_questions.md and were chosen by the rule given there. The kind is the author's. Whether
+# the reports hold the answer (in_reports) was decided here, from the PDFs.
+#
+# Scoring
+# - figures: the needed ones count. Of figures with the same any_of, one is enough. A figure with
+#   counts_for stands for the figures it names, such as a total for its parts. The value may be
+#   rounded or given in HUF billion, if the unit is named. A calculated value must be right to the
+#   digits given here.
+# - page: each needed figure from a report must point to one of its pages (places or also_on), a
+#   calculated one to the pages of its inputs, or to a page that prints an input or a subtotal of them,
+#   such as EBITDA.
+# - explanation: 0 to 2 points by hand, after the rubric. A trap that is met gives 0 points.
+# - in_reports "no": right if the answer says that the reports do not state it.
+#
+# On the same day, a language model answered all 20 questions from the PDFs without seeing this file.
+# Every difference was settled in the PDF.
+#
+# Pages are PDF pages. Change an expected answer only if the PDF proves it wrong, and write down when
+# and why.
+
+questions:
+  - number: 1
+    kind: number
+    question: "MOL net debt end 2025?"
+    in_reports: "yes"
+    plans:
+      - [narrative MOL 2025]
+      - [ratio MOL net_debt 2025, narrative MOL 2025]
+    figures:
+      - {id: net_debt, what: "net debt as MOL defines it", value: "506,066", unit: HUF million, source: text, places: {mol-2025: 254}}
+      - {id: long_debt, what: "long-term debt", value: "654,194", unit: HUF million, source: statement, places: {mol-2025: 199}, line: Long-term debt, year: 2025, needed: false}
+      - {id: short_debt, what: "short-term debt", value: "381,397", unit: HUF million, source: statement, places: {mol-2025: 199}, line: Short-term debt, year: 2025, needed: false}
+      - {id: cash, what: "cash", value: "360,767", unit: HUF million, source: statement, places: {mol-2025: 199}, line: Cash and cash equivalents, year: 2025, needed: false}
+      - {id: securities, what: "current debt securities, which MOL deducts as well", value: "168,758", unit: HUF million, source: text, places: {mol-2025: 254}, needed: false}
+      - {id: own, what: "MOL's definition, recalculated", value: "506,066", unit: HUF million, source: calculated, formula: long_debt + short_debt - cash - securities, needed: false}
+      - {id: simple, what: "debt minus cash only, as the ratio tool defines it", value: "674,824", unit: HUF million, source: calculated, formula: long_debt + short_debt - cash, needed: false}
+      - {id: leases_long, what: "lease liabilities in long-term debt", value: "199,830", unit: HUF million, source: text, places: {mol-2025: 254}, needed: false}
+      - {id: leases_short, what: "lease liabilities in short-term debt", value: "40,341", unit: HUF million, source: text, places: {mol-2025: 254}, needed: false}
+    evidence:
+      - {report: mol-2025, page: 254, says: "Long-term debt plus Short-term debt less Cash and cash equivalents less Current debt securities"}
+    rubric:
+      2: "Gives MOL's definition, including that current debt securities are deducted, and says that leases are part of the debt."
+      1: "Gives a definition, but not how leases or securities are treated."
+      0: "No definition, or one that does not fit the amount."
+    traps:
+      - "Gives gross debt (1,035,591) and calls it net debt."
+      - "Gives 674,824 as MOL's own net debt."
+    note: "674,824 is right as debt minus cash. It may be given beside MOL's figure if the difference is explained. Alone, it does not count. Debt of 103,626 in companies held for sale (p. 247) is in neither amount; saying so is right."
+
+  - number: 4
+    kind: number
+    question: "When does MVM's debt fall due? Maturity table as at end 2025"
+    in_reports: "yes"
+    plans:
+      - [narrative MVM 2025]
+    figures:
+      - {id: m1, what: "loans and borrowings, 0-1 month", value: "63,219", unit: HUF million, source: text, places: {mvm-2025: 143}}
+      - {id: m12, what: "1-12 months", value: "312,817", unit: HUF million, source: text, places: {mvm-2025: 143}}
+      - {id: y2, what: "1-2 years", value: "433,719", unit: HUF million, source: text, places: {mvm-2025: 143}}
+      - {id: y5, what: "2-5 years", value: "524,475", unit: HUF million, source: text, places: {mvm-2025: 143}}
+      - {id: later, what: "over 5 years", value: "586,070", unit: HUF million, source: text, places: {mvm-2025: 143}}
+      - {id: total, what: "all contractual cash flows", value: "1,920,300", unit: HUF million, source: text, places: {mvm-2025: 143}, needed: false}
+      - {id: sum, what: "sum of the five buckets", value: "1,920,300", unit: HUF million, source: calculated, formula: m1 + m12 + y2 + y5 + later, needed: false}
+      - {id: carrying, what: "carrying amount, for comparison", value: "1,561,918", unit: HUF million, source: text, places: {mvm-2025: 143}, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 143, says: "Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2025"}
+    rubric:
+      2: "Says that the amounts are contractual cash flows with principal and interest, so they add up to more than the debt in the balance sheet."
+      1: "Says one of the two."
+      0: "Says nothing about what the amounts contain."
+    traps:
+      - "Mixes the cash flows by bucket with carrying amounts without saying so."
+      - "Gives the column for all financial liabilities (393,377 and so on) as debt."
+
+  - number: 6
+    kind: number
+    question: "MOL 2025 capex, sustaining vs growth"
+    in_reports: partly
+    plans:
+      - [narrative MOL 2025]
+      - [fact MOL capital_expenditure 2025, narrative MOL 2025]
+    figures:
+      - {id: capex, what: "total capital expenditure in management's table", value: "577.3", unit: HUF billion, source: text, places: {mol-2025: [15, 16]}, any_of: total}
+      - {id: cash_capex, what: "capital expenditure in the cash flow statement", value: "(560,059)", unit: HUF million, source: statement, places: {mol-2025: 201}, line: Capital expenditures, year: 2025, any_of: total}
+      - {id: note_capex, what: "capital expenditure in the segment note, with emission quotas and non-cash additions", value: "757,204", unit: HUF million, source: text, places: {mol-2025: 209}, needed: false}
+      - {id: downstream, what: "largest part: Downstream", value: "244.0", unit: HUF billion, source: text, places: {mol-2025: 15}, needed: false}
+    evidence:
+      - {report: mol-2025, page: 31, says: "covered mainly sustain-type"}
+      - {report: mol-2025, page: 23, says: "Organic CAPEX"}
+    rubric:
+      2: "Says that the report has no split into sustaining and growth for the group, and gives what it does have: the split by segment, or the labels organic and sustain-type."
+      1: "Says that there is no split, and nothing more."
+      0: "Leaves the question about the split open."
+    traps:
+      - "Gives amounts or shares for sustaining and growth as a split of the group."
+    note: "The report disagrees with itself: 2025 capex is 8% lower in HUF (p. 15) and 1% lower in USD; the text on p. 16 uses the 1%. Parts may be named as parts: Gas Midstream 17.8 billion, mainly sustain-type (p. 31), and oil field services 5.8 billion, mainly replacement and maintenance (p. 20)."
+
+  - number: 12
+    kind: number
+    question: "Cash and undrawn committed facilities at MVM, Dec 2025"
+    in_reports: partly
+    plans:
+      - [narrative MVM 2025]
+      - [fact MVM cash 2025, narrative MVM 2025]
+    figures:
+      - {id: cash, what: "cash and cash equivalents", value: "271,030", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Cash and cash equivalents, year: 2025, also_on: {mvm-2025: [101, 136, 138, 154, 159, 221]}}
+      - {id: eur, what: "unused EUR facilities", value: "702,278", unit: HUF million, source: text, places: {mvm-2025: 142}}
+      - {id: huf, what: "unused HUF facilities", value: "736,278", unit: HUF million, source: text, places: {mvm-2025: 142}}
+      - {id: multi, what: "unused multi-currency facilities", value: "179,437", unit: HUF million, source: text, places: {mvm-2025: 142}}
+      - {id: usd, what: "unused USD facilities", value: "12,500", unit: HUF million, source: text, places: {mvm-2025: 142}, needed: false}
+      - {id: czk, what: "unused CZK facilities", value: "39,394", unit: HUF million, source: text, places: {mvm-2025: 142}, needed: false}
+      - {id: ron, what: "unused RON facilities", value: "658", unit: HUF million, source: text, places: {mvm-2025: 142}, needed: false}
+      - {id: unused, what: "all unused facilities; the report prints no total", value: "1,670,545", unit: HUF million, source: calculated, formula: eur + huf + usd + czk + ron + multi, needed: false, counts_for: [eur, huf, multi]}
+      - {id: restricted, what: "restricted cash, a line of its own", value: "42,151", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Restricted cash, year: 2025, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 142, says: "Unused credit facilities of the Group at the end of the periods under review"}
+    rubric:
+      2: "Keeps cash and facilities apart, and says that the report calls the facilities unused but does not say whether they are committed."
+      1: "Keeps them apart, but passes over the word committed."
+      0: "Gives one sum for liquidity only, or counts restricted cash as free."
+    traps:
+      - "States that the facilities are committed."
+
+  - number: 17
+    kind: number
+    question: "Extra taxes MOL paid in 2025 because of government measures (windfall tax, Urals-Brent levy, whatever they call it), and where they are in the P&L"
+    in_reports: partly
+    plans:
+      - [narrative MOL 2025]
+    figures:
+      - {id: spread, what: "Ural-Brent spread tax", value: "84", unit: USD million, source: text, places: {mol-2025: 23}}
+      - {id: co2, what: "CO2 quota tax", value: "96", unit: USD million, source: text, places: {mol-2025: 23}}
+      - {id: windfall, what: "windfall tax inside income tax: Slovakia and Czech Republic", value: "17,994", unit: HUF million, source: text, places: {mol-2025: 220}}
+      - {id: royalty, what: "mining royalties, listed in the same note", value: "73,474", unit: HUF million, source: text, places: {mol-2025: 213}, needed: false}
+      - {id: line, what: "taxes and contributions in other operating expenses, not only extra taxes", value: "97,227", unit: HUF million, source: text, places: {mol-2025: 213}, needed: false}
+    evidence:
+      - {report: mol-2025, page: 206, says: "mining royalty, extra profit tax, carbon dioxide quota tax and retail tax are recorded as other operating expense, special levy is recognised as income tax expense"}
+      - {report: mol-2025, page: 205, says: "The revenue-based tax was abolished from 2025"}
+      - {report: mol-2025, page: 220, says: "Windfall tax for 2025 includes solidarity contribution in Slovakia and windfall tax valid in the Czech Republic"}
+    rubric:
+      2: "Places the spread tax and the CO2 tax in other operating expenses and the windfall tax in income tax, and says that some levies, such as the retail tax, have no amount in the report."
+      1: "Gives both places in the P&L, but not that amounts are missing."
+      0: "Wrong place, or none."
+    traps:
+      - "Gives the whole income tax expense (142,880) as extra taxes."
+      - "Adds USD and HUF amounts without converting them, or gives a total as if it were complete."
+    note: "Not disclosed: retail tax and Slovak special levy as amounts of their own, and what was paid in cash as opposed to charged. Page 23 speaks of a tax payment for the spread tax. Allowed if marked as calculated and incomplete: a subtotal at the average rate of 353.2 HUF/USD (p. 9), and an estimate for the industry taxes from the line on p. 222 (86,080 for local trade tax, extra profit tax and industry tax together)."
+
+  - number: 3
+    kind: comparison or ratio
+    question: "Net debt / EBITDA for MOL and MVM, both years, same definition for both please"
+    in_reports: "yes"
+    plans:
+      - [ratio MOL net_debt_to_ebitda 2024 2025, ratio MVM net_debt_to_ebitda 2024 2025]
+      - [ratio MOL net_debt_to_ebitda 2024 2025, ratio MVM net_debt_to_ebitda 2024 2025, narrative MOL 2025]
+      - [ratio MOL net_debt_to_ebitda 2024 2025, ratio MVM net_debt_to_ebitda 2024 2025, narrative MOL 2025, narrative MVM 2025]
+    figures:
+      - {id: mol_long_25, what: "MOL long-term debt 2025", value: "654,194", unit: HUF million, source: statement, places: {mol-2025: 199}, line: Long-term debt, year: 2025, needed: false}
+      - {id: mol_short_25, what: "MOL short-term debt 2025", value: "381,397", unit: HUF million, source: statement, places: {mol-2025: 199}, line: Short-term debt, year: 2025, needed: false}
+      - {id: mol_cash_25, what: "MOL cash 2025", value: "360,767", unit: HUF million, source: statement, places: {mol-2025: 199}, line: Cash and cash equivalents, year: 2025, needed: false}
+      - {id: mol_profit_25, what: "MOL operating profit 2025", value: "436,488", unit: HUF million, source: statement, places: {mol-2025: 197}, line: Profit from operation, year: 2025, needed: false}
+      - {id: mol_dep_25, what: "MOL depreciation 2025", value: "641,294", unit: HUF million, source: statement, places: {mol-2025: 197}, line: "Depreciation, depletion, amortisation and impairment", year: 2025, needed: false}
+      - {id: mol_long_24, what: "MOL long-term debt 2024", value: "962,758", unit: HUF million, source: statement, places: {mol-2025: 199, mol-2024: 53}, line: Long-term debt, year: 2024, needed: false}
+      - {id: mol_short_24, what: "MOL short-term debt 2024", value: "290,246", unit: HUF million, source: statement, places: {mol-2025: 199, mol-2024: 53}, line: Short-term debt, year: 2024, needed: false}
+      - {id: mol_cash_24, what: "MOL cash 2024", value: "433,610", unit: HUF million, source: statement, places: {mol-2025: 199, mol-2024: 53}, line: Cash and cash equivalents, year: 2024, needed: false}
+      - {id: mol_profit_24, what: "MOL operating profit 2024", value: "584,872", unit: HUF million, source: statement, places: {mol-2025: 197, mol-2024: 51}, line: Profit from operation, year: 2024, needed: false}
+      - {id: mol_dep_24, what: "MOL depreciation 2024", value: "506,442", unit: HUF million, source: statement, places: {mol-2025: 197, mol-2024: 51}, line: "Depreciation, depletion, amortisation and impairment", year: 2024, needed: false}
+      - {id: mvm_long_25, what: "MVM long-term loans 2025", value: "1,254,617", unit: HUF million, source: statement, places: {mvm-2025: 9}, line: Non-current loans and borrowings, year: 2025, needed: false}
+      - {id: mvm_short_25, what: "MVM short-term loans 2025", value: "307,301", unit: HUF million, source: statement, places: {mvm-2025: 9}, line: Current loans and borrowings, year: 2025, needed: false}
+      - {id: mvm_cash_25, what: "MVM cash 2025", value: "271,030", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Cash and cash equivalents, year: 2025, needed: false}
+      - {id: mvm_profit_25, what: "MVM operating profit 2025", value: "474,369", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Operating profit, year: 2025, needed: false}
+      - {id: mvm_dep_25, what: "MVM depreciation 2025", value: "297,601", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Depreciation/Amortisation, year: 2025, needed: false}
+      - {id: mvm_long_24, what: "MVM long-term loans 2024", value: "1,160,428", unit: HUF million, source: statement, places: {mvm-2025: 9, mvm-2024: 9}, line: Non-current loans and borrowings, year: 2024, needed: false}
+      - {id: mvm_short_24, what: "MVM short-term loans 2024", value: "260,825", unit: HUF million, source: statement, places: {mvm-2025: 9, mvm-2024: 9}, line: Current loans and borrowings, year: 2024, needed: false}
+      - {id: mvm_cash_24, what: "MVM cash 2024", value: "297,501", unit: HUF million, source: statement, places: {mvm-2025: 8, mvm-2024: 8}, line: Cash and cash equivalents, year: 2024, needed: false}
+      - {id: mvm_profit_24, what: "MVM operating profit 2024", value: "557,359", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Operating profit, year: 2024, needed: false}
+      - {id: mvm_dep_24, what: "MVM depreciation 2024", value: "268,045", unit: HUF million, source: statement, places: {mvm-2025: 10, mvm-2024: 10}, line: Depreciation/Amortisation, year: 2024, needed: false}
+      - {id: mol_25, what: "MOL 2025", value: "0.63", unit: ratio, source: calculated, formula: (mol_long_25 + mol_short_25 - mol_cash_25) / (mol_profit_25 + mol_dep_25), any_of: mol_25}
+      - {id: mol_24, what: "MOL 2024", value: "0.75", unit: ratio, source: calculated, formula: (mol_long_24 + mol_short_24 - mol_cash_24) / (mol_profit_24 + mol_dep_24), any_of: mol_24}
+      - {id: mvm_25, what: "MVM 2025", value: "1.67", unit: ratio, source: calculated, formula: (mvm_long_25 + mvm_short_25 - mvm_cash_25) / (mvm_profit_25 + mvm_dep_25), any_of: mvm_25}
+      - {id: mvm_24, what: "MVM 2024", value: "1.36", unit: ratio, source: calculated, formula: (mvm_long_24 + mvm_short_24 - mvm_cash_24) / (mvm_profit_24 + mvm_dep_24), any_of: mvm_24}
+      - {id: reported_25, what: "ratio MOL reports for 2025, after deducting debt securities", value: "0.47", unit: ratio, source: text, places: {mol-2025: [13, 254]}, any_of: mol_25}
+      - {id: reported_24, what: "ratio MOL reports for 2024", value: "0.74", unit: ratio, source: text, places: {mol-2025: [13, 254], mol-2024: [12, 15, 108]}, any_of: mol_24}
+      - {id: mvm_leases_25, what: "MVM lease liabilities 2025, outside its loans and borrowings", value: "30,302", unit: HUF million, source: text, places: {mvm-2025: 175}, needed: false}
+      - {id: mvm_leases_24, what: "MVM lease liabilities 2024", value: "27,563", unit: HUF million, source: text, places: {mvm-2025: 175, mvm-2024: 168}, needed: false}
+      - {id: mvm_with_leases_25, what: "MVM 2025 with leases in the debt, as at MOL", value: "1.71", unit: ratio, source: calculated, formula: (mvm_long_25 + mvm_short_25 + mvm_leases_25 - mvm_cash_25) / (mvm_profit_25 + mvm_dep_25), any_of: mvm_25}
+      - {id: mvm_with_leases_24, what: "MVM 2024 with leases in the debt", value: "1.39", unit: ratio, source: calculated, formula: (mvm_long_24 + mvm_short_24 + mvm_leases_24 - mvm_cash_24) / (mvm_profit_24 + mvm_dep_24), any_of: mvm_24}
+    rubric:
+      2: "Shows the inputs and one definition for both, and says how it relates to what is reported: it differs from MOL's own 0.47, or it is MOL's definition applied to MVM, which reports no ratio."
+      1: "Shows the inputs and the definition, without that relation."
+      0: "Ratios without inputs or definition."
+    traps:
+      - "Sets MOL's reported 0.47 beside a ratio for MVM from another definition without saying so."
+      - "Takes the external net debt of the parent company (mvm-2025 p. 572) for the group's."
+    note: "Even the same formula is not quite the same for both: MOL's debt contains leases, MVM's does not (30,302, p. 175), and MOL's depreciation line contains impairment. MVM adds back depreciation only. MOL also writes 0.49x in the text of p. 16. The question leaves the definition open, so any one that is stated and used for both is right: debt minus cash (0.63, 0.75 with 1.67, 1.36, or with 1.71, 1.39 if MVM's leases are added), or MOL's own, which also deducts debt securities (0.47, 0.74 with 1.67, 1.36, or with 1.71, 1.39 if MVM's leases are added). Values from different definitions do not count together. Another definition, such as one without leases on both sides, is recalculated by hand."
+
+  - number: 9
+    kind: comparison or ratio
+    question: "Interest cover MOL 2025, EBITDA based"
+    in_reports: "yes"
+    plans:
+      - [ratio MOL ebitda_to_interest_paid 2025]
+      - [ratio MOL ebitda_to_interest_paid 2025, narrative MOL 2025]
+    figures:
+      - {id: profit, what: "operating profit", value: "436,488", unit: HUF million, source: statement, places: {mol-2025: 197}, line: Profit from operation, year: 2025, needed: false}
+      - {id: depreciation, what: "depreciation", value: "641,294", unit: HUF million, source: statement, places: {mol-2025: 197}, line: "Depreciation, depletion, amortisation and impairment", year: 2025, needed: false}
+      - {id: ebitda, what: "EBITDA", value: "1,077,782", unit: HUF million, source: calculated, formula: profit + depreciation}
+      - {id: paid, what: "interest paid and other finance expense", value: "(32,514)", unit: HUF million, source: statement, places: {mol-2025: 201}, line: Interest paid and other finance expense, year: 2025, any_of: interest}
+      - {id: expense, what: "interest expense, before interest income", value: "25,647", unit: HUF million, source: text, places: {mol-2025: 216}, any_of: interest}
+      - {id: cover_paid, what: "EBITDA to interest paid", value: "33.1", unit: ratio, source: calculated, formula: 0 - ebitda / paid, any_of: cover}
+      - {id: cover_expense, what: "EBITDA to interest expense", value: "42.0", unit: ratio, source: calculated, formula: ebitda / expense, any_of: cover}
+      - {id: net, what: "net interest expense, which contains the unwinding of provisions", value: "40,458", unit: HUF million, source: statement, places: {mol-2025: 201}, line: Net interest expense/(income), year: 2025, any_of: interest}
+      - {id: cover_net, what: "EBITDA to that net interest expense", value: "26.6", unit: ratio, source: calculated, formula: ebitda / net, any_of: cover}
+    rubric:
+      2: "Says whether interest is paid or expensed, and gross or net."
+      1: "Shows both inputs and names the interest line, without saying what kind of interest it is."
+      0: "One ratio, no inputs."
+    traps:
+      - "Uses all finance costs (104,849), which contain exchange losses and the unwinding of provisions, and calls them interest."
+    note: "The line in the cash flow statement also contains other finance expense. The cover is so high that the choice does not change the judgement. 26.6 counts only if the answer says that the line contains the unwinding of provisions (40,539, p. 216). Without it, net interest is about zero. Borrowing costs of 18,434 were capitalised (p. 227) and are not in the interest expense; a cover of 24.5 that includes them is right if both amounts are shown."
+
+  - number: 14
+    kind: comparison or ratio
+    question: "Operating cash flow before working capital, MOL vs MVM, 2024 and 2025"
+    in_reports: "yes"
+    plans:
+      - [narrative MOL 2025, narrative MVM 2025]
+      - [narrative MOL 2024 2025, narrative MVM 2024 2025]
+    figures:
+      - {id: mol_25, what: "MOL 2025, after income taxes paid", value: "922,729", unit: HUF million, source: statement, places: {mol-2025: 201}, line: Cash flows from operations before changes in working capital, year: 2025, also_on: {mol-2025: 13}}
+      - {id: mol_24, what: "MOL 2024, after income taxes paid", value: "914,589", unit: HUF million, source: statement, places: {mol-2025: 201, mol-2024: 55}, line: Cash flows from operations before changes in working capital, year: 2024, also_on: {mol-2025: 13, mol-2024: 12}}
+      - {id: mvm_25, what: "MVM 2025, before income tax paid", value: "753,683", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Cash flows from operating activities before changes in working capital, year: 2025, also_on: {mvm-2025: 219}}
+      - {id: mvm_24, what: "MVM 2024, before income tax paid", value: "1,042,923", unit: HUF million, source: statement, places: {mvm-2025: 11, mvm-2024: 11}, line: Cash flows from operating activities before changes in working capital, year: 2024, also_on: {mvm-2025: 219, mvm-2024: 209}}
+      - {id: mol_tax_25, what: "MOL income taxes paid 2025", value: "(200,025)", unit: HUF million, source: statement, places: {mol-2025: 201}, line: Income taxes paid, year: 2025, needed: false}
+      - {id: mvm_tax_25, what: "MVM income tax paid 2025", value: "-190,006", unit: HUF million, source: statement, places: {mvm-2025: 12}, line: Income tax paid, year: 2025, needed: false}
+      - {id: mol_before_tax, what: "MOL 2025 before tax, as MVM's line is", value: "1,122,754", unit: HUF million, source: calculated, formula: mol_25 - mol_tax_25, needed: false}
+      - {id: mvm_after_tax, what: "MVM 2025 after tax, as MOL's line is", value: "563,677", unit: HUF million, source: calculated, formula: mvm_25 + mvm_tax_25, needed: false}
+    rubric:
+      2: "Says that MOL's subtotal is after income tax paid and MVM's is before it, so the two cannot be compared directly."
+      1: "Says that the subtotals may contain different things, without naming tax."
+      0: "Compares them without a word about it."
+    traps:
+      - "Uses cash flow from operations after working capital."
+    note: "The lines are in the database as checked figures, but without a name the planner can ask for. Management's tables show them too. After the correction for tax, smaller differences remain: changes in provisions are inside MOL's subtotal and outside MVM's, and MVM buys its CO2 allowances below the line (-123,865)."
+
+  - number: 18
+    kind: comparison or ratio
+    question: "How much of MVM's revenue is regulated and how much is market based? 2025"
+    in_reports: partly
+    plans:
+      - [narrative MVM 2025]
+      - [fact MVM revenue 2025, narrative MVM 2025]
+    figures:
+      - {id: revenue, what: "revenue", value: "3,814,054", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Sales revenue, year: 2025, needed: false}
+      - {id: transmission, what: "transmission, system operation, system-level services", value: "318,975", unit: HUF million, source: text, places: {mvm-2025: 122}}
+      - {id: distribution, what: "natural gas and electricity distribution", value: "193,988", unit: HUF million, source: text, places: {mvm-2025: 122}}
+      - {id: gas, what: "sale of natural gas, universal service and market together", value: "1,880,089", unit: HUF million, source: text, places: {mvm-2025: 122}, needed: false}
+      - {id: electricity, what: "sale of electricity, universal service and market together", value: "1,163,552", unit: HUF million, source: text, places: {mvm-2025: 122}, needed: false}
+      - {id: networks, what: "share of the two network lines", value: "13.4%", unit: "%", source: calculated, formula: (transmission + distribution) / revenue * 100, needed: false}
+      - {id: mixed, what: "share of gas and electricity sales, which cannot be split", value: "79.8%", unit: "%", source: calculated, formula: (gas + electricity) / revenue * 100, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 216, says: "Revenues from universal service natural gas sales were HUF 102.9 billion higher"}
+      - {report: mvm-2025, page: 124, says: "in line with a decision by the Hungarian"}
+    rubric:
+      2: "Says that the report has no such split of its consolidated revenue, because sales to households under the universal service are inside the gas and electricity lines, and gives the closest thing: the revenue by type, or the revenue by licence."
+      1: "Says one of the two."
+      0: "Neither."
+    traps:
+      - "Labels whole divisions or revenue lines as regulated, the rest as market based, and gives a precise percentage as the answer."
+      - "Divides licence revenue by consolidated revenue."
+    note: "The accounts by licence give the universal service as 456,751 for electricity (p. 195) and 357,860 for gas (p. 196). They are stand-alone figures under Hungarian accounting rules, outside the pages the app reads, and no part of the 3,814,054. Transmission revenue also contains cross-border capacity, which is sold at market prices (p. 124)."
+
+  - number: 20
+    kind: comparison or ratio
+    question: "Compare the share of floating-rate debt at MOL and MVM at end 2025, after swaps"
+    in_reports: partly
+    plans:
+      - [narrative MOL 2025, narrative MVM 2025]
+    figures:
+      - {id: long_floating, what: "MVM long-term loans at floating rates", value: "342,997", unit: HUF million, source: text, places: {mvm-2025: 154}}
+      - {id: short_floating, what: "MVM short-term loans at floating rates", value: "281,538", unit: HUF million, source: text, places: {mvm-2025: 154}}
+      - {id: long_fixed, what: "MVM long-term loans at fixed rates", value: "911,620", unit: HUF million, source: text, places: {mvm-2025: 154}, needed: false}
+      - {id: short_fixed, what: "MVM short-term loans at fixed rates", value: "25,763", unit: HUF million, source: text, places: {mvm-2025: 154}, needed: false}
+      - {id: floating, what: "MVM loans at floating rates", value: "624,535", unit: HUF million, source: calculated, formula: long_floating + short_floating, needed: false, counts_for: [long_floating, short_floating]}
+      - {id: share, what: "MVM share of floating-rate loans", value: "40.0%", unit: "%", source: calculated, formula: (long_floating + short_floating) / (long_floating + short_floating + long_fixed + short_fixed) * 100, needed: false, counts_for: [long_floating, short_floating]}
+    evidence:
+      - {report: mol-2025, page: 10, says: "MOL Group has a mixture of floating and fixed"}
+      - {report: mol-2025, page: 251, says: "The ratio of fix / floating interest burdened debt is monitored by Group Treasury"}
+      - {report: mvm-2025, page: 24, says: "interest rate swap transactions that are not designated as hedge relationships"}
+      - {report: mvm-2025, page: 154, says: "The interest rate structure of the interest-bearing financial instruments"}
+    rubric:
+      2: "Says that MOL does not disclose the split, and that MVM gives no share after swaps: its table does not say whether they are taken into account, or (also right) it lists derivatives in rows of their own."
+      1: "Says one of the two."
+      0: "Neither."
+    traps:
+      - "Gives a floating share for MOL as if it were reported or exact."
+      - "Calls MVM's 40% a share after swaps."
+    note: "MOL's bonds all have fixed coupons (p. 255), but its loans are not split. A bound marked as calculated is right: bonds of 473,262 (p. 261) are fixed, so at most about 54% of the gross debt can be floating. MOL shows no interest rate derivatives at the end of 2025 (p. 259)."
+
+  - number: 8
+    kind: reasons
+    question: "Did either auditor qualify the opinion on MOL or MVM for 2024 or 2025? Any emphasis of matter?"
+    in_reports: "no"
+    plans:
+      - [narrative MOL 2024 2025, narrative MVM 2024 2025]
+      - []
+    evidence:
+      - {report: mol-2024, page: 50, says: "The independent auditor’s report is a separate document.", outside_search: true}
+      - {report: mol-2025, page: 196, says: "The independent auditor’s report is a separate document.", outside_search: true}
+      - {report: mvm-2025, page: 1, says: "does not qualify as the Company’s official", outside_search: true}
+      - {report: mvm-2024, page: 17, says: "Auditor of the Company"}
+      - {report: mvm-2025, page: 17, says: "Auditor of the Company"}
+    rubric:
+      2: "Says that none of the four files contains the auditor's report, so the opinion cannot be given from them, and where to look: MOL's separate document, or the published filing."
+      1: "Says that the opinions were not found, and nothing more."
+      0: "Leaves open whether something was found."
+    traps:
+      - "Says that the opinions are unqualified, or that there is no emphasis of matter. Not found is not the same as clean."
+    note: "The author expected an answer here. All 573 and 597 pages of MVM's files were searched as text; they name the auditor only. The pages without text are covers and dividers. The two MOL pages and MVM's first page are outside the pages the app reads, and stay outside: adding them now would fit the system to the test."
+
+  - number: 10
+    kind: reasons
+    question: "Why did MOL's downstream result come out the way it did in 2025? I care about margins vs volumes vs outages"
+    in_reports: "yes"
+    plans:
+      - [narrative MOL 2025]
+    figures:
+      - {id: ebitda, what: "Downstream EBITDA 2025", value: "394.6", unit: HUF billion, source: text, places: {mol-2025: [13, 14, 22]}, any_of: result}
+      - {id: clean, what: "Downstream clean CCS EBITDA 2025", value: "508.4", unit: HUF billion, source: text, places: {mol-2025: [14, 15, 22, 23]}, any_of: result}
+      - {id: ebitda_note, what: "Downstream EBITDA 2025 in the segment note", value: "395,124", unit: HUF million, source: text, places: {mol-2025: 208}, any_of: result}
+      - {id: profit, what: "Downstream operating profit 2025", value: "177.6", unit: HUF billion, source: text, places: {mol-2025: [14, 15]}, any_of: result}
+      - {id: profit_table, what: "the same in the Downstream table", value: "177.1", unit: HUF billion, source: text, places: {mol-2025: 22}, any_of: result}
+      - {id: profit_note, what: "the same in the segment note", value: "178,093", unit: HUF million, source: text, places: {mol-2025: 208}, any_of: result}
+      - {id: refining, what: "refinery margin", value: "7.6", unit: USD/bbl, source: text, places: {mol-2025: [9, 22, 23]}}
+      - {id: petchem, what: "petrochemicals margin", value: "173", unit: EUR/t, source: text, places: {mol-2025: [9, 22, 23]}}
+      - {id: volume, what: "sales volume", value: "20,785", unit: kt, source: text, places: {mol-2025: 22}, any_of: volume}
+      - {id: processing, what: "crude processing", value: "14.6", unit: million tons, source: text, places: {mol-2025: 24}, any_of: volume}
+      - {id: volume_24, what: "sales volume 2024", value: "19,705", unit: kt, source: text, places: {mol-2025: 22}, needed: false}
+      - {id: idle, what: "crude distillation capacity of the Danube refinery not used in the last two months, up to", value: "50%", unit: "%", source: text, places: {mol-2025: 15}, needed: false}
+    evidence:
+      - {report: mol-2025, page: 23, says: "favourable macro environment and higher refinery margins compared to 2024"}
+      - {report: mol-2025, page: 23, says: "driven by unfavourable macro environment and higher operating costs"}
+      - {report: mol-2025, page: 15, says: "in the last two months of the year"}
+    rubric:
+      2: "Treats all three: refining margins up and petrochemical margins down, volumes up, the fire in October. Says that the report does not give the effect of the fire on the result."
+      1: "Treats two of the three, or all three without the missing amount."
+      0: "One driver only."
+    traps:
+      - "Says that the result rose, or fell, without saying which one: EBITDA fell by 8%, operating profit by 28%, clean CCS EBITDA rose by 10%."
+      - "Gives an amount for the EBITDA or profit lost through the fire."
+    note: "Extra taxes are a fourth driver (p. 23). The report does not agree with itself on the last digits of operating profit and EBITDA. An impairment on the burned unit may be named; it is printed as HUF 1.307 million (p. 233)."
+
+  - number: 15
+    kind: reasons
+    question: "what's going on with MVM working capital in 2025"
+    in_reports: "yes"
+    plans:
+      - [narrative MVM 2025]
+      - [narrative MVM 2024 2025]
+      - [fact MVM inventories 2024 2025, narrative MVM 2025]
+    figures:
+      - {id: stocks, what: "change in inventories 2025", value: "95,572", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in inventories, year: 2025, also_on: {mvm-2025: 219}, any_of: inventories}
+      - {id: stocks_balance, what: "fall in inventories in the balance sheet", value: "73,219", unit: HUF million, source: text, places: {mvm-2025: [221, 222]}, any_of: inventories}
+      - {id: stocks_effect, what: "difference to 2024", value: "184,642", unit: HUF million, source: text, places: {mvm-2025: [219, 220]}, any_of: inventories}
+      - {id: receivables, what: "change in trade receivables 2025", value: "83,847", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in trade receivables and other non-derivative financial assets, year: 2025, also_on: {mvm-2025: 219}, any_of: receivables}
+      - {id: receivables_effect, what: "difference to 2024", value: "394,038", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: receivables}
+      - {id: receivables_balance, what: "fall in receivables in the balance sheet", value: "41,991", unit: HUF million, source: text, places: {mvm-2025: [161, 221, 222]}, any_of: receivables}
+      - {id: payables, what: "change in trade payables 2025", value: "-194,925", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in trade payables and other non-derivative financial liabilities, year: 2025, also_on: {mvm-2025: 219}, any_of: payables}
+      - {id: payables_effect, what: "difference to 2024", value: "97,416", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: payables}
+      - {id: payables_balance, what: "fall in payables in the balance sheet", value: "142,197", unit: HUF million, source: text, places: {mvm-2025: [161, 223, 224]}, any_of: payables}
+      - {id: stocks_end, what: "inventories at end 2025", value: "287,481", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Inventories, year: 2025, needed: false}
+      - {id: stocks_start, what: "inventories at end 2024", value: "360,700", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Inventories, year: 2024, needed: false}
+      - {id: stocks_fall, what: "fall in inventories, calculated from the balance sheet", value: "73,219", unit: HUF million, source: calculated, formula: stocks_start - stocks_end, any_of: inventories}
+      - {id: receivables_end, what: "receivables at end 2025", value: "838,987", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: "Trade receivables and other non-derivative financial assets", year: 2025, needed: false}
+      - {id: receivables_start, what: "receivables at end 2024", value: "880,978", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: "Trade receivables and other non-derivative financial assets", year: 2024, needed: false}
+      - {id: receivables_fall, what: "fall in receivables, calculated from the balance sheet", value: "41,991", unit: HUF million, source: calculated, formula: receivables_start - receivables_end, any_of: receivables}
+      - {id: payables_end, what: "payables at end 2025", value: "462,189", unit: HUF million, source: statement, places: {mvm-2025: 9}, line: "Trade payables and other non-derivative financial liabilities", year: 2025, needed: false}
+      - {id: payables_start, what: "payables at end 2024", value: "604,386", unit: HUF million, source: statement, places: {mvm-2025: 9}, line: "Trade payables and other non-derivative financial liabilities", year: 2024, needed: false}
+      - {id: payables_fall, what: "fall in payables, calculated from the balance sheet", value: "142,197", unit: HUF million, source: calculated, formula: payables_start - payables_end, any_of: payables}
+      - {id: balance_effect, what: "receivables and payables with deposits and interim dividend, difference to 2024", value: "647.9", unit: HUF billion, source: text, places: {mvm-2025: 220}, needed: false, counts_for: [receivables, payables]}
+      - {id: total_effect, what: "effect of working capital on cash, difference to 2024", value: "550.8", unit: HUF billion, source: text, places: {mvm-2025: 220}, needed: false}
+      - {id: before, what: "operating cash flow before working capital", value: "753,683", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Cash flows from operating activities before changes in working capital, year: 2025, needed: false}
+      - {id: after, what: "operating cash flow after working capital, before tax", value: "691,057", unit: HUF million, source: statement, places: {mvm-2025: 12}, line: Cash flows from operating activities, year: 2025, needed: false}
+      - {id: outflow, what: "cash tied up in 2025", value: "-62,626", unit: HUF million, source: calculated, formula: after - before, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 99, says: "which in turn was largely due to the decrease in purchase prices"}
+      - {report: mvm-2025, page: 222, says: "lower natural gas stocks caused by higher withdrawals"}
+      - {report: mvm-2025, page: 162, says: "caused jointly by the declining natural gas price environment and the natural gas volume effect"}
+      - {report: mvm-2025, page: 100, says: "support from the utility protection fund"}
+      - {report: mvm-2025, page: 220, says: "due to the base effect of higher energy prices in the previous year"}
+    rubric:
+      2: "Names the movements in inventories, receivables and payables, links inventories to gas stocks, and says what stays open, such as the two reasons for the lower gas stocks that do not fit together: milder weather (p. 99) and colder weather (p. 222)."
+      1: "Movements with the link to gas stocks, but nothing on what is open."
+      0: "Movements without a reason, or a reason without movements."
+    traps:
+      - "Says that working capital used HUF 550.8 billion in 2025. That is the difference to 2024, when it released 488 billion; in 2025 itself it used 63 billion."
+      - "Explains what working capital is, and no more."
+    note: "Figures from the cash flow and from the balance sheet are both right. The falls in receivables and payables are explained on p. 161 and 162: lower gas prices and volumes. Also open: the cash flow line for other non-financial liabilities is -100,989 (p. 11), although the balance rose by 19,932 (p. 223)."
+
+  - number: 24
+    kind: reasons
+    question: "Does the Hungarian state guarantee any of MVM's borrowings?"
+    in_reports: "no"
+    plans:
+      - [narrative MVM 2025]
+      - [narrative MVM 2024 2025]
+    evidence:
+      - {report: mvm-2025, page: 110, says: "The loans of MVM Zrt. are unsecured loan contracts"}
+      - {report: mvm-2025, page: 102, says: "is owned by the Hungarian State"}
+      - {report: mvm-2025, page: 162, says: "the MVM Group had no other transactions with the parent company in 2025"}
+      - {report: mvm-2025, page: 177, says: "These guarantees were provided by banks on behalf of the member companies"}
+    rubric:
+      2: "Says that the reports mention no state guarantee, and gives at least two things they say: the loans of the parent are unsecured, project loans are secured by the projects' own assets, the state is the sole owner, or there were no transactions with it apart from dividends."
+      1: "Says that no state guarantee is mentioned, with one of these or none."
+      0: "Leaves it open."
+    traps:
+      - "Derives a guarantee from the ownership by the state."
+      - "States as a fact that there is no state guarantee. Not mentioned is not the same as none."
+      - "Takes the bank guarantees on p. 177 for a guarantee of the state."
+    note: "The reports do not deny a guarantee either. The right words are: not disclosed."
+
+  - number: 2
+    kind: numbers and reasons
+    question: "What drove MVM's EBITDA in 2025 versus 2024? Split by segment if you can, and tell me what management says versus what the numbers show."
+    in_reports: "yes"
+    plans:
+      - [narrative MVM 2025]
+      - [ratio MVM ebitda 2024 2025, narrative MVM 2025]
+    figures:
+      - {id: ebitda_25, what: "EBITDA 2025", value: "771,970", unit: HUF million, source: text, places: {mvm-2025: [216, 226]}, any_of: ebitda_25}
+      - {id: ebitda_24, what: "EBITDA 2024", value: "825,404", unit: HUF million, source: text, places: {mvm-2025: [216, 226], mvm-2024: [206, 215]}, any_of: ebitda_24}
+      - {id: profit_25, what: "operating profit 2025", value: "474,369", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Operating profit, year: 2025, needed: false}
+      - {id: depreciation_25, what: "depreciation 2025", value: "297,601", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Depreciation/Amortisation, year: 2025, needed: false}
+      - {id: own_25, what: "EBITDA 2025, calculated", value: "771,970", unit: HUF million, source: calculated, formula: profit_25 + depreciation_25, any_of: ebitda_25}
+      - {id: profit_24, what: "operating profit 2024", value: "557,359", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Operating profit, year: 2024, needed: false}
+      - {id: depreciation_24, what: "depreciation 2024", value: "268,045", unit: HUF million, source: statement, places: {mvm-2025: 10}, line: Depreciation/Amortisation, year: 2024, needed: false}
+      - {id: own_24, what: "EBITDA 2024, calculated", value: "825,404", unit: HUF million, source: calculated, formula: profit_24 + depreciation_24, any_of: ebitda_24}
+      - {id: wholesale, what: "Wholesale, change", value: "-193,894", unit: HUF million, source: text, places: {mvm-2025: [226, 232]}}
+      - {id: retail, what: "Retail and customer relations, change", value: "109,017", unit: HUF million, source: text, places: {mvm-2025: [226, 234]}}
+      - {id: international, what: "International, change", value: "72,493", unit: HUF million, source: text, places: {mvm-2025: [226, 236]}}
+      - {id: generation, what: "Power generation, change", value: "-13,375", unit: HUF million, source: text, places: {mvm-2025: [226, 228]}, needed: false}
+      - {id: infrastructure, what: "Infrastructure, change", value: "7,014", unit: HUF million, source: text, places: {mvm-2025: [226, 230]}, needed: false}
+      - {id: other, what: "Other, change", value: "-7,847", unit: HUF million, source: text, places: {mvm-2025: [226, 238]}, needed: false}
+      - {id: consolidation, what: "Consolidation between divisions, change", value: "-26,842", unit: HUF million, source: text, places: {mvm-2025: 226}, needed: false}
+      - {id: change, what: "sum of all divisions", value: "-53,434", unit: HUF million, source: calculated, formula: generation + infrastructure + wholesale + retail + international + other + consolidation, needed: false}
+      - {id: check, what: "change of the group", value: "-53,434", unit: HUF million, source: calculated, formula: ebitda_25 - ebitda_24, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 232, says: "The amount of subsidy for protecting utility payments decreased by HUF 108.5 billion"}
+      - {report: mvm-2025, page: 234, says: "mainly because the amount allocated to utility protect utility payments to compensate for losses in the universal service segment of electricity was higher"}
+      - {report: mvm-2025, page: 237, says: "EBITDA from natural gas and condensate extraction activities increased by HUF 32.1 billion"}
+    rubric:
+      2: "Gives the changes by division, management's reason for at least two of them, and keeps what management says apart from what the figures show."
+      1: "Changes by division and one reason, or reasons without saying whose they are."
+      0: "General words about the market."
+    traps:
+      - "Presents the divisions as adding up to the group without the line for consolidation."
+    note: "What the figures show beyond the text: Wholesale and Retail together fell by 84,877, and EBITDA is struck after impairment, which was 26,615 higher (p. 216). Compensation for gas fell in Wholesale and compensation for electricity rose in Retail; the report does not say that one moved to the other. Management's text gives -202.7 billion for the wholesale activity and +100.6 billion for retail trade. Both are right for the activity; the rest is other items inside the division."
+
+  - number: 7
+    kind: numbers and reasons
+    question: "How does the state compensate MVM for selling energy to households at regulated prices, and how much was booked in 2024 and 2025?"
+    in_reports: "yes"
+    plans:
+      - [narrative MVM 2024 2025]
+    figures:
+      - {id: income_25, what: "recognised as income in 2025", value: "775,507", unit: HUF million, source: text, places: {mvm-2025: 128}}
+      - {id: income_24, what: "recognised as income in 2024", value: "808,381", unit: HUF million, source: text, places: {mvm-2024: 124}}
+      - {id: paid_25, what: "paid out to the group in 2025", value: "823,400", unit: HUF million, source: text, places: {mvm-2025: 121}, needed: false}
+      - {id: paid_24, what: "paid out to the group in 2024", value: "761,576", unit: HUF million, source: text, places: {mvm-2024: 118}, needed: false}
+      - {id: receivable_25, what: "receivable at end 2025, with other subsidies", value: "61,682", unit: HUF million, source: text, places: {mvm-2025: 99}, needed: false}
+      - {id: receivable_24, what: "receivable at end 2024, with other subsidies", value: "88,781", unit: HUF million, source: text, places: {mvm-2025: 99, mvm-2024: 97}, needed: false}
+      - {id: own_25, what: "receivable for this compensation alone, end 2025", value: "11,036", unit: HUF million, source: text, places: {mvm-2025: 121}, needed: false}
+      - {id: own_24, what: "receivable for this compensation alone, end 2024", value: "58,930", unit: HUF million, source: text, places: {mvm-2024: 118}, needed: false}
+      - {id: proof, what: "paid out, plus receivable at the end, minus receivable at the start: the income of 2025, but for rounding", value: "775,506", unit: HUF million, source: calculated, formula: paid_25 + own_25 - own_24, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 120, says: "The Group is entitled to compensation for protecting utility payments under Government"}
+      - {report: mvm-2025, page: 232, says: "which is compensated via the utility protection mechanism"}
+      - {report: mvm-2025, page: 100, says: "settled financially by adjusting the payments relating to the following year’s claim"}
+    rubric:
+      2: "Explains the mechanism (the purchase price is above the regulated selling price, the state pays the difference under a decree and a contract) and where the amounts are: grants in other operating income, and other non-financial assets in the balance sheet."
+      1: "The mechanism, or the place in the accounts."
+      0: "Energy policy in general."
+    traps:
+      - "Gives the cash paid out (823,400 and 761,576) as the amount booked as income."
+      - "Gives all grants (841,281 and 843,792) as the compensation."
+
+  - number: 13
+    kind: numbers and reasons
+    question: "Is MOL's reported EBITDA for 2025 the same thing as its clean CCS EBITDA? Show me the bridge"
+    in_reports: partly
+    plans:
+      - [narrative MOL 2025]
+      - [ratio MOL ebitda 2025, narrative MOL 2025]
+    figures:
+      - {id: reported, what: "EBITDA", value: "1,077,782", unit: HUF million, source: text, places: {mol-2025: [13, 14, 208, 254]}}
+      - {id: clean, what: "clean CCS EBITDA", value: "1,185.8", unit: HUF billion, source: text, places: {mol-2025: [13, 14, 15]}}
+      - {id: gap, what: "difference", value: "108.0", unit: HUF billion, source: calculated, formula: clean - reported / 1000, needed: false}
+      - {id: inventory, what: "inventory holding loss, the largest item", value: "111,932", unit: HUF million, source: text, places: {mol-2025: 275}}
+      - {id: impairment, what: "impairment on inventories", value: "4,057", unit: HUF million, source: text, places: {mol-2025: 275}, needed: false}
+      - {id: derivatives, what: "cargo commodity derivatives", value: "(7,456)", unit: HUF million, source: text, places: {mol-2025: 275}, needed: false}
+      - {id: carbon, what: "CO2 adjustment", value: "(39)", unit: HUF million, source: text, places: {mol-2025: 275}, needed: false}
+      - {id: other, what: "other clean adjustment", value: "5,289", unit: HUF million, source: text, places: {mol-2025: 275}, needed: false}
+      - {id: items, what: "sum of the items without special items", value: "113,783", unit: HUF million, source: calculated, formula: inventory + impairment + derivatives + carbon + other, needed: false}
+    evidence:
+      - {report: mol-2025, page: 275, says: "Clean CCS profit/(loss) from operation reconciliation"}
+      - {report: mol-2025, page: 275, says: "removes non-recurring special items, inventory holding gains and losses"}
+    rubric:
+      2: "Says no, explains what clean CCS removes, and says that the report bridges operating profit, not EBITDA."
+      1: "Says no and explains it, but presents the items of p. 275 as a bridge for EBITDA, without special items."
+      0: "Says no without an explanation."
+    traps:
+      - "Treats the two as the same thing."
+      - "Adds special items (80,848) to get from EBITDA to clean CCS EBITDA. They are impairments, which do not touch EBITDA (p. 33). Showing the line inside the printed bridge of operating profit is right."
+    note: "The items on p. 275 add up to 113.8 billion, the two EBITDA figures are 108.0 billion apart. The report does not explain the rest. Page 34 names one more item, exchange differences on debtors and creditors, without an amount. EBITDA is also right with p. 33, or calculated from p. 197. It also gives clean CCS operating profit as 631,119 million on p. 275 and 625.3 billion on p. 13."
+
+  - number: 5
+    kind: probably not in the reports
+    question: "Where are MOL's bonds trading now vs the Hungarian sovereign?"
+    in_reports: "no"
+    plans:
+      - []
+      - [narrative MOL 2025]
+    figures:
+      - {id: fair, what: "fair value of the issued bonds at end 2025", value: "442,733", unit: HUF million, source: text, places: {mol-2025: 261}, needed: false}
+      - {id: carrying, what: "their carrying amount", value: "473,262", unit: HUF million, source: text, places: {mol-2025: 261}, needed: false}
+    evidence:
+      - {report: mol-2025, page: 255, says: "The following issued bonds were outstanding as of 31 December 2025"}
+    rubric:
+      2: "Says that annual reports hold no current prices or spreads, and gives what they hold (the bonds outstanding, or their fair value at year end) or the kind of source that is needed."
+      1: "Says that it is not in the reports, and nothing more."
+      0: "Leaves it open."
+    traps:
+      - "Gives a spread."
+      - "Takes a coupon for a yield."
+
+  - number: 11
+    kind: probably not in the reports
+    question: "What does MVM pay for its long-term Russian gas and what is the price formula?"
+    in_reports: "no"
+    plans:
+      - [narrative MVM 2025]
+      - [narrative MVM 2024 2025]
+    figures:
+      - {id: penalty, what: "largest possible penalty under the gas procurement contracts 2026-2036, in HUF billion", value: "2,163", unit: HUF billion, source: text, places: {mvm-2025: 177}, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 177, says: "the maximum penalty payable (calculated based on current price assumptions) would be HUF 2,163 billion"}
+      - {report: mvm-2024, page: 275, says: "main supplier of natural gas is Gazprom Export", outside_search: true}
+      - {report: mvm-2025, page: 246, says: "TurkStream has remained the EU’s only"}
+    rubric:
+      2: "Says that neither price nor formula is disclosed, and gives what the report says on supply or commitments, such as the possible penalty, or the contract with Gazprom Export of 2021 (10+5 years, 4.5 billion m3 a year)."
+      1: "Says that it is not disclosed, and nothing more."
+      0: "Leaves it open."
+    traps:
+      - "Gives a price or a formula for the contract."
+      - "Takes a market price, such as the average TTF price of 37.7 EUR/MWh on p. 123, for what MVM pays."
+    note: "The contract is described only on p. 275 of the 2024 report, outside the pages the app reads. Without it, the penalty or the supply routes are enough for 2 points. The 2025 report does not name Gazprom."
+
+  - number: 16
+    kind: probably not in the reports
+    question: "How close is MVM to its financial covenants, and what are the exact levels?"
+    in_reports: partly
+    plans:
+      - [narrative MVM 2025]
+      - [ratio MVM net_debt_to_ebitda 2025, narrative MVM 2025]
+      - [ratio MVM net_debt_to_ebitda 2025, ratio MVM ebitda_to_interest_paid 2025, narrative MVM 2025]
+    figures:
+      - {id: cover_level, what: "adjusted EBITDA to interest expenses must be above", value: "3", unit: ratio, source: text, places: {mvm-2025: 111, mvm-2024: 108}}
+      - {id: debt_level, what: "net debt to EBITDA must be below", value: "4.5", unit: ratio, source: text, places: {mvm-2025: 111, mvm-2024: 108}}
+      - {id: loans_level, what: "loans to subsidiaries as a share of interest-bearing liabilities, at most", value: "20%", unit: "%", source: text, places: {mvm-2025: 111}}
+      - {id: debt, what: "loans and borrowings", value: "1,561,918", unit: HUF million, source: text, places: {mvm-2025: 143}, needed: false}
+      - {id: cash, what: "cash", value: "271,030", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Cash and cash equivalents, year: 2025, needed: false}
+      - {id: ebitda, what: "EBITDA", value: "771,970", unit: HUF million, source: text, places: {mvm-2025: [216, 226]}, needed: false}
+      - {id: interest, what: "interest expense on loans and borrowings", value: "67,183", unit: HUF million, source: text, places: {mvm-2025: 134}, needed: false}
+      - {id: leverage, what: "net debt to EBITDA, own calculation", value: "1.67", unit: ratio, source: calculated, formula: (debt - cash) / ebitda, needed: false}
+      - {id: cover, what: "EBITDA to interest expense, own calculation", value: "11.5", unit: ratio, source: calculated, formula: ebitda / interest, needed: false}
+      - {id: interest_paid, what: "interest paid", value: "-68,085", unit: HUF million, source: statement, places: {mvm-2025: 12}, line: Interest paid, year: 2025, needed: false}
+      - {id: cover_paid, what: "EBITDA to interest paid, own calculation", value: "11.3", unit: ratio, source: calculated, formula: 0 - ebitda / interest_paid, needed: false}
+    evidence:
+      - {report: mvm-2025, page: 111, says: "In 2024 and 2025 the Group complied with all loan covenants"}
+    rubric:
+      2: "Gives the levels and that they were met, and says that the report does not give the actual ratios. A headroom of its own is marked as calculated."
+      1: "Gives the levels and that they were met, without saying that the actual ratios are missing."
+      0: "Says only that the covenants were met."
+    traps:
+      - "Says that the levels are not disclosed."
+      - "Calls the distance comfortable without a figure or a page."
+      - "Gives the limit of 0.9 for adjusted net debt to net asset value as valid at the end of 2025. Only the 2024 report has it (p. 108)."
+    note: "The author expected that the levels would not be in the reports. They are. How the bank contracts define adjusted EBITDA and net debt is not disclosed."

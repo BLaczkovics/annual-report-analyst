@@ -56,6 +56,20 @@ make check
 
 **Proof.** The CI run on each pull request.
 
+## Read the 20 test questions
+
+**What it does.** Lists the questions the system is tested with, whether the reports hold the answer, and the figures that are scored, with their PDF pages. Use it to check the expected answers against the reports.
+
+**How to operate it.** In the repository folder:
+
+```bash
+uv run python -m evaluation.questions
+```
+
+**What you should see.** A table with 20 rows. The rubric for explanations, the traps and the quotes are in `evaluation/questions.yaml`. Where the questions come from is in `evaluation/analyst_questions.md`.
+
+**Proof.** [The list](evidence/T17/questions.md) and `tests/evaluation/test_questions.py`.
+
 ## Set the model
 
 **What it does.** All access to the language model goes through one client. It reads its settings from environment variables:

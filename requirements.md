@@ -177,7 +177,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 
 **Layer 2: questions and answers**
 
-- **EV-4** 20 questions: 5 single figure, 5 ratio or comparison, 4 commentary, 3 combined ("what changed and why"), 3 that must be refused because the reports do not contain the answer.
+- **EV-4** 20 questions: 5 single figure, 5 ratio or comparison, 4 commentary, 3 combined ("what changed and why"), 3 that are probably not in the reports. The kind is the one the author of the question gave. Whether the reports hold the answer is decided from the PDFs, as yes, partly or no. At least 3 of the 20 have no answer in the reports, and the right answer says so.
 - **EV-5** The questions come from outside the project: the 20 are chosen from `evaluation/analyst_questions.md` by a rule fixed beforehand. Expected answers are written from the PDFs. Both are committed before any prompt tuning.
 - **EV-6** The plain-RAG baseline (one retrieval, one LLM call, same models) answers the same 20 questions.
 - **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric). No LLM judge: a local 8B model grading its own output is weak evidence.

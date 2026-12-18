@@ -315,7 +315,16 @@ Signs are compared as printed in that row. The tagged value follows the definiti
 - **Year.** The year of a column is the one most of its figures are tagged for. Opening cash is tagged a year earlier than the column it stands in. Cells over two columns count as two.
 - **Result.** 1,160 tagged figures, and all of them found with the right value and sign. With the first parser alone 1,145.
 
-**Questions.** `questions.yaml` holds question, type, expected steps, expected facts with page, and rubric points. Scoring by code for figure and page; by hand, 0 to 2, for explanation. The baseline runs on the same file.
+**Questions.** `questions.yaml` holds, for each of the 20 questions, its number in the analyst's table, its kind, whether the reports hold the answer (yes, partly, no), and:
+
+- **Plans.** All plans that count as right. A plan is compared by kind of step, company, line or ratio, and years. The wording of a search topic is free.
+- **Figures.** Value as printed, unit, page and source: a checked line of the statements, the text, or calculated from the others by a formula. Only those marked as needed are scored. Where several answers are right, one of a group is enough.
+- **Quotes.** The words of the report that the explanation rests on.
+- **Rubric.** What 0, 1 and 2 points mean for this question, and traps. A trap gives 0 points.
+
+The tests compare every figure and quote with the database of the app and recalculate every formula, so a typing error in the test cannot pass as an error of the system. The file was finished before the planner of M3 was written. An expected answer changes only if the PDF proves it wrong, with date and reason.
+
+Scoring is by code for figure and page, and by hand, 0 to 2, for the explanation. The baseline runs on the same file.
 
 **Load.** An async runner with a fixed number of workers: 1, 2 and 4. Ollama returns its own processing time with each response, so waiting time is total time minus that. Output: one row per query and node, and a summary table. Same commit and settings as the evaluation.
 
