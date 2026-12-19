@@ -41,3 +41,39 @@ def test_failed_figure_is_rejected() -> None:
 
 def test_only_the_wrong_sentence_is_named() -> None:
     assert list(problems("They were [f1]. That is 5 more.", FACTS)) == ["That is 5 more."]
+
+
+OTHER = Store(DATABASE).fact("MVM", "total_assets", 2025)
+assert OTHER is not None
+BOTH = {"f1": FACT, "f2": OTHER}
+
+
+@pytest.mark.req("GR-5")
+@pytest.mark.parametrize(
+    "draft",
+    [
+        "MOL had [f1] and MVM had [f2].",
+        "MOL and MVM had [f1] and [f2].",
+        "Total assets were [f1] for MOL and [f2] for MVM.",
+        "They were [f2] at MVM, and at MOL [f1].",
+        "Compared with MVM, MOL had more: [f1].",
+        "MOL's were higher. They were [f1] and [f2].",
+        "The total of both companies was [f1] and [f2].",
+    ],
+)
+def test_figure_beside_its_own_company_passes(draft: str) -> None:
+    assert problems(draft, BOTH) == {}
+
+
+@pytest.mark.req("GR-5")
+@pytest.mark.parametrize(
+    ("draft", "reason"),
+    [
+        ("MOL had [f2], while MVM had [f2].", "[f2] belongs to MVM, not to MOL"),
+        ("MOL's were [f2].", "[f2] belongs to MVM, not to MOL"),
+        ("They were [f2] for MOL and [f1] for MVM.", "[f2] belongs to MVM, not to MOL"),
+        ("MOL had [f1], MVM had [f1].", "[f1] belongs to MOL, not to MVM"),
+    ],
+)
+def test_figure_beside_another_company_is_rejected(draft: str, reason: str) -> None:
+    assert list(problems(draft, BOTH).values()) == [reason]

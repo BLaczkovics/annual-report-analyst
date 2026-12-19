@@ -12,7 +12,8 @@ from analyst.graph.build import MAX_NODES, Analyst
 from analyst.graph.nodes import REMOVED
 from analyst.graph.state import State
 from analyst.llm import LLM, Call, InvalidAnswer, Reply
-from analyst.plans import Draft, FactStep, WrittenFigure
+from analyst.plans import MAX_STEPS, Draft, FactStep, WrittenFigure
+from analyst.ratios import RATIOS
 from analyst.store import Store
 from analyst.types import Fact
 
@@ -228,7 +229,7 @@ def test_every_kind_of_step_runs_in_its_node() -> None:
 
 @pytest.mark.req("GR-2")
 def test_longest_plan_stays_within_the_limit_of_the_graph() -> None:
-    names = ["net_debt_to_ebitda", "current_ratio", "net_margin"]  # no input in common
+    names = [*RATIOS][: MAX_STEPS // 2]
     draft = written(
         *(
             {"asks": "", "kind": "figure", "company": company, "name": name, "years": [2025]}
@@ -239,7 +240,7 @@ def test_longest_plan_stays_within_the_limit_of_the_graph() -> None:
     planner = Planner(draft)
     planner.drafts = iter(["It was 5.", "It was 5."])  # rejected twice
     nodes, _ = nodes_run(Analyst(planner, Store(DATABASE)), "All of MOL and MVM, in 2025")
-    assert (nodes.count("facts"), nodes.count("calculate"), len(nodes)) == (18, 6, 29)
+    assert (nodes.count("calculate"), nodes.count("synthesise")) == (MAX_STEPS, 2)
     assert len(nodes) < MAX_NODES
 
 
@@ -283,7 +284,9 @@ def test_change_is_answered_with_the_lines_behind_it() -> None:
     planner = Planner(written(step | {"years": [2024, 2025]}), "It fell by [f1].")
     state = Analyst(planner, Store(DATABASE)).answer("Which lines moved MOL's operating profit?")
     text = state["answer"].text
-    assert "It fell by HUF 148,384 million (25.4%) (Profit from operation, from HUF 584," in text
+    assert (
+        "It fell by HUF 148,384 million (25.4%) (Profit from operation, down from HUF 584," in text
+    )
     assert "Raw materials and consumables used HUF +687,005 million" in text
     assert "[f1] Decrease in Profit from operation, MOL, 2024 to 2025" in planner.prompts[-1]
 
@@ -331,3 +334,59 @@ def test_lines_behind_a_change_are_shown_even_if_the_draft_names_the_total_only(
     question = "MVM profit after tax from 2023 to 2025, what drove it"
     text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
     assert text.count("Effect of single lines on Profit after tax of MVM") == 2
+
+
+@pytest.mark.req("TL-1", "TL-5", "GR-6")
+def test_figures_asked_for_beside_their_change_are_given_as_well() -> None:
+    """With the change alone, the model wrote the change where the figure belonged."""
+    figure = {"asks": "", "kind": "figure", "company": "MVM", "name": "total_assets"}
+    years = {"years": [2024, 2025]}
+    planner = Planner(written(figure | years, figure | years | {"kind": "change"}))
+    question = "What were MVM's total assets in 2024 and 2025, and how did they change?"
+    Analyst(planner, Store(DATABASE)).answer(question)
+    assert "[f1] Total assets, MVM, 2024\n[f2] Total assets, MVM, 2025\n" in planner.prompts[-1]
+    assert "[f3] Increase in Total assets, MVM, 2024 to 2025" in planner.prompts[-1]
+
+
+@pytest.mark.req("TL-4", "GR-6")
+def test_figure_of_a_change_that_failed_is_not_lost(tmp_path: Path) -> None:
+    path = Path(shutil.copy(DATABASE, tmp_path / "failed.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute(
+            "UPDATE facts SET status = 'failed' WHERE id = 'mol-2025/income_statement/0/2024'"
+        )
+    step = {"asks": "", "kind": "change", "company": "MOL", "name": "revenue"}
+    planner = Planner(written(step | {"years": [2023, 2025]}))
+    text = Analyst(planner, Store(path)).answer("MOL revenue from 2023 to 2025")["answer"].text
+    assert "HUF 8,696,283 million" in text
+
+
+@pytest.mark.req("TL-2", "TL-5")
+def test_change_of_a_ratio_is_worked_out_by_the_tool() -> None:
+    step = {"asks": "", "kind": "change", "company": "MOL", "name": "net_debt"}
+    planner = Planner(written(step | {"years": [2024, 2025]}), "It moved by [f1].")
+    question = "did mol's net debt go up or down in 2025 and by how much"
+    text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
+    assert text.startswith("It moved by HUF 144,570 million (17.6%) (net debt, down from HUF 819,")
+
+
+@pytest.mark.req("GR-6")
+def test_plan_that_is_as_long_as_it_can_be_says_that_something_may_be_missing() -> None:
+    step = {"asks": "", "kind": "figure", "company": "MOL", "years": [2025]}
+    full = [step | {"name": name} for name in [*RATIOS][:MAX_STEPS]]
+    for steps, said in ((full, True), (full[:-1], False)):
+        state = Analyst(Planner(written(*steps)), Store(DATABASE)).answer("All of MOL in 2025")
+        assert ("may ask for more" in state["answer"].text) == said
+
+
+@pytest.mark.req("GR-5")
+def test_figure_of_another_company_is_rejected_with_the_reason() -> None:
+    step = {"asks": "", "kind": "figure", "company": "MOL", "name": "revenue", "years": [2025]}
+    planner = Planner(written(step, step | {"company": "MVM"}))
+    planner.drafts = iter(
+        ["MOL had [f2], while MVM had [f2].", "MOL had [f1], while MVM had [f2]."]
+    )
+    question = "Revenue of MOL and MVM in 2025"
+    text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
+    assert "[f2] belongs to MVM, not to MOL" in planner.prompts[-1]
+    assert text.startswith("MOL had HUF 8,696,283 million")

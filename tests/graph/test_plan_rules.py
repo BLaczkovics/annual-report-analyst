@@ -41,7 +41,7 @@ def draft(steps: str, period: str = "", others: str = "") -> Draft:
         words = [word for word in rest[1:] if not word.isdigit()]
         key = "topic" if kind == "narrative" else "name"
         value = " ".join(words) if kind == "narrative" else words[-1]
-        asks = words[0] if kind != "narrative" else "why"
+        asks = words[0].replace("~", " ") if kind != "narrative" else "why"
         written.append({"asks": asks, "kind": kind, "company": rest[0], key: value, "years": years})
     return Draft.model_validate(
         {
@@ -142,6 +142,49 @@ def planned(question: str, written: Draft, store: Store = STORE) -> tuple[list[s
             "mvm ebit margin 2025",
             draft("figure MVM ebit ebitda_margin 2025", "2025"),
             ["ratio MVM operating_margin 2025"],
+        ),
+        # No line and no ratio is what was asked for, so the text is searched.
+        (
+            "mvm gross margin 2025",
+            draft("figure MVM gross~margin operating_margin 2025", "2025"),
+            ["narrative MVM 2025"],
+        ),
+        (
+            "interest expense mol 2025",
+            draft("figure MOL interest~expense finance_costs 2025", "2025"),
+            ["narrative MOL 2025"],
+        ),
+        (
+            "free cash flow after dividends mol 2025",
+            draft("figure MOL free~cash~flow~after~dividends free_cash_flow 2025", "2025"),
+            ["narrative MOL 2025"],
+        ),
+        (
+            "interest cover ebit based mol 2025",
+            draft("figure MOL interest~cover~ebit~based ebitda_to_interest_paid 2025", "2025"),
+            ["narrative MOL 2025"],
+        ),
+        # Up or down needs two years, also if the question names none.
+        (
+            "mol capex up or down?",
+            draft("figure MOL capital_expenditure 2025"),
+            ["change MOL capital_expenditure 2024 2025"],
+        ),
+        (
+            "is mvm net debt rising",
+            draft("figure MVM net_debt 2025"),
+            ["ratio MVM net_debt 2024 2025"],
+        ),
+        # The group is no other company.
+        (
+            "What was the Group's revenue in 2025?",
+            draft("figure MOL revenue 2025; figure MVM revenue 2025", "in 2025"),
+            ["fact MOL revenue 2025", "fact MVM revenue 2025"],
+        ),
+        (
+            "Is The Company's FY2025's equity high?",
+            draft("figure MOL equity 2025; figure MVM equity 2025", "FY2025"),
+            ["fact MOL equity 2025", "fact MVM equity 2025"],
         ),
         # The figure of another year is not taken in place of the one asked for.
         (

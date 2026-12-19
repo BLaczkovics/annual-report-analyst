@@ -143,6 +143,20 @@ def test_years_before_and_after_a_restatement_are_not_fully_comparable(store: St
     assert compute_ratio(store, "MOL", "current_ratio", [2023, 2025]).notes == []
 
 
+@pytest.mark.req("TL-1", "ING-5")
+def test_years_from_one_report_are_comparable(store: Store, changed: Any) -> None:
+    misread = changed("""
+        UPDATE facts SET status = 'failed', value = 1
+        WHERE id = 'mol-2024/income_statement/0/2024'
+    """)
+    assert lookup_fact(misread, "MOL", "revenue", [2023, 2025]).notes == [], "MOL changed nothing"
+    partly = changed("DELETE FROM facts WHERE item = 'current_assets' AND report_id = 'mvm-2025'")
+    notes_ = compute_ratio(partly, "MVM", "current_ratio", [2023, 2024]).notes
+    assert not any("not fully comparable" in note for note in notes_), "both are first published"
+    (note,) = lookup_fact(store, "MVM", "total_assets", [2023, 2025]).notes
+    assert "Those for 2023 are from before that change" in note
+
+
 # Ratios
 
 
@@ -232,6 +246,16 @@ def test_inputs_of_one_ratio_never_come_from_two_reports(changed: Any) -> None:
     assert "changed in a later report" in note
 
 
+@pytest.mark.req("TL-2", "TL-4")
+def test_misread_later_figure_is_not_called_a_change_of_the_company(changed: Any) -> None:
+    broken = changed("""
+        UPDATE facts SET status = 'failed', value = 1 WHERE item = 'current_assets'
+            AND report_id = 'mvm-2025' AND year = 2024;
+        DELETE FROM facts WHERE item = 'current_liabilities' AND report_id = 'mvm-2025'
+    """)
+    assert compute_ratio(broken, "MVM", "current_ratio", [2024]).notes == []
+
+
 @pytest.mark.req("TL-2", "ING-5")
 def test_original_is_shown_whatever_the_status_says(changed: Any) -> None:
     """A third report that repeats the changed figure makes it `validated` again."""
@@ -272,7 +296,7 @@ def test_half_is_rounded_up_as_by_hand() -> None:
 # Changes
 
 
-def change(store: Store, company: str, item: Item, before: int, after: int) -> Change:
+def change(store: Store, company: str, item: Item | Ratio, before: int, after: int) -> Change:
     (found,) = explain_change(store, company, item, [before, after]).changes
     return found
 
@@ -359,6 +383,108 @@ def test_change_on_figures_that_were_changed_later_says_so(store: Store) -> None
     assert explain_change(store, "MVM", "current_liabilities", [2024, 2025]).notes == []
 
 
+@pytest.mark.req("TL-5", "ING-5", "GR-4")
+def test_restated_figure_inside_a_change_says_so(store: Store) -> None:
+    text = cite(change(store, "MVM", "total_assets", 2024, 2025))
+    assert "2024 restated, first published as 5,975,709" in text
+    assert "restated" not in cite(change(store, "MVM", "total_assets", 2023, 2024))
+
+
+@pytest.mark.req("TL-5", "ING-5")
+def test_reasons_that_the_company_changed_later_are_named(store: Store) -> None:
+    """The total is the same in both reports, but not the lines it is made of."""
+    (note,) = explain_change(store, "MVM", "operating_cash_flow", [2023, 2024]).notes
+    assert note.startswith("MVM later changed these lines for 2024: ")
+    assert "Changes in other non-financial assets" in note
+    assert "first published" in note
+    assert explain_change(store, "MVM", "operating_cash_flow", [2024, 2025]).notes == []
+
+
+@pytest.mark.req("TL-4", "TL-5", "GR-6")
+def test_missing_total_over_years_is_named_if_a_step_failed(changed: Any) -> None:
+    broken = changed(
+        "UPDATE facts SET status = 'failed' WHERE id = 'mol-2025/income_statement/0/2024'"
+    )
+    result = explain_change(broken, "MOL", "revenue", [2023, 2025])
+    assert [c.year for c in result.changes] == ["2023 to 2024"]
+    assert any("from 2023 to 2025 is not given" in note for note in result.notes)
+
+
+@pytest.mark.req("TL-5")
+def test_cash_is_explained_by_the_cash_flow_statement(store: Store) -> None:
+    (note,) = explain_change(store, "MVM", "cash", [2024, 2025]).notes
+    assert "cash flow statement" in note
+    assert "No confirmed sum" not in note
+
+
+@pytest.mark.req("TL-5")
+def test_direction_is_written_by_code(store: Store) -> None:
+    """The model does not see the values, and called a fall "revenue growth"."""
+    assert "(Sales revenue, down from HUF" in cite(change(store, "MVM", "revenue", 2023, 2024))
+    assert ", up from HUF" in cite(change(store, "MOL", "operating_cash_flow", 2024, 2025))
+    assert "activities, from HUF" in cite(change(store, "MOL", "investing_cash_flow", 2024, 2025))
+
+
+def test_two_lines_with_the_same_label_can_be_told_apart(store: Store) -> None:
+    (text, *_) = notes([change(store, "MVM", "total_assets", 2024, 2025)])
+    assert "Derivative financial assets (198,757 to 28,665) HUF -170,092 million" in text
+
+
+def test_stray_comma_of_the_report_is_not_repeated(store: Store) -> None:
+    found = change(store, "MVM", "operating_profit", 2023, 2024)
+    assert found.new.amount == "HUF 557,359 million"
+
+
+# Changes of ratios
+
+
+@pytest.mark.req("TL-2", "TL-5")
+@pytest.mark.parametrize(
+    "case", BY_HAND["ratio_changes"], ids=lambda c: f"{c['company']}-{c['ratio']}-{c['to']}"
+)
+def test_change_of_a_ratio_as_calculated_by_hand(store: Store, case: dict[str, Any]) -> None:
+    found = change(store, case["company"], case["ratio"], case["from"], case["to"])
+    assert (shown(found.old), shown(found.new)) == (case["old"], case["new"])
+    assert {fact.report for fact in inputs(found)} == {
+        f"{case['company']} annual report {case['report']}"
+    }
+    if case["percent"]:
+        assert f"{found.value / MILLION:,.0f}" == case["change"]
+        assert f"{rounded(found.share * 100, 1)}%" == case["percent"]
+        effects = sorted(f"{part.effect / MILLION:,.0f}" for part in found.parts)
+        assert effects == sorted(case["parts"].values())
+        assert sum(part.effect for part in found.parts) == found.value
+    else:
+        assert found.share is None
+        assert found.parts == ()
+        size = case["change"].removeprefix("-")
+        points = f"{size} percentage points"
+        assert found.amount == (points if case["old"].endswith("%") else size)
+        assert found.label.startswith("Decrease" if case["change"].startswith("-") else "Increase")
+
+
+@pytest.mark.req("TL-2", "TL-5")
+def test_change_of_a_ratio_comes_with_formula_and_direction(store: Store) -> None:
+    found = change(store, "MOL", "net_debt", 2024, 2025)
+    assert found.label == "Decrease in net debt"
+    assert cite(found).startswith(
+        "HUF 144,570 million (17.6%) (net debt, down from HUF 819,394 million in 2024 to HUF"
+        " 674,824 million in 2025, MOL annual report 2025, PDF page 199"
+    )
+    text = list(notes([found]))
+    assert text[0] == "Net debt = long term debt + short term debt - cash."
+    assert text[1].startswith("Effect of single lines on net debt of MOL, 2024 to 2025: ")
+
+
+@pytest.mark.req("TL-4", "TL-5")
+def test_change_of_a_ratio_never_uses_a_failed_figure(changed: Any) -> None:
+    broken = changed("UPDATE facts SET status = 'failed' WHERE item = 'cash' AND year = 2024")
+    result = explain_change(broken, "MOL", "net_debt", [2024, 2025])
+    assert result.changes == []
+    (error,) = result.errors
+    assert "Cash and cash equivalents, 2024, did not pass its checks" in error
+
+
 @pytest.mark.req("TL-4", "TL-5")
 def test_total_over_years_never_uses_a_failed_figure(changed: Any) -> None:
     broken = changed("""
@@ -387,7 +513,7 @@ def test_failed_line_is_not_shown_as_a_reason(changed: Any) -> None:
 @pytest.mark.req("TL-5")
 def test_line_without_a_breakdown_says_so(store: Store) -> None:
     (note,) = explain_change(store, "MOL", "revenue", [2024, 2025]).notes
-    assert "do not break down Net sales" in note
+    assert note == "No confirmed sum in the statements shows the lines behind Net sales."
     assert explain_change(store, "MOL", "equity", [2024, 2025]).notes == []
 
 

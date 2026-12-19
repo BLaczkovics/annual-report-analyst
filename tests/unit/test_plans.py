@@ -116,11 +116,10 @@ def test_searches_for_different_topics_stay_apart() -> None:
     assert tidy([REASONS, other]) == [REASONS, other]
 
 
-def test_figure_that_a_change_shows_anyway_is_dropped() -> None:
+def test_figure_asked_for_beside_its_change_stays() -> None:
+    """A change is no answer to "how high was it"."""
     revenue = FactStep(company="MVM", item="revenue", years=[2025])
-    assert tidy([revenue, CHANGE]) == [CHANGE]
-    longer = revenue.model_copy(update={"years": [2023, 2025]})
-    assert tidy([longer, CHANGE]) == [longer, CHANGE]
+    assert tidy([revenue, CHANGE]) == [revenue, CHANGE]
 
 
 def test_figure_that_is_also_an_input_of_a_ratio_stays() -> None:
