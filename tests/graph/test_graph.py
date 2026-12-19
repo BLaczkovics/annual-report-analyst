@@ -297,9 +297,12 @@ def test_ratio_that_cannot_be_calculated_leaves_its_inputs_and_the_reason(tmp_pa
     with duckdb.connect(str(path)) as db:
         db.execute("UPDATE facts SET status = 'failed' WHERE item = 'cash' AND year = 2025")
     step = {"asks": "", "kind": "figure", "company": "MOL", "name": "net_debt", "years": [2025]}
-    planner = Planner(written(step), "Long-term debt of MOL was [f1].")
-    text = Analyst(planner, Store(path)).answer("MOL net debt 2025")["answer"].text
-    assert "Long-term debt of MOL was HUF 654,194 million" in text
+    planner = Planner(written(step), "Net debt of MOL was [f1].")
+    answer = Analyst(planner, Store(path)).answer("MOL net debt 2025")["answer"]
+    text = answer.text
+    assert planner.prompts == [], "the model would call an input by the name of the ratio"
+    assert "Long-term debt, MOL, 2025: HUF 654,194 million (MOL annual report 2025, PDF" in text
+    assert [figure.label for figure in answer.figures] == ["Long-term debt", "Short-term debt"]
     assert "Cash and cash equivalents of MOL for 2025 is not available" in text
     assert "MOL's net debt for 2025 cannot be calculated" in text
     assert "HUF 674,824" not in text
@@ -404,3 +407,18 @@ def test_figure_without_a_year_before_is_given_also_if_a_ratio_uses_it(
     text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
     assert "HUF 8,908,499 million" in text
     assert "from 2022 to 2023 cannot be calculated" in text
+
+
+@pytest.mark.req("TL-4", "GR-6")
+def test_input_of_a_year_without_a_ratio_is_not_offered_as_the_ratio(tmp_path: Path) -> None:
+    """The model wrote "the equity ratio was 55.0% in 2024 and HUF 4,562,393 million in 2025"."""
+    path = Path(shutil.copy(DATABASE, tmp_path / "failed.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute("UPDATE facts SET status = 'failed' WHERE item = 'total_assets' AND year = 2025")
+    step = {"asks": "", "kind": "figure", "company": "MOL", "name": "equity_ratio"}
+    planner = Planner(written(step | {"years": [2024, 2025]}))
+    text = Analyst(planner, Store(path)).answer("equity ratio of MOL in 2024, 2025")["answer"].text
+    assert "[f1] equity ratio, MOL, 2024\n" in planner.prompts[-1]
+    assert "[f2]" not in planner.prompts[-1]
+    assert "Total equity, MOL, 2025: HUF 4,562,393 million" in text
+    assert "equity ratio for 2025 cannot be calculated" in text
