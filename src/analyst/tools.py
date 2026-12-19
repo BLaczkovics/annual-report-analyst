@@ -101,9 +101,13 @@ def explain_change(
             change = _of_ratio(RATIOS[cast(Ratio, name)], start, end)
         result.changes.append(change)
         latest = next(iter(new.values()))
-        if isinstance(latest, str) or latest is end:
+        if latest is end:
             continue
-        if latest.value != end.value:
+        if isinstance(latest, str):
+            result.notes.append(
+                f"The latest report is not used for the change from {before} to {after}: {latest}."
+            )
+        elif latest.value != end.value:
             result.notes.append(
                 f"{company} later changed its {words(name)} for {after} to {latest.amount}."
                 f" The change from {before} is on the figures first published."
