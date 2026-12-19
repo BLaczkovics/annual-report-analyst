@@ -25,7 +25,7 @@ from analyst.question import asks_for_nothing, companies
 from analyst.settle import Reports, settle
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
-from analyst.types import Answer, Fact, Figure, StepResult
+from analyst.types import Answer, Fact, Figure, Item, StepResult
 
 REFUSED: dict[Refusal, str] = {
     "no_question": "That is not a question I can look up.",
@@ -71,7 +71,19 @@ def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
         if not isinstance(figure, Fact)
         for fact in sources(figure)
     }
-    wanted = {f for step in state["plan"].steps if isinstance(step, FactStep) for f in inputs(step)}
+    changed = {
+        (fact.company, fact.item, fact.year)
+        for result in results
+        for change in result.changes
+        for fact in (change.old, change.new)
+        if isinstance(fact, Fact)
+    }
+    wanted: set[tuple[str, Item | None, int]] = set()
+    for step in state["plan"].steps:
+        if isinstance(step, FactStep):
+            wanted |= inputs(step)
+        elif isinstance(step, ChangeStep):  # if it has no result, the figure stands for itself
+            wanted |= inputs(step) - changed
     for result in results:
         hidden = [f for f in result.facts if (f.company, f.item, f.year) in shown - wanted]
         figures = [figure for figure in result.figures if figure not in hidden]
