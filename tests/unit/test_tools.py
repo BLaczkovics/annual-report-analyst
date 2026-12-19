@@ -611,3 +611,17 @@ def test_only_a_sum_with_costs_explains_their_sign(store: Store) -> None:
     (text, *_) = notes([change(store, "MVM", "current_liabilities", 2024, 2025)])
     assert "cost" not in text
     assert text.startswith("Effect of single lines on Current liabilities of MVM, 2024 to 2025: ")
+
+
+@pytest.mark.req("TL-4", "TL-5")
+@pytest.mark.parametrize("status", ["failed", "unchecked"])
+def test_later_figure_that_cannot_be_used_is_mentioned(changed: Any, status: str) -> None:
+    broken = changed(
+        f"UPDATE facts SET status = '{status}' WHERE item = 'total_assets' AND year = 2024"
+        " AND report_id = 'mvm-2025'"
+    )
+    result = explain_change(broken, "MVM", "total_assets", [2023, 2024])
+    assert inputs(result.changes[0])[1].printed == "5,975,709"
+    (note,) = result.notes
+    assert note.startswith("The latest report is not used for the change from 2023 to 2024: ")
+    assert "Total assets, 2024," in note
