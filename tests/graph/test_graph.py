@@ -393,9 +393,12 @@ def test_figure_of_another_company_is_rejected_with_the_reason() -> None:
 
 
 @pytest.mark.req("TL-4", "GR-6")
-def test_figure_without_a_year_before_is_given_also_if_a_ratio_uses_it() -> None:
+@pytest.mark.parametrize("ratio", [{"kind": "figure"}, {"kind": "change", "years": [2023, 2024]}])
+def test_figure_without_a_year_before_is_given_also_if_a_ratio_uses_it(
+    ratio: dict[str, object],
+) -> None:
     change = {"asks": "", "kind": "change", "company": "MOL", "name": "revenue", "years": [2023]}
-    margin = change | {"kind": "figure", "name": "net_margin"}
+    margin = change | {"name": "net_margin"} | ratio
     planner = Planner(written(change, margin))
     question = "How did MOL's revenue change in 2023, and what was the net margin?"
     text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
