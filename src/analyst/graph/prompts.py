@@ -12,7 +12,7 @@ from analyst.plans import (
     WrittenOutside,
 )
 from analyst.ratios import RATIOS, Ratio
-from analyst.types import Fact, Item
+from analyst.types import Figure, Item
 
 PLAN = """\
 You plan how to answer a question about the annual reports of {companies}. You do not answer it.
@@ -150,7 +150,7 @@ def plan(
     )
 
 
-def synthesise(question: str, facts: Mapping[str, Fact], problems: Mapping[str, str]) -> str:
+def synthesise(question: str, facts: Mapping[str, Figure], problems: Mapping[str, str]) -> str:
     figures = "\n".join(f"[{r}] {f.label}, {f.company}, {f.year}" for r, f in facts.items())
     prompt = SYNTHESISE.format(figures=figures, question=question)
     if problems:

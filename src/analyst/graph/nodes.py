@@ -4,6 +4,7 @@ import time
 from collections.abc import Callable, Sequence
 
 from analyst import verify
+from analyst.cite import cite, notes
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
@@ -21,7 +22,8 @@ from analyst.plans import (
 from analyst.question import asks_for_nothing, companies
 from analyst.settle import Reports, settle
 from analyst.store import Store
-from analyst.types import Answer, Fact, StepResult
+from analyst.tools import compute_ratio, explain_change, lookup_fact
+from analyst.types import Answer, Figure, StepResult
 
 REFUSED: dict[Refusal, str] = {
     "no_question": "That is not a question I can look up.",
@@ -35,10 +37,7 @@ ABOUT = (
     " and management's explanations for {report_years}. You can ask, for example: What were"
     " {company}'s total assets in {last}? How did {company}'s revenue change in {last}, and why?"
 )
-NOT_YET = {
-    "calculate": "Ratios and changes cannot be calculated yet.",
-    "research": "The text of the reports cannot be searched yet.",
-}
+NOT_YET = "The text of the reports cannot be searched yet."
 REMOVED = "Part of the answer was left out, because it could not be supported by the reports."
 
 
@@ -55,10 +54,21 @@ def timed(node: Callable[[State], tuple[State, tuple[Call, ...]]]) -> Callable[[
     return run
 
 
-def references(state: State) -> dict[str, Fact]:
-    """Number all figures found so far: f1, f2, ..."""
-    found = [fact for result in state.get("results", {}).values() for fact in result.facts]
-    return {f"f{number}": fact for number, fact in enumerate(found, start=1)}
+def references(state: State) -> dict[str, Figure]:
+    """Number what the answer can refer to: f1, f2, ...
+
+    The inputs of a calculation are left out once it has a result. They are shown with it, and a
+    model that sees them beside it writes about them instead.
+    """
+    results = state.get("results", {})
+    used = {
+        need
+        for task in state["tasks"]
+        if task.id in results and results[task.id].figures
+        for need in task.needs
+    }
+    found = [f for name, result in results.items() if name not in used for f in result.figures]
+    return {f"f{number}": figure for number, figure in enumerate(found, start=1)}
 
 
 class Nodes:
@@ -104,26 +114,26 @@ class Nodes:
         """Look up the figures of the next step. No model."""
         task = open_task(state)
         assert task is not None and isinstance(task.step, FactStep)  # the routing made sure
-        step, result = task.step, StepResult()
-        for year in step.years:
-            if fact := self._store.fact(step.company, step.item, year):
-                result.facts.append(fact)
-            else:
-                name = step.item.replace("_", " ")
-                result.missing.append(f"{step.company}, {name}, {year}")
+        step = task.step
+        result = lookup_fact(self._store, step.company, step.item, step.years)
         return {"results": {task.id: result}}, ()
 
     def calculate(self, state: State) -> tuple[State, tuple[Call, ...]]:
-        """Work out a ratio or a change. No model. The calculation itself comes with T19."""
+        """Work out a ratio or a change. No model."""
         task = open_task(state)
         assert task is not None and isinstance(task.step, RatioStep | ChangeStep)
-        return {"results": {task.id: StepResult(error=NOT_YET["calculate"])}}, ()
+        step = task.step
+        if isinstance(step, RatioStep):
+            result = compute_ratio(self._store, step.company, step.name, step.years)
+        else:
+            result = explain_change(self._store, step.company, step.item, step.years)
+        return {"results": {task.id: result}}, ()
 
     def research(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Search the text of the reports. The search itself comes with T20."""
         task = open_task(state)
         assert task is not None and isinstance(task.step, NarrativeStep)
-        return {"results": {task.id: StepResult(error=NOT_YET["research"])}}, ()
+        return {"results": {task.id: StepResult(errors=[NOT_YET])}}, ()
 
     def synthesise(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Write a draft with references in place of figures."""
@@ -149,14 +159,11 @@ class Nodes:
         if problems:
             parts.append(REMOVED)
         results = state["results"].values()
-        parts += dict.fromkeys(result.error for result in results if result.error)
+        parts += dict.fromkeys(notes(used))
+        parts += dict.fromkeys(error for result in results for error in result.errors)
         missing = state["plan"].not_covered + [
             name for result in results for name in result.missing
         ]
         if missing:
             parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
-        return {"problems": problems, "answer": Answer(text=" ".join(parts), facts=used)}, ()
-
-
-def cite(fact: Fact) -> str:
-    return f"{fact.amount} ({fact.report}, PDF page {fact.page_pdf})"
+        return {"problems": problems, "answer": Answer(text=" ".join(parts), figures=used)}, ()

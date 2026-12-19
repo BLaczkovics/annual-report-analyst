@@ -14,6 +14,7 @@ from analyst.graph.state import State
 from analyst.llm import LLM, Call, InvalidAnswer, Reply
 from analyst.plans import Draft, FactStep, WrittenFigure
 from analyst.store import Store
+from analyst.types import Fact
 
 DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
 
@@ -35,8 +36,9 @@ def test_total_assets_with_unit_and_page(analyst: Analyst) -> None:
     answer = state["answer"]
     assert "HUF 8,193,438 million (MOL annual report 2025, PDF page 199)" in answer.text
     assert answer.text.startswith("MOL"), "a sentence, not only the figure"
-    assert [fact.label for fact in answer.facts] == ["Total assets"]
-    assert answer.facts[0].status == "validated"
+    assert [fact.label for fact in answer.figures] == ["Total assets"]
+    assert isinstance(fact := answer.figures[0], Fact)
+    assert fact.status == "validated"
 
 
 @pytest.mark.req("GR-3")
@@ -72,7 +74,8 @@ def test_question_outside_the_reports_is_refused(analyst: Analyst) -> None:
 @pytest.mark.req("GR-3")
 def test_second_company_is_answered_too(analyst: Analyst) -> None:
     answer = analyst.answer("How much cash did MVM have at the end of 2025?")["answer"]
-    (fact,) = answer.facts
+    (fact,) = answer.figures
+    assert isinstance(fact, Fact)
     assert (fact.company, fact.item, fact.year, fact.status) == ("MVM", "cash", 2025, "validated")
     assert f"{fact.amount} (MVM annual report 2025, PDF page 8)" in answer.text
 
@@ -81,7 +84,8 @@ def test_second_company_is_answered_too(analyst: Analyst) -> None:
 def test_figure_that_was_changed_later_comes_from_the_later_report(analyst: Analyst) -> None:
     answer = analyst.answer("What were MVM's total assets in 2024?")["answer"]
     assert "HUF 5,704,646 million (MVM annual report 2025, PDF page 8)" in answer.text
-    assert answer.facts[0].status == "restated"
+    assert isinstance(fact := answer.figures[0], Fact)
+    assert fact.status == "restated"
 
 
 @pytest.mark.req("GR-6")
@@ -91,7 +95,7 @@ def test_missing_figure_is_named(model: LLM, tmp_path: Path) -> None:
         db.execute("DELETE FROM facts WHERE item = 'cash' AND report_id LIKE 'mvm%'")
     state = Analyst(model, Store(path)).answer("How much cash did MVM have at the end of 2025?")
     assert state["answer"].text == "Not in the reports I have: MVM, cash, 2025."
-    assert state["answer"].facts == []
+    assert state["answer"].figures == []
 
 
 @pytest.mark.req("ING-11")
@@ -243,3 +247,44 @@ def test_company_without_a_report_is_named_beside_the_answer() -> None:
     draft = written(step).model_copy(update={"other_companies": ["OMV"]})
     state = Analyst(Planner(draft), Store(DATABASE)).answer("Cash of MOL and OMV in 2025?")
     assert state["answer"].text.endswith("Not in the reports I have: OMV.")
+
+
+@pytest.mark.req("TL-2", "GR-6", "GR-7")
+def test_ratio_is_answered_by_the_tool_with_definition_and_pages() -> None:
+    step = {"asks": "", "kind": "figure", "company": "MVM", "name": "net_debt", "years": [2025]}
+    planner = Planner(written(step), "Net debt of MVM was [f1] in 2025.")
+    state = Analyst(planner, Store(DATABASE)).answer("MVM net debt 2025")
+    text = state["answer"].text
+    assert text.startswith(
+        "Net debt of MVM was HUF 1,290,888 million (MVM annual report 2025, PDF pages 8 and 9)"
+    )
+    assert "Net debt = long term debt + short term debt - cash." in text
+    # The model is told about the result only, not about its inputs or the value.
+    assert "[f1] net debt, MVM, 2025\n" in planner.prompts[-1]
+    assert "[f2]" not in planner.prompts[-1]
+    assert "1,290,888" not in planner.prompts[-1]
+
+
+@pytest.mark.req("TL-5", "GR-7")
+def test_change_is_answered_with_the_lines_behind_it() -> None:
+    step = {"asks": "", "kind": "change", "company": "MOL", "name": "operating_profit"}
+    planner = Planner(written(step | {"years": [2024, 2025]}), "It fell by [f1].")
+    state = Analyst(planner, Store(DATABASE)).answer("Which lines moved MOL's operating profit?")
+    text = state["answer"].text
+    assert "It fell by HUF 148,384 million (25.4%) (from HUF 584,872 million in 2024" in text
+    assert "Raw materials and consumables used HUF +687,005 million" in text
+    assert "[f1] Decrease in Profit from operation, MOL, 2024 to 2025" in planner.prompts[-1]
+
+
+@pytest.mark.req("TL-4", "GR-6")
+def test_ratio_that_cannot_be_calculated_leaves_its_inputs_and_the_reason(tmp_path: Path) -> None:
+    path = Path(shutil.copy(DATABASE, tmp_path / "failed.duckdb"))
+    with duckdb.connect(str(path)) as db:
+        db.execute("UPDATE facts SET status = 'failed' WHERE item = 'cash' AND year = 2025")
+    step = {"asks": "", "kind": "figure", "company": "MOL", "name": "net_debt", "years": [2025]}
+    planner = Planner(written(step), "Long-term debt of MOL was [f1].")
+    text = Analyst(planner, Store(path)).answer("MOL net debt 2025")["answer"].text
+    assert "Long-term debt of MOL was HUF 654,194 million" in text
+    assert "Cash and cash equivalents of MOL for 2025 is not available" in text
+    assert "MOL's net debt for 2025 cannot be calculated" in text
+    assert "HUF 674,824" not in text

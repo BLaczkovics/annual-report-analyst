@@ -230,6 +230,7 @@ questions:
     plans:
       - [narrative MOL 2025, narrative MVM 2025]
       - [narrative MOL 2024 2025, narrative MVM 2024 2025]
+      - [fact MOL cash_flow_before_working_capital 2024 2025, fact MVM cash_flow_before_working_capital 2024 2025]
     figures:
       - {id: mol_25, what: "MOL 2025, after income taxes paid", value: "922,729", unit: HUF million, source: statement, places: {mol-2025: 201}, line: Cash flows from operations before changes in working capital, year: 2025, also_on: {mol-2025: 13}}
       - {id: mol_24, what: "MOL 2024, after income taxes paid", value: "914,589", unit: HUF million, source: statement, places: {mol-2025: 201, mol-2024: 55}, line: Cash flows from operations before changes in working capital, year: 2024, also_on: {mol-2025: 13, mol-2024: 12}}
@@ -245,7 +246,7 @@ questions:
       0: "Compares them without a word about it."
     traps:
       - "Uses cash flow from operations after working capital."
-    note: "The lines are in the database as checked figures, but without a name the planner can ask for. Management's tables show them too. After the correction for tax, smaller differences remain: changes in provisions are inside MOL's subtotal and outside MVM's, and MVM buys its CO2 allowances below the line (-123,865)."
+    note: "The planner can ask for these lines by name since 19 December, after the first run of these questions, and each carries a remark on tax. So this question is no longer a fair test of the system. Management's tables show them too. After the correction for tax, smaller differences remain: changes in provisions are inside MOL's subtotal and outside MVM's, and MVM buys its CO2 allowances below the line (-123,865)."
 
   - number: 18
     kind: comparison or ratio

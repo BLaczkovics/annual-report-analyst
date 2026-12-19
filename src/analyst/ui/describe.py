@@ -27,9 +27,9 @@ def describe(node: str, state: State) -> str:
         return "; ".join(_step(step) for step in state["plan"].steps)
     if node in ("facts", "calculate", "research"):
         result = list(state["results"].values())[-1]
-        found = [f"{fact.label} {fact.year}: {fact.amount}" for fact in result.facts]
+        found = [f"{figure.label} {figure.year}: {figure.amount}" for figure in result.figures]
         found += [f"not found: {name}" for name in result.missing]
-        return "; ".join(found + ([result.error] if result.error else []))
+        return "; ".join(found + result.errors)
     if node == "synthesise":
         return state["draft"] or "nothing to write"
     if state["problems"]:

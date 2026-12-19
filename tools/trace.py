@@ -21,7 +21,7 @@ def main() -> int:
             print(f"  {node:<10} {describe(node, state)}")
         answer = state["answer"]
         print(f"  {'refused' if answer.refused else 'answer'}: {answer.text}")
-        print(f"  figures in the answer: {len(answer.facts)}\n")
+        print(f"  figures in the answer: {len(answer.figures)}\n")
     return 0
 
 

@@ -1,0 +1,372 @@
+# Worked out from the figures printed in the PDF annual reports, not with the app's code.
+# Consolidated group, HUF million; the calculation of a percentage leaves out the times 100.
+# Rounded half away from zero: money to whole millions, percent to 1 decimal, others to 2.
+
+ratios:
+  - {company: MOL, year: 2023, report: 2024, ratio: operating_margin,
+     calculation: "677,575 / 8,908,499", result: "7.6%"}
+  - {company: MOL, year: 2023, report: 2024, ratio: net_margin,
+     calculation: "567,455 / 8,908,499", result: "6.4%"}
+  - {company: MOL, year: 2023, report: 2024, ratio: current_ratio,
+     calculation: "2,440,407 / 1,842,918", result: "1.32"}
+  - {company: MOL, year: 2023, report: 2024, ratio: liabilities_to_equity,
+     calculation: "3,505,813 / 4,197,312", result: "0.84"}
+  - {company: MOL, year: 2023, report: 2024, ratio: return_on_equity,
+     calculation: "567,455 / 4,197,312", result: "13.5%"}
+  - {company: MOL, year: 2023, report: 2024, ratio: cash_flow_to_profit,
+     calculation: "754,016 / 677,575", result: "1.11"}
+  - {company: MOL, year: 2023, report: 2024, ratio: effective_tax_rate,
+     calculation: "123,514 / 691,418", result: "17.9%"}
+  - {company: MOL, year: 2023, report: 2024, ratio: ebitda,
+     calculation: "677,575 + 471,684", result: "1,149,259"}
+  - {company: MOL, year: 2023, report: 2024, ratio: ebitda_margin,
+     calculation: "(677,575 + 471,684) / 8,908,499", result: "12.9%"}
+  - {company: MOL, year: 2023, report: 2024, ratio: net_debt,
+     calculation: "913,181 + 185,401 - 412,977", result: "685,605"}
+  - {company: MOL, year: 2023, report: 2024, ratio: net_debt_to_ebitda,
+     calculation: "(913,181 + 185,401 - 412,977) / (677,575 + 471,684)", result: "0.60"}
+  - {company: MOL, year: 2023, report: 2024, ratio: ebitda_to_interest_paid,
+     calculation: "(677,575 + 471,684) / 61,371", result: "18.73"}
+  - {company: MOL, year: 2023, report: 2024, ratio: free_cash_flow,
+     calculation: "754,016 - 503,118", result: "250,898"}
+  - {company: MOL, year: 2024, report: 2025, ratio: operating_margin,
+     calculation: "584,872 / 9,178,677", result: "6.4%"}
+  - {company: MOL, year: 2024, report: 2025, ratio: net_margin,
+     calculation: "355,810 / 9,178,677", result: "3.9%"}
+  - {company: MOL, year: 2024, report: 2025, ratio: current_ratio,
+     calculation: "2,560,566 / 1,913,578", result: "1.34"}
+  - {company: MOL, year: 2024, report: 2025, ratio: liabilities_to_equity,
+     calculation: "3,814,893 / 4,659,108", result: "0.82"}
+  - {company: MOL, year: 2024, report: 2025, ratio: return_on_equity,
+     calculation: "355,810 / 4,659,108", result: "7.6%"}
+  - {company: MOL, year: 2024, report: 2025, ratio: cash_flow_to_profit,
+     calculation: "820,500 / 584,872", result: "1.40"}
+  - {company: MOL, year: 2024, report: 2025, ratio: effective_tax_rate,
+     calculation: "145,600 / 542,303", result: "26.8%"}
+  - {company: MOL, year: 2024, report: 2025, ratio: ebitda,
+     calculation: "584,872 + 506,442", result: "1,091,314"}
+  - {company: MOL, year: 2024, report: 2025, ratio: ebitda_margin,
+     calculation: "(584,872 + 506,442) / 9,178,677", result: "11.9%"}
+  - {company: MOL, year: 2024, report: 2025, ratio: net_debt,
+     calculation: "962,758 + 290,246 - 433,610", result: "819,394"}
+  - {company: MOL, year: 2024, report: 2025, ratio: net_debt_to_ebitda,
+     calculation: "(962,758 + 290,246 - 433,610) / (584,872 + 506,442)", result: "0.75"}
+  - {company: MOL, year: 2024, report: 2025, ratio: ebitda_to_interest_paid,
+     calculation: "(584,872 + 506,442) / 29,915", result: "36.48"}
+  - {company: MOL, year: 2024, report: 2025, ratio: free_cash_flow,
+     calculation: "820,500 - 599,017", result: "221,483"}
+  - {company: MOL, year: 2025, report: 2025, ratio: operating_margin,
+     calculation: "436,488 / 8,696,283", result: "5.0%"}
+  - {company: MOL, year: 2025, report: 2025, ratio: net_margin,
+     calculation: "339,941 / 8,696,283", result: "3.9%"}
+  - {company: MOL, year: 2025, report: 2025, ratio: current_ratio,
+     calculation: "2,569,140 / 2,050,145", result: "1.25"}
+  - {company: MOL, year: 2025, report: 2025, ratio: liabilities_to_equity,
+     calculation: "3,631,045 / 4,562,393", result: "0.80"}
+  - {company: MOL, year: 2025, report: 2025, ratio: return_on_equity,
+     calculation: "339,941 / 4,562,393", result: "7.5%"}
+  - {company: MOL, year: 2025, report: 2025, ratio: cash_flow_to_profit,
+     calculation: "976,803 / 436,488", result: "2.24"}
+  - {company: MOL, year: 2025, report: 2025, ratio: effective_tax_rate,
+     calculation: "142,880 / 482,821", result: "29.6%"}
+  - {company: MOL, year: 2025, report: 2025, ratio: ebitda,
+     calculation: "436,488 + 641,294", result: "1,077,782"}
+  - {company: MOL, year: 2025, report: 2025, ratio: ebitda_margin,
+     calculation: "(436,488 + 641,294) / 8,696,283", result: "12.4%"}
+  - {company: MOL, year: 2025, report: 2025, ratio: net_debt,
+     calculation: "654,194 + 381,397 - 360,767", result: "674,824"}
+  - {company: MOL, year: 2025, report: 2025, ratio: net_debt_to_ebitda,
+     calculation: "(654,194 + 381,397 - 360,767) / (436,488 + 641,294)", result: "0.63"}
+  - {company: MOL, year: 2025, report: 2025, ratio: ebitda_to_interest_paid,
+     calculation: "(436,488 + 641,294) / 32,514", result: "33.15"}
+  - {company: MOL, year: 2025, report: 2025, ratio: free_cash_flow,
+     calculation: "976,803 - 560,059", result: "416,744"}
+  - {company: MVM, year: 2023, report: 2024, ratio: operating_margin,
+     calculation: "644,555 / 5,079,039", result: "12.7%"}
+  - {company: MVM, year: 2023, report: 2024, ratio: net_margin,
+     calculation: "369,122 / 5,079,039", result: "7.3%"}
+  - {company: MVM, year: 2023, report: 2024, ratio: current_ratio,
+     calculation: "3,811,522 / 3,142,895", result: "1.21"}
+  - {company: MVM, year: 2023, report: 2024, ratio: liabilities_to_equity,
+     calculation: "5,088,726 / 1,936,726", result: "2.63"}
+  - {company: MVM, year: 2023, report: 2024, ratio: return_on_equity,
+     calculation: "369,122 / 1,936,726", result: "19.1%"}
+  - {company: MVM, year: 2023, report: 2024, ratio: cash_flow_to_profit,
+     calculation: "377,651 / 644,555", result: "0.59"}
+  - {company: MVM, year: 2023, report: 2024, ratio: effective_tax_rate,
+     calculation: "176,450 / 545,572", result: "32.3%"}
+  - {company: MVM, year: 2023, report: 2024, ratio: ebitda,
+     calculation: "644,555 + 265,926", result: "910,481"}
+  - {company: MVM, year: 2023, report: 2024, ratio: ebitda_margin,
+     calculation: "(644,555 + 265,926) / 5,079,039", result: "17.9%"}
+  - {company: MVM, year: 2023, report: 2024, ratio: net_debt,
+     calculation: "1,333,217 + 329,883 - 245,582", result: "1,417,518"}
+  - {company: MVM, year: 2023, report: 2024, ratio: net_debt_to_ebitda,
+     calculation: "(1,333,217 + 329,883 - 245,582) / (644,555 + 265,926)", result: "1.56"}
+  - {company: MVM, year: 2023, report: 2024, ratio: ebitda_to_interest_paid,
+     calculation: "(644,555 + 265,926) / 88,368", result: "10.30"}
+  - {company: MVM, year: 2023, report: 2024, ratio: free_cash_flow,
+     calculation: "377,651 - 336,196", result: "41,455"}
+  - {company: MVM, year: 2024, report: 2025, ratio: operating_margin,
+     calculation: "557,359 / 4,533,736", result: "12.3%"}
+  - {company: MVM, year: 2024, report: 2025, ratio: net_margin,
+     calculation: "323,722 / 4,533,736", result: "7.1%"}
+  - {company: MVM, year: 2024, report: 2025, ratio: current_ratio,
+     calculation: "2,137,258 / 1,828,944", result: "1.17"}
+  - {company: MVM, year: 2024, report: 2025, ratio: liabilities_to_equity,
+     calculation: "3,535,292 / 2,169,354", result: "1.63"}
+  - {company: MVM, year: 2024, report: 2025, ratio: return_on_equity,
+     calculation: "323,722 / 2,169,354", result: "14.9%"}
+  - {company: MVM, year: 2024, report: 2025, ratio: cash_flow_to_profit,
+     calculation: "1,238,499 / 557,359", result: "2.22"}
+  - {company: MVM, year: 2024, report: 2025, ratio: effective_tax_rate,
+     calculation: "167,863 / 491,585", result: "34.1%"}
+  - {company: MVM, year: 2024, report: 2025, ratio: ebitda,
+     calculation: "557,359 + 268,045", result: "825,404"}
+  - {company: MVM, year: 2024, report: 2025, ratio: ebitda_margin,
+     calculation: "(557,359 + 268,045) / 4,533,736", result: "18.2%"}
+  - {company: MVM, year: 2024, report: 2025, ratio: net_debt,
+     calculation: "1,160,428 + 260,825 - 297,501", result: "1,123,752"}
+  - {company: MVM, year: 2024, report: 2025, ratio: net_debt_to_ebitda,
+     calculation: "(1,160,428 + 260,825 - 297,501) / (557,359 + 268,045)", result: "1.36"}
+  - {company: MVM, year: 2024, report: 2025, ratio: ebitda_to_interest_paid,
+     calculation: "(557,359 + 268,045) / 74,984", result: "11.01"}
+  - {company: MVM, year: 2024, report: 2025, ratio: free_cash_flow,
+     calculation: "1,238,499 - 294,544", result: "943,955"}
+  - {company: MVM, year: 2025, report: 2025, ratio: operating_margin,
+     calculation: "474,369 / 3,814,054", result: "12.4%"}
+  - {company: MVM, year: 2025, report: 2025, ratio: net_margin,
+     calculation: "237,269 / 3,814,054", result: "6.2%"}
+  - {company: MVM, year: 2025, report: 2025, ratio: current_ratio,
+     calculation: "1,894,177 / 1,803,959", result: "1.05"}
+  - {company: MVM, year: 2025, report: 2025, ratio: liabilities_to_equity,
+     calculation: "3,673,036 / 2,044,070", result: "1.80"}
+  - {company: MVM, year: 2025, report: 2025, ratio: return_on_equity,
+     calculation: "237,269 / 2,044,070", result: "11.6%"}
+  - {company: MVM, year: 2025, report: 2025, ratio: cash_flow_to_profit,
+     calculation: "501,051 / 474,369", result: "1.06"}
+  - {company: MVM, year: 2025, report: 2025, ratio: effective_tax_rate,
+     calculation: "128,386 / 365,655", result: "35.1%"}
+  - {company: MVM, year: 2025, report: 2025, ratio: ebitda,
+     calculation: "474,369 + 297,601", result: "771,970"}
+  - {company: MVM, year: 2025, report: 2025, ratio: ebitda_margin,
+     calculation: "(474,369 + 297,601) / 3,814,054", result: "20.2%"}
+  - {company: MVM, year: 2025, report: 2025, ratio: net_debt,
+     calculation: "1,254,617 + 307,301 - 271,030", result: "1,290,888"}
+  - {company: MVM, year: 2025, report: 2025, ratio: net_debt_to_ebitda,
+     calculation: "(1,254,617 + 307,301 - 271,030) / (474,369 + 297,601)", result: "1.67"}
+  - {company: MVM, year: 2025, report: 2025, ratio: ebitda_to_interest_paid,
+     calculation: "(474,369 + 297,601) / 68,085", result: "11.34"}
+  - {company: MVM, year: 2025, report: 2025, ratio: free_cash_flow,
+     calculation: "501,051 - 439,089", result: "61,962"}
+
+originals:
+  - {company: MVM, year: 2024, report: 2024, ratio: current_ratio,
+     calculation: "2,408,321 / 2,100,007", result: "1.15"}
+  - {company: MVM, year: 2024, report: 2024, ratio: liabilities_to_equity,
+     calculation: "3,806,355 / 2,169,354", result: "1.75"}
+
+changes:
+  - company: MOL
+    result: operating_profit
+    from: 2023
+    to: 2024
+    report: 2024
+    change: "-92,703"
+    percent: "-13.7%"
+    parts:
+      "Net sales": "270,178"
+      "Other operating income": "12,300"
+      "Raw materials and consumables used": "-599,389"
+      "Employee benefits expense": "-60,030"
+      "Depreciation, depletion, amortisation and impairment": "-34,758"
+      "Other operating expenses": "44,559"
+      "Change in inventory of finished goods and work in progress": "220,102"
+      "Work performed by the enterprise and capitalised": "54,335"
+  - company: MOL
+    result: net_profit
+    from: 2023
+    to: 2024
+    report: 2024
+    change: "-211,645"
+    percent: "-37.3%"
+    parts:
+      "Profit from operation": "-92,703"
+      "Finance income": "-106,377"
+      "Finance expense": "26,935"
+      "Share of after-tax results of associates and joint ventures": "23,030"
+      "Income tax expense": "-22,086"
+      "Profit / (Loss) for the period from discontinued operations": "-40,444"
+  - company: MOL
+    result: operating_profit
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-148,384"
+    percent: "-25.4%"
+    parts:
+      "Net sales": "-482,394"
+      "Other operating income": "7,478"
+      "Raw materials and consumables used": "687,005"
+      "Employee benefits expense": "-54,626"
+      "Depreciation, depletion, amortisation and impairment": "-134,852"
+      "Other operating expenses": "28,579"
+      "Change in inventory of finished goods and work in progress": "-186,317"
+      "Work performed by the enterprise and capitalised": "-13,257"
+  - company: MOL
+    result: net_profit
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-15,869"
+    percent: "-4.5%"
+    parts:
+      "Profit from operation": "-148,384"
+      "Finance income": "38,445"
+      "Finance expense": "50,867"
+      "Share of after-tax results of associates and joint ventures": "-410"
+      "Income tax expense": "2,720"
+      "Profit / (Loss) for the period from discontinued operations": "40,893"
+  - company: MOL
+    result: total_assets
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-280,563"
+    percent: "-3.3%"
+    parts:
+      "Property, plant and equipment": "-271,179"
+      "Investment property": "-740"
+      "Intangible assets": "-31,265"
+      "Investments in associates and joint ventures": "-29,195"
+      "Other non-current financial assets": "21,922"
+      "Deferred tax assets": "19,687"
+      "Other non-current assets": "1,633"
+      "Inventories": "-100,314"
+      "Trade and other receivables": "-59,779"
+      "Securities": "162,047"
+      "Other current financial assets": "-33,999"
+      "Income tax receivable": "-62,231"
+      "Cash and cash equivalents": "-72,843"
+      "Other current assets": "15,378"
+      "Assets classified as held for sale": "160,315"
+  - company: MOL
+    result: equity
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-96,715"
+    percent: "-2.1%"
+    parts:
+      "Share capital": "207"
+      "Retained earnings and other reserves": "-64,393"
+      "(Loss) / Profit for the year attr. to owners of parent": "-29,212"
+      "Non-controlling interest": "-3,317"
+  - company: MVM
+    result: operating_profit
+    from: 2023
+    to: 2024
+    report: 2024
+    change: "-87,196"
+    percent: "-13.5%"
+    parts:
+      "Sales revenue": "-545,303"
+      "Other operating income": "-355,024"
+      "Material-type expenses": "837,877"
+      "Staff costs": "-28,409"
+      "Depreciation/Amortisation": "-2,119"
+      "Recognition and release of provisions": "-44,804"
+      "Recognition and reversal of impairment": "-22,826"
+      "Payment to Central Nuclear Financial Fund (hereinafter referred to as: CNFF)": "-1,864"
+      "Other operating expenses": "48,564"
+      "Own performance capitalised": "26,712"
+  - company: MVM
+    result: net_profit
+    from: 2023
+    to: 2024
+    report: 2024
+    change: "-45,400"
+    percent: "-12.3%"
+    parts:
+      "Operating profit": "-87,196"
+      "Finance income": "-60,603"
+      "Finance costs": "84,112"
+      "Share of profit/loss of associates and joint ventures": "9,700"
+      "Income tax expense": "8,587"
+  - company: MVM
+    result: operating_profit
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-82,990"
+    percent: "-14.9%"
+    parts:
+      "Sales revenue": "-719,682"
+      "Other operating income": "28,401"
+      "Material-type expenses*": "667,721"
+      "Staff costs": "-51,310"
+      "Depreciation/Amortisation": "-29,556"
+      "Recognition and release of provisions*": "3,591"
+      "Recognition and reversal of impairment": "-26,615"
+      "Payment to Central Nuclear Financial Fund (hereinafter referred to as: CNFF)": "-1,054"
+      "Other operating expenses*": "-2,429"
+      "Own performance capitalised": "47,943"
+  - company: MVM
+    result: net_profit
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-86,453"
+    percent: "-26.7%"
+    parts:
+      "Operating profit": "-82,990"
+      "Finance income": "-100,707"
+      "Finance costs": "47,854"
+      "Share of profit/loss of associates and joint ventures": "9,913"
+      "Income tax expense": "39,477"
+  - company: MVM
+    result: total_assets
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "12,460"
+    percent: "0.2%"
+    parts:
+      "Property, plant and equipment": "184,023"
+      "Investment property": "-3,420"
+      "Goodwill": "-690"
+      "Other intangible assets": "99,479"
+      "Interests in associates and joint ventures": "-8,737"
+      "Interests in other entities": "2,957"
+      "Non-current loans and receivables": "1,178"
+      "Derivative financial assets (non-current)": "-31,865"
+      "Deferred tax assets": "12,616"
+      "Inventories": "-73,219"
+      "Derivative financial assets (current)": "-170,092"
+      "Trade receivables and other non-derivative financial assets*": "-41,991"
+      "Other non-financial assets*": "88,264"
+      "Current tax assets": "43,821"
+      "Non-current assets held for sale": "-29,893"
+      "Restricted cash": "-33,500"
+      "Cash and cash equivalents": "-26,471"
+  - company: MVM
+    result: equity
+    from: 2024
+    to: 2025
+    report: 2025
+    change: "-125,284"
+    percent: "-5.8%"
+    parts:
+      "Retained earnings": "-104,421"
+      "Other reserves": "-43,590"
+      "Non-controlling interests": "22,727"
+
+reported_ebitda:
+  - {company: MOL, year: 2024, value: "1,091,314", pdf_page: 33, report: 2024,
+     quote: "EBITDA from continuing operation 1,091,314"}
+  - {company: MOL, year: 2025, value: "1,077,782", pdf_page: 33, report: 2025,
+     quote: "EBITDA from continuing operation 1,077,782"}
+  - {company: MVM, year: 2024, value: "825,404", pdf_page: 206, report: 2024,
+     quote: "EBITDA 825,404"}
+  - {company: MVM, year: 2025, value: "771,970", pdf_page: 216, report: 2025,
+     quote: "EBITDA 771,970"}

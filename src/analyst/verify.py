@@ -7,7 +7,7 @@ number the model typed itself is always a mistake.
 import re
 from collections.abc import Mapping
 
-from analyst.types import Fact
+from analyst.types import Fact, Figure
 
 REFERENCE = re.compile(r"\[(f\d+)\]")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
@@ -18,12 +18,13 @@ def sentences(draft: str) -> list[str]:
     return [sentence for sentence in _SENTENCE_END.split(draft.strip()) if sentence]
 
 
-def problem(sentence: str, facts: Mapping[str, Fact]) -> str | None:
+def problem(sentence: str, facts: Mapping[str, Figure]) -> str | None:
     """Say what is wrong with a sentence, or return None."""
     for reference in REFERENCE.findall(sentence):
         if reference not in facts:
             return f"[{reference}] does not exist"
-        if facts[reference].status == "failed":
+        fact = facts[reference]
+        if isinstance(fact, Fact) and fact.status == "failed":
             return f"[{reference}] failed its checks and must not be used"
     rest = _YEAR.sub("", REFERENCE.sub("", sentence))
     if digits := re.search(r"\d[\d.,]*", rest):
@@ -31,7 +32,7 @@ def problem(sentence: str, facts: Mapping[str, Fact]) -> str | None:
     return None
 
 
-def problems(draft: str, facts: Mapping[str, Fact]) -> dict[str, str]:
+def problems(draft: str, facts: Mapping[str, Figure]) -> dict[str, str]:
     """Return each sentence that must not be shown, with the reason."""
     found = {s: reason for s in sentences(draft) if (reason := problem(s, facts))}
     if not found and facts and not REFERENCE.search(draft):

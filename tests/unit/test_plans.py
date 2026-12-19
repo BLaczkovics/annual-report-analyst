@@ -90,9 +90,13 @@ def test_no_name_is_both_a_line_and_a_ratio() -> None:
 
 
 def test_lines_are_those_the_company_files_name() -> None:
+    named = set()
     for path in COMPANY_FILES.glob("*.yaml"):
-        items = yaml.safe_load(path.read_text(encoding="utf-8"))["items"].values()
-        assert {name for statement in items for name in statement} == set(get_args(Item))
+        company = yaml.safe_load(path.read_text(encoding="utf-8"))
+        items = {name for statement in company["items"].values() for name in statement}
+        assert set(company["remarks"]) <= items
+        named |= items
+    assert named == set(get_args(Item))
 
 
 def test_every_ratio_is_defined() -> None:

@@ -20,11 +20,10 @@ questions:
   - number: 22
     question: "MVM decommissioning and spent fuel: who carries the liability for Paks, MVM or the state fund, and what's on the balance sheet at end 2025?"
     plans: [[narrative MVM 2025]]
-  - number: 23 # the dividend paid has no name of its own among the lines
+  - number: 23
     question: "Dividends paid by MOL during 2025 vs free cash flow"
     plans:
-      - [ratio MOL free_cash_flow 2025, narrative MOL 2025]
-      - [narrative MOL 2025]
+      - [fact MOL dividends_paid 2025, ratio MOL free_cash_flow 2025]
   - number: 25
     question: "Quick check: MOL average daily hydrocarbon production 2025, and is that incl. JVs and associates?"
     plans: [[narrative MOL 2025]]

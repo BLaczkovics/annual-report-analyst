@@ -2,12 +2,13 @@
 
 import streamlit as st
 
+from analyst.cite import inputs
 from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
 from analyst.store import Store
-from analyst.types import Answer, Fact
+from analyst.types import Answer, Calculation, Change, Fact, Figure, money
 from analyst.ui.describe import describe
 
 EXAMPLE = "What were MOL's total assets in 2025?"
@@ -45,21 +46,38 @@ def show_models(llm: LLM) -> None:
         st.success("Models are loaded on the GPU.")
 
 
-def show_source(fact: Fact) -> None:
-    with st.expander(f"{fact.label}, {fact.year}: {fact.amount}"):
-        st.markdown(
-            f"**Source:** {fact.report}, PDF page {fact.page_pdf}, "
-            f"printed page {fact.page_printed}  \n"
-            f"**Status:** {fact.status}, read with {fact.parser}"
-        )
-        for check in fact.checks:
-            st.markdown(f"- {'right' if check.passed else '**wrong**'}: {check.rule}")
+def show_fact(fact: Fact) -> None:
+    st.markdown(
+        f"**{fact.label}, {fact.year}: {fact.amount}**  \n"
+        f"**Source:** {fact.report}, PDF page {fact.page_pdf}, "
+        f"printed page {fact.page_printed}  \n"
+        f"**Status:** {fact.status}, read with {fact.parser}"
+    )
+    for check in fact.checks:
+        st.markdown(f"- {'right' if check.passed else '**wrong**'}: {check.rule}")
+
+
+def show_source(figure: Figure) -> None:
+    """The printed figures behind a figure of the answer, and for a change every line of it."""
+    with st.expander(f"{figure.label}, {figure.company}, {figure.year}: {figure.amount}"):
+        if isinstance(figure, Calculation):
+            st.markdown(f"**Formula:** {figure.formula}")
+        if isinstance(figure, Change) and figure.parts:
+            rows = [
+                f"| {p.new.label} | {p.old.printed} | {p.new.printed} "
+                f"| {money(p.effect, p.new, '+')} |"
+                for p in figure.parts
+            ]
+            head = f"| Line | {figure.old.year} | {figure.new.year} | Effect |\n|---|--:|--:|--:|\n"
+            st.markdown(head + "\n".join(rows))
+        for fact in inputs(figure):
+            show_fact(fact)
 
 
 def show_answer(answer: Answer) -> None:
     st.markdown(answer.text)
-    for fact in answer.facts:
-        show_source(fact)
+    for figure in answer.figures:
+        show_source(figure)
 
 
 def ask(analyst: Analyst, question: str) -> Answer | None:
