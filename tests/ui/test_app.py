@@ -64,9 +64,26 @@ def test_question_is_answered_with_figure_page_and_steps(monkeypatch: pytest.Mon
     page.chat_input[0].set_value("What were MOL's total assets in 2025?").run(timeout=20)
     assert not page.exception
     text = "\n".join(element.value for element in page.markdown)
-    assert "HUF 8,193,438 million (MOL annual report 2025, PDF page 199)" in text
+    assert "HUF 8,193,438 million (Total assets 2025, MOL annual report 2025, PDF page 199)" in text
     assert "**Status:** validated" in text
     assert all(f"**{node}**" in text for node in ("plan", "facts", "synthesise", "verify"))
+
+
+@pytest.mark.req("UI-1", "TL-5")
+def test_change_is_shown_with_every_line_behind_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    question = "Which lines made MOL's operating profit fall in 2025?"
+    page.chat_input[0].set_value(question).run(timeout=20)
+    assert not page.exception
+    text = "\n".join(element.value for element in page.markdown)
+    assert "| Line | 2024 | 2025 | Effect |" in text
+    assert "| Employee benefits expense | 444,386 | 499,012 | HUF -54,626 million |" in text
+
+
+def test_label_cannot_break_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    from analyst.ui.describe import cell
+
+    assert cell("Gas | power sales") == "Gas \\| power sales"
 
 
 def test_input_that_is_no_question_gets_a_note_and_no_figure(

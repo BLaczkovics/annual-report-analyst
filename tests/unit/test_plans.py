@@ -116,16 +116,17 @@ def test_searches_for_different_topics_stay_apart() -> None:
     assert tidy([REASONS, other]) == [REASONS, other]
 
 
-def test_figures_a_calculation_looks_up_anyway_are_dropped() -> None:
-    profit = FactStep(company="MOL", item="operating_profit", years=[2025])
+def test_figure_that_a_change_shows_anyway_is_dropped() -> None:
     revenue = FactStep(company="MVM", item="revenue", years=[2025])
-    assert tidy([profit, MARGIN, CASH]) == [MARGIN, CASH]
     assert tidy([revenue, CHANGE]) == [CHANGE]
+    longer = revenue.model_copy(update={"years": [2023, 2025]})
+    assert tidy([longer, CHANGE]) == [longer, CHANGE]
 
 
-def test_figure_for_a_year_the_calculation_does_not_need_stays() -> None:
-    profit = FactStep(company="MOL", item="operating_profit", years=[2024, 2025])
-    assert tidy([profit, MARGIN]) == [profit, MARGIN]
+def test_figure_that_is_also_an_input_of_a_ratio_stays() -> None:
+    """A ratio shows its inputs as sources only, so a figure asked for would be lost."""
+    profit = FactStep(company="MOL", item="operating_profit", years=[2025])
+    assert tidy([profit, MARGIN, CASH]) == [profit, MARGIN, CASH]
 
 
 # Order

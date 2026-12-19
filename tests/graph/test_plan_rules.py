@@ -69,6 +69,12 @@ def planned(question: str, written: Draft, store: Store = STORE) -> tuple[list[s
             draft("figure MVM property_plant_equipment 2024", "in 2024"),
             ["fact MVM property_plant_equipment 2024"],
         ),
+        # The model stops too early, although the question says up to when.
+        (
+            "MOL trade payables change since 2023",
+            draft("change MOL payables 2023 2024", "since 2023"),
+            ["change MOL payables 2023 2024 2025"],
+        ),
         (
             "What was MOL's equity in\n2024?",
             draft("figure MOL equity 2024", "in 2024"),

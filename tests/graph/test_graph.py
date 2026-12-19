@@ -34,7 +34,10 @@ def test_total_assets_with_unit_and_page(analyst: Analyst) -> None:
     names, state = nodes_run(analyst, "What were MOL's total assets in 2025?")
     assert names == ["plan", "facts", "synthesise", "verify"]
     answer = state["answer"]
-    assert "HUF 8,193,438 million (MOL annual report 2025, PDF page 199)" in answer.text
+    assert (
+        "HUF 8,193,438 million (Total assets 2025, MOL annual report 2025, PDF page 199)"
+        in answer.text
+    )
     assert answer.text.startswith("MOL"), "a sentence, not only the figure"
     assert [fact.label for fact in answer.figures] == ["Total assets"]
     assert isinstance(fact := answer.figures[0], Fact)
@@ -77,13 +80,19 @@ def test_second_company_is_answered_too(analyst: Analyst) -> None:
     (fact,) = answer.figures
     assert isinstance(fact, Fact)
     assert (fact.company, fact.item, fact.year, fact.status) == ("MVM", "cash", 2025, "validated")
-    assert f"{fact.amount} (MVM annual report 2025, PDF page 8)" in answer.text
+    assert (
+        f"{fact.amount} (Cash and cash equivalents 2025, MVM annual report 2025, PDF page 8)"
+        in answer.text
+    )
 
 
 @pytest.mark.req("ING-5")
 def test_figure_that_was_changed_later_comes_from_the_later_report(analyst: Analyst) -> None:
     answer = analyst.answer("What were MVM's total assets in 2024?")["answer"]
-    assert "HUF 5,704,646 million (MVM annual report 2025, PDF page 8)" in answer.text
+    assert (
+        "HUF 5,704,646 million (Total assets 2024, MVM annual report 2025, PDF page 8; restated"
+        in answer.text
+    )
     assert isinstance(fact := answer.figures[0], Fact)
     assert fact.status == "restated"
 
@@ -131,7 +140,7 @@ def test_added_company_and_year_can_be_asked_about_without_new_code(tmp_path: Pa
 
     llm = Later(["It was [f1]."])
     state = Analyst(llm, Store(path)).answer("What is ABC's property worth in 2026?")
-    assert "HUF 4,361,592 million (ABC report, PDF page 199)" in state["answer"].text
+    assert "(Property, plant and equipment 2026, ABC report, PDF page 199)" in state["answer"].text
     assert "reports of ABC, MOL and MVM." in llm.prompts[0]
     assert "for any of the years 2023, 2024, 2025 and 2026." in llm.prompts[0]
 
@@ -159,7 +168,9 @@ def test_rejected_draft_is_written_again_once() -> None:
     names, state = nodes_run(Analyst(llm, Store(DATABASE)), "MOL total assets?")
     assert names == ["plan", "facts", "synthesise", "verify", "synthesise", "verify"]
     assert "'8,193,438.' is typed as a number" in llm.prompts[-1]
-    assert state["answer"].text.startswith("They were HUF 8,193,438 million (MOL")
+    assert state["answer"].text.startswith(
+        "They were HUF 8,193,438 million (Total assets 2025, MOL"
+    )
     assert REMOVED not in state["answer"].text
 
 
@@ -256,7 +267,8 @@ def test_ratio_is_answered_by_the_tool_with_definition_and_pages() -> None:
     state = Analyst(planner, Store(DATABASE)).answer("MVM net debt 2025")
     text = state["answer"].text
     assert text.startswith(
-        "Net debt of MVM was HUF 1,290,888 million (MVM annual report 2025, PDF pages 8 and 9)"
+        "Net debt of MVM was HUF 1,290,888 million (net debt 2025, MVM annual report 2025, PDF"
+        " pages 8 and 9)"
     )
     assert "Net debt = long term debt + short term debt - cash." in text
     # The model is told about the result only, not about its inputs or the value.
@@ -271,7 +283,10 @@ def test_change_is_answered_with_the_lines_behind_it() -> None:
     planner = Planner(written(step | {"years": [2024, 2025]}), "It fell by [f1].")
     state = Analyst(planner, Store(DATABASE)).answer("Which lines moved MOL's operating profit?")
     text = state["answer"].text
-    assert "It fell by HUF 148,384 million (25.4%) (from HUF 584,872 million in 2024" in text
+    assert (
+        "It fell by HUF 148,384 million (25.4%) (Profit from operation, from HUF 584,872 million in 2024"
+        in text
+    )
     assert "Raw materials and consumables used HUF +687,005 million" in text
     assert "[f1] Decrease in Profit from operation, MOL, 2024 to 2025" in planner.prompts[-1]
 
@@ -288,3 +303,34 @@ def test_ratio_that_cannot_be_calculated_leaves_its_inputs_and_the_reason(tmp_pa
     assert "Cash and cash equivalents of MOL for 2025 is not available" in text
     assert "MOL's net debt for 2025 cannot be calculated" in text
     assert "HUF 674,824" not in text
+
+
+@pytest.mark.req("GR-6")
+def test_figure_asked_for_is_not_hidden_by_a_ratio_that_uses_it() -> None:
+    margin = {"asks": "", "kind": "figure", "company": "MOL", "name": "operating_margin"}
+    revenue = margin | {"name": "revenue", "years": [2023, 2025]}
+    planner = Planner(written(margin | {"years": [2025]}, revenue), "It was [f1].")
+    state = Analyst(planner, Store(DATABASE)).answer("Revenue 2023 and 2025, margin 2025 of MOL")
+    text = state["answer"].text
+    assert "HUF 8,908,499 million" in text
+    assert "HUF 8,696,283 million" in text
+    assert "5.0%" in text
+    assert "Profit from operation" not in planner.prompts[-1], "nobody asked for this input"
+
+
+@pytest.mark.req("GR-6")
+def test_figure_the_draft_leaves_out_is_added() -> None:
+    cash = {"asks": "", "kind": "figure", "company": "MOL", "name": "cash", "years": [2025]}
+    planner = Planner(written(cash, cash | {"company": "MVM"}), "Cash of MOL was [f1].")
+    answer = Analyst(planner, Store(DATABASE)).answer("Cash of MOL and MVM in 2025")["answer"]
+    assert "Cash and cash equivalents, MVM, 2025: HUF 271,030 million (MVM annual" in answer.text
+    assert len(answer.figures) == 2
+
+
+@pytest.mark.req("TL-5", "GR-6")
+def test_lines_behind_a_change_are_shown_even_if_the_draft_names_the_total_only() -> None:
+    step = {"asks": "", "kind": "change", "company": "MVM", "name": "net_profit"}
+    planner = Planner(written(step | {"years": [2023, 2025]}), "It fell by [f3].")
+    question = "MVM profit after tax from 2023 to 2025, what drove it"
+    text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
+    assert text.count("Effect of single lines on Profit after tax of MVM") == 2

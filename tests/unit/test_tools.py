@@ -9,7 +9,7 @@ import duckdb
 import pytest
 import yaml
 
-from analyst.cite import cite, notes
+from analyst.cite import cite, inputs, notes
 from analyst.ratios import RATIOS, Definition, Ratio
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
@@ -109,7 +109,38 @@ def test_figure_that_failed_its_checks_is_not_given(changed: Any) -> None:
 
 def test_figure_without_a_check_says_so_in_the_answer(store: Store) -> None:
     (fact,) = lookup_fact(store, "MOL", "earnings_per_share", [2025]).facts
-    assert cite(fact).startswith("HUF 398.08 (MOL annual report 2025, PDF page 197; no sum")
+    assert cite(fact) == (
+        "HUF 398.08 (Basic earnings per share attributable to owners of the parent (HUF) 2025,"
+        " MOL annual report 2025, PDF page 197; no sum in the report checks this figure)"
+    )
+
+
+@pytest.mark.req("TL-1")
+@pytest.mark.parametrize("case", BY_HAND["lines"], ids=lambda c: f"{c['company']}-{c['line']}")
+def test_line_as_read_by_hand(store: Store, case: dict[str, Any]) -> None:
+    (fact,) = lookup_fact(store, case["company"], case["line"], [case["year"]]).facts
+    assert (fact.printed, fact.page_pdf) == (case["value"], case["pdf_page"])
+
+
+@pytest.mark.req("TL-1", "ING-5", "GR-4")
+def test_changed_figure_is_shown_with_the_one_first_published(store: Store) -> None:
+    (fact,) = lookup_fact(store, "MVM", "total_assets", [2024]).facts
+    assert cite(fact) == (
+        "HUF 5,704,646 million (Total assets 2024, MVM annual report 2025, PDF page 8; restated,"
+        " first published as 5,975,709)"
+    )
+
+
+@pytest.mark.req("TL-1", "ING-5")
+def test_years_before_and_after_a_restatement_are_not_fully_comparable(store: Store) -> None:
+    (note,) = lookup_fact(store, "MVM", "current_liabilities", [2023, 2025]).notes
+    assert "MVM changed its figures for 2024 in a later report (current liabilities)" in note
+    assert "2023" in note
+    assert lookup_fact(store, "MVM", "current_liabilities", [2024, 2025]).notes == []
+    assert lookup_fact(store, "MVM", "cash", [2023, 2025]).notes == [], "cash was not changed"
+    (note,) = compute_ratio(store, "MVM", "current_ratio", [2023, 2025]).notes
+    assert "(current assets, current liabilities)" in note
+    assert compute_ratio(store, "MOL", "current_ratio", [2023, 2025]).notes == []
 
 
 # Ratios
@@ -143,8 +174,8 @@ def test_changed_figures_give_both_results_the_later_one_first(store: Store) -> 
         assert (shown(found.original) if found.original else None) == by_hand.get(which), which
     text = cite(ratio(store, "MVM", "current_ratio", 2024))
     assert text == (
-        "1.17 (MVM annual report 2025, PDF pages 8 and 9; 1.15 on the figures first published,"
-        " MVM annual report 2024, PDF pages 8 and 9)"
+        "1.17 (current ratio 2024, MVM annual report 2025, PDF pages 8 and 9; 1.15 on the figures"
+        " first published, MVM annual report 2024, PDF pages 8 and 9)"
     )
 
 
@@ -196,6 +227,30 @@ def test_inputs_of_one_ratio_never_come_from_two_reports(changed: Any) -> None:
     found = ratio(partly, "MVM", "current_ratio", 2024)
     assert {fact.report for fact in found.inputs} == {"MVM annual report 2024"}
     assert found.amount == "1.15"
+    (note,) = compute_ratio(partly, "MVM", "current_ratio", [2024]).notes
+    assert "current liabilities" in note
+    assert "changed in a later report" in note
+
+
+@pytest.mark.req("TL-2", "ING-5")
+def test_original_is_shown_whatever_the_status_says(changed: Any) -> None:
+    """A third report that repeats the changed figure makes it `validated` again."""
+    later = changed("UPDATE facts SET status = 'validated' WHERE report_id = 'mvm-2025'")
+    original = ratio(later, "MVM", "current_ratio", 2024).original
+    assert original is not None
+    assert original.amount == "1.15"
+
+
+@pytest.mark.req("TL-2")
+def test_costs_count_the_same_however_they_are_printed(changed: Any) -> None:
+    printed = changed(
+        "UPDATE facts SET value = -value WHERE item IN ('depreciation', 'interest_paid')"
+    )
+    assert ratio(printed, "MOL", "ebitda", 2025).amount == "HUF 1,077,782 million"
+    assert ratio(printed, "MOL", "ebitda_to_interest_paid", 2025).amount == "33.15"
+    credit = changed("UPDATE facts SET value = -value WHERE item = 'income_tax'")
+    (error,) = compute_ratio(credit, "MOL", "effective_tax_rate", [2025]).errors
+    assert "income tax is not above zero" in error
 
 
 @pytest.mark.req("TL-4")
@@ -211,6 +266,7 @@ def test_half_is_rounded_up_as_by_hand() -> None:
         "-0.13",
         "1,234.50",
     ]
+    assert rounded(Decimal("-0.04"), 1) == "0.0", "no minus before a zero"
 
 
 # Changes
@@ -287,6 +343,67 @@ def test_longer_period_goes_year_by_year_and_then_from_end_to_end(store: Store) 
     assert sum(c.value for c in found[:2]) == found[2].value
 
 
+@pytest.mark.req("TL-5", "ING-5")
+def test_period_across_a_restatement_gets_no_total(store: Store) -> None:
+    """The two steps do not join up: the first ends at another figure than the second starts."""
+    result = explain_change(store, "MVM", "total_assets", [2023, 2025])
+    assert [c.year for c in result.changes] == ["2023 to 2024", "2024 to 2025"]
+    assert any("from 2023 to 2025 is not given" in note for note in result.notes)
+
+
+@pytest.mark.req("TL-5", "ING-5")
+def test_change_on_figures_that_were_changed_later_says_so(store: Store) -> None:
+    (note,) = explain_change(store, "MVM", "current_liabilities", [2023, 2024]).notes
+    assert "2024" in note
+    assert "1,828,944" in note
+    assert explain_change(store, "MVM", "current_liabilities", [2024, 2025]).notes == []
+
+
+@pytest.mark.req("TL-4", "TL-5")
+def test_total_over_years_never_uses_a_failed_figure(changed: Any) -> None:
+    broken = changed("""
+        INSERT INTO reports VALUES ('mol-2026', 'MOL', 2026, 'MOL annual report 2026', '', '', '');
+        INSERT INTO facts SELECT * REPLACE ('mol-2026/income_statement/0/2025' AS id,
+            'mol-2026' AS report_id, 1 AS value, 'failed' AS status)
+        FROM facts WHERE id = 'mol-2025/income_statement/0/2025'
+    """)
+    found = explain_change(broken, "MOL", "revenue", [2023, 2025])
+    assert all(change.new.status != "failed" for change in found.changes)
+    assert found.changes[-1].new.printed == "8,696,283"
+
+
+@pytest.mark.req("TL-4", "TL-5")
+def test_failed_line_is_not_shown_as_a_reason(changed: Any) -> None:
+    broken = changed("""
+        UPDATE facts SET status = 'failed' WHERE year = 2025 AND report_id = 'mol-2025'
+            AND item = 'cash_flow_before_working_capital'
+    """)
+    result = explain_change(broken, "MOL", "operating_cash_flow", [2024, 2025])
+    assert result.changes[0].parts == ()
+    (note,) = result.notes
+    assert "did not pass its checks" in note
+
+
+@pytest.mark.req("TL-5")
+def test_line_without_a_breakdown_says_so(store: Store) -> None:
+    (note,) = explain_change(store, "MOL", "revenue", [2024, 2025]).notes
+    assert "do not break down Net sales" in note
+    assert explain_change(store, "MOL", "equity", [2024, 2025]).notes == []
+
+
+@pytest.mark.req("TL-5")
+def test_sum_written_both_ways_does_not_go_round_in_circles(changed: Any) -> None:
+    both = changed("""
+        INSERT INTO checks SELECT * REPLACE (id || 'b' AS id,
+            [fact_ids[2], fact_ids[1], fact_ids[3]] AS fact_ids, [1, 1, -1] AS signs)
+        FROM checks WHERE report_id = 'mol-2025'
+            AND rule = 'Total assets = Total non-current assets + Total current assets';
+        DELETE FROM checks WHERE rule LIKE 'Total non-current assets = %'
+    """)
+    parts = change(both, "MOL", "total_assets", 2024, 2025).parts
+    assert "Total non-current assets" in {part.new.label for part in parts}
+
+
 @pytest.mark.req("TL-4", "TL-5")
 def test_change_without_both_years_is_refused(store: Store, changed: Any) -> None:
     (error,) = explain_change(store, "MOL", "revenue", [2022, 2023]).errors
@@ -321,7 +438,43 @@ def test_lines_not_named_are_added_up(store: Store) -> None:
     found = change(store, "MOL", "operating_profit", 2024, 2025)
     (moved, *_) = notes([found])
     assert moved.startswith(
-        "What moved Profit from operation of MOL, 2024 to 2025: Raw materials and consumables used"
-        " HUF +687,005 million; Net sales HUF -482,394 million;"
+        "Effect of single lines on Profit from operation of MOL, 2024 to 2025, where a higher cost"
+        " counts as negative: Raw materials and consumables used HUF +687,005 million; Net"
+        " sales HUF -482,394 million;"
     )
     assert f"{len(found.parts) - 5} other lines together HUF " in moved
+
+
+def test_a_single_line_left_over_is_named() -> None:
+    found = change(Store(DATABASE), "MOL", "operating_profit", 2024, 2025)
+    six = found.model_copy(update={"parts": found.parts[:6]})
+    assert found.parts[5].new.label in next(iter(notes([six])))
+
+
+def test_same_remark_on_two_lines_is_written_once(store: Store) -> None:
+    text = list(notes([ratio(store, "MOL", "net_debt", 2025)]))
+    assert "MOL, long term debt and short term debt: includes lease liabilities." in text
+
+
+def test_old_value_of_zero_has_no_percentage(store: Store) -> None:
+    found = change(store, "MOL", "revenue", 2024, 2025)
+    zero = found.old.model_copy(update={"value": Decimal(0)})
+    assert found.model_copy(update={"old": zero}).share is None
+
+
+def test_sources_of_a_change_are_both_years(store: Store) -> None:
+    assert [f.year for f in inputs(change(store, "MOL", "revenue", 2024, 2025))] == [2024, 2025]
+
+
+@pytest.mark.req("TL-5")
+def test_parts_come_only_from_sums_that_passed(changed: Any) -> None:
+    broken = changed("UPDATE checks SET passed = false WHERE rule LIKE 'Profit from operation =%'")
+    assert change(broken, "MOL", "operating_profit", 2024, 2025).parts == ()
+
+
+@pytest.mark.req("TL-4", "TL-5")
+@pytest.mark.parametrize("year", [2024, 2025])
+def test_failed_figure_in_either_year_stops_the_change(changed: Any, year: int) -> None:
+    broken = changed(f"UPDATE facts SET status = 'failed' WHERE item = 'revenue' AND year = {year}")
+    result = explain_change(broken, "MOL", "revenue", [2024, 2025])
+    assert (result.changes, len(result.errors)) == ([], 1)
