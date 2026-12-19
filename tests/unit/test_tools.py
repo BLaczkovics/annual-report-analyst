@@ -478,3 +478,9 @@ def test_failed_figure_in_either_year_stops_the_change(changed: Any, year: int) 
     broken = changed(f"UPDATE facts SET status = 'failed' WHERE item = 'revenue' AND year = {year}")
     result = explain_change(broken, "MOL", "revenue", [2024, 2025])
     assert (result.changes, len(result.errors)) == ([], 1)
+
+
+def test_only_a_sum_with_costs_explains_their_sign(store: Store) -> None:
+    (text, *_) = notes([change(store, "MVM", "current_liabilities", 2024, 2025)])
+    assert "cost" not in text
+    assert text.startswith("Effect of single lines on Current liabilities of MVM, 2024 to 2025: ")

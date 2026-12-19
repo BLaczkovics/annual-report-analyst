@@ -71,9 +71,11 @@ def _effects(change: Change) -> str:
     if others:
         rest = sum((p.effect for p in others), Decimal(0))
         parts.append(f"{len(others)} other lines together {money(rest, change.new, '+')}")
+    costs = any(p.effect != p.new.value - p.old.value for p in change.parts)
+    sign = ", where a higher cost counts as negative" if costs else ""
     return (
-        f"Effect of single lines on {change.new.label} of {change.company}, {change.year}, where a"
-        f" higher cost counts as negative: {'; '.join(parts)}."
+        f"Effect of single lines on {change.new.label} of {change.company}, {change.year}{sign}:"
+        f" {'; '.join(parts)}."
     )
 
 
