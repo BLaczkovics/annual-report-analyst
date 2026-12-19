@@ -77,3 +77,37 @@ def test_figure_beside_its_own_company_passes(draft: str) -> None:
 )
 def test_figure_beside_another_company_is_rejected(draft: str, reason: str) -> None:
     assert list(problems(draft, BOTH).values()) == [reason]
+
+
+EARLIER = Store(DATABASE).fact("MOL", "total_assets", 2024)
+assert EARLIER is not None
+YEARS = {"f1": EARLIER, "f2": FACT}
+
+
+@pytest.mark.req("GR-5")
+@pytest.mark.parametrize(
+    "draft",
+    [
+        "They were [f1] in 2024 and [f2] in 2025.",
+        "They were [f1] and [f2] in 2024 and 2025, respectively.",
+        "In 2025 they were [f2], after [f1] in 2024.",
+        "They were [f1] for MOL in 2024, and [f2] at the end of 2025.",
+        "They went from [f1] to [f2] between 2024 and 2025.",
+        "They were [f1] (2024) and [f2] (2025).",
+    ],
+)
+def test_figure_beside_its_own_year_passes(draft: str) -> None:
+    assert problems(draft, YEARS) == {}
+
+
+@pytest.mark.req("GR-5")
+@pytest.mark.parametrize(
+    ("draft", "reason"),
+    [
+        ("They were [f1] in 2024 and [f1] in 2025.", "[f1] is for 2024, not for 2025"),
+        ("They were [f2] for MOL in 2024.", "[f2] is for 2025, not for 2024"),
+        ("They were [f2] (2024).", "[f2] is for 2025, not for 2024"),
+    ],
+)
+def test_figure_beside_another_year_is_rejected(draft: str, reason: str) -> None:
+    assert list(problems(draft, YEARS).values()) == [reason]
