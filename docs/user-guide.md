@@ -25,7 +25,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Splits the question into steps, looks up 25 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, and answers in a sentence. It can compare companies and years. Ratios, changes and searches in the text are planned, but not carried out yet, and the answer says so.
+**What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in a sentence. It can compare companies and years. Searches in the text are planned, but not carried out yet, and the answer says so.
 
 **How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
 
@@ -35,14 +35,34 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 |---|---|
 | plan | which figures, ratios, changes and searches are needed, or why the question cannot be answered |
 | facts | the figures found, or what is missing |
+| calculate | the ratio or the change, or which figure stands in the way |
 | synthesise | the sentence, with references such as `[f1]` in place of figures |
 | verify | whether every figure has a source. If not, the sentence is written again once, then left out |
 
-Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value, with the status `restated`.
+Then the answer with the name of the line as printed, currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
 
 If you name no year, the latest is taken. A company or a year without a report is named in the answer. Without a figure for any year you asked for, for a quarter, or if it is unclear which company you mean, the app says so and gives no figure.
 
-**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
+### Ratios and changes
+
+| Ask for | For example | You get |
+|---|---|---|
+| a ratio | *MVM net debt 2025* | the result, its formula, and the pages of all inputs |
+| a change | *How did MOL's operating profit change in 2025?* | the change, in percent too, and the five lines with the largest effect. The source below the answer lists all of them |
+| a change of a ratio | *Did MOL's net debt go up or down in 2025?* | the same, with the lines behind it where the ratio is an amount |
+| a longer period | *MOL trade payables since 2023* | every year, then from end to end |
+
+The ratios: operating margin, net margin, current ratio, quick ratio, debt to equity, liabilities to equity, return on equity, operating cash flow to operating profit, effective tax rate, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest paid, free cash flow, total debt, equity ratio, working capital, and net finance result. The formulas are in `src/analyst/ratios.py`. Companies define some of them differently, so read the formula in the answer before you compare it with a figure from elsewhere.
+
+Sentences below the answer tell you what the figure alone does not:
+
+- what a line has in it that the other company's may not, such as leases in MOL's debt
+- that a company changed its figures between two years, so that they are not fully comparable
+- which figure is missing or did not pass its checks. Then there is no ratio, because the app never estimates
+
+What the list does not have, such as gross margin or interest cover on EBIT, is searched for in the text and not replaced by something similar.
+
+**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
 
 ## Check the code
 
@@ -86,6 +106,20 @@ uv run python -m tools.trace "What was OMV's revenue in 2024?" "cash MOL"
 
 **Proof.** [Questions the reports do not cover](evidence/AC-04/refusals.txt).
 
+## Check the calculations
+
+**What it does.** Compares every ratio, 12 changes of lines and 20 changes of ratios with results worked out by hand from the PDF files. They are in `tests/by_hand/calculations.yaml`, each with its calculation.
+
+**How to operate it.**
+
+```bash
+uv run python -m evaluation.calculations
+```
+
+**What you should see.** `different: 0` in the first line, then a table with both results.
+
+**Proof.** [The table](evidence/T19/calculations.md).
+
 ## Compare plans
 
 **What it does.** Plans the 20 questions and compares each plan with the expected ones. Nothing is looked up, so it shows only whether the system takes the right steps.
@@ -100,7 +134,7 @@ With `LLM_MODE=replay` it uses the recorded answers and needs no model.
 
 **What you should see.** How many plans are right, how many miss nothing, how many search more than once, the time in the model, and a table with every plan. It takes about a minute on an RTX 3060.
 
-**Proof.** `tests/evaluation/test_plan_comparison.py`, and [the 20 plans](evidence/T18/plans.md).
+**Proof.** `tests/evaluation/test_plan_comparison.py`, [the 20 plans when the planner was finished](evidence/T18/plans.md), and [with the lines and ratios added since](evidence/T19/plans.md).
 
 ## Set the model
 
@@ -185,7 +219,7 @@ docker compose run --rm ingest
 | You want | Do this |
 |---|---|
 | add a report | add an entry to `ingest/manifest.yaml`: link, checksum, size, and the pages of statements, commentary and notes; then run the command |
-| add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item. The app takes companies and years from the data |
+| add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item, and what a line has in it that other companies show elsewhere (`remarks`). The app takes companies and years from the data |
 | read everything again, after a change of the program | add `--all` |
 | see every sum that was right | add `--rules` |
 | use the new data in the app | `docker compose up --build` |

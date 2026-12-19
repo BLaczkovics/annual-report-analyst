@@ -239,10 +239,11 @@ flowchart LR
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
 - **Needs:** T15.
-- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers; "MVM net debt 2025" is debt minus cash, calculated by the tool. On 17 December the model subtracted equity instead, in words and with right figures.
+- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers; "MVM net debt 2025" is debt minus cash, calculated by the tool. On 17 December the model subtracted equity instead, in words and with right figures. Never a failed figure, also not as a part of a change. A figure asked for is in the answer or named as missing. The line is named as printed. Years that a company changed in between are not compared without a warning (the last four found in the reviews on 19 December). A ratio has a change too, with its direction.
 - **Done when:** lookup, ratio and change tools work alone and inside the graph.
 - **Proof:** table of hand calculations against the tool.
 - **Covers:** TL-1, TL-2, TL-4, TL-5, GR-6 · **Goals:** G08
+- **Status:** done
 
 ### T20 RAG subgraph
 - **Goal:** a search module that judges its own results.
@@ -255,7 +256,7 @@ flowchart LR
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
 - **Needs:** T18, T19, T20.
-- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version. The answer names the line a figure was read from, as printed, with company and year: for "MOL total dividends paid in 2024" and "MOL eps 2025" the planner can take a similar line, and the answer must not present it as the thing asked for (found on 18 December).
+- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version. The sentence does not call a figure by a name it does not have: for "MOL ffo / net debt 2025" it said that the ratio was HUF 674,824 million, and for an interest cover on EBIT it gave the one on EBITDA. The printed name beside the figure shows it since T19, but the sentence is still wrong (found on 18 and 19 December). A question with a wrong premise is corrected: to "why did mol's operating cash flow fall" it answered that it fell, although it rose. One note stands for several lines, and five remarks for one comparison are too many. A result the tools do not have, such as an average, is named as missing.
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12
@@ -263,7 +264,7 @@ flowchart LR
 ### T22 Verify and loop back
 - **Goal:** nothing unsupported reaches the user.
 - **Needs:** T21.
-- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told; a sentence that calculates in words, such as "net debt was [f1] plus [f2] minus [f3]", is rejected even if every figure is right.
+- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told; a sentence that calculates in words, such as "net debt was [f1] plus [f2] minus [f3]", is rejected even if every figure is right; a cause without a source, such as "due to improved operational performance", is rejected as well (found on 19 December).
 - **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
 - **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05

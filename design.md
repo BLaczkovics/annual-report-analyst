@@ -178,7 +178,8 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 
 - The lowest lines of the statement are named, not subtotals. Two stay whole, because their own lines would hide what happened below them: the operating profit inside a net profit, and the cash flow before working capital inside the operating cash flow.
 - The five largest effects are named in the answer, the others are added up, and the page lists all of them.
-- A period of more than a year is explained year by year, because no report holds three years. The change from end to end is given beside it.
+- A period of more than a year is explained year by year, because no report holds three years. The change from end to end is given beside it, unless the company changed a figure in between: then the steps do not join up, and the answer says so. It also says so if the total stayed the same and only lines behind it were changed: four lines behind MVM's operating cash flow for 2024 were, and one effect turned from positive to negative.
+- A ratio in money, such as net debt or EBITDA, is split into the effects of its inputs. For any other ratio the change is given in percentage points or as a plain difference.
 - A payment is printed as a negative number. Its change is that of the amount paid, or "+38,958" would stand for a fall in capital expenditure.
 
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
@@ -233,20 +234,23 @@ The model writes less than that, because an 8B model is unreliable at choices th
 |---|---|
 | `asks`: the words of the question each step answers, before the step itself | nothing; quoting first keeps it from planning everything that is related |
 | `figure` with the name of a line or a ratio | whether it is looked up or calculated |
-| `change` with the name of a line or a ratio | the change of a ratio is the ratio in both years |
+| `change` with the name of a line or a ratio | both are calculated by the same tool |
+| the closest name on its list, although `asks` says something else, such as "gross margin" | four such cases become a search, and EBIT is the operating profit |
 | the years of a step, and `period`, the words that name them | see below |
 | `other_companies`, and `outside` for what no annual report holds | whether these words are in the question; the answer names them as missing |
 
 **The question outranks the model.** Which years and companies a question names is written there, so code reads it (`question.py`, `settle.py`). The schema lists only companies and years that exist, so a model that is asked for 2019 would take another year without saying so. The rules:
 
 - Years in the question win, in any usual spelling: 2024, FY24, 2024/25, "since 2023", "from 2023 to 2025". Figures of other years are dropped, except the year before, to compare with.
+- A period such as "since 2023" takes all its years, also if the model stops earlier.
 - If nothing in the question names a period, the latest report of that company is taken.
-- A change in one year is the change since the year before.
+- A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
+- A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
 - The statements hold full years. For a quarter or a half-year no figure is looked up.
 - If the question names no company, figures must be planned for all of them. Otherwise it probably means another company, and the app asks for the name.
 - What the question names and the reports do not have is listed beside the answer.
 
-Then code joins steps that differ only in the years, drops lookups that a calculation does anyway, adds the inputs of each calculation from `ratios.py` as tasks of their own, and puts lookups before calculations before searches. Each task names the tasks it needs.
+Then code joins steps that differ only in the years, adds the inputs of each calculation from `ratios.py` as tasks of their own, and puts lookups before calculations before searches. Each task names the tasks it needs. A plan has room for 14 steps, such as seven figures for two companies. If it is full, the answer says that something may be missing.
 
 **Refusal.** `plan` writes it itself, with the reason and two examples of what can be asked, so the graph can end there. The reasons: the input asks for nothing; no annual report holds it, such as advice; the company or the year has no report; no company is named; no valid plan after one retry with the validation error. Whether the reports hold an answer is not decided here: if in doubt, the plan is a search, and the search says that it found nothing.
 
@@ -263,6 +267,14 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 
 **Facts, calculate.** No LLM. Each step stores a result or a named error. Errors do not stop other steps. A tool takes all inputs of a ratio from one report, the latest that has them all. A ratio to something that is zero or negative is refused, because the result would mean nothing.
 
+Code writes the rest of the answer, so that it does not depend on the model:
+
+- The source begins with the name of the line as printed. The model may call a similar line by the name that was asked for, and then the reader can see it.
+- A figure that was asked for and that the sentence leaves out is added after it.
+- The direction of a change stands in the source: "down from … to …". The model does not see the values, and called a fall "revenue growth".
+- The formula, the effect of single lines, and the remarks of the company files follow.
+- If a company changed its figures between the years that are compared, the answer says that they are not fully comparable. MVM did so for 2024. Its 2025 report prints new balances for the beginning of 2024 as well, in a note that is not read, so 2023 stays as first published.
+
 **Synthesise.** The prompt holds the question and a numbered list of results: `f1…` for facts, `r1…` for ratios, `c1…` for commentary passages. Rules for the model: refer to figures only by reference, cite a passage for every claim about causes, and say what is missing.
 
 **Verify.** Code, in this order:
@@ -272,7 +284,7 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 | References exist | `[f9]` is not in the results |
 | No loose digits | a number is typed directly and is not in a cited passage. Years, and digits inside company names, are exempt |
 | Passage cited | a sentence uses a passage figure without citing that passage |
-| Context matches | the sentence names a company or year that differs from the referenced result |
+| Context matches | the sentence names a company or year that differs from the referenced result. Companies since T19: a name right after the figure counts, else the last one before it |
 | Status shown | an `unchecked` or `restated` fact is used without its label, or a `failed` fact is used at all |
 
 First failure: back to `synthesise`, with the failing sentences listed. Second failure: the sentence is removed and the user is told.
