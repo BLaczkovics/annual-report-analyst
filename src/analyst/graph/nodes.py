@@ -57,37 +57,41 @@ def timed(node: Callable[[State], tuple[State, tuple[Call, ...]]]) -> Callable[[
     return run
 
 
-def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
-    """The results with the figures that belong in the answer.
+Key = tuple[str, Item | None, int]
 
-    The inputs of a ratio or a change are shown with it. They are left out here unless the
-    question asks for them as well: a model that sees them writes about them instead.
-    """
-    results = state.get("results", {}).values()
-    shown = {
-        (fact.company, fact.item, fact.year)
-        for result in results
-        for figure in result.figures
-        if not isinstance(figure, Fact)
-        for fact in sources(figure)
-    }
+
+def _key(fact: Fact) -> Key:
+    return fact.company, fact.item, fact.year
+
+
+def _wanted(state: State) -> set[Key]:
+    """The figures the question asks for, not only as an input of a ratio or a change."""
     changed = {
-        (fact.company, fact.item, fact.year)
-        for result in results
+        _key(fact)
+        for result in state.get("results", {}).values()
         for change in result.changes
         for fact in (change.old, change.new)
         if isinstance(fact, Fact)
     }
-    wanted: set[tuple[str, Item | None, int]] = set()
+    wanted: set[Key] = set()
     for step in state["plan"].steps:
         if isinstance(step, FactStep):
             wanted |= inputs(step)
         elif isinstance(step, ChangeStep):  # if it has no result, the figure stands for itself
             wanted |= inputs(step) - changed
-    for result in results:
-        hidden = [f for f in result.facts if (f.company, f.item, f.year) in shown - wanted]
-        figures = [figure for figure in result.figures if figure not in hidden]
-        if figures or not hidden:
+    return wanted
+
+
+def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
+    """The results with the figures the answer is written about.
+
+    Inputs that nobody asked for are left out: a model that sees them writes about them instead,
+    or takes one for the ratio.
+    """
+    wanted = _wanted(state)
+    for result in state.get("results", {}).values():
+        figures = [f for f in result.figures if not isinstance(f, Fact) or _key(f) in wanted]
+        if figures or not result.facts:
             yield result, figures
 
 
@@ -95,6 +99,14 @@ def references(state: State) -> dict[str, Figure]:
     """Number what the answer can refer to: f1, f2, ..."""
     found = [figure for _, figures in asked(state) for figure in figures]
     return {f"f{number}": figure for number, figure in enumerate(found, start=1)}
+
+
+def left_over(state: State) -> list[Fact]:
+    """Inputs of a calculation that has no result. Code adds them under their own name."""
+    results = state["results"].values()
+    calculated = [f for r in results for f in r.figures if not isinstance(f, Fact)]
+    shown = _wanted(state) | {_key(fact) for figure in calculated for fact in sources(figure)}
+    return [fact for result in results for fact in result.facts if _key(fact) not in shown]
 
 
 class Nodes:
@@ -187,6 +199,7 @@ class Nodes:
             parts.append(REMOVED)
         results = state["results"].values()
         left_out = [figure for figure in facts.values() if figure not in used]
+        left_out += left_over(state)
         parts += [add(figure) for figure in left_out]
         parts += dict.fromkeys(notes([*used, *left_out]))
         parts += dict.fromkeys(note for result, _ in asked(state) for note in result.notes)
