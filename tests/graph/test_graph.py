@@ -390,3 +390,14 @@ def test_figure_of_another_company_is_rejected_with_the_reason() -> None:
     text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
     assert "[f2] belongs to MVM, not to MOL" in planner.prompts[-1]
     assert text.startswith("MOL had HUF 8,696,283 million")
+
+
+@pytest.mark.req("TL-4", "GR-6")
+def test_figure_without_a_year_before_is_given_also_if_a_ratio_uses_it() -> None:
+    change = {"asks": "", "kind": "change", "company": "MOL", "name": "revenue", "years": [2023]}
+    margin = change | {"kind": "figure", "name": "net_margin"}
+    planner = Planner(written(change, margin))
+    question = "How did MOL's revenue change in 2023, and what was the net margin?"
+    text = Analyst(planner, Store(DATABASE)).answer(question)["answer"].text
+    assert "HUF 8,908,499 million" in text
+    assert "from 2022 to 2023 cannot be calculated" in text
