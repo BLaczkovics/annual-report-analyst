@@ -143,6 +143,16 @@ def planned(question: str, written: Draft, store: Store = STORE) -> tuple[list[s
             draft("figure MVM ebit ebitda_margin 2025", "2025"),
             ["ratio MVM operating_margin 2025"],
         ),
+        (
+            "what drove mol ebit in 2025",
+            draft("change MOL what~drove ebitda 2024 2025", "in 2025"),
+            ["change MOL operating_profit 2024 2025"],
+        ),
+        (
+            "mol ebit and ebitda 2025",
+            draft("figure MOL ebit operating_profit 2025; figure MOL ebitda ebitda 2025", "2025"),
+            ["fact MOL operating_profit 2025", "ratio MOL ebitda 2025"],
+        ),
         # No line and no ratio is what was asked for, so the text is searched.
         (
             "mvm gross margin 2025",
