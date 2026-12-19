@@ -52,7 +52,7 @@ Two rules hold everywhere:
 ```
 src/analyst/
   config.py        settings from environment, one place
-  types.py         Fact, Passage, StepResult, Answer (Pydantic)
+  types.py         Fact, Calculation, Change, Passage, StepResult, Answer (Pydantic)
   plans.py         kinds of step, the schema for the model, the order of the tasks
   question.py      years and companies, as read in the question
   settle.py        from the draft of the model to the plan of the app
@@ -60,6 +60,7 @@ src/analyst/
   verify.py        pure functions, no LLM
   tools.py         lookup_fact, compute_ratio, explain_change, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
+  cite.py          how a figure is written into an answer: value, source, definition, remarks
   llm.py           one client, three modes: live, record, replay
   graph/           state.py, prompts.py, nodes.py, routing.py, build.py
   rag/             state.py, nodes.py, build.py    (runs on its own)
@@ -92,8 +93,8 @@ data/
 | Table | Columns |
 |---|---|
 | `reports` | id, company, fiscal_year, title, sha256, url, fingerprint (of the settings it was read with) |
-| `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), year, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, status |
-| `checks` | id, report_id, statement, year, rule, fact_ids, expected, actual, passed, missing (lines that were not read), hints |
+| `facts` | id, report_id, statement, row_no, label, occurrence, item (nullable), year, value DECIMAL, value_printed, currency, scale, marks, page_pdf, page_printed, bbox, parser, remark (nullable), status |
+| `checks` | id, report_id, statement, year, rule, fact_ids, expected, actual, passed, missing (lines that were not read), hints, signs (1 or -1 for each figure; empty if the sum only splits the total between owners) |
 | `chunks` | id, report_id, kind (commentary or notes), section, text, page_pdf, page_printed, embedding FLOAT[1024] |
 
 - Values are stored in full units as DECIMAL, never float. The printed scale is kept for display.
@@ -142,6 +143,8 @@ cash_flow:
     parts: [{comprehensive_income: Profit after tax}]   # a line of another statement
 ```
 
+Two more keys serve the tools. `explains: false` marks a sum that only splits a total, such as between the owners of the parent and the others: it checks the figures, but is no reason for a change. `remarks` says what a line has in it that the same line of another company may not, such as leases in the debt of MOL but not of MVM. The answer shows the remark with the figure, because a comparison without it would mislead.
+
 `(2nd)` means the second line with this label. `same_line` lists other wordings of a line, because MVM's "Loss on hedges …" became "Gain on hedges …".
 
 The cash rule differs by company. MVM: opening cash + net change + exchange differences = closing cash. MOL includes exchange differences in the change, and closing minus opening cash equals that change only after its overdraft and held-for-sale lines. Closing cash equals the balance sheet line for MOL but not for MVM, so that rule is used for MOL only.
@@ -172,6 +175,11 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 **Ratios on restated figures (TL-2).** `compute_ratio` accepts `restated` inputs, takes all inputs from the later report, and returns the result on the original figures beside it. Otherwise MVM's current ratio for FY2024 would be refused, although both versions pass every check. `failed` and `unchecked` inputs are refused.
 
 **What moved a result (TL-5).** `explain_change` uses the same hand-written structure as the checks: a result line, the parts that are added and the parts that are subtracted. Each part's change counts with its sign, so the changes add up exactly to the change of the result. It answers "what changed" from the figures; the commentary says why. Both years are taken from the later of the two reports, so a restated year is not compared with an original one.
+
+- The lowest lines of the statement are named, not subtotals. Two stay whole, because their own lines would hide what happened below them: the operating profit inside a net profit, and the cash flow before working capital inside the operating cash flow.
+- The five largest effects are named in the answer, the others are added up, and the page lists all of them.
+- A period of more than a year is explained year by year, because no report holds three years. The change from end to end is given beside it.
+- A payment is printed as a negative number. Its change is that of the amount paid, or "+38,958" would stand for a fall in capital expenditure.
 
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
 
@@ -253,7 +261,7 @@ def next_node(state) -> str:
 
 No node has both a fixed and a conditional outgoing edge, because LangGraph then runs both paths [5].
 
-**Facts, calculate.** No LLM. Each step stores a result or a named error. Errors do not stop other steps.
+**Facts, calculate.** No LLM. Each step stores a result or a named error. Errors do not stop other steps. A tool takes all inputs of a ratio from one report, the latest that has them all. A ratio to something that is zero or negative is refused, because the result would mean nothing.
 
 **Synthesise.** The prompt holds the question and a numbered list of results: `f1…` for facts, `r1…` for ratios, `c1…` for commentary passages. Rules for the model: refer to figures only by reference, cite a passage for every claim about causes, and say what is missing.
 

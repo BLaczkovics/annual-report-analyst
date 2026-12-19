@@ -140,7 +140,8 @@ def _years_for(
             return _since_the_year_before(wanted)
         before = {min(wanted) - 1} if len(asked.meant) == 1 else set()  # to compare with
         years = set(written.years) & (wanted | before)
-        years = years if years & wanted else wanted
+        if not years & wanted or asked.meant > set(asked.named):  # or a period, such as "since"
+            years = wanted
     elif period:
         years = set(written.years)
     else:
@@ -165,8 +166,10 @@ def _search(
     return NarrativeStep(company=company, topic=topic, years=sorted(chosen or {max(own)}))
 
 
-def _others(question: str, names: Iterable[str], known: Iterable[str]) -> list[str]:
+def _others(question: str, names: Iterable[str], known: Sequence[str]) -> list[str]:
     """The companies without a report. Ignores what is not in the question."""
     own = {name.casefold() for name in known}
+    if not read.companies(question, known):  # the model may not mention the one it cannot plan for
+        names = [*names, *read.owners(question)]
     found = [n for n in names if read.contains(question, n) and n.casefold() not in own]
     return list(dict.fromkeys(found))

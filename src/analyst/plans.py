@@ -161,7 +161,8 @@ def inputs(step: Step) -> set[tuple[str, Item, int]]:
 def tidy(steps: Iterable[Step]) -> list[Step]:
     """Sort the years, join steps that differ only in the years, and drop double work.
 
-    A figure that a ratio or a change looks up anyway needs no step of its own.
+    A change gives both of its figures, so they need no step of their own. A ratio gives its
+    inputs as sources only, so a figure that was asked for beside it stays.
     """
     joined: dict[tuple[str, ...], Step] = {}
     for step in steps:
@@ -171,9 +172,7 @@ def tidy(steps: Iterable[Step]) -> list[Step]:
             years |= set(joined[key].years)
         joined[key] = step.model_copy(update={"years": sorted(years)})
     result = list(joined.values())
-    covered = {
-        figure for step in result if not isinstance(step, FactStep) for figure in inputs(step)
-    }
+    covered = {figure for s in result if isinstance(s, ChangeStep) for figure in inputs(s)}
     return [s for s in result if not (isinstance(s, FactStep) and inputs(s) <= covered)]
 
 

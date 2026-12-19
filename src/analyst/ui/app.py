@@ -9,7 +9,7 @@ from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
 from analyst.store import Store
 from analyst.types import Answer, Calculation, Change, Fact, Figure, money
-from analyst.ui.describe import describe
+from analyst.ui.describe import cell, describe
 
 EXAMPLE = "What were MOL's total assets in 2025?"
 
@@ -64,7 +64,7 @@ def show_source(figure: Figure) -> None:
             st.markdown(f"**Formula:** {figure.formula}")
         if isinstance(figure, Change) and figure.parts:
             rows = [
-                f"| {p.new.label} | {p.old.printed} | {p.new.printed} "
+                f"| {cell(p.new.label)} | {p.old.printed} | {p.new.printed} "
                 f"| {money(p.effect, p.new, '+')} |"
                 for p in figure.parts
             ]

@@ -35,3 +35,8 @@ def describe(node: str, state: State) -> str:
     if state["problems"]:
         return "; ".join(f'rejected "{s}": {reason}' for s, reason in state["problems"].items())
     return "every figure in the draft has a source"
+
+
+def cell(text: str) -> str:
+    """A bar in a label would shift all figures of a table by one column."""
+    return text.replace("|", "\\|")

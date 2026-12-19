@@ -12,6 +12,7 @@ items:
     profit_before_tax: Profit/(Loss) before tax
     income_tax: Income tax expense
     net_profit: PROFIT / (LOSS) FOR THE PERIOD
+    net_profit_to_owners: Owners of parent
     earnings_per_share: Basic earnings per share attributable to owners of the parent (HUF)
   balance_sheet:
     property_plant_equipment: Property, plant and equipment
@@ -29,6 +30,7 @@ items:
     current_liabilities: Total current liabilities
     total_liabilities: Total liabilities
   cash_flow:
+    income_tax_paid: Income taxes paid
     cash_flow_before_working_capital: Cash flows from operations before changes in working capital
     operating_cash_flow: Cash flows from operations
     capital_expenditure: Capital expenditures
@@ -39,10 +41,14 @@ items:
 
 # Shown beside the figure, because the two companies draw these lines differently.
 remarks:
+  depreciation: includes impairment, so EBITDA is before impairment
+  net_profit: includes discontinued operations, unlike operating profit
+  net_profit_to_owners: includes discontinued operations, unlike operating profit
+  cash: MOL's own net debt also subtracts current debt securities
   long_term_debt: includes lease liabilities
   short_term_debt: includes lease liabilities
-  depreciation: includes impairment
   cash_flow_before_working_capital: after income tax paid
+  interest_paid: includes other finance expense
   dividends_paid: without dividends to minority owners
 
 checks:

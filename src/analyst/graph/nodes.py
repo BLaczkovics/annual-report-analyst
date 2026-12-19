@@ -1,10 +1,10 @@
 """The nodes of the main graph. Each one does one job and returns what it adds to the state."""
 
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 
 from analyst import verify
-from analyst.cite import cite, notes
+from analyst.cite import add, cite, notes
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
@@ -16,6 +16,7 @@ from analyst.plans import (
     Plan,
     RatioStep,
     Refusal,
+    inputs,
     plan_for,
     tasks,
 )
@@ -54,11 +55,11 @@ def timed(node: Callable[[State], tuple[State, tuple[Call, ...]]]) -> Callable[[
     return run
 
 
-def references(state: State) -> dict[str, Figure]:
-    """Number what the answer can refer to: f1, f2, ...
+def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
+    """The results with the figures that belong in the answer.
 
-    The inputs of a calculation are left out once it has a result. They are shown with it, and a
-    model that sees them beside it writes about them instead.
+    The inputs of a ratio or a change are shown with it. They are left out here unless the
+    question asks for them as well: a model that sees them writes about them instead.
     """
     results = state.get("results", {})
     used = {
@@ -67,7 +68,18 @@ def references(state: State) -> dict[str, Figure]:
         if task.id in results and results[task.id].figures
         for need in task.needs
     }
-    found = [f for name, result in results.items() if name not in used for f in result.figures]
+    wanted = {f for step in state["plan"].steps if isinstance(step, FactStep) for f in inputs(step)}
+    for name, result in results.items():
+        figures = result.figures
+        if name in used:
+            figures = [f for f in result.facts if (f.company, f.item, f.year) in wanted]
+        if figures or name not in used:
+            yield result, figures
+
+
+def references(state: State) -> dict[str, Figure]:
+    """Number what the answer can refer to: f1, f2, ..."""
+    found = [figure for _, figures in asked(state) for figure in figures]
     return {f"f{number}": figure for number, figure in enumerate(found, start=1)}
 
 
@@ -159,11 +171,17 @@ class Nodes:
         if problems:
             parts.append(REMOVED)
         results = state["results"].values()
-        parts += dict.fromkeys(notes(used))
+        left_out = [figure for figure in facts.values() if figure not in used]
+        parts += [add(figure) for figure in left_out]
+        parts += dict.fromkeys(notes([*used, *left_out]))
+        parts += dict.fromkeys(note for result, _ in asked(state) for note in result.notes)
         parts += dict.fromkeys(error for result in results for error in result.errors)
         missing = state["plan"].not_covered + [
             name for result in results for name in result.missing
         ]
         if missing:
             parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
-        return {"problems": problems, "answer": Answer(text=" ".join(parts), figures=used)}, ()
+        return {
+            "problems": problems,
+            "answer": Answer(text=" ".join(parts), figures=[*used, *left_out]),
+        }, ()

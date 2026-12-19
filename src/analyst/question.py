@@ -23,6 +23,14 @@ _ADVICE = re.compile(
     re.IGNORECASE,
 )
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
+_OWNER = re.compile(r"((?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
+_FIRST_WORDS = frozenset(
+    re.findall(
+        r"\w+",
+        "are can compare did do does give has have how is it let show tell that there was were what"
+        " when where which who why",
+    )
+)
 _NO_PERIOD = frozenset({"in", "the", "of", "at", "for", "a", "none", "year", "over", "and"})
 
 
@@ -58,6 +66,18 @@ def parts_of_a_year(question: str) -> list[str]:
 def companies(question: str, known: Iterable[str]) -> list[str]:
     """The known companies the question names, also as "MOL's" or "mols"."""
     return [name for name in known if _pattern(name).search(question)]
+
+
+def owners(question: str) -> list[str]:
+    """Names in the question with an 's, such as OMV in "What was OMV's revenue?"."""
+    found = []
+    for name in _OWNER.findall(question):
+        words = name.split()
+        if words[0].casefold() in _FIRST_WORDS:  # "Is OMV's ...", "What's ..."
+            words = words[1:]
+        if words:
+            found.append(" ".join(words))
+    return found
 
 
 def asks_for_nothing(question: str, known: Iterable[str]) -> bool:

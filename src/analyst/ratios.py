@@ -11,6 +11,8 @@ Ratio = Literal[
     "operating_margin",
     "net_margin",
     "current_ratio",
+    "quick_ratio",
+    "debt_to_equity",
     "liabilities_to_equity",
     "return_on_equity",
     "cash_flow_to_profit",
@@ -24,6 +26,10 @@ Ratio = Literal[
 ]
 
 
+# Some companies print these as negative numbers. A formula needs the amount.
+_AMOUNTS: frozenset[Item] = PAYMENTS | {"depreciation"}
+
+
 @dataclass(frozen=True)
 class Definition:
     """The sum of some lines, for most ratios divided by the sum of others."""
@@ -33,6 +39,7 @@ class Definition:
     plus: tuple[Item, ...]
     minus: tuple[Item, ...] = ()
     divided_by: tuple[Item, ...] = ()
+    above_zero: tuple[Item, ...] = ()  # beside the divisor: without it, the ratio means nothing
 
     @property
     def inputs(self) -> tuple[Item, ...]:
@@ -52,8 +59,11 @@ class Definition:
         """Raises ValueError if the result would mean nothing."""
 
         def total(items: tuple[Item, ...]) -> Decimal:
-            return sum((abs(values[i]) if i in PAYMENTS else values[i] for i in items), Decimal(0))
+            return sum((abs(values[i]) if i in _AMOUNTS else values[i] for i in items), Decimal(0))
 
+        for item in self.above_zero:
+            if values[item] <= 0:
+                raise ValueError(f"{words(item)} is not above zero")
         top = total(self.plus) - total(self.minus)
         if not self.divided_by:
             return top
@@ -82,6 +92,14 @@ RATIOS: dict[Ratio, Definition] = {
         ("current_assets",),
         divided_by=("current_liabilities",),
     ),
+    "quick_ratio": Definition(
+        "current assets without inventories / current liabilities",
+        "times",
+        ("current_assets",),
+        ("inventories",),
+        ("current_liabilities",),
+    ),
+    "debt_to_equity": Definition("financial debt / equity", "times", _DEBT, divided_by=("equity",)),
     "liabilities_to_equity": Definition(
         "total liabilities / equity", "times", ("total_liabilities",), divided_by=("equity",)
     ),
@@ -99,6 +117,7 @@ RATIOS: dict[Ratio, Definition] = {
         "percent",
         ("income_tax",),
         divided_by=("profit_before_tax",),
+        above_zero=("income_tax",),
     ),
     "ebitda": Definition("operating profit + depreciation", "money", _EBITDA),
     "ebitda_margin": Definition("EBITDA / revenue", "percent", _EBITDA, divided_by=("revenue",)),

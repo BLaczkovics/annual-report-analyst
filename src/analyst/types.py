@@ -29,7 +29,9 @@ Item = Literal[
     "profit_before_tax",
     "income_tax",
     "net_profit",
+    "net_profit_to_owners",
     "earnings_per_share",
+    "income_tax_paid",
     "cash_flow_before_working_capital",
     "operating_cash_flow",
     "capital_expenditure",
@@ -40,7 +42,9 @@ Item = Literal[
 ]
 
 # Printed as negative numbers. What counts is the amount that was paid.
-PAYMENTS: frozenset[Item] = frozenset({"capital_expenditure", "interest_paid", "dividends_paid"})
+PAYMENTS: frozenset[Item] = frozenset(
+    {"capital_expenditure", "interest_paid", "income_tax_paid", "dividends_paid"}
+)
 
 SCALE_NAMES = {1: "", 10**3: " thousand", 10**6: " million", 10**9: " billion"}
 
@@ -74,6 +78,7 @@ class Fact(BaseModel):
     page_printed: int
     parser: str
     remark: str | None = None  # what this line has in it that the same line elsewhere may not
+    first_printed: str | None = None  # by an earlier report, if the company changed it later
     status: Status
     checks: tuple[SumCheck, ...]  # the sums that cover it
 
@@ -175,7 +180,8 @@ Figure = Fact | Calculation | Change  # what a sentence of the answer can refer 
 
 def rounded(value: Decimal, places: int, sign: str = "") -> str:
     """Round half up, as people do. Python's own formatting rounds 0.125 to 0.12."""
-    return f"{value.quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP):{sign},}"
+    found = value.quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP) + 0  # no "-0.0"
+    return f"{found:{sign},}"
 
 
 def money(value: Decimal, like: Fact, sign: str = "") -> str:
@@ -207,6 +213,7 @@ class StepResult(BaseModel):
     changes: list[Change] = []
     missing: list[str] = []  # what was asked for and is not there
     errors: list[str] = []  # why there is no result, as sentences for the user
+    notes: list[str] = []  # what one has to know about the result, as sentences for the user
 
     @property
     def figures(self) -> list[Figure]:
