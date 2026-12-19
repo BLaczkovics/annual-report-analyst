@@ -12,10 +12,12 @@ items:
     profit_before_tax: Profit/(Loss) before tax
     income_tax: Income tax expense
     net_profit: PROFIT / (LOSS) FOR THE PERIOD
+    earnings_per_share: Basic earnings per share attributable to owners of the parent (HUF)
   balance_sheet:
     property_plant_equipment: Property, plant and equipment
     non_current_assets: Total non-current assets
     inventories: Inventories
+    receivables: Trade and other receivables
     cash: Cash and cash equivalents
     current_assets: Total current assets
     total_assets: Total assets
@@ -23,14 +25,25 @@ items:
     long_term_debt: Long-term debt
     non_current_liabilities: Total non-current liabilities
     short_term_debt: Short-term debt
+    payables: Trade and other payables
     current_liabilities: Total current liabilities
     total_liabilities: Total liabilities
   cash_flow:
+    cash_flow_before_working_capital: Cash flows from operations before changes in working capital
     operating_cash_flow: Cash flows from operations
     capital_expenditure: Capital expenditures
     investing_cash_flow: Cash flows used in investing activities
     interest_paid: Interest paid and other finance expense
+    dividends_paid: Dividends paid to owners of parent
     financing_cash_flow: Cash flows used in financing activities
+
+# Shown beside the figure, because the two companies draw these lines differently.
+remarks:
+  long_term_debt: includes lease liabilities
+  short_term_debt: includes lease liabilities
+  depreciation: includes impairment
+  cash_flow_before_working_capital: after income tax paid
+  dividends_paid: without dividends to minority owners
 
 checks:
   income_statement:
@@ -52,10 +65,12 @@ checks:
       parts:
         - Owners of parent from continuing operations
         - Non-controlling interest from continuing operations
+      explains: false
     - total: Profit / (Loss) for the period from discontinued operations
       parts:
         - Owners of parent from discontinued operations
         - Non-controlling interest from discontinued operations
+      explains: false
     - total: Owners of parent
       parts:
         - Owners of parent from continuing operations
@@ -66,6 +81,7 @@ checks:
         - Non-controlling interest from discontinued operations
     - total: PROFIT / (LOSS) FOR THE PERIOD
       parts: [Owners of parent, Non-controlling interest]
+      explains: false
 
   other_comprehensive_income:
     - total: Profit/(Loss) for the year

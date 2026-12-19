@@ -156,7 +156,7 @@ def ingest(
             outcome.missing_items += [f"{report.id}: {item}" for item in missing]
             with database.together(db):
                 database.write_report(db, report, mark)
-                database.write_statements(db, statements, items)
+                database.write_statements(db, statements, items, company.remarks)
                 database.write_checks(db, checks)
                 database.write_passages(db, passages, vectors)
             written = True

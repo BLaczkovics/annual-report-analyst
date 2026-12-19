@@ -25,6 +25,7 @@ items:
     property_plant_equipment: Property, plant and equipment
     non_current_assets: Non-current assets
     inventories: Inventories
+    receivables: Trade receivables and other non-derivative financial assets
     cash: Cash and cash equivalents
     current_assets: Current assets
     total_assets: Total assets
@@ -32,14 +33,23 @@ items:
     long_term_debt: Non-current loans and borrowings
     non_current_liabilities: Non-current liabilities
     short_term_debt: Current loans and borrowings
+    payables: Trade payables and other non-derivative financial liabilities
     current_liabilities: Current liabilities
     total_liabilities: Liabilities
   cash_flow:
+    cash_flow_before_working_capital: Cash flows from operating activities before changes in working capital
     operating_cash_flow: Net cash flows from operating activities # after income tax paid, as at MOL
     capital_expenditure: Acquisition of property, plant and equipment, intangible assets
     investing_cash_flow: Cash flows from investing activities
     interest_paid: Interest paid
+    dividends_paid: Dividends, interim dividends paid
     financing_cash_flow: Cash flows from financing activities
+
+# Shown beside the figure, because the two companies draw these lines differently.
+remarks:
+  long_term_debt: without lease liabilities, which are in other financial liabilities
+  depreciation: without impairment, which has its own line
+  cash_flow_before_working_capital: before income tax paid
 
 checks:
   comprehensive_income:
@@ -61,6 +71,7 @@ checks:
       parts:
         - Profit after tax attributable to the owners of the Company
         - Profit/Loss after tax attributable to non-controlling interests
+      explains: false
     - total: &not_reclassified "Other comprehensive income that cannot be accounted for in profit or loss in subsequent periods:"
       first: Revaluation of tangible assets (net of tax)
       last: Changes in fair value of interests measured at fair value through other comprehensive income (net of tax)

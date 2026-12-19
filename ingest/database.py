@@ -22,13 +22,14 @@ CREATE TABLE facts (
     id VARCHAR PRIMARY KEY, report_id VARCHAR, statement VARCHAR, row_no INTEGER, label VARCHAR,
     occurrence INTEGER, item VARCHAR, year INTEGER, value DECIMAL(38, 2), value_printed VARCHAR,
     currency VARCHAR, scale BIGINT, marks VARCHAR, page_pdf INTEGER, page_printed INTEGER,
-    bbox DOUBLE[], parser VARCHAR, status VARCHAR
+    bbox DOUBLE[], parser VARCHAR, remark VARCHAR, status VARCHAR
 );
 -- passed is empty if a line is missing: the rule then says nothing
+-- signs: 1 or -1 for each of fact_ids; empty if the rule does not say what made up the total
 CREATE TABLE checks (
     id VARCHAR PRIMARY KEY, report_id VARCHAR, statement VARCHAR, year INTEGER, rule VARCHAR,
     fact_ids VARCHAR[], expected DECIMAL(38, 2), actual DECIMAL(38, 2), passed BOOLEAN,
-    missing VARCHAR[], hints VARCHAR[]
+    missing VARCHAR[], hints VARCHAR[], signs INTEGER[]
 );
 CREATE TABLE chunks (
     id VARCHAR PRIMARY KEY, report_id VARCHAR, kind VARCHAR, section VARCHAR, text VARCHAR,
@@ -91,18 +92,24 @@ def write_report(db: DB, report: Report, fingerprint: str) -> None:
     db.execute("INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?, ?)", values)
 
 
-def write_statements(db: DB, statements: Iterable[Statement], items: Mapping[str, str]) -> None:
+def write_statements(
+    db: DB,
+    statements: Iterable[Statement],
+    items: Mapping[str, str],
+    remarks: Mapping[str, str],
+) -> None:
     """The status is added later, because it also depends on the next report."""
     rows = [
         [
             fact.id, fact.report, fact.statement, fact.row_no, fact.label, fact.occurrence,
             items.get(fact.id), fact.year, fact.value, fact.printed, fact.currency, fact.scale,
             fact.marks, fact.page_pdf, fact.page_printed, fact.box and list(fact.box), fact.parser,
+            remarks.get(items.get(fact.id, "")),
         ]
         for statement in statements
         for fact in statement.facts
     ]  # fmt: skip
-    db.executemany(f"INSERT INTO facts VALUES ({'?, ' * 17} NULL)", rows)
+    db.executemany(f"INSERT INTO facts VALUES ({'?, ' * 18} NULL)", rows)
 
 
 def write_checks(db: DB, checks: Sequence[Check]) -> None:
@@ -110,11 +117,11 @@ def write_checks(db: DB, checks: Sequence[Check]) -> None:
         [
             f"{check.report}/{number:03}", check.report, check.statement, check.year, check.rule,
             list(check.fact_ids), check.expected, check.actual, check.passed,
-            list(check.missing), list(check.hints),
+            list(check.missing), list(check.hints), list(check.signs),
         ]
         for number, check in enumerate(checks)
     ]  # fmt: skip
-    db.executemany("INSERT INTO checks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+    db.executemany("INSERT INTO checks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
 
 
 def write_passages(db: DB, found: Iterable[Passage], vectors: Iterable[list[float]]) -> None:
@@ -148,10 +155,11 @@ def read_statements(db: DB) -> list[Statement]:
 
 def read_checks(db: DB) -> list[Check]:
     rows = db.execute("""
-        SELECT report_id, statement, year, rule, fact_ids, expected, actual, passed, missing, hints
+        SELECT report_id, statement, year, rule, fact_ids, expected, actual, passed, missing, hints,
+               signs
         FROM checks ORDER BY id
     """).fetchall()
     return [
-        Check(*values, tuple(ids), expected, actual, passed, tuple(missing), tuple(hints))  # type: ignore[call-arg]
-        for *values, ids, expected, actual, passed, missing, hints in rows
+        Check(*values, tuple(ids), expected, actual, passed, *map(tuple, lists))  # type: ignore[call-arg]
+        for (*values, ids, expected, actual, passed), lists in ((r[:8], r[8:]) for r in rows)
     ]
