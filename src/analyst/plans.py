@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, create_model
 from analyst.ratios import RATIOS, Ratio
 from analyst.types import Item
 
-MAX_STEPS = 6
+MAX_STEPS = 14
 MAX_YEARS = 5
 
 Refusal = Literal["no_question", "no_company", "off_topic", "not_covered", "no_plan"]
@@ -25,12 +25,13 @@ class FactStep(BaseModel):
 
 
 class RatioStep(BaseModel):
-    """Calculate a ratio from lines of the statements."""
+    """Calculate a ratio from lines of the statements, or how it changed between years."""
 
     kind: Literal["ratio"] = "ratio"
     company: str
     name: Ratio
     years: list[int] = Field(min_length=1)
+    change: bool = False
 
 
 class ChangeStep(BaseModel):
@@ -110,6 +111,7 @@ class Plan(BaseModel):
     steps: list[Step] = []
     not_covered: list[str] = []  # named in the question, but not in the reports
     refusal: Refusal | None = None  # why nothing is looked up
+    full: bool = False  # no room for a further step, so the question may ask for more
 
 
 class Task(BaseModel):
@@ -159,21 +161,19 @@ def inputs(step: Step) -> set[tuple[str, Item, int]]:
 
 
 def tidy(steps: Iterable[Step]) -> list[Step]:
-    """Sort the years, join steps that differ only in the years, and drop double work.
+    """Sort the years, and join steps that differ only in the years.
 
-    A change gives both of its figures, so they need no step of their own. A ratio gives its
-    inputs as sources only, so a figure that was asked for beside it stays.
+    A figure that a ratio or a change uses as well stays: they give it as a source only, and the
+    question asks for the figure itself.
     """
     joined: dict[tuple[str, ...], Step] = {}
     for step in steps:
         years = set(step.years)
-        key = tuple(str(value) for name, value in step.model_dump().items() if name != "years")
+        key = tuple(map(str, step.model_dump(exclude={"years"}).values()))
         if key in joined:
             years |= set(joined[key].years)
         joined[key] = step.model_copy(update={"years": sorted(years)})
-    result = list(joined.values())
-    covered = {figure for s in result if isinstance(s, ChangeStep) for figure in inputs(s)}
-    return [s for s in result if not (isinstance(s, FactStep) and inputs(s) <= covered)]
+    return list(joined.values())
 
 
 def tasks(steps: Sequence[Step]) -> list[Task]:

@@ -78,11 +78,12 @@ def read(text: str) -> Step:
 
 
 def joined(steps: Iterable[Step]) -> list[Step]:
-    """All searches in the reports of a company as one, because their wording is free."""
-    return tidy(
-        step.model_copy(update={"topic": ""}) if isinstance(step, NarrativeStep) else step
-        for step in steps
-    )
+    """All searches in the reports of a company as one, because their wording is free.
+
+    A ratio counts once, also if its change is asked for beside it.
+    """
+    free: dict[str, dict[str, object]] = {"narrative": {"topic": ""}, "ratio": {"change": False}}
+    return tidy(step.model_copy(update=free.get(step.kind)) for step in steps)
 
 
 def write(steps: Iterable[Step]) -> list[str]:
@@ -110,7 +111,7 @@ def contains(planned: Sequence[Step], expected: Sequence[Step]) -> bool:
     def found(step: Step) -> bool:
         if isinstance(step, FactStep):  # also if a ratio looks it up
             return inputs(step) <= looked_up
-        ignored = {"years", "topic"}
+        ignored = {"years", "topic", "change"}
         return any(
             step.model_dump(exclude=ignored) == other.model_dump(exclude=ignored)
             and set(step.years) <= set(other.years)

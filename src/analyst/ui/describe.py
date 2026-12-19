@@ -11,7 +11,7 @@ def _step(step: Step) -> str:
         case FactStep():
             what = step.item
         case RatioStep():
-            what = step.name
+            what = f"change of {step.name}" if step.change else step.name
         case ChangeStep():
             what = f"change of {step.item}"
         case NarrativeStep():

@@ -21,7 +21,8 @@ Kinds of step:
 - figure: get one figure, for any of the years {years}. Its name is a line of the financial \
 statements: {items}. Or a ratio, which is calculated from these lines automatically: {ratios}. \
 Figures are always for the whole group, never for a segment, a product or a country.
-- change: work out how a line changed between two years, and which other lines made it change.
+- change: work out how a line changed between two years, and which other lines made it change. \
+Use it as well for what drove a line, its drivers, or what is behind it.
 - narrative: search the text of the reports for {report_years}: management's commentary and the \
 notes to the accounts. Use it for reasons, risks, events, contracts, segments, and for every \
 figure that is not exactly one of the lines or ratios above: a similar line is no answer.

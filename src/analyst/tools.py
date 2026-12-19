@@ -7,8 +7,9 @@ says which figure stands in the way.
 from collections.abc import Iterable, Sequence
 from decimal import Decimal
 from itertools import pairwise
+from typing import cast
 
-from analyst.ratios import RATIOS, Ratio, words
+from analyst.ratios import RATIOS, Definition, Ratio, amount, words
 from analyst.store import Store
 from analyst.types import Calculation, Change, Fact, Item, Part, StepResult
 
@@ -27,9 +28,7 @@ def lookup_fact(store: Store, company: str, item: Item, years: Iterable[int]) ->
         elif (fact := versions[0]).status == "failed":
             result.errors.append(_failed(fact))
         else:
-            if versions[-1].value != fact.value and versions[-1].status != "failed":
-                fact = fact.model_copy(update={"first_printed": versions[-1].printed})
-            result.facts.append(fact)
+            result.facts.append(_with_first(fact, versions))
     result.notes += _not_comparable(store, result.facts)
     return result
 
@@ -40,10 +39,7 @@ def compute_ratio(store: Store, company: str, name: Ratio, years: Iterable[int])
     definition = RATIOS[name]
     for year in years:
         cannot = f"{company}'s {words(name)} for {year} cannot be calculated"
-        reports: dict[str, dict[Item, Fact]] = {}  # the latest first
-        for item in definition.inputs:
-            for fact in store.versions(company, item, year):
-                reports.setdefault(fact.report, {})[item] = fact
+        reports = _inputs(store, company, name, year)
         complete = [f for f in reports.values() if len(f) == len(definition.inputs)]
         if not complete:
             known = max(reports.values(), key=len, default={})
@@ -56,7 +52,11 @@ def compute_ratio(store: Store, company: str, name: Ratio, years: Iterable[int])
             result.errors.append(f"{cannot}: {error}.")
             continue
         latest = {item: store.fact(company, item, year) for item in definition.inputs}
-        newer = [words(i) for i, f in latest.items() if f and f.value != complete[0][i].value]
+        newer = [
+            words(item)
+            for item, fact in latest.items()
+            if fact and fact.status != "failed" and fact.value != complete[0][item].value
+        ]
         if newer:
             result.notes.append(
                 f"{company}'s {words(name)} for {year} is on older figures ({', '.join(newer)}),"
@@ -74,38 +74,102 @@ def compute_ratio(store: Store, company: str, name: Ratio, years: Iterable[int])
     return result
 
 
-def explain_change(store: Store, company: str, item: Item, years: Sequence[int]) -> StepResult:
-    """Say how a line changed from year to year, and which lines of the same sum moved it."""
+def explain_change(
+    store: Store, company: str, name: Item | Ratio, years: Sequence[int]
+) -> StepResult:
+    """Say how a line or a ratio changed from year to year, and which lines moved it."""
     result = StepResult()
     first, last = min(years), max(years)
     for before, after in pairwise(range(first, last + 1)):
-        cannot = f"The change in {company}'s {words(item)} from {before} to {after}"
+        cannot = f"The change in {company}'s {words(name)} from {before} to {after}"
         cannot += " cannot be calculated"
         # Both years from one report: a changed figure is not compared with an original one.
-        old = {fact.report: fact for fact in store.versions(company, item, before)}
-        new = store.versions(company, item, after)
-        pairs = [(old[fact.report], fact) for fact in new if fact.report in old]
+        old = _by_report(store, company, name, before)
+        new = _by_report(store, company, name, after)
+        pairs = [(old[report], new[report]) for report in new if report in old]
         if not pairs:
             result.errors.append(f"{cannot}: no report gives both years.")
-        elif reason := _unusable(pairs[0]):
-            result.errors.append(f"{cannot}: {reason}.")
+            continue
+        start, end = pairs[0]
+        if isinstance(start, str) or isinstance(end, str):
+            reasons = dict.fromkeys(part for part in (start, end) if isinstance(part, str))
+            result.errors.append(f"{cannot}: {'; '.join(reasons)}.")
+            continue
+        if isinstance(start, Fact) and isinstance(end, Fact):
+            change = _explained(store, start, end, result.notes)
         else:
-            result.changes.append(_explained(store, *pairs[0], result.notes))
-            if new[0].value != pairs[0][1].value and new[0].status != "failed":
-                result.notes.append(
-                    f"{company} later changed its {words(item)} for {after} to {new[0].amount}."
-                    f" The change from {before} is on the figures first published."
-                )
-    steps = result.changes[:]
-    if last - first > 1 and len(steps) == last - first:
-        if all(one.new.value == next_.old.value for one, next_ in pairwise(steps)):
-            result.changes.append(Change(old=steps[0].old, new=steps[-1].new))
-        else:
+            change = _of_ratio(RATIOS[cast(Ratio, name)], start, end)
+        result.changes.append(change)
+        latest = next(iter(new.values()))
+        if isinstance(latest, str) or latest is end:
+            continue
+        if latest.value != end.value:
             result.notes.append(
-                f"One change in {company}'s {words(item)} from {first} to {last} is not given,"
-                " because the company changed a figure in between."
+                f"{company} later changed its {words(name)} for {after} to {latest.amount}."
+                f" The change from {before} is on the figures first published."
             )
+        elif lines := [part.new.label for part in change.parts if part.new.status == "restated"]:
+            result.notes.append(
+                f"{company} later changed these lines for {after}: {'; '.join(lines)}. Their"
+                " effects are on the figures first published."
+            )
+    steps = result.changes[:]
+    if steps and last - first > 1:
+        if len(steps) < last - first:
+            reason = "a change in between cannot be calculated"
+        elif any(one.new.value != next_.old.value for one, next_ in pairwise(steps)):
+            reason = "the company changed a figure in between"
+        else:
+            result.changes.append(Change(old=steps[0].old, new=steps[-1].new))
+            return result
+        result.notes.append(
+            f"One change in {company}'s {words(name)} from {first} to {last} is not given,"
+            f" because {reason}."
+        )
     return result
+
+
+def _by_report(
+    store: Store, company: str, name: Item | Ratio, year: int
+) -> dict[str, Fact | Calculation | str]:
+    """The figure from every report that has it, the latest first, or why it cannot be used."""
+    found: dict[str, Fact | Calculation | str] = {}
+    if name not in RATIOS:
+        versions = store.versions(company, cast(Item, name), year)
+        for fact in versions:
+            found[fact.report] = _unusable([fact]) or _with_first(fact, versions)
+        return found
+    for report, values in _inputs(store, company, name, year).items():
+        if len(values) < len(RATIOS[name].inputs):
+            continue
+        try:
+            found[report] = _calculate(name, company, year, values)
+        except ValueError as error:
+            found[report] = str(error)
+    first = next(reversed(found.values()), None)
+    if not isinstance(first, Calculation):
+        return found
+    for report, calculation in found.items():
+        if isinstance(calculation, Calculation) and calculation.value != first.value:
+            found[report] = calculation.model_copy(update={"original": first})
+    return found
+
+
+def _inputs(store: Store, company: str, name: Ratio, year: int) -> dict[str, dict[Item, Fact]]:
+    """What each report has of the inputs, the latest report first."""
+    reports: dict[str, dict[Item, Fact]] = {}
+    for item in RATIOS[name].inputs:
+        for fact in store.versions(company, item, year):
+            reports.setdefault(fact.report, {})[item] = fact
+    return reports
+
+
+def _with_first(fact: Fact, versions: Sequence[Fact]) -> Fact:
+    """Add what an earlier report printed, if the company changed it."""
+    first = versions[-1]
+    if first.value == fact.value or first.status == "failed":
+        return fact
+    return fact.model_copy(update={"first_printed": first.printed})
 
 
 def _calculate(name: Ratio, company: str, year: int, found: dict[Item, Fact]) -> Calculation:
@@ -133,7 +197,13 @@ def _explained(store: Store, old: Fact, new: Fact, notes: list[str]) -> Change:
     before, after = _lines(store, old), _lines(store, new)
     years = f"{old.year} to {new.year}"
     if not before and not after:
-        notes.append(f"The statements do not break down {new.label}.")
+        if new.item == "cash":
+            notes.append(
+                "What moved cash is in the cash flow statement: operating, investing and financing"
+                " cash flow."
+            )
+        else:
+            notes.append(f"No confirmed sum in the statements shows the lines behind {new.label}.")
     elif reason := _unusable(fact for found in (before, after) for _, fact in found.values()):
         notes.append(f"The lines behind {new.label}, {years}, are not shown: {reason}.")
     elif before.keys() != after.keys():
@@ -142,13 +212,35 @@ def _explained(store: Store, old: Fact, new: Fact, notes: list[str]) -> Change:
             " for both years."
         )
     else:
-        parts = [
-            Part(old=before[row][1], new=fact, effect=sign * (fact.value - before[row][1].value))
-            for row, (sign, fact) in after.items()
-        ]
-        parts = sorted((p for p in parts if p.effect), key=lambda p: -abs(p.effect))
-        return Change(old=old, new=new, parts=tuple(parts))
+        return Change(
+            old=old,
+            new=new,
+            parts=_sorted(
+                Part(
+                    old=before[row][1], new=fact, effect=sign * (fact.value - before[row][1].value)
+                )
+                for row, (sign, fact) in after.items()
+            ),
+        )
     return Change(old=old, new=new)
+
+
+def _of_ratio(definition: Definition, old: Fact | Calculation, new: Fact | Calculation) -> Change:
+    """The change of a ratio. Only a plain sum can be split into the effects of its lines."""
+    assert isinstance(old, Calculation)
+    assert isinstance(new, Calculation)
+    parts: list[Part] = []
+    if not definition.divided_by:
+        for item, start, end in zip(definition.inputs, old.inputs, new.inputs, strict=True):
+            sign = 1 if item in definition.plus else -1
+            effect = sign * (amount(item, end.value) - amount(item, start.value))
+            parts.append(Part(old=start, new=end, effect=effect))
+    return Change(old=old, new=new, parts=_sorted(parts))
+
+
+def _sorted(parts: Iterable[Part]) -> tuple[Part, ...]:
+    """The largest effect first, without lines that did not change."""
+    return tuple(sorted((p for p in parts if p.effect), key=lambda p: -abs(p.effect)))
 
 
 def _lines(
@@ -169,8 +261,8 @@ def _lines(
 def _not_comparable(store: Store, facts: Iterable[Fact]) -> list[str]:
     """Say if a company changed its figures between the years that are put side by side.
 
-    The years before the change are as first published. Part of the difference between them and
-    the later years can come from the change alone.
+    Part of the difference between the years before the change and the later ones can come from the
+    change alone. Years from one report are on the same basis.
     """
     by_item: dict[tuple[str, Item], list[Fact]] = {}
     for fact in facts:
@@ -179,14 +271,20 @@ def _not_comparable(store: Store, facts: Iterable[Fact]) -> list[str]:
     changed: dict[tuple[str, int, int], list[str]] = {}
     for (company, item), found in by_item.items():
         for old, new in pairwise(sorted(found, key=lambda fact: fact.year)):
-            for year in range(old.year + 1, new.year + 1):
-                versions = store.versions(company, item, year)
+            if old.report == new.report:
+                continue
+            for year in range(old.year, new.year + 1):
+                versions = [
+                    fact for fact in store.versions(company, item, year) if fact.status != "failed"
+                ]
+                if year == old.year and versions[0].value == old.value:
+                    continue  # already on the changed figure
                 if len({version.value for version in versions}) > 1:
                     changed.setdefault((company, year, old.year), []).append(words(item))
                     break
     return [
         f"{company} changed its figures for {year} in a later report ({', '.join(items)})."
-        f" Those for {old} are as first published, so the years are not fully comparable."
+        f" Those for {old} are from before that change, so the years are not fully comparable."
         for (company, year, old), items in changed.items()
     ]
 

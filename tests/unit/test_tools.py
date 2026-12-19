@@ -13,7 +13,7 @@ from analyst.cite import cite, inputs, notes
 from analyst.ratios import RATIOS, Definition, Ratio
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
-from analyst.types import Calculation, Change, Item, rounded
+from analyst.types import Calculation, Change, Fact, Item, rounded
 
 ROOT = Path(__file__).parents[2]
 DATABASE = ROOT / "data" / "analyst.duckdb"
@@ -50,7 +50,7 @@ def ratio(store: Store, company: str, which: Ratio, year: int) -> Calculation:
     return result
 
 
-def shown(calculation: Calculation) -> str:
+def shown(calculation: Fact | Calculation) -> str:
     """As in the table made by hand, which leaves out the unit of money."""
     return calculation.amount.removeprefix("HUF ").removesuffix(" million")
 
@@ -330,7 +330,7 @@ def test_parts_of_every_line_add_up_to_its_change(
         ).fetchall()  # fmt: skip
     for (item,) in items:
         found = change(store, company, item, *years)
-        assert found.old.report == found.new.report
+        assert len({fact.report for fact in inputs(found)}) == 1
         if found.parts:
             explained += 1
             assert sum(part.effect for part in found.parts) == found.value, item
@@ -356,8 +356,8 @@ def test_owners_of_a_profit_are_not_taken_for_its_reasons(store: Store) -> None:
 @pytest.mark.req("TL-5")
 def test_restated_year_is_compared_within_one_report(store: Store) -> None:
     found = change(store, "MVM", "total_assets", 2024, 2025)
-    assert (found.old.printed, found.new.printed) == ("5,704,646", "5,717,106")
-    assert change(store, "MVM", "total_assets", 2023, 2024).new.printed == "5,975,709"
+    assert [fact.printed for fact in inputs(found)] == ["5,704,646", "5,717,106"]
+    assert inputs(change(store, "MVM", "total_assets", 2023, 2024))[1].printed == "5,975,709"
 
 
 @pytest.mark.req("TL-5")
@@ -450,6 +450,7 @@ def test_change_of_a_ratio_as_calculated_by_hand(store: Store, case: dict[str, A
     }
     if case["percent"]:
         assert f"{found.value / MILLION:,.0f}" == case["change"]
+        assert found.share is not None
         assert f"{rounded(found.share * 100, 1)}%" == case["percent"]
         effects = sorted(f"{part.effect / MILLION:,.0f}" for part in found.parts)
         assert effects == sorted(case["parts"].values())
@@ -494,8 +495,8 @@ def test_total_over_years_never_uses_a_failed_figure(changed: Any) -> None:
         FROM facts WHERE id = 'mol-2025/income_statement/0/2025'
     """)
     found = explain_change(broken, "MOL", "revenue", [2023, 2025])
-    assert all(change.new.status != "failed" for change in found.changes)
-    assert found.changes[-1].new.printed == "8,696,283"
+    assert all(fact.status != "failed" for one in found.changes for fact in inputs(one))
+    assert inputs(found.changes[-1])[1].printed == "8,696,283"
 
 
 @pytest.mark.req("TL-4", "TL-5")

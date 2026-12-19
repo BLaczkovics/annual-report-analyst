@@ -31,8 +31,9 @@ def test_steps_are_read_and_written_the_same_way() -> None:
 
 
 def test_double_work_and_the_wording_of_a_search_do_not_count() -> None:
-    planned = ["fact MOL cash 2025", "change MOL cash 2024 2025"]
-    assert write(read(step) for step in planned) == ["change MOL cash 2024 2025"]
+    ratio = read("ratio MOL net_debt 2024 2025")
+    change = ratio.model_copy(update={"change": True})
+    assert write([ratio, change]) == ["ratio MOL net_debt 2024 2025"]
     searches = [read("narrative MOL 2024"), read("narrative MOL 2025")]
     assert write(searches) == ["narrative MOL 2024 2025"]
 

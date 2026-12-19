@@ -23,11 +23,15 @@ Ratio = Literal[
     "net_debt_to_ebitda",
     "ebitda_to_interest_paid",
     "free_cash_flow",
+    "total_debt",
+    "equity_ratio",
+    "working_capital",
+    "net_finance_result",
 ]
 
 
 # Some companies print these as negative numbers. A formula needs the amount.
-_AMOUNTS: frozenset[Item] = PAYMENTS | {"depreciation"}
+_AMOUNTS: frozenset[Item] = PAYMENTS | {"depreciation", "finance_costs"}
 
 
 @dataclass(frozen=True)
@@ -59,7 +63,7 @@ class Definition:
         """Raises ValueError if the result would mean nothing."""
 
         def total(items: tuple[Item, ...]) -> Decimal:
-            return sum((abs(values[i]) if i in _AMOUNTS else values[i] for i in items), Decimal(0))
+            return sum((amount(item, values[item]) for item in items), Decimal(0))
 
         for item in self.above_zero:
             if values[item] <= 0:
@@ -70,6 +74,11 @@ class Definition:
         if (bottom := total(self.divided_by)) <= 0:
             raise ValueError(f"{' + '.join(map(words, self.divided_by))} is not above zero")
         return top / bottom
+
+
+def amount(item: Item, value: Decimal) -> Decimal:
+    """The value as a formula needs it."""
+    return abs(value) if item in _AMOUNTS else value
 
 
 def words(name: Item | Ratio) -> str:
@@ -133,5 +142,18 @@ RATIOS: dict[Ratio, Definition] = {
         "money",
         ("operating_cash_flow",),
         ("capital_expenditure",),
+    ),
+    "total_debt": Definition("total or gross debt, long-term + short-term debt", "money", _DEBT),
+    "equity_ratio": Definition(
+        "equity / total assets", "percent", ("equity",), divided_by=("total_assets",)
+    ),
+    "working_capital": Definition(
+        "current assets - current liabilities",
+        "money",
+        ("current_assets",),
+        ("current_liabilities",),
+    ),
+    "net_finance_result": Definition(
+        "finance income - finance costs", "money", ("finance_income",), ("finance_costs",)
     ),
 }

@@ -1,5 +1,6 @@
 """How a figure is written into an answer: the value, its source, and what one has to know."""
 
+from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
 from decimal import Decimal
 
@@ -15,25 +16,30 @@ def cite(figure: Figure, named: bool = False) -> str:
     The source begins with the name of the line as printed. The sentence around it is written by a
     model that may call it something else. `named`: the name stands in front of it anyway.
     """
-    if isinstance(figure, Change):
-        old, new = figure.old, figure.new
-        text = [f"from {old.amount} in {old.year} to {new.amount} in {new.year}"]
-        name = new.label
-        facts = [old, new]
-    else:
-        text = []
-        name = f"{figure.label} {figure.year}"
-        facts = [*inputs(figure)]
-    text = [*([] if named else [name]), *text]
-    notes = [", ".join([*text, _source(facts)]) if text else _source(facts)]
-    if isinstance(figure, Calculation) and (first := figure.original):
-        notes.append(f"{first.amount} on the figures first published, {_source(first.inputs)}")
-    if isinstance(figure, Fact):
-        if figure.first_printed:
-            notes.append(f"restated, first published as {figure.first_printed}")
-        if figure.status == "unchecked":
-            notes.append("no sum in the report checks this figure")
-    return f"{figure.amount} ({'; '.join(notes)})"
+    text = [] if named else [f"{figure.label} {figure.year}"]
+    notes: list[str] = []
+    match figure:
+        case Change():
+            old, new = figure.old, figure.new
+            direction = f"{figure.direction} " if figure.direction else ""
+            text = [] if named else [new.label]
+            text.append(f"{direction}from {old.amount} in {old.year} to {new.amount} in {new.year}")
+            for one in (old, new):
+                if isinstance(one, Fact) and one.first_printed:
+                    notes.append(f"{one.year} restated, first published as {one.first_printed}")
+                if isinstance(one, Calculation) and one.original:
+                    first = one.original.amount
+                    notes.append(f"{one.year} on the figures first published: {first}")
+        case Calculation():
+            if first_ := figure.original:
+                source = _source(first_.inputs)
+                notes.append(f"{first_.amount} on the figures first published, {source}")
+        case Fact():
+            if figure.first_printed:
+                notes.append(f"restated, first published as {figure.first_printed}")
+            if figure.status == "unchecked":
+                notes.append("no sum in the report checks this figure")
+    return f"{figure.amount} ({'; '.join([', '.join([*text, _source(inputs(figure))]), *notes])})"
 
 
 def add(figure: Figure) -> str:
@@ -45,8 +51,9 @@ def add(figure: Figure) -> str:
 def notes(figures: Sequence[Figure]) -> Iterator[str]:
     """Sentences to put below the answer: definitions, the lines behind a change, remarks."""
     for figure in figures:
-        if isinstance(figure, Calculation):
-            yield f"{figure.label[0].upper()}{figure.label[1:]} = {figure.formula}."
+        ratio = figure.new if isinstance(figure, Change) else figure
+        if isinstance(ratio, Calculation):
+            yield f"{ratio.label[0].upper()}{ratio.label[1:]} = {ratio.formula}."
         if isinstance(figure, Change) and figure.parts:
             yield _effects(figure)
     remarks: dict[tuple[str, str], dict[str, None]] = {}
@@ -61,17 +68,27 @@ def inputs(figure: Figure) -> tuple[Fact, ...]:
     """The printed figures behind a figure."""
     if isinstance(figure, Calculation):
         return figure.inputs
-    return (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
+    if isinstance(figure, Change):
+        return inputs(figure.old) + inputs(figure.new)
+    return (figure,)
 
 
 def _effects(change: Change) -> str:
     many = len(change.parts) > SHOWN + 1  # a single line left over is named as well
     shown, others = (change.parts[:SHOWN], change.parts[SHOWN:]) if many else (change.parts, ())
-    parts = [f"{p.new.label} {money(p.effect, p.new, '+')}" for p in shown]
+    labels = Counter(part.new.label for part in change.parts)
+    parts = []
+    for part in shown:
+        name = part.new.label
+        if labels[name] > 1:  # such as current and non-current assets of the same kind
+            name += f" ({part.old.printed} to {part.new.printed})"
+        parts.append(f"{name} {money(part.effect, part.new, '+')}")
     if others:
         rest = sum((p.effect for p in others), Decimal(0))
-        parts.append(f"{len(others)} other lines together {money(rest, change.new, '+')}")
-    costs = any(p.effect != p.new.value - p.old.value for p in change.parts)
+        parts.append(f"{len(others)} other lines together {money(rest, shown[0].new, '+')}")
+    costs = isinstance(change.new, Fact) and any(  # for a ratio, the formula says it
+        part.effect != part.new.value - part.old.value for part in change.parts
+    )
     sign = ", where a higher cost counts as negative" if costs else ""
     return (
         f"Effect of single lines on {change.new.label} of {change.company}, {change.year}{sign}:"

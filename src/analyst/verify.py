@@ -26,9 +26,32 @@ def problem(sentence: str, facts: Mapping[str, Figure]) -> str | None:
         fact = facts[reference]
         if isinstance(fact, Fact) and fact.status == "failed":
             return f"[{reference}] failed its checks and must not be used"
+    if mistake := _wrong_company(sentence, facts):
+        return mistake
     rest = _YEAR.sub("", REFERENCE.sub("", sentence))
     if digits := re.search(r"\d[\d.,]*", rest):
         return f"{digits.group()!r} is typed as a number; use a reference such as [f1]"
+    return None
+
+
+def _wrong_company(sentence: str, facts: Mapping[str, Figure]) -> str | None:
+    """Find a figure beside the name of another company.
+
+    A name right after the figure counts ("[f1] for MOL"), else those since the figure before it,
+    else the ones before that. Where two names are meant together, either may be right.
+    """
+    known = "|".join(sorted({re.escape(figure.company) for figure in facts.values()}))
+    name = re.compile(rf"(?<!\w)(?:{known})(?!\w)")
+    after = re.compile(rf"\s*(?:for|at|of|by)\s+({known})(?!\w)")
+    named: list[str] = []
+    end = 0
+    for match in REFERENCE.finditer(sentence):
+        named = name.findall(sentence, end, match.start()) or named
+        end = match.end()
+        owner = facts[match[1]].company
+        own = [follows[1]] if (follows := after.match(sentence, end)) else named
+        if own and owner not in own:
+            return f"{match[0]} belongs to {owner}, not to {own[-1]}"
     return None
 
 

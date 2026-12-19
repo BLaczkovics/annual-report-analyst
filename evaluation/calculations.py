@@ -5,16 +5,20 @@ python -m evaluation.calculations
 
 import sys
 from collections.abc import Iterator
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from analyst.cite import inputs
 from analyst.config import Settings
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change
-from analyst.types import Calculation, money, rounded
+from analyst.types import Calculation, Change, Fact, money, rounded
 
+# What is compared, the calculation by hand, its result, and the result of the app
+Row = tuple[str, str, str, str]
 BY_HAND = Path(__file__).parents[1] / "tests" / "by_hand" / "calculations.yaml"
 
 
@@ -23,13 +27,12 @@ def load() -> dict[str, list[dict[str, Any]]]:
     return found
 
 
-def shown(calculation: Calculation) -> str:
+def shown(calculation: Fact | Calculation) -> str:
     """As in the table made by hand, which leaves out the unit of money."""
     return calculation.amount.removeprefix("HUF ").removesuffix(" million")
 
 
-def compare(store: Store) -> Iterator[tuple[str, str, str, str]]:
-    """What is compared, the calculation by hand, its result, and the result of the app."""
+def compare(store: Store) -> Iterator[Row]:
     by_hand = load()
     for group in ("ratios", "originals"):
         for case in by_hand[group]:
@@ -46,12 +49,31 @@ def compare(store: Store) -> Iterator[tuple[str, str, str, str]]:
             store, case["company"], case["result"], [case["from"], case["to"]]
         ).changes
         what = f"{case['company']} {case['result']} {case['from']} to {case['to']}"
-        share = f"{rounded(change.share * 100, 1)}%" if change.share is not None else "none"
-        amount = money(change.value, change.new).removeprefix("HUF ").removesuffix(" million")
-        yield what, "change", f"{case['change']} ({case['percent']})", f"{amount} ({share})"
-        effects = [money(p.effect, p.new) for p in change.parts]
-        parts = sorted(e.removeprefix("HUF ").removesuffix(" million") for e in effects)
-        yield what, "its lines", "; ".join(sorted(case["parts"].values())), "; ".join(parts)
+        yield from compare_change(what, case, change)
+    for case in by_hand["ratio_changes"]:
+        (change,) = explain_change(
+            store, case["company"], case["ratio"], [case["from"], case["to"]]
+        ).changes
+        what = f"{case['company']} {case['ratio']} {case['from']} to {case['to']}"
+        levels = f"{shown(change.old)} to {shown(change.new)}"
+        yield what, "both years", f"{case['old']} to {case['new']}", levels
+        if change.unit == "money":
+            yield from compare_change(what, case, change)
+        else:
+            places, factor = (1, 100) if change.unit == "percent" else (2, 1)
+            yield what, "change", case["change"], rounded(change.value * factor, places)
+
+
+def compare_change(what: str, case: dict[str, Any], change: Change) -> Iterator[Row]:
+    share = f"{rounded(change.share * 100, 1)}%" if change.share is not None else "none"
+    amount = million(change.value, inputs(change)[0])
+    yield what, "change", f"{case['change']} ({case['percent']})", f"{amount} ({share})"
+    parts = sorted(million(p.effect, p.new) for p in change.parts)
+    yield what, "its lines", "; ".join(sorted(case["parts"].values())), "; ".join(parts)
+
+
+def million(value: Decimal, like: Fact) -> str:
+    return money(value, like).removeprefix("HUF ").removesuffix(" million")
 
 
 def main() -> int:

@@ -84,7 +84,8 @@ class Fact(BaseModel):
 
     @property
     def amount(self) -> str:
-        return f"{self.currency} {self.printed}{SCALE_NAMES[self.scale]}"
+        printed = self.printed.rstrip(",.")  # one report has a stray comma
+        return f"{self.currency} {printed}{SCALE_NAMES[self.scale]}"
 
 
 Unit = Literal["percent", "times", "money"]
@@ -124,12 +125,15 @@ class Part(BaseModel):
 
 
 class Change(BaseModel):
-    """What happened to a line between two years. The effects add up exactly to the change."""
+    """What happened to a line or a ratio between two years.
+
+    The effects of the parts add up exactly to the change.
+    """
 
     model_config = ConfigDict(frozen=True)
 
-    old: Fact
-    new: Fact
+    old: Fact | Calculation
+    new: Fact | Calculation
     parts: tuple[Part, ...] = ()  # the largest effect first; empty if no sum explains the line
 
     @property
@@ -145,34 +149,49 @@ class Change(BaseModel):
         return self.new.value - self.old.value
 
     @property
+    def unit(self) -> Unit:
+        return self.new.unit if isinstance(self.new, Calculation) else "money"
+
+    @property
     def _sizes(self) -> tuple[Decimal, Decimal] | None:
         """Both values as amounts that can grow or shrink, if the line has such a meaning."""
         old, new = self.old.value, self.new.value
-        if self.new.item in PAYMENTS:
+        if isinstance(self.new, Fact) and self.new.item in PAYMENTS:
             return abs(old), abs(new)
+        if self.unit != "money":
+            return old, new
         return (old, new) if min(old, new) >= 0 else None
 
     @property
     def share(self) -> Decimal | None:
-        """The change as a share of the old value."""
-        if self._sizes is None or not self._sizes[0]:
+        """The change of an amount as a share of the old value."""
+        if self.unit != "money" or self._sizes is None or not self._sizes[0]:
             return None
         return (self._sizes[1] - self._sizes[0]) / self._sizes[0]
 
     @property
+    def direction(self) -> Literal["up", "down"] | None:
+        """None if nothing changed, or for a line where "up" could mean both."""
+        if not self._sizes or not self.value:
+            return None
+        return "up" if self._sizes[1] > self._sizes[0] else "down"
+
+    @property
     def label(self) -> str:
-        """Names the direction, except for a line where "increase" could mean both."""
-        word = "Change"
-        if self._sizes and self.value:
-            word = "Increase" if self._sizes[1] > self._sizes[0] else "Decrease"
+        word = {"up": "Increase", "down": "Decrease", None: "Change"}[self.direction]
         return f"{word} in {self.new.label}"
 
     @property
     def amount(self) -> str:
+        if self.unit == "percent":
+            return f"{rounded(abs(self.value) * 100, 1)} percentage points"
+        if self.unit == "times":
+            return rounded(abs(self.value), 2)
+        like = self.new.inputs[0] if isinstance(self.new, Calculation) else self.new
         if self._sizes is None:
-            return money(self.value, self.new, "+")
+            return money(self.value, like, "+")
         share = f" ({rounded(abs(self.share) * 100, 1)}%)" if self.share is not None else ""
-        return money(abs(self.value), self.new) + share
+        return money(abs(self.value), like) + share
 
 
 Figure = Fact | Calculation | Change  # what a sentence of the answer can refer to

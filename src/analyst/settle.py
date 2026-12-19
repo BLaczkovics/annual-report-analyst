@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from analyst import question as read
 from analyst.plans import (
+    MAX_STEPS,
     ChangeStep,
     Draft,
     FactStep,
@@ -32,6 +33,17 @@ _EBIT: dict[Item | Ratio, Item | Ratio] = {
     "ebitda": "operating_profit",
     "ebitda_margin": "operating_margin",
 }
+
+_PROFITS: frozenset[Item | Ratio] = frozenset(
+    {"operating_profit", "operating_margin", "ebitda", "ebitda_margin", "net_margin", "revenue"}
+)
+# The model takes the closest name on its list, although the text has to be searched for these.
+_NOT_THE_SAME: tuple[tuple[str, frozenset[Item | Ratio]], ...] = (
+    (r"\bgross (?:margin|profit)", _PROFITS),
+    (r"\binterest (?:expense|cost)", frozenset({"finance_costs", "interest_paid"})),
+    (r"\bafter (?:the )?dividend", frozenset({"free_cash_flow"})),
+    (r"\bebit\b", frozenset({"ebitda_to_interest_paid"})),
+)
 
 
 @dataclass(frozen=True)
@@ -57,12 +69,14 @@ def settle(question: str, draft: Draft, reports: Reports) -> Plan:
     missing = _missing(question, draft, steps, others, reports)
     if reason := _refusal(question, draft, steps, others, reports):
         return Plan(not_covered=missing, refusal=reason)
-    return Plan(steps=steps, not_covered=missing)
+    return Plan(steps=steps, not_covered=missing, full=len(draft.steps) == MAX_STEPS)
 
 
 def _steps(question: str, draft: Draft, reports: Reports) -> Iterator[Step]:
     asked = read.years(question, reports.latest)
     period = read.names_a_period(question, draft.period)
+    # "Is it rising?" needs two years, also if the question names none.
+    direction = read.asks_for_a_direction(question) and not asked.meant and not period
     for written in draft.steps:
         if isinstance(written, WrittenNarrative):
             years = written.years if period else ()
@@ -74,8 +88,13 @@ def _steps(question: str, draft: Draft, reports: Reports) -> Iterator[Step]:
                     yield _search(company, written.asks, asked, reports)
         elif read.parts_of_a_year(question):
             continue  # the statements hold full years only
-        elif years := _years_for(written, asked, period, reports):
-            yield _figure(written, years)
+        elif _is_another(written):
+            years = written.years if period else ()
+            yield _search(written.company, written.asks, asked, reports, years)
+        else:
+            change = direction or isinstance(written, WrittenChange)
+            if years := _years_for(written, change, asked, period, reports):
+                yield _figure(question, written, change, years)
 
 
 def _missing(
@@ -116,27 +135,42 @@ def _refusal(
     return None
 
 
-def _figure(written: WrittenFigure | WrittenChange, years: list[int]) -> Step:
+def _is_another(written: WrittenFigure | WrittenChange) -> bool:
+    """Say whether the question asks for something else than the name the model gave it."""
+    return any(
+        written.name in names and re.search(words, written.asks, re.IGNORECASE)
+        for words, names in _NOT_THE_SAME
+    )
+
+
+def _figure(
+    question: str, written: WrittenFigure | WrittenChange, change: bool, years: list[int]
+) -> Step:
     """Decide between a line and a ratio."""
     name = written.name
-    if name in _EBIT and re.search(r"\bebit\b", written.asks, re.IGNORECASE):
+    said = written.asks if re.search("ebitda", question, re.IGNORECASE) else question
+    if name in _EBIT and re.search(r"\bebit\b", said, re.IGNORECASE):
         name = _EBIT[name]
     values = {"company": written.company, "years": years}
-    if name in RATIOS:  # a ratio has no parts that could explain its change
-        return RatioStep.model_validate(values | {"name": name})
-    step = ChangeStep if written.kind == "change" else FactStep
+    if name in RATIOS:
+        return RatioStep.model_validate(values | {"name": name, "change": change})
+    step = ChangeStep if change else FactStep
     return step.model_validate(values | {"item": name})
 
 
 def _years_for(
-    written: WrittenFigure | WrittenChange, asked: read.Years, period: bool, reports: Reports
+    written: WrittenFigure | WrittenChange,
+    change: bool,
+    asked: read.Years,
+    period: bool,
+    reports: Reports,
 ) -> list[int]:
     """The years of a figure. Empty if the question names only years without figures."""
     if asked.meant:
         wanted = set(asked.meant) & set(reports.years)
         if not wanted:
             return []
-        if written.kind == "change" and len(asked.meant) == 1:
+        if change and len(asked.meant) == 1:
             return _since_the_year_before(wanted)
         before = {min(wanted) - 1} if len(asked.meant) == 1 else set()  # to compare with
         years = set(written.years) & (wanted | before)
@@ -146,7 +180,7 @@ def _years_for(
         years = set(written.years)
     else:
         years = {max(reports.by_company[written.company])}
-    return _since_the_year_before(years) if written.kind == "change" else sorted(years)
+    return _since_the_year_before(years) if change else sorted(years)
 
 
 def _since_the_year_before(years: Iterable[int]) -> list[int]:

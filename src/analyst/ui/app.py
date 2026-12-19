@@ -60,8 +60,9 @@ def show_fact(fact: Fact) -> None:
 def show_source(figure: Figure) -> None:
     """The printed figures behind a figure of the answer, and for a change every line of it."""
     with st.expander(f"{figure.label}, {figure.company}, {figure.year}: {figure.amount}"):
-        if isinstance(figure, Calculation):
-            st.markdown(f"**Formula:** {figure.formula}")
+        ratio = figure.new if isinstance(figure, Change) else figure
+        if isinstance(ratio, Calculation):
+            st.markdown(f"**Formula:** {ratio.formula}")
         if isinstance(figure, Change) and figure.parts:
             rows = [
                 f"| {cell(p.new.label)} | {p.old.printed} | {p.new.printed} "

@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator, Sequence
 
 from analyst import verify
 from analyst.cite import add, cite, notes
+from analyst.cite import inputs as sources
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
@@ -24,7 +25,7 @@ from analyst.question import asks_for_nothing, companies
 from analyst.settle import Reports, settle
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
-from analyst.types import Answer, Figure, StepResult
+from analyst.types import Answer, Fact, Figure, StepResult
 
 REFUSED: dict[Refusal, str] = {
     "no_question": "That is not a question I can look up.",
@@ -39,6 +40,7 @@ ABOUT = (
     " {company}'s total assets in {last}? How did {company}'s revenue change in {last}, and why?"
 )
 NOT_YET = "The text of the reports cannot be searched yet."
+FULL = "Your question may ask for more than I looked up. Please ask for the rest separately."
 REMOVED = "Part of the answer was left out, because it could not be supported by the reports."
 
 
@@ -61,19 +63,19 @@ def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
     The inputs of a ratio or a change are shown with it. They are left out here unless the
     question asks for them as well: a model that sees them writes about them instead.
     """
-    results = state.get("results", {})
-    used = {
-        need
-        for task in state["tasks"]
-        if task.id in results and results[task.id].figures
-        for need in task.needs
+    results = state.get("results", {}).values()
+    shown = {
+        (fact.company, fact.item, fact.year)
+        for result in results
+        for figure in result.figures
+        if not isinstance(figure, Fact)
+        for fact in sources(figure)
     }
     wanted = {f for step in state["plan"].steps if isinstance(step, FactStep) for f in inputs(step)}
-    for name, result in results.items():
-        figures = result.figures
-        if name in used:
-            figures = [f for f in result.facts if (f.company, f.item, f.year) in wanted]
-        if figures or name not in used:
+    for result in results:
+        hidden = [f for f in result.facts if (f.company, f.item, f.year) in shown - wanted]
+        figures = [figure for figure in result.figures if figure not in hidden]
+        if figures or not hidden:
             yield result, figures
 
 
@@ -135,10 +137,11 @@ class Nodes:
         task = open_task(state)
         assert task is not None and isinstance(task.step, RatioStep | ChangeStep)
         step = task.step
-        if isinstance(step, RatioStep):
-            result = compute_ratio(self._store, step.company, step.name, step.years)
-        else:
+        if isinstance(step, ChangeStep):
             result = explain_change(self._store, step.company, step.item, step.years)
+        else:
+            calculate = explain_change if step.change else compute_ratio
+            result = calculate(self._store, step.company, step.name, step.years)
         return {"results": {task.id: result}}, ()
 
     def research(self, state: State) -> tuple[State, tuple[Call, ...]]:
@@ -181,6 +184,8 @@ class Nodes:
         ]
         if missing:
             parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
+        if state["plan"].full:
+            parts.append(FULL)
         return {
             "problems": problems,
             "answer": Answer(text=" ".join(parts), figures=[*used, *left_out]),

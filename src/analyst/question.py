@@ -22,8 +22,13 @@ _ADVICE = re.compile(
     r"\b(?:should|buy|sell|invest|recommend|will|predict|forecast|today|tomorrow|now|next)\b",
     re.IGNORECASE,
 )
+_DIRECTION = re.compile(
+    r"\b(?:up|(?<!break )down|ris(?:e|en|ing)|rose|fall(?:en|ing)?|fell|grow(?:n|ing|th)?|grew"
+    r"|trend|(?:improv|increas|decreas|declin|deteriorat|worsen)\w*)\b",
+    re.IGNORECASE,
+)
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
-_OWNER = re.compile(r"((?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
+_OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
 _FIRST_WORDS = frozenset(
     re.findall(
         r"\w+",
@@ -73,9 +78,10 @@ def owners(question: str) -> list[str]:
     found = []
     for name in _OWNER.findall(question):
         words = name.split()
-        if words[0].casefold() in _FIRST_WORDS:  # "Is OMV's ...", "What's ..."
+        while words and words[0].casefold() in _FIRST_WORDS:  # "Is OMV's ...", "What's ..."
             words = words[1:]
-        if words:
+        # "the Group" and "FY2025" are no names of companies.
+        if words and words[0].casefold() != "the" and not re.search(r"\d\d", name):
             found.append(" ".join(words))
     return found
 
@@ -89,6 +95,11 @@ def asks_for_nothing(question: str, known: Iterable[str]) -> bool:
 
 def means_all_companies(question: str) -> bool:
     return bool(_ALL_COMPANIES.search(question))
+
+
+def asks_for_a_direction(question: str) -> bool:
+    """Say whether it is about up or down, which needs two years."""
+    return bool(_DIRECTION.search(question))
 
 
 def asks_for_advice(question: str) -> bool:
