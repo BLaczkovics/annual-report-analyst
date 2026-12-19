@@ -134,7 +134,7 @@ With `LLM_MODE=replay` it uses the recorded answers and needs no model.
 
 **What you should see.** How many plans are right, how many miss nothing, how many search more than once, the time in the model, and a table with every plan. It takes about a minute on an RTX 3060.
 
-**Proof.** `tests/evaluation/test_plan_comparison.py`, [the 20 plans when the planner was finished](evidence/T18/plans.md), and [with the lines and ratios added since](evidence/T19/plans.md).
+**Proof.** `tests/evaluation/test_plan_comparison.py`, [the 20 plans when the planner was finished](evidence/T18/plans.md), and [with the lines and ratios added since](evidence/T19-plans/plans.md).
 
 ## Set the model
 

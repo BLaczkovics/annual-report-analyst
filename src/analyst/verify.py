@@ -7,11 +7,15 @@ number the model typed itself is always a mistake.
 import re
 from collections.abc import Mapping
 
-from analyst.types import Fact, Figure
+from analyst.types import Change, Fact, Figure
 
 REFERENCE = re.compile(r"\[(f\d+)\]")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _YEAR = re.compile(r"\b20\d\d\b")
+_YEARS_AFTER = re.compile(
+    r"(?:\s+(?:for|at|of|by)\s+[A-Z][\w&-]*)?\s+(?:\(|(?:in|for|at the end of)\s+)"
+    r"(20\d\d(?:(?:,|,? and)\s+20\d\d)*)\b"
+)
 
 
 def sentences(draft: str) -> list[str]:
@@ -26,7 +30,7 @@ def problem(sentence: str, facts: Mapping[str, Figure]) -> str | None:
         fact = facts[reference]
         if isinstance(fact, Fact) and fact.status == "failed":
             return f"[{reference}] failed its checks and must not be used"
-    if mistake := _wrong_company(sentence, facts):
+    if mistake := _wrong_company(sentence, facts) or _wrong_year(sentence, facts):
         return mistake
     rest = _YEAR.sub("", REFERENCE.sub("", sentence))
     if digits := re.search(r"\d[\d.,]*", rest):
@@ -52,6 +56,18 @@ def _wrong_company(sentence: str, facts: Mapping[str, Figure]) -> str | None:
         own = [follows[1]] if (follows := after.match(sentence, end)) else named
         if own and owner not in own:
             return f"{match[0]} belongs to {owner}, not to {own[-1]}"
+    return None
+
+
+def _wrong_year(sentence: str, facts: Mapping[str, Figure]) -> str | None:
+    """Find a figure with another year right after it ("[f1] in 2025", "[f1] for MOL in 2025")."""
+    for match in REFERENCE.finditer(sentence):
+        figure = facts[match[1]]
+        follows = _YEARS_AFTER.match(sentence, match.end())
+        if follows and not isinstance(figure, Change):
+            years = _YEAR.findall(follows[1])
+            if str(figure.year) not in years:
+                return f"{match[0]} is for {figure.year}, not for {years[0]}"
     return None
 
 

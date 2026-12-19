@@ -284,7 +284,7 @@ Code writes the rest of the answer, so that it does not depend on the model:
 | References exist | `[f9]` is not in the results |
 | No loose digits | a number is typed directly and is not in a cited passage. Years, and digits inside company names, are exempt |
 | Passage cited | a sentence uses a passage figure without citing that passage |
-| Context matches | the sentence names a company or year that differs from the referenced result. Companies since T19: a name right after the figure counts, else the last one before it |
+| Context matches | the sentence names a company or year that differs from the referenced result. Since T19: companies, where a name right after the figure counts, else the last one before it, and a year right after the figure |
 | Status shown | an `unchecked` or `restated` fact is used without its label, or a `failed` fact is used at all |
 
 First failure: back to `synthesise`, with the failing sentences listed. Second failure: the sentence is removed and the user is told.
