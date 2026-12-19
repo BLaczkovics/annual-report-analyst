@@ -1,0 +1,30 @@
+{
+  "id": "T19",
+  "requirements": [
+    "TL-1",
+    "TL-2",
+    "TL-4",
+    "TL-5"
+  ],
+  "date": "2026-12-19T22:47:07+01:00",
+  "seconds": 5.0,
+  "commit": "0d927b8",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.calculations"
+  ],
+  "exit_code": 0,
+  "output": "calculations.md",
+  "configuration": {
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
