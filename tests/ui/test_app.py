@@ -7,6 +7,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from analyst.llm import LLM, ModelState
+from analyst.ui.describe import cell
 
 APP = Path(__file__).parents[2] / "src" / "analyst" / "ui" / "app.py"
 
@@ -80,9 +81,7 @@ def test_change_is_shown_with_every_line_behind_it(monkeypatch: pytest.MonkeyPat
     assert "| Employee benefits expense | 444,386 | 499,012 | HUF -54,626 million |" in text
 
 
-def test_label_cannot_break_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
-    from analyst.ui.describe import cell
-
+def test_label_cannot_break_the_table() -> None:
     assert cell("Gas | power sales") == "Gas \\| power sales"
 
 

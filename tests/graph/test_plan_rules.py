@@ -189,6 +189,17 @@ NOT_COVERED = "The reports I have do not cover "
             draft("figure MOL revenue 2025", "", "OMV"),
             NOT_COVERED + "OMV.",
         ),
+        # The model keeps quiet about the other company.
+        (
+            "What was OMV's revenue in 2024?",
+            draft("figure MOL revenue 2024; figure MVM revenue 2024", "in 2024"),
+            NOT_COVERED + "OMV.",
+        ),
+        (
+            "Is OTP Bank's equity higher in 2024?",
+            draft("figure MOL equity 2024", "in 2024"),
+            NOT_COVERED + "OTP Bank.",
+        ),
         # No company of the reports is named, and the model takes one without saying so.
         (
             "Magyar Telekom net profit 2025",

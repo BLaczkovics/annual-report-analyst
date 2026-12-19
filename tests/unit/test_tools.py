@@ -37,7 +37,7 @@ def changed(tmp_path: Path) -> Any:
     """The database after a change, so that a fault can be put into it."""
 
     def change(sql: str) -> Store:
-        path = Path(shutil.copy(DATABASE, tmp_path / "changed.duckdb"))
+        path = Path(shutil.copy(DATABASE, tmp_path / f"{len(list(tmp_path.iterdir()))}.duckdb"))
         with duckdb.connect(str(path)) as db:
             db.execute(sql)
         return Store(path)
@@ -186,7 +186,7 @@ def test_net_debt_is_debt_minus_cash_and_the_definition_is_shown(store: Store) -
     assert [fact.printed for fact in found.inputs] == ["1,254,617", "307,301", "271,030"]
     text = " ".join(notes([found]))
     assert "Net debt = long term debt + short term debt - cash." in text
-    assert "MVM, long term debt: without lease liabilities" in text
+    assert "MVM, long term debt and short term debt: without lease liabilities." in text
 
 
 def test_formula_in_words_has_brackets_where_they_are_needed() -> None:
