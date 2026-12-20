@@ -12,7 +12,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from analyst.config import Settings
-from analyst.llm import LLM, InvalidAnswer, ModelState, NotRecorded, Unavailable
+from analyst.llm import LLM, Call, InvalidAnswer, ModelState, NotRecorded, Unavailable
 
 GOOD = '{"company": "MOL", "year": 2025}'
 WRONG_COMPANY = '{"company": "OMV", "year": 2025}'
@@ -162,8 +162,27 @@ def test_second_invalid_answer_is_reported(ollama: StandIn, tmp_path: Path, bad:
 
 def test_cut_off_answer_is_reported(ollama: StandIn, tmp_path: Path) -> None:
     ollama.texts, ollama.done_reason = ["The margin fell bec"], "length"
-    with pytest.raises(InvalidAnswer, match="cut off after 12 tokens"):
+    with pytest.raises(InvalidAnswer, match="cut off after 12 tokens") as error:
         llm("live", tmp_path, ollama.url).complete("Explain.")
+    assert [call.output_tokens for call in error.value.calls] == [12], "its time is counted"
+
+
+def test_time_counts_if_only_the_second_answer_is_cut_off(
+    ollama: StandIn, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ollama.texts = [WRONG_COMPANY]
+    client = llm("live", tmp_path, ollama.url)
+    call = client._call
+
+    def cut_off_later(*args: Any) -> Call:
+        if len(ollama.requests) == 1:
+            ollama.texts, ollama.done_reason = ['{"company": "M'], "length"
+        return call(*args)
+
+    monkeypatch.setattr(client, "_call", cut_off_later)
+    with pytest.raises(InvalidAnswer, match="cut off") as error:
+        client.complete("Plan.", Step)
+    assert len(error.value.calls) == 2
 
 
 def test_missing_model_and_missing_server_are_told_apart(ollama: StandIn, tmp_path: Path) -> None:

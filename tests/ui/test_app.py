@@ -48,6 +48,14 @@ def test_models_are_loaded_when_the_page_opens(monkeypatch: pytest.MonkeyPatch) 
     assert loaded
 
 
+def test_missing_reranker_is_named_before_the_first_question(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("RERANKER_PATH", str(tmp_path))
+    warnings = [box.value for box in open_page(monkeypatch, "live", 1.0, 1.0).warning]
+    assert any("make reranker" in text for text in warnings)
+
+
 def test_missing_server_is_an_error_on_the_page(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "cannot be used" in open_page(monkeypatch, "live").error[0].value
 

@@ -10,7 +10,7 @@ import pytest
 
 from analyst.config import Settings
 from analyst.llm import LLM, Call, InvalidAnswer, Reply
-from analyst.rag.graph import Searcher, in_turn
+from analyst.rag.graph import CANDIDATES, KEPT, Searcher, in_turn
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from analyst.types import SearchResult
@@ -49,12 +49,14 @@ class Writer(LLM):
 
 
 class ByLength(Reranker):
-    """Puts the longest passage first, so that the order is known."""
+    """Puts the longest passage first, so that the order is known. Keeps what it was given."""
 
     def __init__(self) -> None:
         super().__init__(OFFLINE)
+        self.given: list[tuple[str, Sequence[str]]] = []
 
     def scores(self, query: str, texts: Sequence[str]) -> list[float]:
+        self.given.append((query, texts))
         return [float(len(text)) for text in texts]
 
 
@@ -92,6 +94,25 @@ def test_one_pass_returns_judged_passages_with_both_scores() -> None:
     assert first.rerank_score == max(p.rerank_score or 0 for p in result.passages)
 
 
+@pytest.mark.req("RAG-2", "RAG-6")
+def test_each_node_gets_what_it_needs() -> None:
+    """Otherwise only recorded answers would notice, and a new recording would hide it."""
+    writer, reranker = Writer([[1]]), ByLength()
+    result, _ = Searcher(writer, reranker, STORE).search(QUESTION, "Druzhba", "MOL", [2025])
+    assert [query for query, _ in reranker.given] == [QUESTION, "Druzhba"]
+    (_, by_question), (_, by_topic) = reranker.given
+    assert len(by_question) == len(by_topic) == CANDIDATES
+    assert "Druzhba" in by_topic[0], "all vectors are the same here, so the words decide"
+    (prompt,) = writer.prompts
+    assert QUESTION in prompt
+    assert "Druzhba" in prompt
+    for passage in result.passages:
+        assert passage.text in prompt
+        assert any(passage.section in text and passage.text in text for text in by_question) or any(
+            passage.section in text and passage.text in text for text in by_topic
+        )
+
+
 @pytest.mark.req("RAG-2")
 def test_first_pass_searches_for_the_question_and_for_the_topic() -> None:
     assert search(Writer([[1]])).queries == [[QUESTION, TOPIC]]
@@ -119,9 +140,11 @@ def test_second_pass_has_another_query_and_other_passages() -> None:
     result = search(writer)
     assert result.queries == [[QUESTION, TOPIC], ["Druzhba pipeline"]]
     assert TOPIC in writer.prompts[1].split("nothing")[-1], "it is told what did not work"
+    assert f"Question: {QUESTION}" in writer.prompts[1]
     ids = [p.id for p in result.passages]
-    assert len(ids) == len(set(ids)), "what was rejected is not judged again"
-    assert len(result.found) == 1
+    assert len(ids) == len(set(ids)) == 2 * KEPT, "what was rejected is kept, and not judged again"
+    assert {p.grade for p in result.passages[:KEPT]} == {"same subject"}
+    assert result.found == [result.passages[KEPT + 1]]
 
 
 @pytest.mark.req("RAG-4")
@@ -157,6 +180,28 @@ def test_without_a_valid_query_there_is_no_second_pass() -> None:
 
     result = search(Silent([[], [1]]))
     assert (len(result.queries), result.found) == (1, [])
+
+
+@pytest.mark.req("GR-3", "GR-7")
+@pytest.mark.parametrize("judged", [[], [[]]])
+def test_without_a_valid_judgement_the_rest_is_kept(judged: list[list[int]]) -> None:
+    """In the first pass or in the second: the time and the passages must not be lost."""
+
+    class Fails(Writer):
+        def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+            try:
+                return super().complete(prompt, schema)
+            except StopIteration:
+                call = Call("", "", 0, 0, 1, 0, 0, replayed=True)
+                raise InvalidAnswer("no valid verdicts after two attempts", (call, call)) from None
+
+    writer = Fails(judged, [["pipeline"]])
+    result, calls = Searcher(writer, ByLength(), STORE).search("", "crude", "MOL", [2025])
+    assert result.failed
+    assert result.found == []
+    assert len(result.passages) == KEPT * (len(judged) + 1)
+    assert {p.grade for p in result.passages[-KEPT:]} == {None}
+    assert len(calls) == 2 * len(judged) + 2
 
 
 def test_time_in_the_model_is_counted() -> None:

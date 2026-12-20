@@ -33,3 +33,18 @@ def test_missing_model_is_named_with_what_to_do(tmp_path: Path) -> None:
 
 def test_nothing_to_rank_needs_no_model(tmp_path: Path) -> None:
     assert Reranker(Settings(reranker=tmp_path)).scores("Why?", []) == []
+
+
+@pytest.mark.req("MD-4")
+def test_the_model_itself_runs_without_a_graphics_card() -> None:
+    """Not replayed: a wrong pair, mask or length would not show in a recording."""
+    reranker = Reranker(Settings())
+    if not (reranker.settings.reranker / "model.onnx").is_file():
+        pytest.skip("needs the reranker: make reranker")
+    question = "Why did operating profit fall?"
+    off, fitting = reranker.scores(question, TEXTS)
+    assert (off, fitting) == pytest.approx((0.0, 1.0), abs=0.1)
+    long = TEXTS[1] + " The fire at the refinery was put out." * 300
+    together = reranker.scores(question, [*TEXTS, long])
+    assert together[:2] == pytest.approx([off, fitting], abs=0.1), "padding changes nothing"
+    assert together[2] > 0.5, "what is too long is cut at the end"
