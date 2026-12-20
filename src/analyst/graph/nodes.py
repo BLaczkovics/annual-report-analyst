@@ -173,7 +173,10 @@ class Nodes:
         """Search the text of the reports. The module for it has a graph of its own."""
         task = open_task(state)
         assert task is not None and isinstance(task.step, NarrativeStep)
-        result, calls = search_reports(self._searcher, state["question"], task.step)
+        # If the question also asks for a figure, a page about the figure would count as an answer.
+        only_text = all(isinstance(step, NarrativeStep) for step in state["plan"].steps)
+        question = state["question"] if only_text else ""
+        result, calls = search_reports(self._searcher, question, task.step)
         return {"results": {task.id: result}}, calls
 
     def synthesise(self, state: State) -> tuple[State, tuple[Call, ...]]:

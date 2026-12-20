@@ -26,7 +26,7 @@ def _search(search: SearchResult) -> str:
     line = f"searched {', then '.join(passes)}; kept {kept} of {len(search.passages)} passages"
     pages = [f"{year}, PDF page {numbers}" for year, numbers in search.pages().items()]
     line += f": {'; '.join(pages)}" if pages else ""
-    return line + (", but the last ones could not be judged" if search.failed else "")
+    return line + (f"; stopped: {search.failed}" if search.failed else "")
 
 
 def describe(node: str, state: State) -> str:

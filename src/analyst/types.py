@@ -239,7 +239,7 @@ class SearchResult(BaseModel):
     topic: str
     queries: list[list[str]]  # of each pass
     passages: list[Passage]  # everything that was judged, in that order
-    failed: bool = False  # the language model gave no valid judgement of the last ones
+    failed: str = ""  # why the search could not be finished
 
     @property
     def found(self) -> list[Passage]:

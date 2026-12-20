@@ -31,7 +31,7 @@ def show(result: SearchResult) -> Iterator[str]:
     if found:
         yield f"Result: {found} passage{'s that answer' if found > 1 else ' that answers'}."
     else:
-        yield "Result: could not be judged." if result.failed else "Result: no evidence."
+        yield f"Result: stopped. {result.failed}" if result.failed else "Result: no evidence."
 
 
 def main() -> int:
@@ -40,8 +40,12 @@ def main() -> int:
         return 2
     question, company, *years = sys.argv[1:]
     settings = Settings.from_env()
-    llm = LLM(settings)
-    searcher = Searcher(llm, Reranker(settings), Store(settings.database))
+    llm, store = LLM(settings), Store(settings.database)
+    reports = [f"{name} {year}" for name, known in store.reports.items() for year in known]
+    if unknown := [year for year in years if f"{company} {year}" not in reports]:
+        print(f"No report for {company} {', '.join(unknown)}. There are: {', '.join(reports)}.")
+        return 2
+    searcher = Searcher(llm, Reranker(settings), store)
     result, _ = searcher.search(question, "", company, [int(year) for year in years])
     print("\n".join(show(result)))
     return 0

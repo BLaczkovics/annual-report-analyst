@@ -49,14 +49,17 @@ class Reranker:
             if self._loaded:
                 return
             folder = self.settings.reranker
-            if not (folder / "model.onnx").is_file():
-                raise Unavailable(f"No reranker in {folder}. Download it with: make reranker")
-            tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+            try:
+                tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+                model = onnxruntime.InferenceSession(
+                    str(folder / "model.onnx"), providers=["CPUExecutionProvider"]
+                )
+            except Exception as error:  # both libraries raise many kinds, for missing files too
+                raise Unavailable(
+                    f"No complete reranker in {folder}. Download it with: make reranker"
+                ) from error
             tokenizer.enable_truncation(LONGEST)
             tokenizer.enable_padding()
-            model = onnxruntime.InferenceSession(
-                str(folder / "model.onnx"), providers=["CPUExecutionProvider"]
-            )
             self._loaded = tokenizer, model
 
     def _calculate(self, query: str, texts: Sequence[str]) -> list[float]:

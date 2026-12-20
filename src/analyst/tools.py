@@ -9,7 +9,7 @@ from decimal import Decimal
 from itertools import pairwise
 from typing import cast
 
-from analyst.llm import Call, Unavailable
+from analyst.llm import Call
 from analyst.plans import NarrativeStep
 from analyst.rag.graph import Searcher
 from analyst.ratios import RATIOS, Definition, Ratio, amount, words
@@ -314,29 +314,18 @@ def _failed(fact: Fact) -> str:
 def search_reports(
     searcher: Searcher, question: str, step: NarrativeStep
 ) -> tuple[StepResult, tuple[Call, ...]]:
-    """Search the text of the reports. The question helps to judge what fits."""
-    try:
-        search, calls = searcher.search(question, step.topic, step.company, step.years)
-    except Unavailable as error:  # the figures of the other steps are still worth an answer
-        failed = f"The search in {_text_of(step.company, step.years)} did not work: {step.topic}."
-        return StepResult(errors=[f"{failed} {error}"]), ()
-    result = StepResult(search=search)
+    """Search the text of the reports. The question, if it is given, says what the topic is for."""
+    search, calls = searcher.search(question, step.topic, step.company, step.years)
+    result, pages = StepResult(search=search), search.pages()
     if search.failed:
         text = _text_of(step.company, step.years)
-        result.errors.append(f"The search in {text} did not work: {step.topic}.")
+        result.errors.append(f"The search in {text} did not work: {step.topic}. {search.failed}")
         return result, calls
-    if search.found:
+    if pages:
         reports = {p.year: p.report for p in search.found}
-        pages = search.pages()
         where = "; ".join(f"{reports[year]}, PDF page {pages[year]}" for year in pages)
-        # Which of several topics a passage answers is not known.
-        several = "; " in step.topic
-        result.notes.append(
-            f"At least a part of this is in {where}: {step.topic}."
-            if several
-            else f"On {step.topic}, see {where}."
-        )
-    if without := [year for year in step.years if year not in search.pages()]:
+        result.notes.append(f"Passages that may help, searched for {step.topic}: {where}.")
+    if without := [year for year in step.years if year not in pages]:
         text = _text_of(step.company, without)
         result.errors.append(f"I found nothing about this in {text}: {step.topic}.")
     return result, calls

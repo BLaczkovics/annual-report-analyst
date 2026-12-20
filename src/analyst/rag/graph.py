@@ -6,14 +6,14 @@ It knows nothing of the main graph and can be used without it.
 """
 
 import operator
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from itertools import chain, zip_longest
 from typing import Annotated, Any, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, create_model
 
-from analyst.llm import LLM, Call, InvalidAnswer
+from analyst.llm import LLM, Call, InvalidAnswer, Unavailable
 from analyst.rag import prompts
 from analyst.rag.rerank import Reranker
 from analyst.rag.search import search, terms
@@ -35,7 +35,7 @@ class SearchState(TypedDict, total=False):
     candidates: list[tuple[str, list[Passage]]]  # for each query and year
     chosen: list[Passage]  # of this pass
     passages: Annotated[list[Passage], operator.add]  # judged, of all passes
-    failed: bool  # there is no valid judgement
+    failed: str  # why the search could not be finished
     calls: Annotated[list[Call], operator.add]
 
 
@@ -56,11 +56,11 @@ class Searcher:
         self._store = store
         graph = StateGraph(SearchState)
         for node in (self.rewrite, self.retrieve, self.rerank, self.grade):
-            graph.add_node(node.__name__, cast(Any, node))
+            graph.add_node(node.__name__, cast(Any, or_failed(node)))
         graph.add_edge(START, "rewrite")
         graph.add_conditional_edges("rewrite", after_rewrite, ["retrieve", END])
-        graph.add_edge("retrieve", "rerank")
-        graph.add_edge("rerank", "grade")
+        graph.add_conditional_edges("retrieve", unless_failed("rerank"), ["rerank", END])
+        graph.add_conditional_edges("rerank", unless_failed("grade"), ["grade", END])
         graph.add_conditional_edges("grade", after_grade, ["rewrite", END])
         self._graph = graph.compile()
 
@@ -76,7 +76,7 @@ class Searcher:
             topic=topic,
             queries=[queries for queries in state["queries"] if queries],
             passages=state.get("passages", []),
-            failed=state.get("failed", False),
+            failed=state.get("failed", ""),
         )
         return result, tuple(state["calls"])
 
@@ -95,10 +95,7 @@ class Searcher:
             return {"queries": [list(new([state["question"], state["topic"]], []))], "calls": []}
         asked = state["question"] or state["topic"]
         prompt = prompts.rewrite(asked, state["company"], state["years"], earlier)
-        try:
-            reply = self._llm.complete(prompt, Queries)
-        except InvalidAnswer as error:
-            return {"queries": [[]], "calls": [*error.calls]}
+        reply = self._llm.complete(prompt, Queries)
         return {"queries": [list(new(reply.value.queries, earlier))], "calls": [*reply.calls]}
 
     def retrieve(self, state: SearchState) -> SearchState:
@@ -133,16 +130,37 @@ class Searcher:
         about = (state["question"] or state["topic"], state["topic"], state["company"])
         try:
             reply = self._llm.complete(prompts.grade(*about, chosen), verdicts(len(chosen)))
-        except InvalidAnswer as error:
-            return {"passages": chosen, "failed": True, "calls": [*error.calls]}
+        except (InvalidAnswer, Unavailable) as error:
+            return {"passages": chosen, **failure(error)}
         grades = reply.value.model_dump().values()
         judged = [p.model_copy(update={"grade": g}) for p, g in zip(chosen, grades, strict=True)]
         return {"passages": judged, "calls": [*reply.calls]}
 
 
+def failure(error: InvalidAnswer | Unavailable) -> SearchState:
+    calls = error.calls if isinstance(error, InvalidAnswer) else ()
+    return {"failed": str(error), "calls": [*calls]}
+
+
+def or_failed(node: Callable[[SearchState], SearchState]) -> Callable[[SearchState], SearchState]:
+    """Keep the reason in the state if a model cannot be used. What was done so far stays there."""
+
+    def run(state: SearchState) -> SearchState:
+        try:
+            return node(state)
+        except (InvalidAnswer, Unavailable) as error:
+            return failure(error)
+
+    return run
+
+
+def unless_failed(following: str) -> Callable[[SearchState], str]:
+    return lambda state: END if state.get("failed") else following
+
+
 def after_rewrite(state: SearchState) -> str:
     """Stop if there is no new query for the second pass."""
-    return "retrieve" if state["queries"][-1] else END
+    return "retrieve" if state["queries"][-1] and not state.get("failed") else END
 
 
 def after_grade(state: SearchState) -> str:

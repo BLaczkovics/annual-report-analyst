@@ -21,9 +21,10 @@ from analyst.llm import LLM
 from analyst.rag.graph import KEPT, Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
-from analyst.types import Passage, SearchResult
+from analyst.types import SearchResult
 
 SEARCHES = Path(__file__).with_name("passages.yaml")
+SETS = (("Searches the prompts were chosen with", "chosen_on"), ("Unseen searches", "unseen"))
 
 
 class Search(BaseModel):
@@ -77,7 +78,7 @@ class Score:
         self.shown += len(first)
         self.shown_kept += len(first & kept)
         self.second += len(found.queries) > 1
-        self.failed += found.failed
+        self.failed += bool(found.failed)
 
 
 def share(part: int, whole: int) -> str:
@@ -86,47 +87,48 @@ def share(part: int, whole: int) -> str:
 
 def compare_rerankers(settings: Settings, folders: Sequence[str]) -> Iterator[str]:
     """The first pass up to the passages that the language model would judge."""
-    llm, store, cases = LLM(settings), Store(settings.database), searches()
+    llm, store = LLM(settings), Store(settings.database)
     ways: list[tuple[str, Reranker]] = [("none, order of the search", NoOrder(settings))]
     for folder in folders:
         reranker = Reranker(settings.model_copy(update={"reranker": Path(folder)}))
         reranker.load()
         ways.append((Path(folder).name, reranker))
 
-    start = Searcher(llm, ways[0][1], store)
-    states = []
-    for case in cases:
-        state = start.start(case.question, case.look_for, case.company, case.years)
-        state |= start.rewrite(state)
-        states.append(state | start.retrieve(state))
-
-    yield (
-        "| Reranker | Searches with a fitting passage | Fitting among those kept | First is fitting"
-        " | Time per search, median | Longest |\n|---|---|---|---|--:|--:|"
-    )
-    for name, reranker in ways:
-        searcher, seconds = Searcher(llm, reranker, store), []
-        hits = kept = right = first = 0
-        answered = [case for case in cases if case.fitting]
-        for case, state in zip(cases, states, strict=True):
-            started = time.perf_counter()
-            chosen: list[Passage] = searcher.rerank(state)["chosen"]
-            seconds.append(time.perf_counter() - started)
-            if case.fitting:
-                good = [passage.id in case.fitting for passage in chosen]
-                hits, kept, right = hits + any(good), kept + len(good), right + sum(good)
-                first += good[0]
+    for title, name in SETS:
+        cases = [case for case in searches(name) if case.fitting]
         yield (
-            f"| {name} | {share(hits, len(answered))} | {share(right, kept)}"
-            f" | {share(first, len(answered))} | {median(seconds):.2f} s | {max(seconds):.2f} s |"
+            f"**{title}**, those with an answer in the reports ({len(cases)})\n\n"
+            f"| Reranker | A passage that answers is kept | Passages kept that answer"
+            " | The first one answers | One of the first three answers"
+            " | Time per search, median | Longest |\n|---|---|---|---|---|--:|--:|"
         )
+        start = Searcher(llm, ways[0][1], store)
+        states = []
+        for case in cases:
+            state = start.start(case.question, case.look_for, case.company, case.years)
+            state |= start.rewrite(state)
+            states.append(state | start.retrieve(state))
+        for way, reranker in ways:
+            searcher, seconds, good = Searcher(llm, reranker, store), [], []
+            for case, state in zip(cases, states, strict=True):
+                started = time.perf_counter()
+                chosen = searcher.rerank(state)["chosen"]
+                seconds.append(time.perf_counter() - started)
+                good.append([passage.id in case.fitting for passage in chosen])
+            yield (
+                f"| {way} | {share(sum(map(any, good)), len(good))}"
+                f" | {share(sum(map(sum, good)), sum(map(len, good)))}"
+                f" | {share(sum(g[0] for g in good), len(good))}"
+                f" | {share(sum(any(g[:3]) for g in good), len(good))}"
+                f" | {median(seconds):.2f} s | {max(seconds):.2f} s |"
+            )
+        yield ""
 
 
 def compare_models(settings: Settings, names: Sequence[str]) -> Iterator[str]:
     """The whole module with each model, on both sets of searches."""
     store = Store(settings.database)
-    for title, name in (("Searches the prompts were chosen with", "chosen_on"),
-                        ("Unseen searches", "unseen")):  # fmt: skip
+    for title, name in SETS:
         cases = searches(name)
         yield (
             f"**{title}** ({len(cases)})\n\n"

@@ -17,17 +17,11 @@ EXAMPLE = "What were MOL's total assets in 2025?"
 
 
 @st.cache_resource
-def connect() -> tuple[LLM, Analyst, str]:
-    """Everything that all visitors share, and what is missing for the search in the reports."""
+def connect() -> tuple[LLM, Reranker, Analyst]:
+    """What all visitors share."""
     settings = Settings.from_env()
     llm, store, reranker = LLM(settings), Store(settings.database), Reranker(settings)
-    missing = ""
-    if settings.mode != "replay":
-        try:
-            reranker.load()
-        except LLMError as error:
-            missing = str(error)
-    return llm, Analyst(llm, store, Searcher(llm, reranker, store)), missing
+    return llm, reranker, Analyst(llm, store, Searcher(llm, reranker, store))
 
 
 @st.fragment(run_every=5)
@@ -108,13 +102,15 @@ def ask(analyst: Analyst, question: str) -> Answer | None:
 
 st.set_page_config(page_title="Annual Report Analyst")
 st.title("Annual Report Analyst")
-llm, analyst, missing = connect()
-if missing:
-    st.warning(f"The text of the reports cannot be searched. {missing}")
+llm, reranker, analyst = connect()
 if llm.settings.mode == "replay":
     st.info("Replay mode: answers are recorded, no model is running.")
 else:
     show_models(llm)
+    try:
+        reranker.load()  # does nothing the second time
+    except LLMError as error:
+        st.warning(f"The text of the reports cannot be searched. {error}")
 
 history: list[tuple[str, Answer]] = st.session_state.setdefault("history", [])
 for old_question, old_answer in history:
