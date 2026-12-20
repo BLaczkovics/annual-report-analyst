@@ -6,6 +6,12 @@ ENV PATH=/venv/bin:$PATH PYTHONUNBUFFERED=1
 WORKDIR /app
 RUN useradd --uid 1000 --create-home analyst
 
+# The reranker: 23 MB, Apache 2.0. make reranker copies the same files into models/.
+FROM scratch AS reranker
+ARG SOURCE=https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2/resolve/a09144355adeed5f58c8ed011d209bf8ee5a1fec
+ADD --chmod=644 --checksum=sha256:e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe $SOURCE/onnx/model_quantized.onnx /model.onnx
+ADD --chmod=644 --checksum=sha256:d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66 $SOURCE/tokenizer.json /tokenizer.json
+
 FROM base AS build
 COPY --from=uv /uv /bin/uv
 ENV UV_PROJECT_ENVIRONMENT=/venv UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
@@ -41,6 +47,7 @@ ENTRYPOINT ["python", "-m", "ingest.run"]
 FROM reader AS evaluate
 COPY --from=build-evaluate /venv /venv
 COPY evaluation ./evaluation
+COPY --from=reranker / ./models/ms-marco-minilm-l6/
 ENTRYPOINT ["python", "-m"]
 
 FROM base AS app
@@ -52,6 +59,7 @@ ENV STREAMLIT_SERVER_HEADLESS=true \
 COPY --from=build /venv /venv
 COPY src ./src
 COPY data/analyst.duckdb ./data/
+COPY --from=reranker / ./models/ms-marco-minilm-l6/
 USER analyst
 EXPOSE 8501
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --start-interval=1s CMD \

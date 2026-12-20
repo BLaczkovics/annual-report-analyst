@@ -24,6 +24,7 @@ class Settings(BaseModel):
     seed: int = Field(7, alias="LLM_SEED")
     timeout: PositiveFloat = Field(300, alias="LLM_TIMEOUT")
     database: Path = Field(Path("data/analyst.duckdb"), alias="ANALYST_DATABASE")
+    reranker: Path = Field(Path("models/ms-marco-minilm-l6"), alias="RERANKER_PATH")
     recordings: Path = Field(Path("tests/recordings"), alias="LLM_RECORDINGS")
 
     @classmethod

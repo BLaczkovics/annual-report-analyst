@@ -12,6 +12,8 @@ from analyst.config import Settings
 from analyst.graph.nodes import Nodes
 from analyst.llm import LLM, Reply
 from analyst.plans import Draft
+from analyst.rag.graph import Searcher
+from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from evaluation.plans import write
 
@@ -52,9 +54,13 @@ def draft(steps: str, period: str = "", others: str = "") -> Draft:
     )
 
 
+def nodes(llm: LLM, store: Store) -> Nodes:
+    return Nodes(llm, store, Searcher(llm, Reranker(llm.settings), store))
+
+
 def planned(question: str, written: Draft, store: Store = STORE) -> tuple[list[str], str]:
     """The steps, and the text of a refusal."""
-    state, _ = Nodes(Planner(written), store).plan({"question": question})
+    state, _ = nodes(Planner(written), store).plan({"question": question})
     if "answer" in state:
         return [], state["answer"].text
     return write(state["plan"].steps), ""
@@ -297,7 +303,7 @@ def test_question_is_refused_with_the_reason(question: str, written: Draft, text
 def test_what_is_missing_is_named_beside_the_answer(
     question: str, written: Draft, missing: list[str]
 ) -> None:
-    state, _ = Nodes(Planner(written), STORE).plan({"question": question})
+    state, _ = nodes(Planner(written), STORE).plan({"question": question})
     assert "answer" not in state
     assert state["plan"].not_covered == missing
 

@@ -179,7 +179,8 @@ def tidy(steps: Iterable[Step]) -> list[Step]:
 def tasks(steps: Sequence[Step]) -> list[Task]:
     """Put the steps in order: look up figures, calculate with them, search the text.
 
-    The figures a calculation needs are added here, each one once.
+    The figures a calculation needs are added here, each one once. Several topics in the same
+    reports become one search, because each search costs two calls of the model.
     """
     needed: defaultdict[tuple[str, Item], set[int]] = defaultdict(set)
     for step in steps:
@@ -199,7 +200,10 @@ def tasks(steps: Sequence[Step]) -> list[Task]:
         if isinstance(step, RatioStep | ChangeStep):
             names = {(company, item) for company, item, _ in inputs(step)}
             add(step, (identifier for name, identifier in lookup.items() if name in names))
+    topics: defaultdict[tuple[str, tuple[int, ...]], dict[str, None]] = defaultdict(dict)
     for step in steps:
         if isinstance(step, NarrativeStep):
-            add(step)
+            topics[step.company, tuple(step.years)][step.topic] = None
+    for (company, searched), wanted in topics.items():
+        add(NarrativeStep(company=company, topic="; ".join(wanted), years=list(searched)))
     return result

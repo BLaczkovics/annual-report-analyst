@@ -22,9 +22,10 @@ from analyst.plans import (
     tasks,
 )
 from analyst.question import asks_for_nothing, companies
+from analyst.rag.graph import Searcher
 from analyst.settle import Reports, settle
 from analyst.store import Store
-from analyst.tools import compute_ratio, explain_change, lookup_fact
+from analyst.tools import compute_ratio, explain_change, lookup_fact, search_reports
 from analyst.types import Answer, Fact, Figure, Item, StepResult
 
 REFUSED: dict[Refusal, str] = {
@@ -39,7 +40,6 @@ ABOUT = (
     " and management's explanations for {report_years}. You can ask, for example: What were"
     " {company}'s total assets in {last}? How did {company}'s revenue change in {last}, and why?"
 )
-NOT_YET = "The text of the reports cannot be searched yet."
 FULL = "Your question may ask for more than I looked up. Please ask for the rest separately."
 REMOVED = "Part of the answer was left out, because it could not be supported by the reports."
 
@@ -110,9 +110,10 @@ def left_over(state: State) -> list[Fact]:
 
 
 class Nodes:
-    def __init__(self, llm: LLM, store: Store) -> None:
+    def __init__(self, llm: LLM, store: Store, searcher: Searcher) -> None:
         self._llm = llm
         self._store = store
+        self._searcher = searcher
 
     def plan(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Split the question into steps, or refuse it with the reason."""
@@ -169,10 +170,11 @@ class Nodes:
         return {"results": {task.id: result}}, ()
 
     def research(self, state: State) -> tuple[State, tuple[Call, ...]]:
-        """Search the text of the reports. The search itself comes with T20."""
+        """Search the text of the reports. The module for it has a graph of its own."""
         task = open_task(state)
         assert task is not None and isinstance(task.step, NarrativeStep)
-        return {"results": {task.id: StepResult(errors=[NOT_YET])}}, ()
+        result, calls = search_reports(self._searcher, state["question"], task.step)
+        return {"results": {task.id: result}}, calls
 
     def synthesise(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Write a draft with references in place of figures."""

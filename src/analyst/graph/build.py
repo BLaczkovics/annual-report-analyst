@@ -12,6 +12,8 @@ from analyst.graph.routing import after_verify, next_node
 from analyst.graph.state import State
 from analyst.llm import LLM
 from analyst.plans import MAX_STEPS
+from analyst.rag.graph import Searcher
+from analyst.rag.rerank import Reranker
 from analyst.ratios import RATIOS
 from analyst.store import Store
 
@@ -22,8 +24,9 @@ MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.valu
 class Analyst:
     """Answers questions. The page, the evaluation and the load test all use this class."""
 
-    def __init__(self, llm: LLM, store: Store) -> None:
-        nodes = Nodes(llm, store)
+    def __init__(self, llm: LLM, store: Store, searcher: Searcher | None = None) -> None:
+        searcher = searcher or Searcher(llm, Reranker(llm.settings), store)
+        nodes = Nodes(llm, store, searcher)
         graph = StateGraph(State)
         for node in (
             nodes.plan,

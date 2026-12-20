@@ -2,6 +2,7 @@
 
 from analyst.graph.state import State
 from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
+from analyst.types import SearchResult
 
 
 def _step(step: Step) -> str:
@@ -19,6 +20,14 @@ def _step(step: Step) -> str:
     return f"{step.company}, {what.replace('_', ' ')}, {years}"
 
 
+def _search(search: SearchResult) -> str:
+    passes = [", ".join(f'"{query}"' for query in queries) for queries in search.queries]
+    kept = len(search.found)
+    line = f"searched {', then '.join(passes)}; kept {kept} of {len(search.passages)} passages"
+    pages = dict.fromkeys(str(p.page_pdf) for p in search.found)
+    return line + (f": PDF page {', '.join(pages)}" if pages else "")
+
+
 def describe(node: str, state: State) -> str:
     """Say in one line what a node has just done."""
     if node == "plan":
@@ -28,6 +37,9 @@ def describe(node: str, state: State) -> str:
     if node in ("facts", "calculate", "research"):
         result = list(state["results"].values())[-1]
         found = [f"{figure.label} {figure.year}: {figure.amount}" for figure in result.figures]
+        if result.search:
+            found.append(_search(result.search))
+            return "; ".join(found)
         found += [f"not found: {name}" for name in result.missing]
         return "; ".join(found + result.errors)
     if node == "synthesise":

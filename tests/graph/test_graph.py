@@ -1,7 +1,7 @@
 """One question through the whole graph, with recorded answers of the real model."""
 
 import shutil
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
 import duckdb
@@ -13,9 +13,11 @@ from analyst.graph.nodes import REMOVED
 from analyst.graph.state import State
 from analyst.llm import LLM, Call, InvalidAnswer, Reply
 from analyst.plans import MAX_STEPS, Draft, FactStep, WrittenFigure
+from analyst.rag.graph import Searcher
+from analyst.rag.rerank import Reranker
 from analyst.ratios import RATIOS
 from analyst.store import Store
-from analyst.types import Fact
+from analyst.types import Fact, SearchResult
 
 DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
 
@@ -213,6 +215,15 @@ def test_without_a_valid_plan_the_question_is_refused_and_the_time_counted() -> 
     assert state["timings"][0].model_seconds == 3
 
 
+class NoSearch(Searcher):
+    def search(
+        self, question: str, topic: str, company: str, years: Sequence[int]
+    ) -> tuple[SearchResult, tuple[Call, ...]]:
+        years = tuple(years)
+        found = SearchResult(company=company, years=years, topic=topic, queries=[], passages=[])
+        return found, ()
+
+
 @pytest.mark.req("GR-1", "GR-2", "GR-7")
 def test_every_kind_of_step_runs_in_its_node() -> None:
     draft = written(
@@ -220,7 +231,11 @@ def test_every_kind_of_step_runs_in_its_node() -> None:
         {"asks": "", "kind": "figure", "company": "MOL", "name": "current_ratio", "years": [2025]},
         {"asks": "", "kind": "change", "company": "MVM", "name": "revenue", "years": [2025]},
     )
-    names, state = nodes_run(Analyst(Planner(draft), Store(DATABASE)), "What, in 2025?")
+    planner, store = Planner(draft), Store(DATABASE)
+    ranker = Reranker(planner.settings)
+    names, state = nodes_run(
+        Analyst(planner, store, NoSearch(planner, ranker, store)), "What, in 2025?"
+    )
     looked_up = ["facts"] * 3  # two inputs of the ratio, and revenue
     calculated = ["calculate"] * 2
     assert names == ["plan", *looked_up, *calculated, "research", "synthesise", "verify"]

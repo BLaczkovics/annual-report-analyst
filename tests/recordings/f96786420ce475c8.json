@@ -1,0 +1,124 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: Which lines made MOL's operating profit fall in 2025?\nTo look for: drivers of operating profit change\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 10. Business combinations and transactions with non-controlling interests > Profit/(loss) for the\nProfit/(loss) for the\nNet revenue\nperiod\nAcquired Business 01 April 2024 - 31 December 2024\nMOHU Budapest Zrt. 5,414 (37,150)\nAcquisition of Mercarius Flottakezelő Kft.\nOn 15 November 2024, MOL Group signed an agreement with one of Hungary's largest and fastest growing fleet management companies,\nMercarius Flottakezelő Kft. Under this agreement, MOL Fleet Solution and Mercarius created a joint holding company, which will continue\nto operate under the name MOL Mercarius. The transaction was closed on 17 December 2024.\nBased on MOL management's decision regarding the upcoming restructuring of the control of fleet business, the assets and liabilities are\nrecognised as assets held for sale in 2025 in accordance with IFRS 5.\n\n[2] MOL annual report 2025, 3.6 MIDSTREAM\n3.6 MIDSTREAM\nSegment IFRS results (HUF bn) FY 2025 FY 2024 Ch %\nEBITDA 73.8 89.0 (17)\nEBITDA excl. spec. items 73.8 89.0 (17)\nOperating profit/(loss) 56.8 72.4 (22)\nOperating profit/(loss) excl. spec. items 56.8 72.4 (22)\nCAPEX and investments 17.8 17.8 0\no/w organic 17.8 17.8 0\nKey Gas Midstream ESG Indicators Unit of measure FY 2025 FY 2024\nTotal Direct GHG emissions (scope 1) mn tonnes CO eq 0.1 0.1\nVolume of Spills (> 1m ) m 0 0\nLost Time Injury Frequency (own staff) per 1 mn worked hours 3.41 0\nTables regarding transmission volumes (million cmc) are available in the annual Data Library on the company’s website. Gas midstream contains two companies’ (FGSZ and\naggregated value CEEGEX) aggregated values.\n3.6.1 FINANCIAL OVERVIEW OF 2025\nGas Midstream reached HUF 73.8 bn EBITDA in 2025 following a 17% decrease from 2024. The financial result was determined by robust,\nelevated demand for transmission activities, changes in regulated tariffs and macroeconomic drivers (ie. inflation pressure, calming energy\nprices).\nTransmission volumes climbed by 18% compared to prior year as both domestic transmission and export flows to neighbouring countries\nrose significantly. The nearly 12% increase in total domestic volumes was based on two main factors: a) more intensive storage utilization\n\n[3] MOL annual report 2025, 1. Material accounting policies and other explanatory information > Significant impact on operation\nSignificant impact on operation\na) Russia – Ukraine conflict\nThe economic consequences of the Russian invasion of Ukraine on 24 February 2022 may continue to affect MOL Group in the future.\nManagement is continuously reviewing and assessing the impact of the current geopolitical situation, international sanctions and other\npotential restrictions on the supply chain and business activities. MOL Group has made decisions in its credit policy to minimise exposure.\nMOL Group has exposure to Russia mainly through receivables related to BaiTex Llc. Payments made by BaiTex Llc. to MOL Group in 2023,\n2024 and 2025 are in a restricted bank account due to Russian counter-sanctions, therefore the amount is not available for general use.\nMOL Group impaired the full value of the investment, receivables and the balance of the restricted bank account in 2023, 2024 and 2025.\nMOL Group’s exposure to Ukraine is not significant apart of the physical crude flow. MOL Group’s refining business is exposed to the\nphysical flow of crude oil through the Russian, Belarusian and Ukrainian transportation systems. The physical flow of crude oil from Russia\nhas been temporarily interrupted due to war damage to the Ukrainian energy infrastructure. However, there is an alternative\n\n[4] MOL annual report 2025, 3.5.3 CIRCULAR ECONOMY SERVICES\n3.5.3 CIRCULAR ECONOMY SERVICES\nSegment IFRS results (HUF bn) FY 2025 FY 2024 Ch %\nEBITDA (11.3) (20.3) (44)\nEBITDA excl. spec. items (11.3) (20.3) (44)\nOperating profit/(loss) (29.0) (33.4) (13)\nOperating profit/(loss) excl. spec. items (29.0) (33.4) (13)\nCAPEX 37.3 34.1 9\nNotes and special items are listed in Appendix I and II.\nFull year 2025 results\nCircular Economy Services delivered a loss on EBITDA level in 2025 amounting to HUF -11.3 bn and marking a HUF 9.0 bn improvement\nover the previous year. This advancement is mostly thanks to the MOHU Budapest JV, as it supported the segment financials with one\nadditional quarter’s EBITDA (since the JV started its operation in Q2 2024), thus it contributed a complete year’ s result. Furthermore, an\nincrease in third party electricity and heat sales also supported the improvement in segment EBITDA. There was an upturn also in MOHU\nZrt. results, however the company is still lossmaking. The increase in EBITDA is mostly attributable to the realization of the first results of\nefficiency improvement measures on the cost side in the latter parts of the year, being partially offset by a shift towards separate waste\ncollection and treatment, which is a more expensive value chain, compared to mixed waste’s.\n\n[5] MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS > Key Operational Highlights\ngoal to reach USD 1.4 bn mid-cycle EBITDA beyond 2027.\n► In line with MOL’s strategic ambitions to expand in the renewables space, a share -purchase agreement was signed to acquire\na 304 MWp photovoltaic portfolio in Hungary , which quadruples MOL’s current solar capacity .\n► On an extraordinary general meeting on 27 November 2025, shareholders approved that the Group’s legal structure is to\nchange to a holding structure.\n\n[6] MOL annual report 2025, 19. Asset held for sale and discontinued operation > Significant accounting estimates and judgements\nSignificant accounting estimates and judgements\nFor determination of fair value, management applies estimates of the future trend of key drivers of such values, including, but not limited to yield curves,\nforeign exchange and risk-free interest rates, and in case of the conversion option volatility of MOL share prices and dividend yield.\nThe loss allowances for financial assets are based on assumptions about risk of default and expected loss rates. The Group uses judgement in making these\nassumptions and selecting the inputs to the impairment calculation, based on the G roup’s past history and existing market conditions, as well as forward -\nlooking estimates at the end of each reporting period.\n\n[7] MOL annual report 2025, 4. Total operating expenses > Share Incentive scheme for the members of the Board of Directors\n2025 2024\nNumber of shares vested 196,800 203,200\nShare price at the date of grant (HUF/share) 2,761 2,817\nShare-based retirement benefit\nThe MOL Group operates in some Group entities long-term benefit schemes that provide lump sum benefits to all employees at the time\nof their retirement. As part of the benefit programme employees are entitled to the amount of 8 or 10 MOL Nyrt. shares after every year\nof services. The amount of the liability has been determined using the projected unit credit method, based on financial and actuarial\nvariables and assumptions that reflect relevant official statistical data which are in line with those incorporated in the business plan of the\nGroup. The applied MOL Nyrt. share price is HUF 2,888 in 2025 (2,684 in 2024).\n\n[8] MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT > KEY FINANCIAL DATA BY BUSINESS SEGMENTS\nHUF billion USD million\nOperating Profit Excluding Special Items FY 2025 FY 2024 Ch % FY 2025 FY 2024 Ch %\nUpstream 229.6 250.8 (8) 642 686 (6)\nDownstream 177.6 247.0 (28) 497 681 (27)\nGas Midstream 56.8 72.4 (22) 159 199 (20)\nConsumer Services 235.2 193.8 21 675 532 27\nCircular Economy Services (29.0) (33.4) (13) (85) (88) (3)\nCorporate and other (170.9) (118.3) 45 (487) (323) 51\nIntersegment transfers 17.9 (8.5) n.a. 49 (24) n.a.\nTotal operating profit excluding special items cont.op. 517.3 603.8 (14) 1,450 1,663 (13)\nTotal operating profit excluding special items discont.op. 0.0 (40.7) (100) 0 (111) (100)\nTotal Operating Profit Excluding Special Items 517.3 563.1 (8) 1,450 1,552 (7)\nCapital Expenditures FY 2025 FY 2024 Ch % FY 2025 FY 2024 Ch %\nUpstream 144.9 115.8 25 416 316 32\nDownstream 244.0 316.0 (23) 715 860 (17)\nGas Midstream 17.8 17.8 0 52 47 11\nConsumer Services 41.7 62.8 (34) 122 169 (28)\nCircular Economy Services 37.3 34.1 9 109 93 17\nCorporate and other 93.8 85.9 9 278 227 22\nIntersegment transfers (2.1) (2.4) (13) (6) (7) (14)\nTotal Capital Expenditures 577.3 630.0 (8) 1,686 1,705 (1)\nNotes and special items are listed in Appendix I and II.\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: Which lines made MOL's operating profit fall in 2025?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-20T12:27:10.862145288Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"answers\", \"passage_3\": \"same subject\", \"passage_4\": \"answers\", \"passage_5\": \"unrelated\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"answers\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4933685564,
+    "load_duration": 2824189,
+    "prompt_eval_count": 2729,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2781491000,
+    "eval_count": 78,
+    "eval_duration": 1928948000
+  }
+}

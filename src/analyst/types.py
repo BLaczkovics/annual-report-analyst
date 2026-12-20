@@ -209,6 +209,9 @@ def money(value: Decimal, like: Fact, sign: str = "") -> str:
     return f"{like.currency} {rounded(value / like.scale, places, sign)}{SCALE_NAMES[like.scale]}"
 
 
+Grade = Literal["answers", "same subject", "unrelated"]
+
+
 class Passage(BaseModel):
     """A piece of commentary or of the notes. Figures in it are not checked by any sum."""
 
@@ -224,12 +227,29 @@ class Passage(BaseModel):
     page_pdf: int
     page_printed: int
     score: float  # cosine similarity with the search, 1 is the same direction
+    rerank_score: float | None = None  # how well it fits the query, 0 to 1
+    grade: Grade | None = None  # what the language model says about it
+
+
+class SearchResult(BaseModel):
+    """What the search module looked for in the reports of one company, and what it found."""
+
+    company: str
+    years: tuple[int, ...]  # financial years of the reports
+    topic: str
+    queries: list[list[str]]  # of each pass
+    passages: list[Passage]  # everything that was judged, in that order
+
+    @property
+    def found(self) -> list[Passage]:
+        return [passage for passage in self.passages if passage.grade == "answers"]
 
 
 class StepResult(BaseModel):
     facts: list[Fact] = []
     calculations: list[Calculation] = []
     changes: list[Change] = []
+    search: SearchResult | None = None
     missing: list[str] = []  # what was asked for and is not there
     errors: list[str] = []  # why there is no result, as sentences for the user
     notes: list[str] = []  # what one has to know about the result, as sentences for the user

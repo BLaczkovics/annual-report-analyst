@@ -342,19 +342,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-19T21:12:00.399592634Z",
+    "created_at": "2026-12-20T12:27:04.410398011Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"in 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"which lines made operating profit fall\", \"kind\": \"change\", \"company\": \"MOL\", \"name\": \"operating_profit\", \"years\": [2024, 2025]}, {\"asks\": \"which lines made operating profit fall\", \"kind\": \"narrative\", \"company\": \"MOL\", \"topic\": \"drivers of operating profit change\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 2614929947,
-    "load_duration": 755422,
+    "total_duration": 3353642202,
+    "load_duration": 2038216,
     "prompt_eval_count": 1420,
     "prompt_eval_cached_count": 1391,
-    "prompt_eval_duration": 224228000,
+    "prompt_eval_duration": 77881000,
     "eval_count": 114,
-    "eval_duration": 2261883000
+    "eval_duration": 2898964000
   }
 }

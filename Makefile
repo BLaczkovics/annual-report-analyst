@@ -1,4 +1,4 @@
-.PHONY: check lint types test proof format page
+.PHONY: check lint types test proof format page reranker
 
 # Everything CI runs, with the locked versions.
 check: lint types test proof
@@ -24,3 +24,7 @@ page: test
 format:
 	uv run --locked ruff check --fix .
 	uv run --locked ruff format .
+
+# Download the reranker, to run the app or record answers outside Docker. Tests do not need it.
+reranker:
+	docker build --target reranker --output type=local,dest=models/ms-marco-minilm-l6 .

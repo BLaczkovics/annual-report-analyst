@@ -163,6 +163,16 @@ def test_companies_do_not_share_inputs() -> None:
     assert not set(ratios[0].needs) & set(ratios[1].needs)
 
 
+@pytest.mark.req("TL-3")
+def test_searches_in_the_same_reports_are_one_task() -> None:
+    """Each search costs two calls of the model, so three topics would take three times as long."""
+    risks = REASONS.model_copy(update={"topic": "risks"})
+    other_year = REASONS.model_copy(update={"years": [2024]})
+    found = [task.step for task in tasks([REASONS, risks, REASONS, other_year])]
+    topics = [(step.topic, step.years) for step in found if isinstance(step, NarrativeStep)]
+    assert topics == [(f"{REASONS.topic}; risks", REASONS.years), (REASONS.topic, [2024])]
+
+
 # Routing
 
 

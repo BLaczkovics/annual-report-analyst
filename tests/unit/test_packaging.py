@@ -25,7 +25,7 @@ def compose(name: str) -> dict[str, Any]:
 def test_images_are_pinned_by_digest() -> None:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     stages = re.findall(r"^FROM (\S+) AS (\S+)$", dockerfile, flags=re.MULTILINE)
-    names = {stage for _, stage in stages}
+    names = {stage for _, stage in stages} | {"scratch"}  # which is empty
     outside = [image for image, _ in stages if image not in names]
     services = compose("docker-compose.yml")["services"].values()
     outside += [service["image"] for service in services if "build" not in service]

@@ -1,0 +1,319 @@
+# 27 searches with the passages that belong in an answer (T20).
+#
+# 18 come from the 20 analyst questions that are not used in the evaluation and from the example
+# questions, 9 were written for this test. None is one of the 20 evaluation questions. For 5 of
+# them the reports have no answer, so nothing fits.
+#
+# "look_for" is what the planner wrote. Two groups of reviewers judged 1,047 passages without
+# knowing which search had found them or at which place, and looked for further ones in the reports.
+# Both named the same 222 of 284 passages. The rest was decided by a third reader.
+#
+# fitting: states a fact, figure, name, rule or reason that is asked for
+# partly: about the same matter, but states nothing that is asked for
+searches:
+  - number: 1
+    question: "MOL impairments 2024 and 2025: which assets, how much, and why"
+    company: MOL
+    years: [2024, 2025]
+    look_for: "impairments; assets impaired; reasons for impairments"
+    fitting:
+      [mol-2024/commentary/29/3, mol-2024/notes/102/1, mol-2024/notes/116/1,
+       mol-2024/notes/117/1, mol-2024/notes/129/4, mol-2024/notes/58/4, mol-2024/notes/61/3,
+       mol-2024/notes/71/2, mol-2024/notes/72/3, mol-2024/notes/79/3, mol-2024/notes/82/2,
+       mol-2024/notes/85/2, mol-2024/notes/86/1, mol-2024/notes/86/2, mol-2024/notes/86/3,
+       mol-2024/notes/87/0, mol-2024/notes/89/0, mol-2024/notes/90/1, mol-2024/notes/95/3,
+       mol-2025/notes/204/3, mol-2025/notes/208/0, mol-2025/notes/208/1, mol-2025/notes/217/2,
+       mol-2025/notes/218/2, mol-2025/notes/225/3, mol-2025/notes/229/1, mol-2025/notes/232/1,
+       mol-2025/notes/233/0, mol-2025/notes/233/1, mol-2025/notes/233/2, mol-2025/notes/236/0,
+       mol-2025/notes/240/3, mol-2025/notes/262/1, mol-2025/notes/263/1, mol-2025/notes/275/4]
+    partly:
+      [mol-2024/notes/85/0, mol-2024/notes/85/1, mol-2024/notes/87/1, mol-2024/notes/87/2,
+       mol-2024/notes/88/0, mol-2024/notes/88/1, mol-2025/notes/231/4, mol-2025/notes/232/0,
+       mol-2025/notes/232/4, mol-2025/notes/234/0, mol-2025/notes/234/1, mol-2025/notes/235/0]
+  - number: 2
+    question: "What were MOL's Q3 2026 results like and is the full-year guidance still valid?"
+    company: MOL
+    years: [2025]
+    look_for: "Q3 2026 results; full-year guidance"
+    fitting: []
+    partly:
+      [mol-2025/commentary/13/0, mol-2025/commentary/15/1, mol-2025/commentary/16/0]
+  - number: 3
+    question: "MVM decommissioning and spent fuel: who carries the liability for Paks, MVM or the state fund, and what's on the balance sheet at end 2025?"
+    company: MVM
+    years: [2025]
+    look_for: "decommissioning and spent fuel liability; liability for Paks; state fund; balance sheet at end 2025"
+    fitting:
+      [mvm-2025/notes/116/0, mvm-2025/notes/118/1, mvm-2025/notes/132/2, mvm-2025/notes/164/1,
+       mvm-2025/notes/40/1, mvm-2025/notes/40/2, mvm-2025/notes/41/0]
+    partly:
+      [mvm-2025/commentary/228/2, mvm-2025/notes/39/2, mvm-2025/notes/40/0]
+  - number: 4
+    question: "Quick check: MOL average daily hydrocarbon production 2025, and is that incl. JVs and associates?"
+    company: MOL
+    years: [2025]
+    look_for: "average daily hydrocarbon production; average daily hydrocarbon production including JVs and associates"
+    fitting:
+      [mol-2025/commentary/16/0, mol-2025/commentary/19/0, mol-2025/commentary/20/0]
+    partly:
+      [mol-2025/commentary/15/2, mol-2025/commentary/20/1, mol-2025/notes/271/2]
+  - number: 5
+    question: "MOL's biggest risks for lenders according to the 2025 report, not the boilerplate"
+    company: MOL
+    years: [2025]
+    look_for: "risks for lenders"
+    fitting:
+      [mol-2025/commentary/10/1, mol-2025/commentary/10/2, mol-2025/commentary/10/3,
+       mol-2025/commentary/11/2, mol-2025/commentary/15/2, mol-2025/commentary/23/2,
+       mol-2025/notes/204/3, mol-2025/notes/204/4, mol-2025/notes/204/5, mol-2025/notes/205/0,
+       mol-2025/notes/205/2, mol-2025/notes/205/3, mol-2025/notes/251/2, mol-2025/notes/251/3,
+       mol-2025/notes/251/4, mol-2025/notes/252/2, mol-2025/notes/252/4, mol-2025/notes/253/1,
+       mol-2025/notes/253/2, mol-2025/notes/253/3, mol-2025/notes/254/1, mol-2025/notes/255/0,
+       mol-2025/notes/271/4, mol-2025/notes/272/1]
+    partly:
+      [mol-2025/commentary/11/3, mol-2025/notes/203/3, mol-2025/notes/251/1,
+       mol-2025/notes/251/5, mol-2025/notes/252/0, mol-2025/notes/252/1, mol-2025/notes/257/2]
+  - number: 6
+    question: "Related party balances with the state and state-owned companies, MVM 2025. Receivables, payables, sales"
+    company: MVM
+    years: [2025]
+    look_for: "related party balances with the state and state-owned companies"
+    fitting:
+      [mvm-2025/notes/103/0, mvm-2025/notes/121/0, mvm-2025/notes/161/0, mvm-2025/notes/162/3,
+       mvm-2025/notes/164/0, mvm-2025/notes/164/1, mvm-2025/notes/165/0, mvm-2025/notes/99/1]
+    partly:
+      [mvm-2025/notes/100/0, mvm-2025/notes/120/0, mvm-2025/notes/163/0, mvm-2025/notes/163/1,
+       mvm-2025/notes/165/1, mvm-2025/notes/36/1]
+  - number: 7
+    question: "FX split of MOL's debt and how it lines up with the currency of its cash flows, end 2025"
+    company: MOL
+    years: [2025]
+    look_for: "foreign exchange split of debt; currency of cash flows"
+    fitting:
+      [mol-2025/commentary/10/1, mol-2025/notes/251/4, mol-2025/notes/253/2,
+       mol-2025/notes/254/2, mol-2025/notes/255/0, mol-2025/notes/261/2]
+    partly:
+      [mol-2025/notes/223/3, mol-2025/notes/254/1, mol-2025/notes/261/3]
+  - number: 8
+    question: "What changed in MVM's group structure between the 2024 and 2025 reports: acquisitions, disposals, anything moved to or from the state"
+    company: MVM
+    years: [2024, 2025]
+    look_for: "group structure change between 2024 and 2025; acquisitions between 2024 and 2025; disposals between 2024 and 2025; movements to or from the state between 2024 and 2025"
+    fitting:
+      [mvm-2024/notes/172/2, mvm-2024/notes/98/1, mvm-2025/commentary/217/0,
+       mvm-2025/commentary/219/1, mvm-2025/commentary/220/1, mvm-2025/commentary/221/1,
+       mvm-2025/commentary/222/0, mvm-2025/commentary/223/1, mvm-2025/commentary/224/2,
+       mvm-2025/commentary/225/0, mvm-2025/commentary/228/0, mvm-2025/commentary/230/1,
+       mvm-2025/commentary/231/3, mvm-2025/commentary/232/0, mvm-2025/commentary/232/1,
+       mvm-2025/commentary/236/0, mvm-2025/commentary/236/1, mvm-2025/commentary/237/0,
+       mvm-2025/commentary/238/0, mvm-2025/notes/100/1, mvm-2025/notes/103/0,
+       mvm-2025/notes/103/1, mvm-2025/notes/129/0, mvm-2025/notes/165/2, mvm-2025/notes/166/0,
+       mvm-2025/notes/167/0, mvm-2025/notes/167/1, mvm-2025/notes/168/0, mvm-2025/notes/168/1,
+       mvm-2025/notes/169/0, mvm-2025/notes/170/0, mvm-2025/notes/180/2, mvm-2025/notes/182/0,
+       mvm-2025/notes/182/1, mvm-2025/notes/183/0, mvm-2025/notes/185/0, mvm-2025/notes/185/1,
+       mvm-2025/notes/186/0, mvm-2025/notes/187/0, mvm-2025/notes/187/1, mvm-2025/notes/188/0,
+       mvm-2025/notes/80/1, mvm-2025/notes/83/0, mvm-2025/notes/83/1, mvm-2025/notes/88/0,
+       mvm-2025/notes/88/1]
+    partly:
+      [mvm-2024/commentary/215/0, mvm-2024/commentary/231/2, mvm-2024/notes/157/2,
+       mvm-2024/notes/158/1, mvm-2024/notes/159/1, mvm-2024/notes/160/1, mvm-2024/notes/163/0,
+       mvm-2025/commentary/226/0, mvm-2025/notes/162/3]
+  - number: 9
+    question: "Were any 2024 numbers restated in MOL's 2025 annual report? Which ones and why"
+    company: MOL
+    years: [2025]
+    look_for: "restatements in 2024; reasons for restatements"
+    fitting:
+      [mol-2025/notes/202/5]
+    partly:
+      [mol-2025/notes/272/4]
+  - number: 10
+    question: "Effective tax rate MOL vs MVM 2025 and the main reconciling items"
+    company: MOL
+    years: [2025]
+    look_for: "main reconciling items"
+    fitting:
+      [mol-2025/notes/222/0, mol-2025/notes/222/1]
+    partly:
+      [mol-2025/notes/206/1, mol-2025/notes/220/3, mol-2025/notes/220/4, mol-2025/notes/220/5,
+       mol-2025/notes/221/2]
+  - number: 11
+    question: "Effective tax rate MOL vs MVM 2025 and the main reconciling items"
+    company: MVM
+    years: [2025]
+    look_for: "main reconciling items"
+    fitting:
+      [mvm-2025/notes/92/0, mvm-2025/notes/92/1, mvm-2025/notes/93/0, mvm-2025/notes/93/1]
+    partly:
+      [mvm-2025/notes/48/0, mvm-2025/notes/89/1, mvm-2025/notes/89/2, mvm-2025/notes/90/0,
+       mvm-2025/notes/93/2, mvm-2025/notes/94/0]
+  - number: 12
+    question: "What does MOL say about how dependent it still is on Russian crude, and what would switching cost? Use the 2025 report"
+    company: MOL
+    years: [2025]
+    look_for: "reliance on Russian crude; cost of switching from Russian crude"
+    fitting:
+      [mol-2025/commentary/24/0, mol-2025/commentary/25/0, mol-2025/notes/204/3,
+       mol-2025/notes/204/4, mol-2025/notes/204/5, mol-2025/notes/271/4]
+    partly:
+      [mol-2025/commentary/23/2, mol-2025/commentary/23/3, mol-2025/commentary/7/3,
+       mol-2025/notes/205/2, mol-2025/notes/205/3]
+  - number: 13
+    question: "EBITDA margin by segment at MVM, 2024 and 2025"
+    company: MVM
+    years: [2024, 2025]
+    look_for: "EBITDA margin by segment"
+    fitting:
+      [mvm-2024/commentary/215/0, mvm-2024/commentary/215/1, mvm-2024/commentary/217/1,
+       mvm-2024/commentary/219/1, mvm-2024/commentary/221/0, mvm-2024/commentary/223/0,
+       mvm-2024/commentary/224/0, mvm-2024/commentary/226/0, mvm-2025/commentary/226/0,
+       mvm-2025/commentary/226/1, mvm-2025/commentary/228/1, mvm-2025/commentary/230/1,
+       mvm-2025/commentary/232/1, mvm-2025/commentary/234/0, mvm-2025/commentary/236/1,
+       mvm-2025/commentary/238/0]
+    partly:
+      [mvm-2024/notes/164/0]
+  - number: 14
+    question: "What did the rating agencies object to in their last review of MVM?"
+    company: MVM
+    years: [2025]
+    look_for: "rating agencies' objections"
+    fitting: []
+    partly:
+      [mvm-2025/commentary/248/1]
+  - number: 15
+    question: "Mark-to-market on derivatives at MVM for 2025, how much went through P&L and how much through OCI, and did margin calls matter for cash?"
+    company: MVM
+    years: [2025]
+    look_for: "mark-to-market on derivatives; derivatives through P&L; derivatives through OCI; margin calls and cash"
+    fitting:
+      [mvm-2025/commentary/218/0, mvm-2025/commentary/220/0, mvm-2025/commentary/221/1,
+       mvm-2025/commentary/222/0, mvm-2025/commentary/223/2, mvm-2025/commentary/224/0,
+       mvm-2025/notes/120/0, mvm-2025/notes/133/2, mvm-2025/notes/134/0, mvm-2025/notes/136/0,
+       mvm-2025/notes/14/0, mvm-2025/notes/155/1, mvm-2025/notes/156/0, mvm-2025/notes/156/1,
+       mvm-2025/notes/159/1, mvm-2025/notes/161/0, mvm-2025/notes/161/1, mvm-2025/notes/91/0,
+       mvm-2025/notes/99/1]
+    partly:
+      [mvm-2025/commentary/219/0, mvm-2025/commentary/251/3, mvm-2025/commentary/251/4,
+       mvm-2025/notes/143/0, mvm-2025/notes/145/0, mvm-2025/notes/160/1, mvm-2025/notes/23/0,
+       mvm-2025/notes/25/0, mvm-2025/notes/25/1, mvm-2025/notes/45/0, mvm-2025/notes/98/0]
+  - number: 16
+    question: "Who are MVM's ten largest corporate customers and what share of sales do they make up?"
+    company: MVM
+    years: [2025]
+    look_for: "ten largest corporate customers; share of sales by largest customers"
+    fitting: []
+    partly:
+      [mvm-2025/notes/122/0]
+  - number: 17
+    question: "How did MVM's revenue change in 2025, and what does management give as the reason?"
+    company: MVM
+    years: [2025]
+    look_for: "reason for revenue change"
+    fitting:
+      [mvm-2025/commentary/216/1, mvm-2025/commentary/216/2, mvm-2025/commentary/216/3,
+       mvm-2025/commentary/217/0, mvm-2025/commentary/226/0, mvm-2025/commentary/229/2,
+       mvm-2025/commentary/230/2, mvm-2025/commentary/232/2, mvm-2025/commentary/234/1,
+       mvm-2025/commentary/236/2, mvm-2025/notes/122/0, mvm-2025/notes/123/0,
+       mvm-2025/notes/123/1, mvm-2025/notes/123/2, mvm-2025/notes/124/0]
+    partly:
+      [mvm-2025/commentary/228/1, mvm-2025/commentary/229/1, mvm-2025/commentary/230/1,
+       mvm-2025/commentary/232/1, mvm-2025/commentary/234/0, mvm-2025/commentary/236/1,
+       mvm-2025/commentary/238/0, mvm-2025/notes/161/0]
+  - number: 18
+    question: "What does MVM's management say about the energy market in 2025?"
+    company: MVM
+    years: [2025]
+    look_for: "management's commentary on the energy market"
+    fitting:
+      [mvm-2025/commentary/241/0, mvm-2025/commentary/245/1, mvm-2025/commentary/245/2,
+       mvm-2025/commentary/245/3, mvm-2025/commentary/245/4, mvm-2025/commentary/246/0,
+       mvm-2025/commentary/246/1, mvm-2025/commentary/246/2, mvm-2025/commentary/246/3,
+       mvm-2025/commentary/251/3, mvm-2025/notes/123/0]
+    partly:
+      [mvm-2025/commentary/247/1, mvm-2025/notes/123/1, mvm-2025/notes/148/1]
+  - number: 19
+    question: "How many people work for MVM, and how did staff turnover develop in 2025?"
+    company: MVM
+    years: [2025]
+    look_for: "number of employees"
+    fitting:
+      [mvm-2025/notes/131/0, mvm-2025/notes/131/1]
+    partly:
+      [mvm-2025/notes/113/1]
+  - number: 20
+    question: "How does MOL account for emission allowances? 2025 report"
+    company: MOL
+    years: [2025]
+    look_for: "accounting for emission allowances"
+    fitting:
+      [mol-2025/notes/203/5, mol-2025/notes/209/1, mol-2025/notes/213/1, mol-2025/notes/228/1,
+       mol-2025/notes/243/1, mol-2025/notes/246/0]
+    partly:
+      [mol-2025/notes/203/4, mol-2025/notes/204/0, mol-2025/notes/209/3]
+  - number: 21
+    question: "What legal disputes does MOL report in 2024?"
+    company: MOL
+    years: [2024]
+    look_for: "legal disputes"
+    fitting:
+      [mol-2024/notes/100/2, mol-2024/notes/120/4, mol-2024/notes/120/5, mol-2024/notes/121/0,
+       mol-2024/notes/121/1, mol-2024/notes/121/2, mol-2024/notes/121/3, mol-2024/notes/121/4,
+       mol-2024/notes/121/5, mol-2024/notes/122/0, mol-2024/notes/122/1, mol-2024/notes/122/2,
+       mol-2024/notes/122/3, mol-2024/notes/90/5]
+    partly:
+      [mol-2024/notes/97/5, mol-2024/notes/98/0, mol-2024/notes/98/1]
+  - number: 22
+    question: "What does MVM say about extending the life of the Paks nuclear plant? 2025"
+    company: MVM
+    years: [2025]
+    look_for: "extending the life of the Paks nuclear plant"
+    fitting:
+      [mvm-2025/commentary/224/1, mvm-2025/commentary/248/0]
+    partly:
+      [mvm-2025/commentary/228/0, mvm-2025/notes/59/1]
+  - number: 23
+    question: "What is MOL's dividend policy according to the 2024 report?"
+    company: MOL
+    years: [2024]
+    look_for: "dividend policy"
+    fitting:
+      [mol-2024/commentary/16/2, mol-2024/notes/105/1]
+    partly:
+      [mol-2024/notes/110/0, mol-2024/notes/111/1, mol-2024/notes/111/2]
+  - number: 24
+    question: "How many service stations does MOL run, and in which countries? 2025"
+    company: MOL
+    years: [2025]
+    look_for: "number of service stations and countries; countries where service stations are located"
+    fitting:
+      [mol-2025/commentary/16/0, mol-2025/commentary/27/1, mol-2025/commentary/27/2,
+       mol-2025/commentary/27/3, mol-2025/commentary/28/0]
+    partly:
+      [mol-2025/commentary/28/4, mol-2025/commentary/29/2, mol-2025/notes/247/1]
+  - number: 25
+    question: "What judgements and estimates does MVM's management consider critical? 2024"
+    company: MVM
+    years: [2024]
+    look_for: "critical judgements and estimates"
+    fitting:
+      [mvm-2024/notes/53/0, mvm-2024/notes/58/0, mvm-2024/notes/58/1, mvm-2024/notes/59/0,
+       mvm-2024/notes/59/1, mvm-2024/notes/60/0, mvm-2024/notes/60/1, mvm-2024/notes/61/0,
+       mvm-2024/notes/61/1, mvm-2024/notes/62/0, mvm-2024/notes/62/1, mvm-2024/notes/62/2,
+       mvm-2024/notes/63/0, mvm-2024/notes/63/1, mvm-2024/notes/63/2, mvm-2024/notes/63/3,
+       mvm-2024/notes/64/0]
+    partly:
+      [mvm-2024/notes/36/2, mvm-2024/notes/43/1, mvm-2024/notes/60/2]
+  - number: 26
+    question: "Does MOL hold any cryptocurrencies? 2025"
+    company: MOL
+    years: [2025]
+    look_for: "cryptocurrencies"
+    fitting: []
+    partly: []
+  - number: 27
+    question: "How many aircraft does MVM own? 2025"
+    company: MVM
+    years: [2025]
+    look_for: "aircraft owned"
+    fitting: []
+    partly: []

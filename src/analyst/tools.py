@@ -1,7 +1,7 @@
-"""What the steps of a plan use: look up a figure, calculate a ratio, explain a change.
+"""What the steps of a plan use: look up a figure, calculate a ratio, explain a change, search.
 
-No model is involved, and nothing is guessed. A tool either gives a result with its sources, or
-says which figure stands in the way.
+Figures involve no model, and nothing is guessed. A tool either gives a result with its sources, or
+says what stands in the way. Only the search in the text of the reports uses the language model.
 """
 
 from collections.abc import Iterable, Sequence
@@ -9,6 +9,9 @@ from decimal import Decimal
 from itertools import pairwise
 from typing import cast
 
+from analyst.llm import Call, InvalidAnswer
+from analyst.plans import NarrativeStep
+from analyst.rag.graph import Searcher
 from analyst.ratios import RATIOS, Definition, Ratio, amount, words
 from analyst.store import Store
 from analyst.types import Calculation, Change, Fact, Item, Part, StepResult
@@ -306,3 +309,29 @@ def _failed(fact: Fact) -> str:
         f"{fact.label} of {fact.company} for {fact.year} is not available. What was read from PDF"
         f" page {fact.page_pdf} of the {fact.report} did not pass this check: {rules}."
     )
+
+
+def search_reports(
+    searcher: Searcher, question: str, step: NarrativeStep
+) -> tuple[StepResult, tuple[Call, ...]]:
+    """Search the text of the reports. The question helps to judge what fits."""
+    place = f"the text of {step.company}'s annual report{'s' if len(step.years) > 1 else ''}"
+    place += f" for {' and '.join(map(str, step.years))}"
+    try:
+        found, calls = searcher.search(question, step.topic, step.company, step.years)
+    except InvalidAnswer as error:
+        failed = f"The search in {place} did not work: {step.topic}."
+        return StepResult(errors=[failed]), error.calls
+    result = StepResult(search=found)
+    if found.found:
+        pages: dict[str, list[str]] = {}
+        for passage in sorted(found.found, key=lambda p: (p.year, p.page_pdf)):
+            pages.setdefault(passage.report, []).append(str(passage.page_pdf))
+        where = "; ".join(
+            f"{report}, PDF page {', '.join(dict.fromkeys(numbers))}"
+            for report, numbers in pages.items()
+        )
+        result.notes.append(f"On {step.topic}, see {where}.")
+    else:
+        result.errors.append(f"I found nothing about this in {place}: {step.topic}.")
+    return result, calls
