@@ -323,14 +323,15 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 
 | Searches | A passage that answers is kept | No answer in the reports: said so |
 |---|---|---|
-| 27 the prompts were chosen with | 19 of 22 | 4 of 5 |
+| 27 the prompts were chosen with | 19 of 22 | 3 of 5 |
 | 20 unseen | 10 of 10 | 3 of 10 |
 
 - **The search finds well, but says "nothing" too rarely.** It keeps what comes close, such as the general text on cyber risk for a question about actual attacks. So the node that writes the answer must not take a kept passage for an answer.
-- **Second pass.** It ran in 8 of the 47 searches, all of them without an answer in the reports, so it found nothing new: seven times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words. In `docs/evidence/T20-graph/`, "number of employees" finds the average headcount of MVM the same way.
+- **Second pass.** It ran in 7 of the 47 searches, all of them without an answer in the reports, so it found nothing new: six times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words. In `docs/evidence/T20-graph/`, "number of employees" finds the average headcount of MVM the same way.
 - **Queries.** Written by the model, they found no more than the question and the topic as they are. So the first pass does without a model call.
-- **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 80%. One model stays (MD-2).
-- **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 11 s a search. Whether MiniLM is worth its second is decided with the times of the load test.
+- **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 83%. They would save only 1 to 2 of about 3 seconds in the model. One model stays (MD-2).
+- **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 10 s a search instead of 0.9 s. Whether MiniLM is worth its time is decided with the load test.
+- **Not fully repeatable.** The same 27 searches in three rounds: 25 were judged the same each time, in 2 one borderline passage changed, despite temperature 0 and a fixed seed. Between whole runs, "said so" was 3 or 4 of 5. So a difference of one search means nothing.
 
 ## 8. LLM access
 

@@ -293,7 +293,7 @@ flowchart LR
 ### T25 Evaluate agent and baseline
 - **Goal:** know how good it is, and whether the agent is worth its time.
 - **Needs:** T22, T17.
-- **Tests:** scoring of figure and page on known right and wrong answers.
+- **Tests:** scoring of figure and page on known right and wrong answers. A run in which a model had to be loaded again does not count: an open page of the app loaded its own model every five seconds and made small models look two to ten times slower (found on 20 December). The same search can be judged differently in two runs, so results are given as a range over the three.
 - **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, the checking time is measured (EV-10), and conclusions are written.
 - **Proof:** AC-11.
 - **Covers:** EV-6, EV-7, EV-8, EV-9, EV-10 · **Goals:** G02, G15

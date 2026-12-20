@@ -287,6 +287,8 @@ make reranker
 OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.passages models qwen3:8b
 ```
 
+If the app is running, stop it first with `docker compose stop app`. An open page loads its own model again every five seconds, which pushes the model being tested out of the graphics memory. The times would then be far too long.
+
 **What you should see.** A table with one row for each model: how many searches kept a passage that answers, how often it rightly said that there is nothing, how many of the passages kept are right, and the time.
 
 **Proof.** `tests/rag/test_subgraph.py`, `tests/graph/test_research.py`, and [the models](evidence/T20/models.md), [the rerankers](evidence/T20-rerankers/rerankers.md), and [two searches with a second pass](evidence/AC-07/traces.md).
