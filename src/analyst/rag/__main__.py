@@ -15,6 +15,9 @@ from analyst.types import SearchResult
 
 
 def show(result: SearchResult) -> Iterator[str]:
+    if not result.queries:
+        yield "Result: the question has no word to search for."
+        return
     for number, queries in enumerate(result.queries):
         yield f"Pass {number + 1}, searched for:"
         yield from (f"  {query}" for query in queries)

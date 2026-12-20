@@ -104,10 +104,12 @@ def test_each_node_gets_what_it_needs() -> None:
     assert len(by_question) == len(by_topic) == CANDIDATES
     assert "Druzhba" in by_topic[0], "all vectors are the same here, so the words decide"
     (prompt,) = writer.prompts
-    assert QUESTION in prompt
-    assert "Druzhba" in prompt
-    for passage in result.passages:
-        assert passage.text in prompt
+    assert prompt.startswith(f"Question: {QUESTION}\nTo look for: Druzhba\n")
+    assert prompt.endswith(f"The question was: {QUESTION}")
+    assert "annual reports of MOL" in prompt
+    assert len(result.passages) == KEPT == 8, "what fits into the context of the model"
+    for number, passage in enumerate(result.passages, start=1):
+        assert f"[{number}] {passage.report}, {passage.section}\n{passage.text}" in prompt
         assert any(passage.section in text and passage.text in text for text in by_question) or any(
             passage.section in text and passage.text in text for text in by_topic
         )
@@ -129,15 +131,21 @@ def test_question_or_topic_alone_is_enough(question: str, topic: str, query: str
 @pytest.mark.req("RAG-3")
 @pytest.mark.parametrize("years", [(2025,), (2024, 2025)])
 def test_only_the_reports_of_the_step_are_searched(years: tuple[int, ...]) -> None:
-    result = search(Writer([[1]]), years=years)
+    reranker = ByLength()
+    result, _ = Searcher(Writer([[1]]), reranker, STORE).search(QUESTION, TOPIC, "MOL", years)
+    given = [(query, len(texts)) for query, texts in reranker.given]
+    each = [(query, CANDIDATES) for query in (QUESTION, TOPIC) for _ in years]
+    assert given == each, "one list for each query and year"
     assert {p.company for p in result.passages} == {"MOL"}
     assert {p.year for p in result.passages} == set(years), "each of the years has its place"
 
 
 @pytest.mark.req("RAG-4")
 def test_second_pass_has_another_query_and_other_passages() -> None:
-    writer = Writer([[], [2]], [["Druzhba pipeline"]])
-    result = search(writer)
+    writer, reranker = Writer([[], [2]], [["Druzhba pipeline"]]), ByLength()
+    result, _ = Searcher(writer, reranker, STORE).search(QUESTION, TOPIC, "MOL", [2025])
+    ((query, texts),) = reranker.given[2:]
+    assert (query, len(texts)) == ("Druzhba pipeline", CANDIDATES), "as many new ones as before"
     assert result.queries == [[QUESTION, TOPIC], ["Druzhba pipeline"]]
     assert TOPIC in writer.prompts[1].split("nothing")[-1], "it is told what did not work"
     assert f"Question: {QUESTION}" in writer.prompts[1]
@@ -228,3 +236,5 @@ def test_lists_take_turns_and_no_passage_comes_twice() -> None:
     a, b, c, d = search(Writer([[1]])).passages[:4]
     assert in_turn([[a, b, c], [b, d]], 3) == [a, b, d]
     assert in_turn([[a, b], []], 5) == [a, b]
+    lower = a.model_copy(update={"rerank_score": -1.0})
+    assert in_turn([[a, b], [lower]], 5) == [a, b], "with the score of its best place"

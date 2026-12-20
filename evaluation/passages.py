@@ -100,7 +100,7 @@ def compare_rerankers(settings: Settings, folders: Sequence[str]) -> Iterator[st
             f"**{title}**, those with an answer in the reports ({len(cases)})\n\n"
             f"| Reranker | A passage that answers is kept | Passages kept that answer"
             " | The first one answers | One of the first three answers"
-            " | Time per search, median | Longest |\n|---|---|---|---|---|--:|--:|"
+            " | Time for reranking, median | Longest |\n|---|---|---|---|---|--:|--:|"
         )
         start = Searcher(llm, ways[0][1], store)
         states = []

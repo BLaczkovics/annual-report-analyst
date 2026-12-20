@@ -43,7 +43,7 @@ Two rules hold everywhere:
 | D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
 | D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
 | D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,800 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
-| D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU. `bge-reranker-v2-m3` int8 was compared with it and is slightly better, but far too slow on a CPU (section 7) | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 571 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
+| D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU. `bge-reranker-v2-m3` int8 was compared with it and is slightly better, but takes over ten times as long on a CPU (section 7) | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 571 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
 | D31 | Main model: `qwen3:8b`, chosen in T09 from `qwen3:8b`, `granite4.2:8b` and `ministral-3:8b` | All Apache 2.0. 17 cases, three runs, same prompts: 39, 27 and 39 of 51 right. The rule written before the test says that the faster model wins when the best two are close (1.2 s and 1.3 s for each call). The result is a narrow one: `docs/evidence/T09/`. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
 
@@ -315,10 +315,22 @@ flowchart LR
 
 The main graph calls it through `search_reports`, which maps a step to the subgraph's input and its output to a `StepResult`. Both states stay separate.
 
-**What was measured.** 27 labelled searches, 5 of them without an answer in the reports (`evaluation/passages.yaml`). The tables are in `docs/evidence/T20/`.
+**Questions that also ask for a figure** are searched by their topic alone. With the whole question, the model took a page about the figure as the answer: for "MVM's depreciation and number of employees" it was content with the cash flow page.
 
-- A query written by the model found no more than the question and the topic as they are, so the first pass does without.
-- Both small models judge clearly worse than the main one. One model stays (MD-2).
+**If a model cannot be used** on the way, the search stops with the reason and keeps what it has. The figures of the other steps still reach the answer.
+
+**What was measured** (`docs/evidence/T20/` and `docs/evidence/T20-rerankers/`). 47 labelled searches in `evaluation/passages.yaml`. The prompts were chosen with 27 of them. The other 20 were written afterwards by someone who had not seen the program.
+
+| Searches | A passage that answers is kept | No answer in the reports: said so |
+|---|---|---|
+| 27 the prompts were chosen with | 19 of 22 | 4 of 5 |
+| 20 unseen | 10 of 10 | 3 of 10 |
+
+- **The search finds well, but says "nothing" too rarely.** It keeps what comes close, such as the general text on cyber risk for a question about actual attacks. So the node that writes the answer must not take a kept passage for an answer.
+- **Second pass.** It ran in 8 of the 47 searches, all of them without an answer in the reports, so it found nothing new: seven times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words.
+- **Queries.** Written by the model, they found no more than the question and the topic as they are. So the first pass does without a model call.
+- **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 80%. One model stays (MD-2).
+- **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 11 s a search. Whether MiniLM is worth its second is decided with the times of the load test.
 
 ## 8. LLM access
 

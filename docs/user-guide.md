@@ -46,7 +46,9 @@ If you name no year, the latest is taken. A company or a year without a report i
 
 ### Searches in the text
 
-Ask for something that is in the commentary or the notes, for example *What legal disputes does MOL report in 2024?* The app searches the reports of the company and the years of your question, and a model judges every passage it finds. If none answers the question, it searches once more with other words. If that does not help either, the answer says that nothing was found. This is not proof that the reports do not mention it: the test in [Test the search](#test-the-search) shows how often it misses something.
+Ask for something that is in the commentary or the notes, for example *What legal disputes does MOL report in 2024?* The app searches the reports of the company and the years of your question, and a model judges every passage it finds. If none of them answers, in any of the years, it searches once more with other words. Then the answer names the pages that may help, or says that nothing was found.
+
+Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. For the other 10, it said "nothing found" only 3 times and otherwise named pages that come close.
 
 ### Ratios and changes
 
@@ -269,7 +271,11 @@ OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.search
 
 ## Test the search module
 
-**What it does.** Runs labelled searches through the whole module: search, rerank, judge, and a second pass if nothing fits. It compares rerankers, or language models, on the same searches. Some have no answer in the reports, and the right result is to say so.
+**What it does.** Runs labelled searches through the whole module: search, rerank, judge, and a second pass if nothing fits. It compares rerankers, or language models, on the same searches. Some have no answer in the reports, and the right result is to say so. The module can also be asked directly, with a question, a company and the years:
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434 uv run python -m analyst.rag "Does MOL hold any cryptocurrencies?" MOL 2025
+```
 
 **How to operate it.** It needs the reranker, which `make reranker` downloads (23 MB), and an Ollama with the models named:
 
@@ -283,7 +289,7 @@ OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.passages mode
 
 **What you should see.** A table with one row for each model: how many searches kept a passage that answers, how often it rightly said that there is nothing, how many of the passages kept are right, and the time.
 
-**Proof.** `tests/rag/test_subgraph.py`, `tests/graph/test_research.py`, and [the comparisons](evidence/T20/).
+**Proof.** `tests/rag/test_subgraph.py`, `tests/graph/test_research.py`, and [the models](evidence/T20/models.md), [the rerankers](evidence/T20-rerankers/rerankers.md), and [two searches with a second pass](evidence/AC-07/traces.md).
 
 ## See what is proven
 

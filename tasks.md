@@ -248,15 +248,16 @@ flowchart LR
 ### T20 RAG subgraph
 - **Goal:** a search module that judges its own results.
 - **Needs:** T09, T14.
-- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph. Several searches for one question in the same reports do not multiply the time: 10 of 46 plans have more than one (found on 18 December).
+- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph. Several searches for one question in the same reports do not multiply the time: 10 of 46 plans have more than one (found on 18 December). A question that also asks for a figure is searched by its topic.
 - **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared. A small model for rewriting and grading is tried on the same labelled passages.
 - **Proof:** AC-07; comparison table.
 - **Covers:** GR-1, GR-3, RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
+- **Status:** done
 
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
 - **Needs:** T18, T19, T20.
-- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version. The sentence does not call a figure by a name it does not have: for "MOL ffo / net debt 2025" it said that the ratio was HUF 674,824 million, and for an interest cover on EBIT it gave the one on EBITDA. The printed name beside the figure shows it since T19, but the sentence is still wrong (found on 18 and 19 December). A question with a wrong premise is corrected: to "why did mol's operating cash flow fall" it answered that it fell, although it rose. One note stands for several lines, and five remarks for one comparison are too many. A result the tools do not have, such as an average, is named as missing.
+- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version. The sentence does not call a figure by a name it does not have: for "MOL ffo / net debt 2025" it said that the ratio was HUF 674,824 million, and for an interest cover on EBIT it gave the one on EBITDA. The printed name beside the figure shows it since T19, but the sentence is still wrong (found on 18 and 19 December). A question with a wrong premise is corrected: to "why did mol's operating cash flow fall" it answered that it fell, although it rose. One note stands for several lines, and five remarks for one comparison are too many. A result the tools do not have, such as an average, is named as missing. What the search did not find is never claimed: to "Does MOL own aircraft? And what was its cash in 2025?" it wrote "MOL owns aircraft" above "I found nothing about this". A passage that only comes close is not called an answer, because the search keeps such passages for 7 of 10 questions without an answer. If the model cannot be used for the sentence, the figures are still given (found on 20 December).
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12

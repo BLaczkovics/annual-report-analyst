@@ -4,17 +4,17 @@
 #
 # fitting: states a fact, figure, name, rule or reason that is asked for
 # partly: about the same matter, but states nothing that is asked for
-# look_for: the topics, as the planner writes them
+# look_for: the topics of the planner for number 1 to 27, those of the author for the others
 
 # The prompts, the number of passages and the form of the queries were chosen with these 27. So
 # what the module reaches here is better than what can be expected of other questions.
 #
-# 18 questions come from the analyst questions outside the evaluation and from the examples, 9
-# were written for this test. For 5 the reports have no answer. Two groups of reviewers judged
+# 18 searches (17 questions) come from the analyst questions outside the evaluation and from the
+# examples, 9 were written for this test. For 5 the reports have no answer. Two groups of reviewers judged
 # 1,047 passages without knowing which search had found them or at which place, and looked for
 # further ones in the reports. Both named the same 222 of 284 passages, a third reader decided the
-# rest. Later, 50 passages that only a reranker had brought up were judged by two readers: none
-# answers. The passages of a new ingestion can have other numbers; a test notices that.
+# rest; one of its labels was corrected later. 50 more passages that were kept in the comparison of
+# the rerankers were judged by two readers: none answers. The passages of a new ingestion can have other numbers; a test notices that.
 chosen_on:
   - number: 1
     question: "MOL impairments 2024 and 2025: which assets, how much, and why"
