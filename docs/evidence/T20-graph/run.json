@@ -1,0 +1,34 @@
+{
+  "id": "T20-graph",
+  "requirements": [
+    "GR-1",
+    "GR-3",
+    "TL-3"
+  ],
+  "date": "2026-12-20T15:43:17+01:00",
+  "seconds": 64.6,
+  "commit": "3f18a35",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "tools.trace",
+    "What legal disputes does MOL report in 2024?",
+    "How high was MVM's depreciation in 2025 and how many employees does it have?",
+    "What do MOL and MVM say about emission allowances in 2025?",
+    "Does MOL hold any cryptocurrencies?"
+  ],
+  "exit_code": 0,
+  "output": "trace.txt",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

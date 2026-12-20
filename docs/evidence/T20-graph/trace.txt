@@ -1,0 +1,36 @@
+Question: What legal disputes does MOL report in 2024?
+  plan       MOL, search for "legal disputes", 2024
+  research   searched "What legal disputes does MOL report in 2024?", "legal disputes"; kept 5 of 8 passages: 2024, PDF page 120, 122
+  synthesise nothing to write
+  verify     every figure in the draft has a source
+  answer: Passages that may help, searched for legal disputes: MOL annual report 2024, PDF page 120, 122.
+  figures in the answer: 0
+
+Question: How high was MVM's depreciation in 2025 and how many employees does it have?
+  plan       MVM, depreciation, 2025; MVM, search for "number of employees", 2025
+  facts      Depreciation/Amortisation 2025: HUF 297,601 million
+  research   searched "number of employees", then "Staff count reported in the report", "Workforce size disclosed in notes", "Employee headcount as of reporting date"; kept 2 of 16 passages: 2025, PDF page 131
+  synthesise MVM's depreciation in 2025 was [f1], and it had [f2] employees.
+  verify     rejected "MVM's depreciation in 2025 was [f1], and it had [f2] employees.": [f2] does not exist
+  synthesise MVM's depreciation in 2025 was [f1], and it had [f2] employees.
+  verify     rejected "MVM's depreciation in 2025 was [f1], and it had [f2] employees.": [f2] does not exist
+  answer: Part of the answer was left out, because it could not be supported by the reports. Depreciation/Amortisation, MVM, 2025: HUF 297,601 million (MVM annual report 2025, PDF page 10). MVM, depreciation: without impairment, which has its own line and lowers EBITDA. Passages that may help, searched for number of employees: MVM annual report 2025, PDF page 131.
+  figures in the answer: 1
+
+Question: What do MOL and MVM say about emission allowances in 2025?
+  plan       MOL, search for "emission allowances", 2025; MVM, search for "emission allowances", 2025
+  research   searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances"; kept 4 of 8 passages: 2025, PDF page 209, 228, 243, 246
+  research   searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances"; kept 5 of 8 passages: 2025, PDF page 34, 39, 147, 251
+  synthesise nothing to write
+  verify     every figure in the draft has a source
+  answer: Passages that may help, searched for emission allowances: MOL annual report 2025, PDF page 209, 228, 243, 246. Passages that may help, searched for emission allowances: MVM annual report 2025, PDF page 34, 39, 147, 251.
+  figures in the answer: 0
+
+Question: Does MOL hold any cryptocurrencies?
+  plan       MOL, search for "cryptocurrencies", 2025
+  research   searched "Does MOL hold any cryptocurrencies?", "cryptocurrencies", then "Digital assets held in portfolio", "Investment in virtual currencies", "Blockchain-based assets reported"; kept 0 of 16 passages
+  synthesise nothing to write
+  verify     every figure in the draft has a source
+  answer: I found nothing about this in the text of MOL's annual report for 2025: cryptocurrencies.
+  figures in the answer: 0
+

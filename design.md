@@ -327,7 +327,7 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 | 20 unseen | 10 of 10 | 3 of 10 |
 
 - **The search finds well, but says "nothing" too rarely.** It keeps what comes close, such as the general text on cyber risk for a question about actual attacks. So the node that writes the answer must not take a kept passage for an answer.
-- **Second pass.** It ran in 8 of the 47 searches, all of them without an answer in the reports, so it found nothing new: seven times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words.
+- **Second pass.** It ran in 8 of the 47 searches, all of them without an answer in the reports, so it found nothing new: seven times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words. In `docs/evidence/T20-graph/`, "number of employees" finds the average headcount of MVM the same way.
 - **Queries.** Written by the model, they found no more than the question and the topic as they are. So the first pass does without a model call.
 - **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 80%. One model stays (MD-2).
 - **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 11 s a search. Whether MiniLM is worth its second is decided with the times of the load test.
