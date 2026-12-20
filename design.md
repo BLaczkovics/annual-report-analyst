@@ -43,7 +43,7 @@ Two rules hold everywhere:
 | D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
 | D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
 | D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,800 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
-| D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU; `bge-reranker-v2-m3` int8 as the alternative | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 569 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
+| D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU. `bge-reranker-v2-m3` int8 was compared with it and is slightly better, but far too slow on a CPU (section 7) | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 571 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
 | D31 | Main model: `qwen3:8b`, chosen in T09 from `qwen3:8b`, `granite4.2:8b` and `ministral-3:8b` | All Apache 2.0. 17 cases, three runs, same prompts: 39, 27 and 39 of 51 right. The rule written before the test says that the faster model wins when the best two are close (1.2 s and 1.3 s for each call). The result is a narrow one: `docs/evidence/T09/`. LFM2.5 was dropped: its licence stops free commercial use at USD 10 million revenue [4], so it is not open source | `lfm2.5:8b` |
 
@@ -302,16 +302,23 @@ flowchart LR
 
 | Node | What it does |
 |---|---|
-| `rewrite` | topic → search query. On the second pass it also gets the first query and is told that it failed |
+| `rewrite` | first pass: the question as it was asked, and the topic from the plan, without a model call. Second pass: the language model gets the first queries, is told that they failed, and writes up to three others. A query with the same words is not searched again |
 | `retrieve` | filter by company and year in SQL, rank by meaning (exact cosine) and by words (BM25), join both by reciprocal rank fusion, top 20 |
-| `rerank` | cross-encoder on 20 pairs, keep 6 |
+| `rerank` | cross-encoder on the 20 pairs of each query and year. The lists take turns until 8 passages are kept, so that no year is left out |
 | `grade` | one LLM call for all 6, returning relevant or not for each |
 
 **Two rankings.** Vectors find a passage that says the same in other words, but blur fixed terms such as "margin call". In the test of T14, meaning alone found a fitting passage for 7 of 10 questions, both rankings together for all 10. The settings are the usual ones from the literature. The words are counted in memory for each search, so no index, extension or service is needed.
 
-One call for six passages instead of six calls: this is the cheapest latency saving available, so it is in from the start. `20`, `6` and the cut-offs are settings.
+**Judging.** One call for all eight passages. One call for each was more exact, but took longer and lost a third of the fitting ones. With "relevant or not" the model called something relevant for every question, also where the reports have no answer. Three verdicts, and the question repeated after the passages, changed that: "same subject" gives it a place for what only looks right. A cut-off on the reranker's score cannot do this: for a question about cryptocurrencies, which neither report mentions, the best passage has a score of 0.95.
+
+**Several topics.** Topics of one question in the same reports become one search when the tasks are made. Each search costs at least one model call, and 10 of the 46 plans for the building questions have more than one.
 
 The main graph calls it through `search_reports`, which maps a step to the subgraph's input and its output to a `StepResult`. Both states stay separate.
+
+**What was measured.** 27 labelled searches, 5 of them without an answer in the reports (`evaluation/passages.yaml`). The tables are in `docs/evidence/T20/`.
+
+- A query written by the model found no more than the question and the topic as they are, so the first pass does without.
+- Both small models judge clearly worse than the main one. One model stays (MD-2).
 
 ## 8. LLM access
 
@@ -326,9 +333,9 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 | Question | Normal | Worst case |
 |---|---|---|
 | Figures only | 2 (plan, synthesise) | 4 |
-| With one commentary step | 4 (plus rewrite, grade) | 8 |
+| With a search in the reports of one company | 3 (plus grade) | 7 (plus grade, rewrite, grade) |
 
-Each further commentary step adds 2 calls, or 4 if it needs a second pass. A question about both companies therefore costs more, and the load test reports it as its own type.
+The second company adds 1 call, or 3 if it needs a second pass. A question about both companies therefore costs more, and the load test reports it as its own type.
 
 ## 9. UI
 
@@ -376,7 +383,7 @@ Scoring is by code for figure and page, and by hand, 0 to 2, for the explanation
 
 **Load.** An async runner with a fixed number of workers: 1, 2 and 4. Ollama returns its own processing time with each response, so waiting time is total time minus that. Output: one row per query and node, and a summary table. Same commit and settings as the evaluation.
 
-**Optimisation candidates, to be chosen from measurements:** let `plan` write the first search query and skip `rewrite`; replace `grade` with a reranker cut-off; shorten the context; raise parallel slots if memory allows.
+**Optimisation candidates, to be chosen from measurements:** shorten the context; write shorter verdicts; keep a common beginning of the prompts, which the model reads only once; raise parallel slots if memory allows.
 
 ## 12. Where this is most likely to go wrong
 
@@ -444,8 +451,8 @@ Checked on 17 December 2026. Proof: `docs/evidence/T01/` and `docs/evidence/T02/
 | 1 | GPU visible in a container; main model and bge-m3 loaded together, fully on the GPU | Yes to both. `qwen3:8b` with 8,192 tokens of context and `bge-m3` use 8.6 of 12 GB, of which 1.7 GB belong to Windows. 58 output tokens per second, no swapping when they are used in turn. The first answer after loading takes about 4 s. In a new container it takes over a minute, unless the driver's compiled GPU code is kept (section 10). Proof: `docs/evidence/T03/` |
 | 2 | Text layer, and statements fit the parsing rules | All four have a text layer. The rules did not fit and were corrected in section 5 |
 | 3 | MVM's FY2024 ESEF package | Opens, and is also in the filings.xbrl.org index. Its label file covers own tags only, so pairing uses the printed row label (section 11) |
-| 4 | Current versions, and calls that still exist | LangGraph 1.3.4, Docling 2.159.1, DuckDB 2.0.1, Streamlit 1.68.0, ONNX Runtime 1.32.0, Ollama 0.40.23. All calls named here work. tokenizers 1.0 has a new interface: `compile()` first, padding and truncation per call |
-| 5 | MiniLM without PyTorch | Yes: 23 MB, 20 pairs in 0.02 s on the CPU |
+| 4 | Current versions, and calls that still exist | LangGraph 1.3.4, Docling 2.159.1, DuckDB 2.0.1, Streamlit 1.68.0, ONNX Runtime 1.32.0, Ollama 0.40.23. All calls named here work. tokenizers 1.0 has a new interface, but cannot be used: Docling's libraries need an older version, and both share one lock file. 0.23 does the same |
+| 5 | MiniLM without PyTorch | Yes: 23 MB, 20 pairs in 0.02 s on the CPU with very short texts, about 0.2 s with real passages |
 | 6 | Size of the DuckDB file | About 2 MB, measured with 1,300 made-up facts and 300 passages. Exact search over 300 vectors takes 6 ms |
 
 ## 18. Proof: how each requirement is shown to work
@@ -531,7 +538,7 @@ UI behaviour itself is tested with Streamlit's own test tool, without a browser.
 
 1. https://duckdb.org/docs/current/core_extensions/vss
 2. https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2/tree/main/onnx
-3. https://huggingface.co/onebrain-ai/onebrain-rerank-v1
+3. https://huggingface.co/onnx-community/bge-reranker-v2-m3-ONNX/tree/main/onnx
 4. https://docs.liquid.ai/lfm/help/model-license
 5. https://docs.langchain.com/oss/python/langgraph/graph-api
 6. https://docs.ollama.com/capabilities/structured-outputs

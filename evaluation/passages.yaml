@@ -1,16 +1,21 @@
-# 27 searches with the passages that belong in an answer (T20).
+# 47 searches with the passages that belong in an answer (T20).
 #
-# 18 come from the 20 analyst questions that are not used in the evaluation and from the example
-# questions, 9 were written for this test. None is one of the 20 evaluation questions. For 5 of
-# them the reports have no answer, so nothing fits.
-#
-# "look_for" is what the planner wrote. Two groups of reviewers judged 1,047 passages without
-# knowing which search had found them or at which place, and looked for further ones in the reports.
-# Both named the same 222 of 284 passages. The rest was decided by a third reader.
+# None of the questions is one of the 20 evaluation questions, or close to one.
 #
 # fitting: states a fact, figure, name, rule or reason that is asked for
 # partly: about the same matter, but states nothing that is asked for
-searches:
+# look_for: the topics, as the planner writes them
+
+# The prompts, the number of passages and the form of the queries were chosen with these 27. So
+# what the module reaches here is better than what can be expected of other questions.
+#
+# 18 questions come from the analyst questions outside the evaluation and from the examples, 9
+# were written for this test. For 5 the reports have no answer. Two groups of reviewers judged
+# 1,047 passages without knowing which search had found them or at which place, and looked for
+# further ones in the reports. Both named the same 222 of 284 passages, a third reader decided the
+# rest. Later, 50 passages that only a reranker had brought up were judged by two readers: none
+# answers. The passages of a new ingestion can have other numbers; a test notices that.
+chosen_on:
   - number: 1
     question: "MOL impairments 2024 and 2025: which assets, how much, and why"
     company: MOL
@@ -93,7 +98,7 @@ searches:
       [mol-2025/commentary/10/1, mol-2025/notes/251/4, mol-2025/notes/253/2,
        mol-2025/notes/254/2, mol-2025/notes/255/0, mol-2025/notes/261/2]
     partly:
-      [mol-2025/notes/223/3, mol-2025/notes/254/1, mol-2025/notes/261/3]
+      [mol-2025/notes/212/0, mol-2025/notes/223/3, mol-2025/notes/254/1, mol-2025/notes/261/3]
   - number: 8
     question: "What changed in MVM's group structure between the 2024 and 2025 reports: acquisitions, disposals, anything moved to or from the state"
     company: MVM
@@ -117,7 +122,7 @@ searches:
     partly:
       [mvm-2024/commentary/215/0, mvm-2024/commentary/231/2, mvm-2024/notes/157/2,
        mvm-2024/notes/158/1, mvm-2024/notes/159/1, mvm-2024/notes/160/1, mvm-2024/notes/163/0,
-       mvm-2025/commentary/226/0, mvm-2025/notes/162/3]
+       mvm-2025/commentary/219/0, mvm-2025/commentary/226/0, mvm-2025/notes/162/3]
   - number: 9
     question: "Were any 2024 numbers restated in MOL's 2025 annual report? Which ones and why"
     company: MOL
@@ -156,8 +161,8 @@ searches:
       [mol-2025/commentary/24/0, mol-2025/commentary/25/0, mol-2025/notes/204/3,
        mol-2025/notes/204/4, mol-2025/notes/204/5, mol-2025/notes/271/4]
     partly:
-      [mol-2025/commentary/23/2, mol-2025/commentary/23/3, mol-2025/commentary/7/3,
-       mol-2025/notes/205/2, mol-2025/notes/205/3]
+      [mol-2025/commentary/23/2, mol-2025/commentary/23/3, mol-2025/commentary/24/1,
+       mol-2025/commentary/7/3, mol-2025/notes/205/2, mol-2025/notes/205/3]
   - number: 13
     question: "EBITDA margin by segment at MVM, 2024 and 2025"
     company: MVM
@@ -194,8 +199,9 @@ searches:
        mvm-2025/notes/99/1]
     partly:
       [mvm-2025/commentary/219/0, mvm-2025/commentary/251/3, mvm-2025/commentary/251/4,
-       mvm-2025/notes/143/0, mvm-2025/notes/145/0, mvm-2025/notes/160/1, mvm-2025/notes/23/0,
-       mvm-2025/notes/25/0, mvm-2025/notes/25/1, mvm-2025/notes/45/0, mvm-2025/notes/98/0]
+       mvm-2025/notes/138/0, mvm-2025/notes/143/0, mvm-2025/notes/145/0, mvm-2025/notes/160/1,
+       mvm-2025/notes/23/0, mvm-2025/notes/25/0, mvm-2025/notes/25/1, mvm-2025/notes/45/0,
+       mvm-2025/notes/98/0]
   - number: 16
     question: "Who are MVM's ten largest corporate customers and what share of sales do they make up?"
     company: MVM
@@ -277,9 +283,10 @@ searches:
     years: [2024]
     look_for: "dividend policy"
     fitting:
-      [mol-2024/commentary/16/2, mol-2024/notes/105/1]
+      [mol-2024/notes/105/1]
     partly:
-      [mol-2024/notes/110/0, mol-2024/notes/111/1, mol-2024/notes/111/2]
+      [mol-2024/commentary/16/2, mol-2024/notes/110/0, mol-2024/notes/111/1,
+       mol-2024/notes/111/2]
   - number: 24
     question: "How many service stations does MOL run, and in which countries? 2025"
     company: MOL
@@ -315,5 +322,197 @@ searches:
     company: MVM
     years: [2025]
     look_for: "aircraft owned"
+    fitting: []
+    partly: []
+
+# Written by someone who had not seen the program, after the prompts were fixed, and checked by a
+# second reader. For 10 of these 20 the reports have no answer, although it sounds as if they had.
+# Not to be used to improve prompts, or the numbers lose their meaning.
+unseen:
+  - number: 28
+    question: "Rijeka refinery upgrade - how far along is it and when does it start up?"
+    company: MOL
+    years: [2024, 2025]
+    look_for: "Rijeka Refinery Upgrade Project completion; delayed coker start-up date"
+    fitting:
+      [mol-2024/commentary/22/3, mol-2024/commentary/24/2, mol-2025/commentary/16/0,
+       mol-2025/commentary/23/3, mol-2025/commentary/25/4]
+    partly:
+      [mol-2024/commentary/22/0, mol-2024/notes/120/2, mol-2025/commentary/17/2,
+       mol-2025/commentary/23/0, mol-2025/notes/265/3]
+  - number: 29
+    question: "what has MOL pledged as security, end 2025? inventories, receivables, cash, fixed assets"
+    company: MOL
+    years: [2025]
+    look_for: "assets pledged as security for liabilities"
+    fitting:
+      [mol-2025/notes/227/2, mol-2025/notes/240/4, mol-2025/notes/263/3, mol-2025/notes/264/1]
+    partly: []
+  - number: 30
+    question: "Is the MOHU waste concession business still burning money in 2025? And how many bottles come back under the deposit scheme"
+    company: MOL
+    years: [2025]
+    look_for: "Circular Economy Services result; deposit refund system return rate"
+    fitting:
+      [mol-2025/commentary/13/1, mol-2025/commentary/14/0, mol-2025/commentary/14/1,
+       mol-2025/commentary/15/0, mol-2025/commentary/15/2, mol-2025/commentary/15/3,
+       mol-2025/commentary/17/3, mol-2025/commentary/30/2, mol-2025/commentary/30/3,
+       mol-2025/notes/208/0]
+    partly:
+      [mol-2025/commentary/17/2, mol-2025/commentary/30/4, mol-2025/notes/207/2,
+       mol-2025/notes/208/1, mol-2025/notes/212/1, mol-2025/notes/237/3, mol-2025/notes/237/4,
+       mol-2025/notes/238/2, mol-2025/notes/240/1, mol-2025/notes/263/1, mol-2025/notes/265/2]
+  - number: 31
+    question: "MOL retirement and jubilee benefit obligation 2024: size, discount rate used, any plan assets?"
+    company: MOL
+    years: [2024]
+    look_for: "provision for long-term employee benefits; actuarial assumptions discount rate; plan assets"
+    fitting:
+      [mol-2024/notes/100/0, mol-2024/notes/99/3, mol-2024/notes/99/4]
+    partly:
+      [mol-2024/notes/100/1, mol-2024/notes/100/2, mol-2024/notes/69/3, mol-2024/notes/78/0,
+       mol-2024/notes/97/4, mol-2024/notes/98/0, mol-2024/notes/98/1]
+  - number: 32
+    question: "Auditor fees at MOL for 2024, statutory audit vs non-audit work"
+    company: MOL
+    years: [2024]
+    look_for: "audit fees; non-audit services by the auditor"
+    fitting:
+      [mol-2024/notes/130/2]
+    partly: []
+  - number: 33
+    question: "would a downgrade to junk trigger a coupon step-up or put right in MOL's bonds"
+    company: MOL
+    years: [2025]
+    look_for: "rating trigger in bonds; coupon step-up; change of control put"
+    fitting: []
+    partly:
+      [mol-2025/commentary/10/2, mol-2025/notes/255/0]
+  - number: 34
+    question: "How much of MOL's trade payables sits in supplier finance / reverse factoring programmes? FY24"
+    company: MOL
+    years: [2024]
+    look_for: "supplier finance arrangements; reverse factoring; trade payables"
+    fitting: []
+    partly: []
+  - number: 35
+    question: "share of next year's oil and gas production MOL has hedged, and at what price"
+    company: MOL
+    years: [2024, 2025]
+    look_for: "hedged production volume; commodity swap and option prices"
+    fitting: []
+    partly:
+      [mol-2024/commentary/11/2, mol-2024/notes/105/2, mol-2025/notes/251/3]
+  - number: 36
+    question: "What Brent price does MOL upstream need to break even?"
+    company: MOL
+    years: [2025]
+    look_for: "upstream break-even oil price"
+    fitting: []
+    partly:
+      [mol-2025/commentary/17/3, mol-2025/commentary/19/1, mol-2025/commentary/20/1,
+       mol-2025/notes/253/1]
+  - number: 37
+    question: "Any actual cyber attacks on MOL in 2025, and what did they cost?"
+    company: MOL
+    years: [2025]
+    look_for: "cyber incidents in the year; cost of cyber attacks"
+    fitting: []
+    partly:
+      [mol-2025/commentary/11/0]
+  - number: 38
+    question: "MVM sanctions compliance - how do they screen counterparties, anything on Russia exposure? 2025"
+    company: MVM
+    years: [2025]
+    look_for: "managing sanction risks; screening of business partners"
+    fitting:
+      [mvm-2025/notes/179/0, mvm-2025/notes/179/1]
+    partly:
+      [mvm-2025/commentary/246/3, mvm-2025/commentary/252/2, mvm-2025/notes/180/1]
+  - number: 39
+    question: "how much gas can MVM store and how full were the storages at end-2024"
+    company: MVM
+    years: [2024]
+    look_for: "natural gas storage capacity; storage level at year end"
+    fitting:
+      [mvm-2024/commentary/219/1, mvm-2024/commentary/219/2]
+    partly:
+      [mvm-2024/commentary/220/1, mvm-2024/commentary/231/0, mvm-2024/commentary/231/1,
+       mvm-2024/notes/114/1, mvm-2024/notes/97/0]
+  - number: 40
+    question: "What did the energy efficiency obligation (EEO) cost MVM in 2025 and why did it go up?"
+    company: MVM
+    years: [2025]
+    look_for: "energy efficiency obligation provision; certified energy savings cost"
+    fitting:
+      [mvm-2025/commentary/234/2, mvm-2025/notes/119/0, mvm-2025/notes/130/1]
+    partly:
+      [mvm-2025/commentary/217/1, mvm-2025/commentary/221/1, mvm-2025/commentary/234/1,
+       mvm-2025/commentary/242/2, mvm-2025/commentary/242/3, mvm-2025/commentary/244/3,
+       mvm-2025/commentary/244/4, mvm-2025/commentary/245/0, mvm-2025/notes/115/0,
+       mvm-2025/notes/115/1, mvm-2025/notes/129/1, mvm-2025/notes/64/2, mvm-2025/notes/65/0,
+       mvm-2025/notes/75/0, mvm-2025/notes/77/0, mvm-2025/notes/77/1]
+  - number: 41
+    question: "Overdue receivables at MVM by age bucket, and how much is provided against them. 2024 vs 2025"
+    company: MVM
+    years: [2024, 2025]
+    look_for: "trade receivables past due by maturity; impairment of receivables"
+    fitting:
+      [mvm-2024/notes/135/0, mvm-2024/notes/135/1, mvm-2024/notes/135/2, mvm-2024/notes/136/0,
+       mvm-2025/notes/140/0, mvm-2025/notes/140/1, mvm-2025/notes/140/2, mvm-2025/notes/141/0]
+    partly:
+      [mvm-2024/commentary/222/1, mvm-2024/commentary/223/2, mvm-2024/commentary/224/2,
+       mvm-2024/commentary/237/3, mvm-2024/notes/127/1, mvm-2024/notes/127/2,
+       mvm-2024/notes/133/0, mvm-2024/notes/134/0, mvm-2024/notes/36/1, mvm-2024/notes/36/2,
+       mvm-2025/commentary/217/2, mvm-2025/commentary/231/1, mvm-2025/commentary/233/0,
+       mvm-2025/commentary/234/2, mvm-2025/commentary/236/2, mvm-2025/commentary/252/3,
+       mvm-2025/notes/132/0, mvm-2025/notes/132/1, mvm-2025/notes/138/0, mvm-2025/notes/139/0,
+       mvm-2025/notes/36/1, mvm-2025/notes/36/2]
+  - number: 42
+    question: "churn assumption for the Czech customers (innogy), gas and power, B2C / B2B?"
+    company: MVM
+    years: [2024]
+    look_for: "innogy customer relations dropout rate"
+    fitting:
+      [mvm-2024/notes/61/1]
+    partly:
+      [mvm-2024/commentary/224/0, mvm-2024/notes/30/0, mvm-2024/notes/61/0, mvm-2024/notes/61/2,
+       mvm-2024/notes/76/1]
+  - number: 43
+    question: "SAIDI/SAIFI for MVM's distribution grids, last two years"
+    company: MVM
+    years: [2024, 2025]
+    look_for: "outage duration and frequency of the electricity distribution networks"
+    fitting: []
+    partly: []
+  - number: 44
+    question: "New gas plant at Mátra: total budget and commissioning date?"
+    company: MVM
+    years: [2025]
+    look_for: "Mátra combined-cycle gas turbine project cost; commissioning date"
+    fitting: []
+    partly:
+      [mvm-2025/commentary/228/0, mvm-2025/commentary/228/1, mvm-2025/notes/72/0,
+       mvm-2025/notes/99/1]
+  - number: 45
+    question: "What insurance cover does MVM carry for a nuclear accident at Paks?"
+    company: MVM
+    years: [2025]
+    look_for: "nuclear liability insurance; insured amount for Paks"
+    fitting: []
+    partly: []
+  - number: 46
+    question: "households cut off by MVM for non-payment in 2024, number?"
+    company: MVM
+    years: [2024]
+    look_for: "customers disconnected for non-payment; household payment arrears"
+    fitting: []
+    partly:
+      [mvm-2024/commentary/237/3, mvm-2024/notes/133/0]
+  - number: 47
+    question: "smart meter rollout at MVM - how many installed so far, what's left to spend"
+    company: MVM
+    years: [2025]
+    look_for: "smart meters installed; metering investment"
     fitting: []
     partly: []

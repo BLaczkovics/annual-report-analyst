@@ -25,6 +25,6 @@ format:
 	uv run --locked ruff check --fix .
 	uv run --locked ruff format .
 
-# Download the reranker, to run the app or record answers outside Docker. Tests do not need it.
+# Download the reranker, to run the app or record answers outside Docker. One test needs it.
 reranker:
 	docker build --target reranker --output type=local,dest=models/ms-marco-minilm-l6 .

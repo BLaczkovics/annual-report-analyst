@@ -7,6 +7,8 @@ from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
+from analyst.rag.graph import Searcher
+from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from analyst.types import Answer, Calculation, Change, Fact, Figure, money
 from analyst.ui.describe import cell, describe
@@ -15,10 +17,17 @@ EXAMPLE = "What were MOL's total assets in 2025?"
 
 
 @st.cache_resource
-def connect() -> tuple[LLM, Analyst]:
+def connect() -> tuple[LLM, Analyst, str]:
+    """Everything that all visitors share, and what is missing for the search in the reports."""
     settings = Settings.from_env()
-    llm = LLM(settings)
-    return llm, Analyst(llm, Store(settings.database))
+    llm, store, reranker = LLM(settings), Store(settings.database), Reranker(settings)
+    missing = ""
+    if settings.mode != "replay":
+        try:
+            reranker.load()
+        except LLMError as error:
+            missing = str(error)
+    return llm, Analyst(llm, store, Searcher(llm, reranker, store)), missing
 
 
 @st.fragment(run_every=5)
@@ -99,7 +108,9 @@ def ask(analyst: Analyst, question: str) -> Answer | None:
 
 st.set_page_config(page_title="Annual Report Analyst")
 st.title("Annual Report Analyst")
-llm, analyst = connect()
+llm, analyst, missing = connect()
+if missing:
+    st.warning(f"The text of the reports cannot be searched. {missing}")
 if llm.settings.mode == "replay":
     st.info("Replay mode: answers are recorded, no model is running.")
 else:

@@ -24,8 +24,9 @@ def _search(search: SearchResult) -> str:
     passes = [", ".join(f'"{query}"' for query in queries) for queries in search.queries]
     kept = len(search.found)
     line = f"searched {', then '.join(passes)}; kept {kept} of {len(search.passages)} passages"
-    pages = dict.fromkeys(str(p.page_pdf) for p in search.found)
-    return line + (f": PDF page {', '.join(pages)}" if pages else "")
+    pages = [f"{year}, PDF page {numbers}" for year, numbers in search.pages().items()]
+    line += f": {'; '.join(pages)}" if pages else ""
+    return line + (", but the last ones could not be judged" if search.failed else "")
 
 
 def describe(node: str, state: State) -> str:

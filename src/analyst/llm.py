@@ -97,7 +97,10 @@ class LLM:
                 {"role": "assistant", "content": first.text},
                 {"role": "user", "content": _correction(error)},
             ]
-        second = self._call(messages, schema)
+        try:
+            second = self._call(messages, schema)
+        except InvalidAnswer as error:
+            raise InvalidAnswer(str(error), (first, *error.calls)) from error
         try:
             return Reply(schema.model_validate_json(second.text), (first, second))
         except ValidationError as error:
@@ -173,9 +176,7 @@ class LLM:
             if self.settings.mode == "record":
                 keep(path, request, response)
 
-        if response["done_reason"] == "length":
-            raise InvalidAnswer(f"answer cut off after {response['eval_count']} tokens")
-        return Call(
+        call = Call(
             key=key,
             text=response["message"]["content"],
             seconds=seconds,
@@ -185,6 +186,9 @@ class LLM:
             output_tokens=response["eval_count"],
             replayed=self.settings.mode == "replay",
         )
+        if response["done_reason"] == "length":
+            raise InvalidAnswer(f"answer cut off after {call.output_tokens} tokens", (call,))
+        return call
 
     def _send(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         url = self.settings.ollama_url

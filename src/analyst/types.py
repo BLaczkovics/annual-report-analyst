@@ -239,10 +239,18 @@ class SearchResult(BaseModel):
     topic: str
     queries: list[list[str]]  # of each pass
     passages: list[Passage]  # everything that was judged, in that order
+    failed: bool = False  # the language model gave no valid judgement of the last ones
 
     @property
     def found(self) -> list[Passage]:
         return [passage for passage in self.passages if passage.grade == "answers"]
+
+    def pages(self) -> dict[int, str]:
+        """The pages that answer, as "12, 40", for each year that has any."""
+        pages: dict[int, list[int]] = {}
+        for passage in sorted(self.found, key=lambda p: (p.year, p.page_pdf)):
+            pages.setdefault(passage.year, []).append(passage.page_pdf)
+        return {year: ", ".join(map(str, dict.fromkeys(found))) for year, found in pages.items()}
 
 
 class StepResult(BaseModel):

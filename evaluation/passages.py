@@ -17,8 +17,8 @@ import yaml
 from pydantic import BaseModel
 
 from analyst.config import Settings
-from analyst.llm import LLM, InvalidAnswer
-from analyst.rag.graph import Searcher
+from analyst.llm import LLM
+from analyst.rag.graph import KEPT, Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from analyst.types import Passage, SearchResult
@@ -43,25 +43,41 @@ class NoOrder(Reranker):
         return [1 / place for place in range(1, len(texts) + 1)]
 
 
-@dataclass(frozen=True)
-class Grades:
-    """What a model said about passages whose labels are known."""
-
-    right: int  # chosen and fitting
-    chosen: int
-    fitting: int  # among the passages shown
-
-
-def searches() -> list[Search]:
+def searches(name: str = "chosen_on") -> list[Search]:
+    """The searches the prompts were chosen with, or the "unseen" ones."""
     text = SEARCHES.read_text(encoding="utf-8")
-    return [Search.model_validate(search) for search in yaml.safe_load(text)["searches"]]
+    return [Search.model_validate(search) for search in yaml.safe_load(text)[name]]
 
 
-def grades(found: SearchResult, search: Search) -> Grades:
-    chosen = {passage.id for passage in found.found}
-    shown = {passage.id for passage in found.passages}
-    fitting = set(search.fitting)
-    return Grades(len(chosen & fitting), len(chosen), len(shown & fitting))
+@dataclass
+class Score:
+    """Adds up what a model made of the searches."""
+
+    answerable: int = 0
+    answered: int = 0  # at least one passage kept that answers
+    empty: int = 0  # searches without an answer in the reports
+    said_so: int = 0
+    kept: int = 0
+    right: int = 0  # kept, and answers
+    shown: int = 0  # passages of the first pass that answer, the same for every model
+    shown_kept: int = 0
+    second: int = 0
+    failed: int = 0
+
+    def add(self, found: SearchResult, search: Search) -> None:
+        fitting = set(search.fitting)
+        kept = {passage.id for passage in found.found}
+        first = {passage.id for passage in found.passages[:KEPT]} & fitting
+        self.answerable += bool(fitting)
+        self.answered += bool(kept & fitting)
+        self.empty += not fitting
+        self.said_so += not fitting and not kept and not found.failed
+        self.kept += len(kept)
+        self.right += len(kept & fitting)
+        self.shown += len(first)
+        self.shown_kept += len(first & kept)
+        self.second += len(found.queries) > 1
+        self.failed += found.failed
 
 
 def share(part: int, whole: int) -> str:
@@ -107,41 +123,36 @@ def compare_rerankers(settings: Settings, folders: Sequence[str]) -> Iterator[st
 
 
 def compare_models(settings: Settings, names: Sequence[str]) -> Iterator[str]:
-    """The whole module with each model. The first one named is the main model."""
-    store, cases = Store(settings.database), searches()
-    answered = [case for case in cases if case.fitting]
-    yield f"Fitting passages are there for {len(answered)} of {len(cases)} searches.\n"
-    yield (
-        "| Model | Answered: kept a fitting passage | Nothing to find: said so"
-        " | Kept and fitting | Fitting ones kept | Second passes | Invalid | Time per search |"
-    )
-    yield "|---|---|---|---|---|--:|--:|--:|"
-    for name in names:
-        llm = LLM(settings.model_copy(update={"model": name}))
-        if settings.mode != "replay":
-            llm.load()
-        searcher = Searcher(llm, Reranker(settings), store)
-        hits = said = right = chosen = fitting = second = invalid = 0
-        seconds = []
-        for case in cases:
-            started = time.perf_counter()
-            try:
-                found, _ = searcher.search(case.question, case.look_for, case.company, case.years)
-            except InvalidAnswer:
-                invalid += 1
-                continue
-            seconds.append(time.perf_counter() - started)
-            result = grades(found, case)
-            hits += result.right > 0
-            said += not case.fitting and not found.found
-            right, chosen = right + result.right, chosen + result.chosen
-            fitting += result.fitting
-            second += len(found.queries) > 1
+    """The whole module with each model, on both sets of searches."""
+    store = Store(settings.database)
+    for title, name in (("Searches the prompts were chosen with", "chosen_on"),
+                        ("Unseen searches", "unseen")):  # fmt: skip
+        cases = searches(name)
         yield (
-            f"| {name} | {share(hits, len(answered))} | {share(said, len(cases) - len(answered))}"
-            f" | {share(right, chosen)} | {share(right, fitting)} | {second} | {invalid}"
-            f" | {median(seconds):.1f} s |"
+            f"**{title}** ({len(cases)})\n\n"
+            "| Model | Passage that answers is kept | No answer there: said so"
+            " | Kept passages that answer | Answering passages of the first pass that were kept"
+            " | Second passes | Not judged | Time in the model, median |\n"
+            "|---|---|---|---|---|--:|--:|--:|"
         )
+        for model in names:
+            llm = LLM(settings.model_copy(update={"model": model}))
+            if settings.mode != "replay":
+                llm.load()
+            searcher, score, seconds = Searcher(llm, Reranker(settings), store), Score(), []
+            for case in cases:
+                found, calls = searcher.search(
+                    case.question, case.look_for, case.company, case.years
+                )
+                score.add(found, case)
+                seconds.append(sum(call.model_seconds for call in calls))
+            yield (
+                f"| {model} | {share(score.answered, score.answerable)}"
+                f" | {share(score.said_so, score.empty)} | {share(score.right, score.kept)}"
+                f" | {share(score.shown_kept, score.shown)} | {score.second} | {score.failed}"
+                f" | {median(seconds):.1f} s |"
+            )
+        yield ""
 
 
 def main() -> int:

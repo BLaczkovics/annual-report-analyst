@@ -33,8 +33,8 @@ def test_models_on_the_gpu(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_model_partly_on_the_cpu_is_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
-    text = open_page(monkeypatch, "live", 0.6, 1.0).warning[0].value
-    assert "model-0: not completely on a GPU" in text
+    warnings = [box.value for box in open_page(monkeypatch, "live", 0.6, 1.0).warning]
+    assert any("model-0: not completely on a GPU" in text for text in warnings)
 
 
 def test_missing_model_is_named(monkeypatch: pytest.MonkeyPatch) -> None:

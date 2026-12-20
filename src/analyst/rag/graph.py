@@ -35,6 +35,7 @@ class SearchState(TypedDict, total=False):
     candidates: list[tuple[str, list[Passage]]]  # for each query and year
     chosen: list[Passage]  # of this pass
     passages: Annotated[list[Passage], operator.add]  # judged, of all passes
+    failed: bool  # there is no valid judgement
     calls: Annotated[list[Call], operator.add]
 
 
@@ -75,6 +76,7 @@ class Searcher:
             topic=topic,
             queries=[queries for queries in state["queries"] if queries],
             passages=state.get("passages", []),
+            failed=state.get("failed", False),
         )
         return result, tuple(state["calls"])
 
@@ -129,7 +131,10 @@ class Searcher:
         if not chosen:
             return {"calls": []}
         about = (state["question"] or state["topic"], state["topic"], state["company"])
-        reply = self._llm.complete(prompts.grade(*about, chosen), verdicts(len(chosen)))
+        try:
+            reply = self._llm.complete(prompts.grade(*about, chosen), verdicts(len(chosen)))
+        except InvalidAnswer as error:
+            return {"passages": chosen, "failed": True, "calls": [*error.calls]}
         grades = reply.value.model_dump().values()
         judged = [p.model_copy(update={"grade": g}) for p, g in zip(chosen, grades, strict=True)]
         return {"passages": judged, "calls": [*reply.calls]}
@@ -142,6 +147,8 @@ def after_rewrite(state: SearchState) -> str:
 
 def after_grade(state: SearchState) -> str:
     """Try once more if nothing fits."""
+    if state.get("failed"):
+        return END
     found = any(passage.grade == "answers" for passage in state.get("passages", []))
     return END if found or len(state["queries"]) >= PASSES else "rewrite"
 

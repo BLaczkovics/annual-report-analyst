@@ -25,7 +25,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in a sentence. It can compare companies and years. Searches in the text are planned, but not carried out yet, and the answer says so.
+**What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in a sentence. It can compare companies and years. It also searches the text of the reports and names the pages that answer the question. It does not yet put them into words.
 
 **How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
 
@@ -36,12 +36,17 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | plan | which figures, ratios, changes and searches are needed, or why the question cannot be answered |
 | facts | the figures found, or what is missing |
 | calculate | the ratio or the change, or which figure stands in the way |
+| research | what was searched for, how many passages answer the question, and their pages |
 | synthesise | the sentence, with references such as `[f1]` in place of figures |
 | verify | whether every figure has a source. If not, the sentence is written again once, then left out |
 
 Then the answer with the name of the line as printed, currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
 
 If you name no year, the latest is taken. A company or a year without a report is named in the answer. Without a figure for any year you asked for, for a quarter, or if it is unclear which company you mean, the app says so and gives no figure.
+
+### Searches in the text
+
+Ask for something that is in the commentary or the notes, for example *What legal disputes does MOL report in 2024?* The app searches the reports of the company and the years of your question, and a model judges every passage it finds. If none answers the question, it searches once more with other words. If that does not help either, the answer says that nothing was found. This is not proof that the reports do not mention it: the test in [Test the search](#test-the-search) shows how often it misses something.
 
 ### Ratios and changes
 
@@ -250,7 +255,7 @@ Add `--first-reading` to see what the first parser alone would have given; this 
 
 ## Test the search
 
-**What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The app does not use the passages yet.
+**What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The next section tests what the app makes of it.
 
 **How to operate it.** It needs an Ollama that can be reached from the command line, with the model `bge-m3`:
 
@@ -261,6 +266,24 @@ OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.search
 **What you should see.** A table with the place of the first fitting passage for each question, by meaning alone and with both rankings, and the number of questions with a fitting passage among the first 20. The searches are in `evaluation/search_test.yaml`.
 
 **Proof.** `tests/ingest/test_chunk.py`, `tests/rag/test_search.py`, and [the ten searches](evidence/T14/searches.md).
+
+## Test the search module
+
+**What it does.** Runs labelled searches through the whole module: search, rerank, judge, and a second pass if nothing fits. It compares rerankers, or language models, on the same searches. Some have no answer in the reports, and the right result is to say so.
+
+**How to operate it.** It needs the reranker, which `make reranker` downloads (23 MB), and an Ollama with the models named:
+
+```bash
+make reranker
+```
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.passages models qwen3:8b
+```
+
+**What you should see.** A table with one row for each model: how many searches kept a passage that answers, how often it rightly said that there is nothing, how many of the passages kept are right, and the time.
+
+**Proof.** `tests/rag/test_subgraph.py`, `tests/graph/test_research.py`, and [the comparisons](evidence/T20/).
 
 ## See what is proven
 
