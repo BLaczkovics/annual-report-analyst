@@ -7,8 +7,10 @@ import pytest
 
 from analyst.config import Settings
 from analyst.graph.build import Analyst
-from analyst.llm import LLM, Call, NotRecorded
-from analyst.plans import NarrativeStep
+from analyst.graph.nodes import Nodes
+from analyst.graph.state import State
+from analyst.llm import LLM, Call
+from analyst.plans import FactStep, NarrativeStep, Plan, Step, tasks
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
@@ -30,14 +32,16 @@ def passage(page: int, relevant: bool, year: int = 2025) -> Passage:
 
 
 class Fixed(Searcher):
-    """Returns what it is given, without a search."""
+    """Returns what it is given, without a search. Keeps the questions."""
 
-    def __init__(self, passages: Sequence[Passage], failed: bool = False) -> None:
+    def __init__(self, passages: Sequence[Passage], failed: str = "") -> None:
         self.passages, self.failed = passages, failed
+        self.questions: list[str] = []
 
     def search(
         self, question: str, topic: str, company: str, years: Sequence[int]
     ) -> tuple[SearchResult, tuple[Call, ...]]:
+        self.questions.append(question)
         result = SearchResult(
             company=company, years=tuple(years), topic=topic, queries=[["aircraft"], ["planes"]],
             passages=list(self.passages), failed=self.failed,
@@ -55,22 +59,34 @@ def test_passages_are_kept_with_their_scores() -> None:
 
 
 @pytest.mark.req("TL-3", "GR-6")
-def test_year_without_a_passage_is_named() -> None:
-    result, _ = search_reports(Fixed([passage(12, True)]), "Any aircraft?", STEP)
-    assert result.notes == ["On aircraft, see MOL annual report 2025, PDF page 12."]
-    assert result.errors == [
-        "I found nothing about this in the text of MOL's annual report for 2024: aircraft."
-    ]
-
-
-@pytest.mark.req("TL-3", "GR-6")
-def test_several_topics_are_not_all_claimed_for_one_page() -> None:
-    """It is not known which of them a passage answers."""
-    step = STEP.model_copy(update={"topic": "shareholders; auditors", "years": [2025]})
+def test_pages_are_named_and_a_year_without_any() -> None:
+    """Which of several topics a page answers is not known, so none is promised."""
+    step = STEP.model_copy(update={"topic": "shareholders; auditors"})
     result, _ = search_reports(Fixed([passage(12, True)]), "Shareholders and auditors?", step)
     assert result.notes == [
-        "At least a part of this is in MOL annual report 2025, PDF page 12: shareholders; auditors."
+        "Passages that may help, searched for shareholders; auditors:"
+        " MOL annual report 2025, PDF page 12."
     ]
+    assert result.errors == [
+        "I found nothing about this in the text of MOL's annual report for 2024:"
+        " shareholders; auditors."
+    ]
+
+
+@pytest.mark.req("TL-3")
+@pytest.mark.parametrize("with_figure", [True, False])
+def test_question_that_also_asks_for_a_figure_is_not_searched_for(with_figure: bool) -> None:
+    """A page about the figure was taken as the answer to the rest, and the rest was not found."""
+    figure = FactStep(company="MOL", item="income_tax", years=[2025])
+    steps: list[Step] = [figure, STEP] if with_figure else [STEP]
+    searcher = Fixed([])
+    state: State = {
+        "question": "MOL's income tax in 2025, and its aircraft?",
+        "plan": Plan(steps=steps),
+        "tasks": tasks([STEP]),
+    }
+    Nodes(LLM(Settings()), Store(DATABASE), searcher).research(state)
+    assert searcher.questions == ["" if with_figure else state["question"]]
 
 
 @pytest.mark.req("TL-3", "RAG-4")
@@ -85,10 +101,11 @@ def test_no_evidence_is_said(passages: list[Passage]) -> None:
 
 @pytest.mark.req("GR-7")
 def test_search_without_a_valid_judgement_is_not_called_empty() -> None:
-    failed = Fixed([passage(12, False)], failed=True)
+    failed = Fixed([passage(12, False)], failed="No answer.")
     result, _ = search_reports(failed, "Any aircraft?", STEP)
     assert result.errors == [
         "The search in the text of MOL's annual reports for 2024 and 2025 did not work: aircraft."
+        " No answer."
     ]
     assert result.search, "what was looked at stays in the state"
 
@@ -105,17 +122,6 @@ def test_figures_are_given_although_the_search_cannot_run(model: LLM, tmp_path: 
         state["answer"].text
     )
     assert "make reranker" in state["answer"].text
-
-
-def test_missing_recording_is_not_hidden(tmp_path: Path) -> None:
-    class Unrecorded(Fixed):
-        def search(
-            self, question: str, topic: str, company: str, years: Sequence[int]
-        ) -> tuple[SearchResult, tuple[Call, ...]]:
-            raise NotRecorded("never recorded")
-
-    with pytest.raises(NotRecorded):
-        search_reports(Unrecorded([]), "", STEP)
 
 
 def test_page_says_what_was_searched_and_kept() -> None:

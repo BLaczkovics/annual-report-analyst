@@ -48,7 +48,7 @@ def passage(name: str, grade: Grade | None) -> Passage:
     )  # fmt: skip
 
 
-def result(*passages: Passage, passes: int = 1, failed: bool = False) -> SearchResult:
+def result(*passages: Passage, passes: int = 1, failed: str = "") -> SearchResult:
     return SearchResult(
         company="MOL", years=(2025,), topic="", queries=[["q"]] * passes,
         passages=list(passages), failed=failed,
@@ -73,8 +73,12 @@ def test_score_worked_out_by_hand() -> None:
     score.add(result(*first, passage("e", "answers"), passes=2), labelled("e"))
     score.add(result(passage("a", "same subject"), passes=2), labelled())  # rightly nothing
     score.add(result(passage("a", "answers")), labelled())  # wrongly something
-    score.add(result(passage("a", None), failed=True), labelled())  # not judged is not "nothing"
-    score.add(result(passage("a", None), failed=True), labelled("a"))  # and shown all the same
+    score.add(
+        result(passage("a", None), failed="no answer"), labelled()
+    )  # not judged is not "nothing"
+    score.add(
+        result(passage("a", None), failed="no answer"), labelled("a")
+    )  # and shown all the same
     assert score == Score(
         answerable=3, answered=2, empty=3, said_so=1, kept=4, right=2, shown=3, shown_kept=1,
         second=2, failed=2,

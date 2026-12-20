@@ -6,7 +6,8 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from analyst.llm import LLM, ModelState
+from analyst.llm import LLM, ModelState, Unavailable
+from analyst.rag.rerank import Reranker
 from analyst.ui.describe import cell
 
 APP = Path(__file__).parents[2] / "src" / "analyst" / "ui" / "app.py"
@@ -54,6 +55,17 @@ def test_missing_reranker_is_named_before_the_first_question(
     monkeypatch.setenv("RERANKER_PATH", str(tmp_path))
     warnings = [box.value for box in open_page(monkeypatch, "live", 1.0, 1.0).warning]
     assert any("make reranker" in text for text in warnings)
+
+
+def test_warning_goes_once_the_reranker_is_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(self: Reranker) -> None:
+        raise Unavailable("make reranker")
+
+    monkeypatch.setattr(Reranker, "load", missing)
+    page = open_page(monkeypatch, "live", 1.0, 1.0)
+    assert page.warning
+    monkeypatch.setattr(Reranker, "load", lambda self: None)
+    assert not page.run(timeout=20).warning
 
 
 def test_missing_server_is_an_error_on_the_page(monkeypatch: pytest.MonkeyPatch) -> None:

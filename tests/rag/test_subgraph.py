@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from analyst.config import Settings
-from analyst.llm import LLM, Call, InvalidAnswer, Reply
+from analyst.llm import LLM, Call, InvalidAnswer, LLMError, NotRecorded, Reply, Unavailable
 from analyst.rag.graph import CANDIDATES, KEPT, Searcher, in_turn
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
@@ -169,39 +169,46 @@ def test_without_another_query_there_is_no_second_pass() -> None:
     assert result.found == []
 
 
-@pytest.mark.req("RAG-4")
-def test_without_a_valid_query_there_is_no_second_pass() -> None:
-    class Silent(Writer):
-        def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
-            assert schema
-            if "queries" in schema.model_json_schema()["properties"]:  # type: ignore[attr-defined]
-                raise InvalidAnswer("no valid queries after two attempts")
-            return super().complete(prompt, schema)
-
-    result = search(Silent([[], [1]]))
-    assert (len(result.queries), result.found) == (1, [])
+CALL = Call("", "", 0, 0, 1, 0, 0, replayed=True)
 
 
 @pytest.mark.req("GR-3", "GR-7")
-@pytest.mark.parametrize("judged", [[], [[]]])
-def test_without_a_valid_judgement_the_rest_is_kept(judged: list[list[int]]) -> None:
-    """In the first pass or in the second: the time and the passages must not be lost."""
+@pytest.mark.parametrize(
+    "error", [InvalidAnswer("no valid answer", (CALL, CALL)), Unavailable("no server")]
+)
+@pytest.mark.parametrize("works", [0, 1, 2])
+def test_what_fails_on_the_way_does_not_lose_the_rest(works: int, error: LLMError) -> None:
+    """The first judgement, the second query, or the second judgement."""
 
     class Fails(Writer):
         def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
-            try:
-                return super().complete(prompt, schema)
-            except StopIteration:
-                call = Call("", "", 0, 0, 1, 0, 0, replayed=True)
-                raise InvalidAnswer("no valid verdicts after two attempts", (call, call)) from None
+            if len(self.prompts) == works:
+                raise error
+            return super().complete(prompt, schema)
 
-    writer = Fails(judged, [["pipeline"]])
-    result, calls = Searcher(writer, ByLength(), STORE).search("", "crude", "MOL", [2025])
-    assert result.failed
+    result, calls = Searcher(Fails([[], []], [["pipeline"]]), ByLength(), STORE).search(
+        "", "crude", "MOL", [2025]
+    )
+    assert result.failed == str(error)
     assert result.found == []
-    assert len(result.passages) == KEPT * (len(judged) + 1)
-    assert {p.grade for p in result.passages[-KEPT:]} == {None}
-    assert len(calls) == 2 * len(judged) + 2
+    assert len(result.passages) == (2 * KEPT if works == 2 else KEPT)
+    assert len(calls) == works + len(getattr(error, "calls", ()))
+
+
+@pytest.mark.req("GR-7")
+def test_search_without_vectors_fails_and_a_missing_recording_is_an_error() -> None:
+    class NoVectors(Writer):
+        def embed(self, texts: Sequence[str]) -> list[list[float]]:
+            raise InvalidAnswer("1 texts, 0 vectors")
+
+    assert search(NoVectors([])).failed == "1 texts, 0 vectors"
+
+    class Unrecorded(Writer):
+        def embed(self, texts: Sequence[str]) -> list[list[float]]:
+            raise NotRecorded("never recorded")
+
+    with pytest.raises(NotRecorded):
+        search(Unrecorded([]))
 
 
 def test_time_in_the_model_is_counted() -> None:

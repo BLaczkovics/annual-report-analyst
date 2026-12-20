@@ -31,6 +31,14 @@ def test_missing_model_is_named_with_what_to_do(tmp_path: Path) -> None:
         Reranker(Settings(reranker=tmp_path)).scores("Why?", TEXTS)
 
 
+@pytest.mark.parametrize("files", [["model.onnx"], ["model.onnx", "tokenizer.json"]])
+def test_incomplete_download_is_named_too(tmp_path: Path, files: list[str]) -> None:
+    for name in files:
+        (tmp_path / name).write_bytes(b"not complete")
+    with pytest.raises(Unavailable, match="make reranker"):
+        Reranker(Settings(reranker=tmp_path)).load()
+
+
 def test_nothing_to_rank_needs_no_model(tmp_path: Path) -> None:
     assert Reranker(Settings(reranker=tmp_path)).scores("Why?", []) == []
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from analyst.llm import LLM
-from analyst.rag.__main__ import show
+from analyst.rag.__main__ import main, show
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
@@ -37,3 +37,12 @@ def test_what_the_reports_do_not_have_is_no_evidence(model: LLM) -> None:
     lines = list(show(result))
     assert lines[-1] == "Result: no evidence."
     assert sum(line.startswith("Pass ") for line in lines) == 2
+
+
+@pytest.mark.parametrize("wanted", [["mol", "2025"], ["MOL", "2023"], ["MOL", "then"]])
+def test_report_that_is_not_there_is_not_called_empty(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], wanted: list[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["analyst.rag", "Any aircraft?", *wanted])
+    assert main() == 2
+    assert "MOL 2024, MOL 2025, MVM 2024, MVM 2025" in capsys.readouterr().out
