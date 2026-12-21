@@ -56,6 +56,15 @@ def test_every_report_names_its_notes(raw_manifest: Any) -> None:
 
 
 @pytest.mark.req("CO-2")
+def test_year_left_over_from_a_copied_entry_is_rejected(raw_manifest: Any) -> None:
+    """The new report would be cited as last year's, and could not be told from it."""
+    first, second = raw_manifest["reports"][:2]
+    second["company"], second["fiscal_year"] = first["company"], first["fiscal_year"]
+    with pytest.raises(ValidationError, match="two reports for MOL 2024"):
+        Manifest.model_validate(raw_manifest)
+
+
+@pytest.mark.req("CO-2")
 def test_page_listed_twice_is_rejected(raw_manifest: Any) -> None:
     """A page that is both a statement and a note would be read twice, once without checks."""
     raw_manifest["reports"][0]["notes"][0]["pages"] = [55, 130]
