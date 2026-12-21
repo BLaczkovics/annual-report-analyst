@@ -23,6 +23,7 @@ from analyst.plans import (
     RatioStep,
     Refusal,
     Step,
+    Written,
     WrittenCalculation,
     WrittenChange,
     WrittenFigure,
@@ -85,7 +86,7 @@ def needs_lines(question: str, draft: Draft, lines: Lines) -> bool:
     """
     if read.parts_of_a_year(question):
         return False
-    if any(isinstance(step, WrittenCalculation) for step in draft.steps):
+    if any(isinstance(step, WrittenCalculation) or _is_wrong(step, lines) for step in draft.steps):
         return True
     searches = [step for step in draft.steps if isinstance(step, WrittenNarrative)]
     return read.asks_how_much(question) and any(
@@ -145,7 +146,7 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
                     yield _search(company, written.asks, asked, reports)
         elif read.parts_of_a_year(question):
             continue  # the statements hold full years only
-        elif isinstance(written, WrittenCalculation):
+        elif isinstance(written, WrittenCalculation) or _is_wrong(written, lines):
             items = _items(question, written.asks, meant, lines, worked_out)
             for company, item in items:
                 yield from figure(company, item, planned, direction)
@@ -238,6 +239,13 @@ def _refusal(
 
 def _owners(step: Step) -> set[str]:
     return {t.company for t in step.terms} if isinstance(step, CalculationStep) else {step.company}
+
+
+def _is_wrong(written: Written, lines: Lines) -> bool:
+    """Say whether the model gave a figure the name of a line that has nothing to do with it."""
+    if not isinstance(written, WrittenFigure | WrittenChange) or written.name in _EBIT:
+        return False  # EBIT is settled in _figure
+    return calculations.is_another_line(written.company, written.name, written.asks, lines)
 
 
 def _is_another(written: WrittenFigure | WrittenChange) -> bool:

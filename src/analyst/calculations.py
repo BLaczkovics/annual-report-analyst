@@ -111,6 +111,16 @@ def _names(name: str, key: str) -> set[str]:
     return _meaning(" ".join([name, *names(words(key)), _ALSO.get(name.casefold(), "")]))
 
 
+def is_another_line(company: str, chosen: str, asks: str, lines: Lines) -> bool:
+    """Say whether a name has nothing of what is asked for, while other lines have all of it."""
+    about = _meaning(re.sub(rf"\b{re.escape(company)}\b", " ", asks))
+    keys = lines.keys.get(company, {})
+    printed = " ".join(name for name, key in keys.items() if key == chosen)
+    if not about or about & _names(printed, chosen):
+        return False
+    return any(about <= _names(name, key) for name, key in keys.items())
+
+
 def named_in(text: str, company: str, lines: Lines) -> list[str]:
     """The lines and ratios that a text names with one of their usual names, the longest first."""
     known = [key for key in lines.keys.get(company, {}).values() if key in get_args(Item)]
