@@ -320,7 +320,8 @@ flowchart LR
 - **Needs:** T22.
 - **Tests:** starts without Ollama; the notice is shown; an unrecorded question is refused clearly.
 - **Done when:** one command starts it, and the recorded questions work.
-- **Proof:** replay part of AC-10.
+- **Done (21 December):** `docker compose up replay` starts it; the 5 examples and the 20 evaluation questions are answered from recordings, each one tested. A fresh clone, built with an empty builder, gave its first answer after 97 s.
+- **Proof:** replay part of AC-10 (`docs/evidence/AC-10-replay/`).
 - **Covers:** PK-7 · **Goals:** G11, G18
 
 ---
