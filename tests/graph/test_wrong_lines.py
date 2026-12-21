@@ -541,3 +541,58 @@ def test_other_words_for_a_line_stay_that_line(name: str, asks: str) -> None:
     state = ask(f"What about MOL, {asks}, 2025?", steps=[figure(name, asks, company="MOL")])
     (step,) = state["plan"].steps
     assert name in write([step])[0]
+
+
+@pytest.mark.req("TL-6")
+@pytest.mark.parametrize(
+    ("question", "formula"),
+    [
+        (
+            "MOL's sales in 2025 were how many times those of MVM?",
+            result([line("MOL: Net sales"), line("MVM: Sales revenue")]),
+        ),
+        (
+            "MVM's capital expenditure in 2025 was how many times that of 2024?",
+            result(
+                [
+                    line("MVM: Acquisition of property, plant and equipment, intangible assets"),
+                    line(
+                        "MVM: Acquisition of property, plant and equipment, intangible assets",
+                        2024,
+                    ),
+                ]
+            ),
+        ),
+        (
+            "What percentage of MVM's staff costs are its material-type expenses?",
+            result([line("MVM: Staff costs"), line("MVM: Material-type expenses")]),
+        ),
+        (
+            "By how much did MOL's inventories exceed its intangible assets?",
+            result([line("MOL: Inventories"), line("MOL: Intangible assets")]),
+        ),
+    ],
+)
+def test_lines_are_not_added_if_the_question_wants_a_share_or_a_difference(
+    question: str, formula: Written
+) -> None:
+    figures = ask(question, formula)["answer"].figures
+    assert not any(isinstance(f, Calculation) for f in figures)
+    assert len(figures) == 2, "the two figures are still given"
+
+
+@pytest.mark.req("TL-6")
+def test_money_received_is_not_added_to_money_paid() -> None:
+    more = result(
+        [
+            line("MVM: Dividends, interim dividends paid"),
+            line("MVM: Dividends received (in Cash flows from investing activities)"),
+        ],
+        [line("MVM: Profit after tax")],
+    )
+    text = ask(
+        "The cash that went out of MVM as dividends was more than its profit after tax."
+        " How much more?",
+        more,
+    )["answer"].text
+    assert "Your question does not name this line, so check it: Dividends received" in text
