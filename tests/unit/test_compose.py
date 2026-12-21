@@ -535,3 +535,23 @@ def test_a_table_has_no_long_list_of_movements_above_it(said: int, shown: bool) 
     text = figures_text("", figures, Choice(statements=chosen))
     assert (chosen[0] in text) == shown
     assert "| MOL | cash, HUF million |" in text
+
+
+@pytest.mark.req("UI-1", "GR-4")
+def test_comparison_that_answers_the_question_stays_above_a_table_of_changes() -> None:
+    names: tuple[Ratio, ...] = ("operating_margin", "net_margin", "ebitda_margin")
+    figures: list[Figure] = [change(company, name) for company in ("MOL", "MVM") for name in names]
+    possible = statements(figures)
+    compared = [text for text in possible if " higher than " in text and "2025" in text][:3]
+    movements = [text for text in possible if text.endswith("from 2024 to 2025.")][:3]
+    assert len(compared) == len(movements) == 3
+    text = figures_text("", figures, Choice(statements=[*compared, *movements]))
+    assert text.startswith(" ".join(compared) + "\n\n| Company |")
+    assert not any(movement in text for movement in movements), "the table shows them"
+
+
+@pytest.mark.req("UI-1")
+def test_change_that_rounds_to_nothing_has_no_sign() -> None:
+    changes = explain_change(STORE, "MOL", "quick_ratio", [2023, 2024, 2025]).changes
+    figures: list[Figure] = [*changes, fact("MOL", "equity"), fact("MOL", "cash")]
+    assert "| MOL | quick ratio | 0.00 | 0.00 | " in figures_text("", figures)

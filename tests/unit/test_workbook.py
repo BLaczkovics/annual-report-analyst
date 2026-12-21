@@ -211,3 +211,14 @@ def test_ratio_in_two_changes_is_calculated_once() -> None:
     found = rows(opened(Answer(text="", figures=[*changes])), "Calculations")
     ratios = [row["Year"] for row in found if row["Result of"] == "operating margin"]
     assert len(ratios) == len({*ratios}) + 1, "2024 is in two reports"
+
+
+@pytest.mark.req("UI-6")
+@pytest.mark.parametrize("name", RATIOS)
+def test_two_results_for_one_year_have_different_names(name: Ratio) -> None:
+    changes = explain_change(STORE, "MVM", name, [2023, 2024, 2025]).changes
+    found = rows(opened(Answer(text="", figures=[*changes])), "Calculations")
+    results: dict[tuple[str, str], set[str]] = {}
+    for row in found:
+        results.setdefault((row["Result of"], row["Year"]), set()).add(f"{row['Result']:.6f}")
+    assert all(len(values) == 1 for values in results.values()), results
