@@ -27,22 +27,24 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 **What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in sentences. It can compare companies and years. It also searches the text of the reports and says what they state, with a quote and the page.
 
-**How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
+**How to operate it.** Click one of the five examples on the empty page, or type a question, such as *What were MOL's total assets in 2025?* The empty page also lists the companies and years, and what the app cannot answer.
 
-**What you should see.** First the steps as they finish, each with its time:
+**What you should see.** First the steps as they begin and finish, each with its time. When the answer is there, the list closes. Click *Done in …* to open it again, also for earlier questions.
 
 | Step | What it did |
 |---|---|
 | plan | which figures, ratios, changes and searches are needed, or why the question cannot be answered |
 | facts | the figures found, or what is missing |
 | calculate | the ratio or the change, or which figure stands in the way |
-| research | what was searched for, how many passages answer the question, and their pages |
+| research | what was searched for, how many passages answer the question, and their pages. Its own four steps stand above it: rewrite (the words searched for), retrieve (the closest passages), rerank (the best eight), grade (which of them answer) |
 | synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
 | verify | whether every quote is in its passage, and whether the quote supports the sentence: number, year, sign, unit, direction, cause. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 
 Then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. If your question takes something for granted that is not so, the answer says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* If the app has only a similar figure, or you ask for an average, it says that it has no figure for exactly this.
 
-Below the answer, each figure opens its source: page, status, and the sums it was checked with. Each sentence from the text opens its quote. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
+More than four figures come as a table with a column for each year, and the sources below it.
+
+Below the answer, each line opens its source: the figure as printed, its status, the sums it was checked with, a link that opens the publisher's PDF at that page, and a picture of the table with the figure marked. Each sentence from the text opens its quote. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
 
 If you name no year, the latest is taken. A company or a year without a report is named in the answer. Without a figure for any year you asked for, for a quarter, or if it is unclear which company you mean, the app says so and gives no figure.
 
@@ -58,6 +60,12 @@ Ask for something that is in the commentary or the notes, for example *What lega
 A row of a table in quotation marks stands there because the app could not say for sure what each number is, or because the sentence about it was wrong twice. The lines printed above the table come with it. A number can still be without its unit if the table began on an earlier page.
 
 Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. For the other 10, it said "nothing found" only 3 times and otherwise named pages that come close.
+
+To see why a passage was used or not, open *Passages for …* above the answer. It shows every passage the search module judged, with two scores and the verdict: *answers* is kept, *same subject* and *unrelated* are dropped. Similarity says how close the meaning is, the reranker how well the passage fits the question. Compare the scores only within one search.
+
+### Take the answer into a spreadsheet
+
+*Download as a spreadsheet* below an answer gives an `.xlsx` file. *Figures* has every figure with company, year, unit, report, page, status and link. *Calculations* has the ratios and changes as formulas on these figures, so you can follow them, or change a figure and see the effect. Quotes stand on a sheet of their own, marked as not checked by sums.
 
 ### Ratios and changes
 
@@ -78,7 +86,7 @@ Sentences below the answer tell you what the figure alone does not:
 
 What the list does not have, such as gross margin or interest cover on EBIT, is searched for in the text and not replaced by something similar.
 
-**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
+**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, `tests/graph/test_graph.py`, `tests/ui/`, `tests/unit/test_workbook.py`, and [a figure](evidence/AC-01/page.png) and [a ratio](evidence/AC-02/page.png) asked in a real browser.
 
 ## Check the code
 
@@ -215,7 +223,7 @@ Add the id of a report, such as `mol-2025`, to read only that one, and `--sample
 
 ## Build the data, or add a report
 
-**What it does.** One command downloads the reports, reads every statement with two parsers, recalculates every total, cuts commentary and notes into passages, gives these their embeddings, and writes everything to `data/analyst.duckdb`. Where the first parser made a mistake, the version with more correct sums is kept. The finished file is in the repository, so this is only needed for a new report. Each figure gets a status:
+**What it does.** One command downloads the reports, reads every statement with two parsers, recalculates every total, cuts commentary and notes into passages, gives these their embeddings, writes everything to `data/analyst.duckdb`, and draws the pages with statements as pictures into `data/pages/`. Where the first parser made a mistake, the version with more correct sums is kept. The finished file is in the repository, so this is only needed for a new report. Each figure gets a status:
 
 | Status | Meaning |
 |---|---|

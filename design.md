@@ -75,11 +75,14 @@ src/analyst/
   graph/           state.py, prompts.py, nodes.py, routing.py, build.py
   rag/             state.py, nodes.py, build.py    (runs on its own)
   trace.py         one JSON line per event
-  ui/app.py        Streamlit
+  pictures.py      cuts the cited table out of the picture of its page and marks the figure
+  workbook.py      an answer as a spreadsheet, with ratios as formulas
+  ui/              Streamlit: app.py, start.py (first page), turn.py (a question and its steps),
+                   show.py (answer, sources, passages), describe.py (a step in one line)
 ingest/
   manifest.yaml    files, checksums, page ranges
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  download.py  parse.py  normalise.py  check.py  fallback.py  chunk.py  database.py  run.py
+  download.py  parse.py  normalise.py  check.py  fallback.py  pictures.py  chunk.py  database.py  run.py
 evaluation/
   xbrl.py  tagged/  extraction.py  add_report.py  search.py  questions.yaml  score.py  baseline.py  load.py
   sentences.py  sentences_open.json  sentences_held_out.json  sentences_second.json  sentences_third.json    right and wrong sentences for the verifier
@@ -94,6 +97,7 @@ docs/
   evidence/        one folder per acceptance case
 data/
   analyst.duckdb   committed
+  pages/           pictures of the 18 pages with statements, committed
   raw/             downloaded reports, not committed
 ```
 
@@ -397,13 +401,23 @@ The worst case counts one repeat for every answer that does not fit its schema, 
 
 ## 9. UI
 
-One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(..., subgraphs=True)`, each with its time; below them the passages with both scores and kept or dropped. A figure in the answer opens its source: label, value as printed, page, status, checks. In replay mode a banner says that answers are recorded.
+One Streamlit page with one column (changed in T23: with steps on the right, only the last question could have had them). Each question keeps everything that belongs to it, from top to bottom:
+
+1. **Steps**, as they begin and end, from `graph.stream(..., subgraphs=True)`: input, result and time. The four steps of the search are indented below `research`. The list closes when the answer is there.
+2. **Passages** of each search: the queries, then every passage with both scores, the verdict, and kept or dropped.
+3. **Answer.** Up to four figures are sentences. More become a table, one row for each line and one column for each year, with the sources below it. Changes stay sentences, because they name the lines behind them.
+4. **Spreadsheet** to download. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
+5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums.
+
+- The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example.
+- Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
+- In replay mode a banner says that answers are recorded.
 
 ## 10. Packaging
 
 | Service | Image | Notes |
 |---|---|---|
-| `app` | Python slim, about 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
+| `app` | Python slim, about 12 direct dependencies, non-root | no Docling, Arelle or PyTorch |
 | `ollama` | official image, pinned | models in a named volume, health check |
 | `models` | same image, runs once | pulls pinned models, then exits |
 | `ingest`, `evaluate` | own build targets, behind Compose profiles; both start from one stage with fonts | 2.4 GB each, not started by default |
