@@ -7,7 +7,7 @@ something else. For every other form code says nothing, and the answer has only 
 """
 
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Sequence
 from typing import Literal, get_args
 
 from analyst.question import means_ebit
@@ -15,7 +15,7 @@ from analyst.ratios import RATIOS, words
 from analyst.types import Calculation, Change, Fact, Figure, Item
 
 Direction = Literal["rose", "fell"]
-Level = Fact | Calculation
+Level = Fact | Calculation  # a value of one year
 
 # Other names for a line that analysts use. Those of the ratios are in their definitions as well.
 _USUAL = {
@@ -57,9 +57,11 @@ _MOVES: dict[Direction, tuple[str, str]] = {  # as a verb and as a noun
 }
 _HOW = r"(?:\s+(?:so|so much|sharply|slightly|strongly|significantly|steeply))?"
 _ASKS = r"(?:did|does|do|has|have|is|are|was|were)"
-_YEARS = (
-    r"(?:\s+(?:(?:at|by|in|for|from|between|during|over)\s+)?(?:the\s+)?"
-    r"(?:(?:year[\s-]end|end)\s+(?:of\s+)?)?(?P<{0}a>20\d\d)(?:\s+(?:to|and|until|-)\s+(?P<{0}b>20\d\d))?)?"
+_YEARS = (  # "in 2024 and 2025" means each of them, and "over 2024" can mean "against 2024"
+    r"(?:\s+(?:(?:at|by|in|for|during)\s+)?(?:the\s+)?(?:(?:year[\s-]end|end)\s+(?:of\s+)?)?"
+    r"(?P<{0}a>20\d\d)"
+    r"|\s+(?:(?:from|between|over|in)\s+)?(?P<{0}c>20\d\d)"
+    r"(?:\s+to\s+|\s*-\s*|(?<=between 20\d\d)\s+and\s+)(?P<{0}b>20\d\d))?"
 )
 _BEFORE = (
     r"(?:(?:(?:it was\s+)?(?:in|for)\s+)?(?:(?P<than>20\d\d)"
@@ -73,7 +75,12 @@ _WHY = (
 )
 _MORE = r"(?:higher|larger|greater|bigger|more)"
 _LESS = r"(?:lower|smaller|less)"
-_TAIL = r"(?:\s*[,?.;].*|\s+(?:and|although|though|despite|even though)\s.*)?"
+# Only this may follow. Anything else can name another year or quantity, or take the claim back.
+_TAIL = (
+    r"(?:\s*[,?.;]?\s*(?:and\s+)?(?:why|by\s+how\s+much|how\s+much|what\s+(?:follows\s+from\s+(?:it|this|that)"
+    r"|(?:does|did)\s+(?:it|this|that)\s+mean|(?:drove|caused|explains)\s+(?:it|this|that)"
+    r"|(?:is|are|was|were)\s+the\s+(?:main\s+)?(?:reasons?|causes?|drivers?))))?"
+)
 _AT_LEAST = r"(?:at least|no\s+(?:less|lower|smaller)\s+than)"
 _AT_MOST = r"(?:at most|no\s+(?:more|higher|larger|greater)\s+than)"
 
@@ -93,9 +100,22 @@ def all_names(figure: Figure) -> list[str]:
     return [*names(words(level.item) if level.item else level.label), level.label]
 
 
+def _claimed(figure: Figure) -> list[str]:
+    """The names under which a question can say something about the value of a figure."""
+    return _not_turned(all_names(figure))
+
+
+def _not_turned(line: Iterable[str]) -> list[str]:
+    """Without names that turn the sign: if the net finance result falls, the cost rises."""
+    turned = re.compile(
+        r"net financ\w+ (?:cost|expense|loss)|financ\w+ (?:cost|expense)s?, net", re.I
+    )
+    return [name for name in line if not turned.match(name)]
+
+
 def premise(question: str, change: Change) -> Direction | None:
     """The direction that the question takes for granted, as in "why did it fall"."""
-    line = _of(change.company, all_names(change))
+    line = _of(change.company, _claimed(change))
     for direction, (verb, noun) in _MOVES.items():
         if (
             _fits(
@@ -121,7 +141,7 @@ def premise(question: str, change: Change) -> Direction | None:
 
 def asks_whether(question: str, change: Change) -> Direction | None:
     """The direction in "did it fall?"."""
-    line = _of(change.company, all_names(change))
+    line = _of(change.company, _claimed(change))
     for direction, (verb, noun) in _MOVES.items():
         asked = rf"{_ASKS}\s+{line}{_period('x')}(?:\s+been)?\s+{verb}{_period()}"
         there = rf"(?:is|was)\s+there\s+an?\s+{noun}\s+(?:in|of)\s+{line}{_period()}"
@@ -132,9 +152,10 @@ def asks_whether(question: str, change: Change) -> Direction | None:
 
 def _compared(start: str, tail: str, question: str, change: Change) -> Direction | None:
     """ "Is it up?", "was it lower in 2025 than in 2024?", or the other way round."""
-    for direction, word in (("rose", "up"), ("fell", "down")):
-        if _fits(rf"{start}{_period('x')}\s+{word}{_period()}{tail}", question, change):
-            return "rose" if direction == "rose" else "fell"
+    if _fits(rf"{start}{_period('x')}\s+up{_period()}{tail}", question, change):
+        return "rose"
+    if _fits(rf"{start}{_period('x')}\s+down{_period()}{tail}", question, change):
+        return "fell"
     found = re.fullmatch(
         rf"{start}{_period('x')}\s+(?:(?P<more>{_MORE})|{_LESS}){_period()}\s+than\s+{_BEFORE}{tail}",
         _plain(question),
@@ -151,30 +172,30 @@ def _compared(start: str, tail: str, question: str, change: Change) -> Direction
     return None
 
 
-def asks_about_limit(question: str, ratio: Level, limit: str) -> Callable[[str], bool] | None:
-    """What would have to be true for a yes, if the question asks about this limit."""
-    line = _of(ratio.company, all_names(ratio))
+def asks_about_limit(question: str, ratio: Level, limit: str) -> tuple[str, ...]:
+    """The words that would mean yes, or none if the question does not ask about this limit."""
+    line = _of(ratio.company, _claimed(ratio))
     start = (
         rf"(?:(?:is|are|was|were|does|did)\s+{line}{_period('x')}(?:\s+still)?"
-        rf"|(?:does|did|has)\s+{_owner(ratio.company)}\s+have\s+an?\s+{_any_of(all_names(ratio))})"
+        rf"|(?:does|did|has)\s+{_owner(ratio.company)}\s+have\s+an?\s+{_any_of(_claimed(ratio))})"
     )
     number = rf"\s+(?:a\s+|the\s+)?{re.escape(limit)}\s*(?:%|percent|x|times)?{_period()}"
     for compared, holds in (
-        (r"(?:above|over|exceed|more than|higher than|greater than)", ("above",)),
-        (r"(?:below|under|less than|lower than|smaller than)", ("below",)),
+        (rf"(?:above|over|exceed|{_MORE} than)", ("above",)),
+        (rf"(?:below|under|{_LESS} than)", ("below",)),
         (_AT_LEAST, ("above", "about")),
         (_AT_MOST, ("below", "about")),
     ):
         if _fits_level(rf"{start}\s+{compared}{number}", question, ratio):
-            return lambda word, holds=holds: word in holds  # type: ignore[misc]
-    return None
+            return holds
+    return ()
 
 
 def asks_about_companies(question: str, one: Level, other: Level) -> bool | None:
     """Whether the first company has more, if the question asks which way round it is."""
-    lines = _any_of(all_names(one) + all_names(other))
+    lines = _any_of(_claimed(one) + _claimed(other))
     for first, second in ((one, other), (other, one)):
-        owned, owner = _of(first.company, all_names(first)), _owner(first.company)
+        owned, owner = _of(first.company, _claimed(first)), _owner(first.company)
         rival = rf"(?:that of\s+)?{_owner(second.company)}(?:\s+{lines})?{_period()}"
         for word, more in ((_MORE, True), (_LESS, False)):
             forms = [
@@ -192,8 +213,8 @@ def asks_about_companies(question: str, one: Level, other: Level) -> bool | None
 def asks_about_lines(question: str, level: Level, one: str, other: str) -> bool | None:
     """Whether the first line of a company is higher than the second one, if that is asked."""
     for first, second in ((one, other), (other, one)):
-        line = _of(level.company, names(first))
-        rival = rf"(?:its\s+|their\s+|the\s+)?{_any_of(names(second))}{_period()}"
+        line = _of(level.company, _not_turned(names(first)))
+        rival = rf"(?:its\s+|their\s+|the\s+)?{_any_of(_not_turned(names(second)))}{_period()}"
         for word, short, more in (
             (_MORE, r"(?:above|over|exceed)", True),
             (_LESS, r"(?:below|under)", False),
@@ -202,7 +223,7 @@ def asks_about_lines(question: str, level: Level, one: str, other: str) -> bool 
                 rf"(?:is|are|was|were|does|do|did)\s+{line}{_period('x')}"
                 rf"\s+(?:{word}\s+than|{short})\s+{rival}",
                 rf"(?:does|did|do)\s+{_owner(level.company)}\s+have\s+{word}"
-                rf"\s+{_any_of(names(first))}\s+than\s+{rival}",
+                rf"\s+{_any_of(_not_turned(names(first)))}\s+than\s+{rival}",
             )
             if any(_fits_level(form, question, level) for form in forms):
                 return more == (first == one)
@@ -211,7 +232,7 @@ def asks_about_lines(question: str, level: Level, one: str, other: str) -> bool 
 
 def asks_about_sign(question: str, level: Level) -> str:
     """ "positive" or "negative" """
-    line = _of(level.company, all_names(level))
+    line = _of(level.company, _claimed(level))
     for sign, more in (("positive", "above"), ("negative", "below")):
         asked = rf"(?:is|was|are|were)\s+{line}{_period('x')}\s+(?:{sign}|{more} zero){_period()}"
         if _fits_level(asked, question, level):
@@ -239,13 +260,12 @@ def _fits(form: str, question: str, change: Change) -> bool:
     if not found:
         return False
     old, new = str(change.old.year), str(change.new.year)
-    given = [
-        (found[f"{name}a"], found[f"{name}b"])
-        for name in ("x", "")
-        if f"{name}a" in found.groupdict() and found[f"{name}a"]
-    ]
+    given = {key: year for key, year in found.groupdict().items() if year}
     before = str(change.new.year - 1)  # "in 2025" means against the year before
-    return all((a, b) == (old, new) if b else (a, old) == (new, before) for a, b in given)
+    return all(
+        (year, old) == (new, before) if key in ("xa", "a") else year == (new if "b" in key else old)
+        for key, year in given.items()
+    )
 
 
 def _fits_level(form: str, question: str, level: Level) -> bool:
@@ -307,11 +327,12 @@ def last_ratio(text: str) -> str:
 # With these, the name of a line is only a part of what is asked for.
 _PART_BEFORE = re.compile(
     r"\b(?:(?:share|part|proportion|percentage|percent|cost|%)\s+of\s+(?:the\s+|its\s+|[\w-]+'s\s+)?"
-    r"|per\s+|to\s+)$",
+    r"|per\s+|(?<!happened )(?<!contributed )(?<!contribute )(?<!contributes )to\s+)$",
     re.IGNORECASE,
 )
 _PART_AFTER = re.compile(
-    r"\s+(?:per|to|by|conversion|cycle|flow|margin|turnover|coverage|yield|ratio)\b", re.IGNORECASE
+    r"\s+(?:per|to|by(?!\s+year)|conversion|cycle|flow|margin|turnover|coverage|yield|ratio)\b",
+    re.IGNORECASE,
 )
 
 

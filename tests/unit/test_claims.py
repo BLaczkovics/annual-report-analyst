@@ -305,7 +305,7 @@ def test_a_cost_is_not_answered_with_the_direction_of_a_result(question: str) ->
 
 
 def test_a_cost_is_not_compared_or_denied_as_a_result() -> None:
-    pair = fact("MVM", "net_finance_result"), fact("MOL", "net_finance_result")
+    pair = ratio("MVM", "net_finance_result"), ratio("MOL", "net_finance_result")
     assert word("Was MVM's net finance cost higher than MOL's in 2025?", *pair) == ""
     assert word("Is MVM's net finance cost positive?", pair[0]) == ""
     asked = "Why did MVM's net finance cost rise in 2025?"

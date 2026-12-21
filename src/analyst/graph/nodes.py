@@ -7,7 +7,6 @@ from analyst import verify
 from analyst.cite import inputs as sources
 from analyst.compose import about_figures, about_text, below, shown
 from analyst.graph import prompts
-from analyst.graph.prompts import MOST_FINDINGS
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
 from analyst.llm import LLM, Call, InvalidAnswer, Unavailable
@@ -163,7 +162,7 @@ def _mended(first: Reading, second: Reading) -> Reading:
     kept = _once(kept)
     if not kept and not better:
         return second
-    both = _once([*kept, *better])[:MOST_FINDINGS]
+    both = _once([*kept, *better])  # more than one draft may have, so that nothing right is lost
     stated = "partly" if second.stated == "partly" else first.stated
     left_out = invented > len(both) - len(kept)
     return Reading(stated=stated, not_stated=first.not_stated, findings=both, left_out=left_out)

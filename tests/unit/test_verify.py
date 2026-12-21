@@ -124,15 +124,30 @@ def test_row_of_a_table_is_a_whole_quote(row: str) -> None:
 CHANGES = (
     "Million HUF 2025 2024 Change\nNet sales revenue 247,746 225,068 +22,678 +10\n"
     "EBITDA 26,955 34,802 -7,847 -23\nImpairment - 317\nLoans n.a. 12\n"
-    "Employees 4,512\nStations 1,020\nMVM sold one plant."
+    "Upstream -636/+636 -633/+633\nEmployees 4,512\nStations 1,020\nMVM sold one plant."
 )
 
 
 @pytest.mark.req("GR-4")
-@pytest.mark.parametrize("row", CHANGES.splitlines()[1:7])
+@pytest.mark.parametrize("row", CHANGES.splitlines()[1:8])
 def test_row_with_signs_dashes_or_one_number_is_whole(row: str) -> None:
     """The EBITDA of the next row passed the check as the revenue."""
     assert whole_sentence(CHANGES, row) == row
+
+
+@pytest.mark.req("GR-4")
+@pytest.mark.parametrize("quote", ["12. Restricted cash", "2025 2024"])
+def test_table_is_not_added_to_its_heading(quote: str) -> None:
+    text = "12. Restricted cash\n2025 2024\nGrants 7,936 18,540\nFees 2,572 19,069\nIt fell."
+    assert whole_sentence(text, quote) == quote
+
+
+def test_sentence_whose_lines_end_in_numbers_is_no_table() -> None:
+    text = (
+        "It is so. MOL did not lower its loans of HUF 385\nmillion and bonds of EUR 650\nmillion."
+    )
+    whole = " ".join(text.split()).partition(". ")[2]
+    assert whole_sentence(text, "lower its loans of HUF 385") == whole
 
 
 @pytest.mark.req("GR-4")

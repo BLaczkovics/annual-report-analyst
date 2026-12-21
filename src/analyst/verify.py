@@ -35,7 +35,13 @@ _MARKS = str.maketrans(
 
 
 _END = re.compile(r"[.!?]\s+(?=[A-Z\"])|\n(?=[•-])")  # of a sentence
-_ROW = re.compile(r"\s\(?-?\d[\d.,]*\)?%?\s+\(?-?\d[\d.,]*\)?%?\s*$")  # ends in two numbers
+_CELL = r"(?:\(?[-+]?\d[\d.,/+-]*\)?%?|[-–]|n\.?/?a\.?)"  # noqa: RUF001
+_CELLS = re.compile(rf"(?:^|\s){_CELL}\s+{_CELL}\s*$")  # a line that ends in two cells of a table
+_LAST_NUMBER = re.compile(  # but not "a loan of HUF 385", which goes on in the next line
+    r"(?<!\b(?:of|by|to|in|at))(?<!\b(?:HUF|EUR|USD|and|for|was))(?<!\b(?:from|than|were|with))"
+    r"\s(?!20\d\d$)\(?[-+]?\d[\d.,]*\)?%?$"
+)
+_PRINTED = 60  # letters: a shorter line is a heading, or the last one of a paragraph
 LONGEST = 600  # letters of a quote
 
 
@@ -89,27 +95,80 @@ def whole_sentence(text: str, quote: str) -> str:
     if span is None:
         return quote
     start, end = span
-    line = text[text.rfind("\n", 0, end) + 1 :].partition("\n")[0]
-    if _ROW.search(line):  # of a table: the next row says something else
-        end = text.index(line, text.rfind("\n", 0, end) + 1) + len(line)
+    lines = _Lines(text)
+    if lines.is_row(end - 1):  # the next row says something else
+        end = lines.end(end - 1)
     elif text[end - 1] not in ".!?":
         rest = _END.search(text, end)
-        end = rest.start() + 1 if rest else len(text)
-    if text[start].islower() and not text[:start].endswith("\n"):
-        ends = [found.end() for found in _END.finditer(text, 0, start)]
-        start = ends[-1] if ends else 0
+        end = lines.before_a_row(end, rest.start() + 1 if rest else len(text))
+    start = lines.beginning(start)
     longer = " ".join(text[start:end].split())
     return longer if (start, end) != span and len(longer) <= LONGEST else quote
 
 
+class _Lines:
+    """The printed lines of a passage: rows of tables, headings, and running text."""
+
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def end(self, at: int) -> int:
+        end = self._text.find("\n", at)
+        return end if end >= 0 else len(self._text)
+
+    def is_row(self, at: int) -> bool:
+        """A line with one number is a row if the line above or below ends in a number as well."""
+        first, end = self._start(at), self.end(at)
+        line = self._text[first:end].rstrip()
+        if _CELLS.search(line):
+            return True
+        above = self._text[self._start(first - 1) : first - 1] if first else ""
+        below = self._text[end + 1 : self.end(end + 1)]
+        near = any(_LAST_NUMBER.search(other.rstrip()) for other in (above, below))
+        return near and bool(_LAST_NUMBER.search(line))
+
+    def before_a_row(self, at: int, end: int) -> int:
+        """The table below a heading is not a part of it."""
+        line = self.end(at)
+        while line < end:
+            if self.is_row(line + 1):
+                return line
+            line = self.end(line + 1)
+        return end
+
+    def beginning(self, at: int) -> int:
+        """Where the sentence begins that is quoted from here, or the row of a table."""
+        first = self._start(at)
+        ends = [found.end() for found in _END.finditer(self._text, 0, at + 1) if found.end() <= at]
+        begun = ends[-1] if ends else 0
+        if self.is_row(at):  # no numbers are added
+            return at if re.search(r"\d", self._text[first:at]) else max(first, begun)
+        while first > begun:  # a sentence can run over lines, but not over a heading or a row
+            above = self._start(first - 1)
+            short = first - above < _PRINTED and not self._text[first].islower()
+            if short or self.is_row(above):
+                return first
+            first = above
+        return begun
+
+    def _start(self, at: int) -> int:
+        return self._text.rfind("\n", 0, at) + 1
+
+
 def _span(text: str, quote: str) -> tuple[int, int] | None:
-    """Where the quote stands, unless it begins or ends inside a number."""
+    """Where the quote stands, unless it begins or ends inside a number or a word."""
     letters, places = _with_places(text)
     wanted = _letters(quote).strip(".")
     at = letters.find(wanted) if wanted else -1
     while at >= 0:
         start, end = places[at], places[at + len(wanted) - 1] + 1
-        cut = re.search(r"\d[.,]?\Z", text[:start]) and text[start].isdigit()
+        before = text[max(0, start - 3) : start]
+        cut = (
+            re.search(r"\d[.,]?\Z", before)
+            if text[start].isdigit()
+            else re.search(r"[^\W\d_]-\n?\Z", before)  # "Non-" of "Non-current"
+            or (re.search(r"[^\W\d_]\Z", before) and text[start].islower())
+        )
         if not cut and not (text[end - 1].isdigit() and re.match(r"[.,]?\d", text[end:])):
             return start, end + (text[end : end + 1] == ".")
         at = letters.find(wanted, at + 1)
@@ -157,7 +216,7 @@ def _letters(text: str) -> str:
 
 def _with_places(text: str) -> tuple[str, list[int]]:
     """The text without spaces and hyphens, and where each letter of it stands."""
-    marks = [(letter, at) for at, sign in enumerate(text) for letter in _plain_sign(sign)]
+    marks = [(letter, at) for at, sign in enumerate(text) for letter in _without_marks(sign)]
     kept = [
         (letter, at)
         for n, (letter, at) in enumerate(marks)
@@ -167,7 +226,7 @@ def _with_places(text: str) -> tuple[str, list[int]]:
     return "".join(letter for letter, _ in kept), [at for _, at in kept]
 
 
-def _plain_sign(sign: str) -> str:
+def _without_marks(sign: str) -> str:
     return "" if sign.isspace() else sign.translate(_MARKS).casefold()
 
 
@@ -185,11 +244,20 @@ def same_words(one: str, other: str) -> bool:
 
 def says_the_same(one: str, other: str) -> bool:
     """Say whether two sentences from the same quote repeat each other."""
+    first, second = ({*re.findall(r"\w+", text.casefold())} for text in (one, other))
+    if _direction(one) != _direction(other):
+        return False
+    if _proper_names(one) - second and _proper_names(other) - first:  # "Slovakia" and "Croatia"
+        return False
     a, b = (_numbers(_YEAR.sub("", text)) for text in (one, other))
     if a or b:
         return bool(a and b) and (a <= b or b <= a)
-    first, second = ({*re.findall(r"\w+", text.casefold())} for text in (one, other))
     return 2 * len(first & second) >= len(first | second)
+
+
+def _proper_names(text: str) -> set[str]:
+    """Words with a capital letter inside a sentence."""
+    return {name.casefold() for name in re.findall(r"(?<=\s)[A-Z]\w+", text)}
 
 
 def _numbers(text: str) -> set[str]:

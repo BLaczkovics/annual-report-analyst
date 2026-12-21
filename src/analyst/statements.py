@@ -12,11 +12,11 @@ from itertools import combinations, pairwise
 from typing import Literal
 
 from analyst import claims
+from analyst.claims import Level
 from analyst.question import is_yes_or_no
 from analyst.ratios import RATIOS, words
 from analyst.types import PAYMENTS, Calculation, Change, Fact, Figure, Item
 
-Level = Fact | Calculation  # a value of one year
 Reply = Literal["Yes", "No", ""]
 HIGHER, LARGER, SAME = "higher than", "larger than", "the same as"
 _MOVED = ("rose", "fell")
@@ -194,7 +194,7 @@ def _alone(level: Level, question: str) -> Iterator[tuple[str, Reply]]:
             holds = claims.asks_about_limit(question, level, limit)
             reply: Reply = ""
             if holds and word != "about":
-                reply = "Yes" if holds(word) else "No"
+                reply = "Yes" if word in holds else "No"
             yield f"{company}'s {what} {are(what)} {word} {limit}{sign} in {year}.", reply
         if not limits and _compares(question) and level.unit == "times":
             ratio = next(ratio for key, ratio in RATIOS.items() if words(key) == level.label)
