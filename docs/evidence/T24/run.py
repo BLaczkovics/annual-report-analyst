@@ -96,10 +96,15 @@ def run(command: str) -> tuple[str, int, float]:
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        if " compose up" in command:
-            code = use_page(process, output.fileno())
-        else:
-            code = process.wait(1500)
+        try:
+            if " compose up" in command:
+                code = use_page(process, output.fileno())
+            else:
+                code = process.wait(1500)
+        finally:  # as with Ctrl+C. What it changes can only be put back once it has ended
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGINT)
+                process.wait(120)
     seconds = time.monotonic() - began
     with (LOGS / "progress.txt").open("a", encoding="utf-8") as progress:
         progress.write(f"{time.strftime('%H:%M:%S')} exit {code}, {seconds:.0f} s: {command}\n")
@@ -107,27 +112,22 @@ def run(command: str) -> tuple[str, int, float]:
 
 
 def use_page(process: subprocess.Popen[bytes], output: int) -> int:
-    """Wait for the page, ask a question on it, then press Ctrl+C."""
-    try:
-        for _ in range(300):
-            if process.poll() is not None:
-                return process.returncode or 1  # it should have kept running
-            try:
-                urllib.request.urlopen("http://localhost:8501/_stcore/health", timeout=2).close()
-                break
-            except OSError:
-                time.sleep(1)
-        else:
-            return 1
-        with (ROOT / "docs/evidence/T24/ask.py").open("rb") as question:
-            ask = ["docker", "compose", "exec", "-T", "app", "python", "-"]
-            return subprocess.run(
-                ask, cwd=ROOT, stdin=question, stdout=output, stderr=output, timeout=300
-            ).returncode
-    finally:
-        if process.poll() is None:
-            os.killpg(process.pid, signal.SIGINT)
-            process.wait(120)
+    """Wait for the page and ask a question on it."""
+    for _ in range(300):
+        if process.poll() is not None:
+            return process.returncode or 1  # it should have kept running
+        try:
+            urllib.request.urlopen("http://localhost:8501/_stcore/health", timeout=2).close()
+            break
+        except OSError:
+            time.sleep(1)
+    else:
+        return 1
+    with (ROOT / "docs/evidence/T24/ask.py").open("rb") as question:
+        ask = ["docker", "compose", "exec", "-T", "app", "python", "-"]
+        return subprocess.run(
+            ask, cwd=ROOT, stdin=question, stdout=output, stderr=output, timeout=300
+        ).returncode
 
 
 @contextmanager
@@ -167,6 +167,9 @@ def main() -> int:
         sys.exit("Only in the guide or only in this script:\n" + "\n".join(sorted(differing)))
     if EXAMPLE.exists():
         sys.exit(f"{EXAMPLE} is there already, and the last command would write into it")
+    settings = ROOT / ".env"
+    if settings.exists() and settings.read_bytes() != (ROOT / "docker/gpu.env").read_bytes():
+        sys.exit("There is a .env of your own, and one of the commands would replace it")
     shutil.rmtree(LOGS, ignore_errors=True)
     LOGS.mkdir(parents=True)
 

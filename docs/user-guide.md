@@ -15,9 +15,9 @@ Commands run in the folder of the repository.
 | A command begins with | It needs |
 |---|---|
 | `docker` | only Docker. The first one with `run` builds an image of 2.4 GB. After a change of the code, add `--build` behind `run`. Where the guide says *uses the model*, `docker compose up` has to be running in another window |
-| `uv` or `make` | [uv](https://docs.astral.sh/uv/getting-started/installation/), and no model |
+| `uv` or `make` | [uv](https://docs.astral.sh/uv/getting-started/installation/), for the second also the program make, and no model. `make reranker` also needs Docker |
 
-On Windows, use WSL or Git Bash: PowerShell does not know a setting in front of a command, such as `LLM_MODE=replay`. On Linux, the containers write as user 1000. If `id -u` gives another number, give everyone write access to `data/` and `evaluation/tagged/` before you build data.
+On Windows, use WSL: PowerShell does not know a setting in front of a command, such as `LLM_MODE=replay`. On Linux, the containers write as user 1000. If `id -u` gives another number, give everyone write access to `data/` and `evaluation/tagged/` before you build data.
 
 ## Start it
 
@@ -29,7 +29,7 @@ On Windows, use WSL or Git Bash: PowerShell does not know a setting in front of 
 |---|---|
 | any machine | `docker compose up` |
 | an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too. Linux needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for it. If the start fails, delete `.env` to go back to the CPU |
-| Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model |
+| Ollama on this machine already, with the models `qwen3:8b` and `bge-m3` | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model. To build data, also write `--no-deps` behind `run`, or Compose starts its own Ollama and downloads the models |
 | no wish to download models | `LLM_MODE=replay docker compose up --no-deps app`. It answers from recordings: the five examples on the first page, and other questions the tests use. Any other question stops with *no recording* |
 
 Then open <http://localhost:8501>. If the port is taken, put `APP_PORT=8502` before the command. `docker compose down` stops everything and keeps the models.
@@ -181,7 +181,7 @@ docker compose run --rm ingest
 | You want | Do this |
 |---|---|
 | see that adding a report gives the same as reading all at once | `docker compose run --rm evaluate evaluation.add_report`. It uses the model for the search, takes about 7 minutes and changes nothing |
-| add a report | add an entry to `ingest/manifest.yaml`: copy one, and change the name, link, checksum and size of the PDF and of its official data (`esef`), the number of pages, and the pages of statements, commentary and notes. Then run the command |
+| add a report | add an entry to `ingest/manifest.yaml`: copy one, and change `id`, `company`, `fiscal_year`, the file name, link, checksum and size of the PDF and of its official data (`esef`), the number of pages, and the pages of statements, commentary and notes, each with its `printed_offset` (PDF page minus printed page). Delete `mirror` if there is one. Then run the command |
 | add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item, and what a line has in it that other companies show elsewhere (`remarks`). The app takes companies and years from the data |
 | download the reports in a fresh copy of the repository, or read everything again after a change of the program | `docker compose run --rm ingest --all`. Without `--all`, reports that are in the database already are not even downloaded |
 | see every sum that was right | add `--rules` |
@@ -209,7 +209,7 @@ To see into how many passages the text is cut:
 docker compose run --rm evaluate ingest.chunk
 ```
 
-To check whether the downloaded files are the ones the manifest names. The four `-esef.zip` files are listed as missing until you [compare with the official data](#compare-the-figures-with-the-official-data):
+To check whether the downloaded files are the ones the manifest names. The four `-esef.zip` files are listed as missing until `docker compose run --rm evaluate evaluation.xbrl` has downloaded them. No other command needs them:
 
 ```bash
 uv run python -m ingest.manifest data/raw
@@ -359,7 +359,7 @@ uv run python -m evaluation.sentences third
 
 **What it does.** Gives every model the same 11 planning and 6 writing tasks three times, and counts the right ones. The tasks and the rule for choosing are in `evaluation/model_test.yaml`.
 
-**How to operate it.** This uses the model. `qwen3:8b` is there once the app has started. Download any other one first, and add its name at the end of the second command:
+**How to operate it.** This uses the model. `qwen3:8b` is there once the app has started. Download any other one first, and add its name at the end of the second command. If you use an Ollama of your own, download it there:
 
 ```bash
 docker compose exec ollama ollama pull qwen3:1.7b
@@ -433,7 +433,7 @@ docker compose run --rm evaluate tools.trace "What was OMV's revenue in 2024?" "
 | `LLM_MAX_TOKENS` | `1024` | longest answer in tokens |
 | `LLM_SEED` | `7` | fixed seed |
 | `LLM_TIMEOUT` | `300` | seconds to wait for an answer |
-| `EMBEDDING_MODEL` | `bge-m3:latest` | model for the search. The stored passages belong to this one, so another one needs new data |
+| `EMBEDDING_MODEL` | `bge-m3:latest` | model for the search. The stored passages belong to this one, so another one needs new data, and it has to give 1,024 numbers for each passage |
 | `ANALYST_DATABASE` | `data/analyst.duckdb` | the figures and passages |
 | `RERANKER_PATH` | `models/ms-marco-minilm-l6` | folder of the reranker |
 | `LLM_RECORDINGS` | `tests/recordings` | folder of the stored responses |
@@ -442,11 +442,13 @@ docker compose run --rm evaluate tools.trace "What was OMV's revenue in 2024?" "
 
 **What you should see.** In replay mode, a request that was never recorded, or that has changed since, stops with a message that names the prompt. It is never answered from an old recording.
 
-**Record again.** Tests that use the real model replay by default. After a change of prompt, the tests that fail have to be recorded again. This needs an Ollama on this machine with both models, because the one in Docker cannot be reached from outside, and the reranker (`make reranker`, 23 MB). The message of a test names the prompt without a recording. Record the whole question it belongs to, and then the two tests of the client:
+**Record again.** Tests that use the real model replay by default. After a change of prompt, the tests that fail have to be recorded again. This needs an Ollama on this machine with both models, because the one in Docker cannot be reached from outside, and the reranker (`make reranker`, 23 MB). A test that asks the app a whole question always replays. Record its question:
 
 ```bash
 LLM_MODE=record uv run python -m tools.trace "What were MOL's total assets in 2025?"
 ```
+
+For any other test, put its name in place of `real_model`:
 
 ```bash
 LLM_MODE=record uv run pytest -k real_model

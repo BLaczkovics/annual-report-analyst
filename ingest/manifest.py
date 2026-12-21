@@ -89,6 +89,10 @@ class Manifest(Strict):
         files = [s.file for r in self.reports for s in (r.pdf, r.esef)]
         if len(set(ids)) < len(ids) or len(set(files)) < len(files):
             raise ValueError("a report id or file name is used twice")
+        years = Counter((r.company, r.fiscal_year) for r in self.reports)
+        for (company, year), times in years.items():
+            if times > 1:
+                raise ValueError(f"two reports for {company} {year}: is a year left over?")
         return self
 
 

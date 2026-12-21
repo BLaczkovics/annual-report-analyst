@@ -25,6 +25,7 @@ _BLOCK = re.compile(r"^```bash\n(.*?)^```", re.M | re.S)
 _CODE = re.compile(r"`([^`\n]+)`")
 _COMMAND = re.compile(r"(?:[A-Z_]+=\S+ )*(?:docker|make|uv|cp) \S")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
+_COMPOSE_OPTIONS = {"--build", "--no-deps", "--rm"}  # the ones the guide needs
 _SETTING = re.compile(r"([A-Z][A-Z_]+)=")
 
 
@@ -91,9 +92,11 @@ def _is_ignored(root: Path, name: str) -> bool:
 
 
 def _wrong(words: list[str], root: Path) -> str | None:
-    # Compose passes on only what stands in its file, and the program knows nothing of the others.
-    reader = "docker-compose.yml" if "docker" in words else "src/analyst/config.py"
-    settings = (root / reader).read_text(encoding="utf-8")
+    # Compose passes on only what its file asks for, and the program knows nothing of the others.
+    if "docker" in words:
+        settings = re.findall(r"\$\{(\w+)", (root / "docker-compose.yml").read_text("utf-8"))
+    else:
+        settings = re.findall(r'alias="(\w+)"', (root / "src/analyst/config.py").read_text("utf-8"))
     given = []
     while setting := _SETTING.match(words[0]):
         if setting[1] not in settings:
@@ -112,7 +115,7 @@ def _wrong(words: list[str], root: Path) -> str | None:
         case ["uv", "run", *rest] if rest:
             rest = rest[1:] if rest[0] == "--no-sync" else rest
             if rest[:2] == ["python", "-m"] and rest[2:]:
-                if not any(word.startswith("LLM_MODE=") for word in given) and _needs_model(
+                if not {"LLM_MODE=replay", "LLM_MODE=record"} & {*given} and _needs_model(
                     rest[2], root
                 ):
                     return "needs the model, and Compose opens no port to it. Run it in Docker"
@@ -129,6 +132,9 @@ def _wrong_service(words: list[str], root: Path) -> str | None:
     services = yaml.safe_load((root / "docker-compose.yml").read_text("utf-8"))["services"]
     action, *rest = words
     named = [word for word in rest if not word.startswith("-")]
+    own = rest[: rest.index(named[0])] if named and action in ("run", "exec") else rest
+    if unknown := [word for word in own if word.startswith("-") and word not in _COMPOSE_OPTIONS]:
+        return f"no such option: {', '.join(unknown)}"
     if action == "run":
         if not named or named[0] not in services:
             return f"no such service: {' '.join(named[:1])}"
