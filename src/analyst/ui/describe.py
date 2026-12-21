@@ -4,7 +4,15 @@ from collections import Counter
 from collections.abc import Sequence
 
 from analyst.graph.state import State
-from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
+from analyst.plans import (
+    CalculationStep,
+    ChangeStep,
+    FactStep,
+    NarrativeStep,
+    RatioStep,
+    Step,
+    in_words,
+)
 from analyst.rag.graph import SearchState
 from analyst.types import SearchResult, SumCheck, Writing
 
@@ -19,6 +27,8 @@ def _step(step: Step) -> str:
             what = f"change of {step.name}" if step.change else step.name
         case ChangeStep():
             what = f"change of {step.item}"
+        case CalculationStep():
+            what = in_words(step.terms)
         case NarrativeStep():
             what = f'search for "{step.topic}"'
     return f"{step.company}, {what.replace('_', ' ')}, {years}"

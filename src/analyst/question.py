@@ -7,11 +7,19 @@ everyone to see, and a model that takes another year gives a right figure for a 
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import Literal
 
 _FULL = re.compile(r"(?<![\d.,])((?:19|20)\d\d)(?!\d|[.,]\d)")
 _SECOND = re.compile(r"(20)(\d\d)\s*/\s*(\d\d)(?!\d)")  # 2024/25
 _SHORT = re.compile(r"\bFY\s?'?(\d\d)(?:\s*/\s*(\d\d))?(?!\d)", re.IGNORECASE)  # FY24, FY24/25
-_RANGE = re.compile(r"(\d{4})\s*(?:to|until|till|through|and|-|–)\s*(\d{4})", re.IGNORECASE)  # noqa: RUF001
+_RANGE = re.compile(
+    r"(\d{4})\s*(?:(?:to|until|till|through|-|–)|(?<=between \d{4} )and)\s*(\d{4})",  # noqa: RUF001
+    re.IGNORECASE,
+)
+_LAST_YEARS = re.compile(
+    r"\b(?:both|(?:the|last|past|latest|these)\s+two|two\s+latest|each|every|either)\s+years?\b",
+    re.IGNORECASE,
+)
 _OPEN = re.compile(r"\b(?:since|from|after)\s+(?:FY\s?)?(\d{4})", re.IGNORECASE)
 _PART_OF_A_YEAR = re.compile(
     r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|quarter(?:ly)?|half[- ]year"
@@ -23,7 +31,8 @@ _ADVICE = re.compile(
     re.IGNORECASE,
 )
 _DIRECTION = re.compile(
-    r"\b(?:up|(?<!break )down|ris(?:e|en|ing)|rose|fall(?:en|ing)?|fell|grow(?:n|ing|th)?|grew"
+    r"\b(?:(?<!add )(?<!adds )(?<!added )up|(?<!break )down|ris(?:e|en|ing)|rose"
+    r"|fall(?:en|ing)?|fell|grow(?:n|ing|th)?|grew"
     r"|trend|(?:improv|increas|decreas|declin|deteriorat|worsen)\w*)\b",
     re.IGNORECASE,
 )
@@ -36,6 +45,22 @@ _AVERAGE = r"\b(?:average|(?:the|a)\s+mean|median|cagr)"
 _OF_IT = r"(?:annual|yearly|of|for|the|its|value|level|[\w-]+['’]s|20\d\d)"  # noqa: RUF001
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
 _OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
+_NOT_AN_AMOUNT = re.compile(
+    r"\b(?:why|explain\w*|reasons?|caus\w+|dr[io]ve\w*|because|how (?:did|does|do|is|has|have)"
+    r"|say\w*|said|describ\w*|comment\w*|discuss\w*|mention\w*|expect\w*|outlook|polic\w+|risks?"
+    r"|strateg\w+|by \w+|per|split|break\w* ?down|broken|segments?|divisions?|consist\w*|includ\w+"
+    r"|made up)\b",
+    re.IGNORECASE,
+)
+_HOW_MUCH = re.compile(
+    r"\b(?:how (?:much|high|large|big)|total|sum|plus|minus|less|together|combined|share|costs?"
+    r"|what (?:was|were|is|are|did|does))\b",
+    re.IGNORECASE,
+)
+_SHARE = re.compile(
+    r"\b(?:share|percent\w*|per cent|proportion|fraction|part of)\b|%", re.IGNORECASE
+)
+_MULTIPLE = re.compile(r"\b(?:times|multiple|ratio|how often|for every|per)\b", re.IGNORECASE)
 _FIRST_WORDS = frozenset(
     re.findall(
         r"\w+",
@@ -62,6 +87,8 @@ def years(question: str, latest: int) -> Years:
         meant |= set(range(int(first), int(last) + 1))
     if (start := _OPEN.search(text)) and int(start[1]) == max(named, default=0):
         meant |= set(range(int(start[1]), latest + 1))
+    if not named and _LAST_YEARS.search(text):  # "both years"
+        meant = {latest - 1, latest}
     return Years(tuple(dict.fromkeys(named)), frozenset(meant))
 
 
@@ -102,6 +129,23 @@ def asks_for_nothing(question: str, known: Iterable[str]) -> bool:
 
 def means_all_companies(question: str) -> bool:
     return bool(_ALL_COMPANIES.search(question))
+
+
+def asks_for_an_amount(question: str) -> bool:
+    """Say whether a line of the statements can answer it, and no reason or part of the line."""
+    return not _NOT_AN_AMOUNT.search(question)
+
+
+def asks_how_much(question: str) -> bool:
+    """Say whether it wants an amount, which the statements may have."""
+    return bool(_HOW_MUCH.search(question)) and asks_for_an_amount(question)
+
+
+def share_or_multiple(question: str) -> Literal["percent", "times"] | None:
+    """How the question wants the result of a division."""
+    if _SHARE.search(question):
+        return "percent"
+    return "times" if _MULTIPLE.search(question) else None
 
 
 def asks_for_a_direction(question: str) -> bool:

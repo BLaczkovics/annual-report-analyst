@@ -10,18 +10,19 @@ from itertools import pairwise
 from typing import cast
 
 from analyst.llm import Call
-from analyst.plans import NarrativeStep
+from analyst.plans import CalculationStep, NarrativeStep, Term, in_words
+from analyst.question import share_or_multiple
 from analyst.rag.graph import Searcher
-from analyst.ratios import RATIOS, Definition, Ratio, amount, words
+from analyst.ratios import RATIOS, Definition, Ratio, amount, counted, words
 from analyst.store import Store
-from analyst.types import Calculation, Change, Fact, Item, Part, StepResult
+from analyst.types import Calculation, Change, Fact, Item, Part, StepResult, Unit
 
 # A change is explained by the lowest lines of the statement. These two stay whole, because their
 # own lines would hide what happened below them.
 _WHOLE: frozenset[Item] = frozenset({"operating_profit", "cash_flow_before_working_capital"})
 
 
-def lookup_fact(store: Store, company: str, item: Item, years: Iterable[int]) -> StepResult:
+def lookup_fact(store: Store, company: str, item: str, years: Iterable[int]) -> StepResult:
     """Return a line of the statements. A figure that failed its checks is not given."""
     result = StepResult()
     for year in years:
@@ -77,9 +78,76 @@ def compute_ratio(store: Store, company: str, name: Ratio, years: Iterable[int])
     return result
 
 
-def explain_change(
-    store: Store, company: str, name: Item | Ratio, years: Sequence[int]
-) -> StepResult:
+def work_out(store: Store, step: CalculationStep, question: str = "") -> StepResult:
+    """Add, subtract or divide the lines a question names. Shows what went in, with the pages."""
+    result, name = StepResult(), in_words(step.terms)
+    cannot = f"{name} ({step.company}, {step.years[-1]}) cannot be calculated"
+    chosen: dict[Term, Fact] = {}
+    for company in dict.fromkeys(term.company for term in step.terms):
+        own = [term for term in step.terms if term.company == company]
+        found = _from_one_report(store, own)
+        if len(found) < len(own):  # years that no report has together
+            found = {}
+            for year in dict.fromkeys(term.year for term in own):
+                found |= _from_one_report(store, [term for term in own if term.year == year])
+        chosen |= found
+    if lost := [term for term in step.terms if term not in chosen]:
+        names = ", ".join(f"{t.company}, {words(t.item)}, {t.year}" for t in dict.fromkeys(lost))
+        result.errors.append(f"{cannot}: not in one report with the rest: {names}.")
+        return result
+    facts = tuple(chosen[term] for term in step.terms)
+    if reason := _unusable(facts):
+        result.errors.append(f"{cannot}: {reason}.")
+        return result
+    if len({fact.currency for fact in facts}) > 1:
+        result.errors.append(f"{cannot}: the lines are not in one currency.")
+        return result
+    signs = tuple(term.sign for term in step.terms)
+    pairs = list(zip(signs, map(counted, facts), strict=True))
+
+    def side(plus: str, minus: str) -> Decimal:
+        added = sum((one for sign, one in pairs if sign == plus), Decimal(0))
+        return added - sum((one for sign, one in pairs if sign == minus), Decimal(0))
+
+    value = side("+", "-")
+    unit: Unit = "money"
+    if "/" in signs:
+        if (bottom := side("/", "/-")) <= 0:
+            result.errors.append(f"{cannot}: what it is divided by is not above zero.")
+            return result
+        value /= bottom
+        unit = share_or_multiple(question) or ("percent" if abs(value) < 1 else "times")
+    result.calculations.append(
+        Calculation(
+            label=name,
+            company=step.company,
+            year=step.years[-1],
+            value=value,
+            unit=unit,
+            formula=name,
+            inputs=facts,
+            signs=signs,
+        )
+    )
+    if step.not_named:
+        lines = "; ".join(step.not_named)
+        result.notes.append(f"Your question does not name this line, so check it: {lines}.")
+    result.notes += _not_comparable(store, facts)
+    return result
+
+
+def _from_one_report(store: Store, terms: Sequence[Term]) -> dict[Term, Fact]:
+    """The lines from the latest report that has all of them, else nothing."""
+    reports: dict[str, dict[Term, Fact]] = {}
+    for term in terms:
+        versions = store.versions(term.company, term.item, term.year)
+        for fact in versions:
+            reports.setdefault(fact.report, {})[term] = _with_first(fact, versions)
+    complete = [name for name, found in reports.items() if len(found) == len(set(terms))]
+    return reports[max(complete)] if complete else {}  # the titles end with the year
+
+
+def explain_change(store: Store, company: str, name: str, years: Sequence[int]) -> StepResult:
     """Say how a line or a ratio changed from year to year, and which lines moved it."""
     result = StepResult()
     first, last = min(years), max(years)
@@ -142,20 +210,21 @@ def explain_change(
 
 
 def _by_report(
-    store: Store, company: str, name: Item | Ratio, year: int
+    store: Store, company: str, name: str, year: int
 ) -> dict[str, Fact | Calculation | str]:
     """The figure from every report that has it, the latest first, or why it cannot be used."""
     found: dict[str, Fact | Calculation | str] = {}
     if name not in RATIOS:
-        versions = store.versions(company, cast(Item, name), year)
+        versions = store.versions(company, name, year)
         for fact in versions:
             found[fact.report] = _unusable([fact]) or _with_first(fact, versions)
         return found
-    for report, values in _inputs(store, company, name, year).items():
-        if len(values) < len(RATIOS[name].inputs):
+    ratio = name
+    for report, values in _inputs(store, company, ratio, year).items():
+        if len(values) < len(RATIOS[ratio].inputs):
             continue
         try:
-            found[report] = _calculate(name, company, year, values)
+            found[report] = _calculate(ratio, company, year, values)
         except ValueError as error:
             found[report] = str(error)
     first = next(reversed(found.values()), None)
@@ -277,10 +346,9 @@ def _not_comparable(store: Store, facts: Iterable[Fact]) -> list[str]:
     Part of the difference between the years before the change and the later ones can come from the
     change alone. Years from one report are on the same basis.
     """
-    by_item: dict[tuple[str, Item], list[Fact]] = {}
+    by_item: dict[tuple[str, str], list[Fact]] = {}
     for fact in facts:
-        if fact.item:
-            by_item.setdefault((fact.company, fact.item), []).append(fact)
+        by_item.setdefault((fact.company, fact.key), []).append(fact)
     changed: dict[tuple[str, int, int], list[str]] = {}
     for (company, item), found in by_item.items():
         for old, new in pairwise(sorted(found, key=lambda fact: fact.year)):

@@ -33,9 +33,8 @@ class Scripted(LLM):
             return Reply(self.plan, (call,))
         self.prompts.append(prompt)
         if schema.__name__ == "Formula":
-            return Reply(
-                schema.model_validate({"calculation": ""} | dict(next(self.formulas))), (call,)
-            )
+            nothing: dict[str, object] = {"calculation": "", "results": [], "missing": []}
+            return Reply(schema.model_validate(nothing | dict(next(self.formulas, {}))), (call,))
         if schema.__name__ == "Reading":
             return Reply(schema.model_validate(next(self.readings)), (call,))
         fields = [name for name in schema.model_fields if name.startswith("figure_")]

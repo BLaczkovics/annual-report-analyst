@@ -355,7 +355,7 @@ def test_one_remark_for_each_company_not_for_each_line() -> None:
     assert text.count("How MOL draws these lines:") == 1
     assert text.count("How MVM draws these lines:") == 1
     assert "long term debt and short term debt (includes lease liabilities)" in text
-    assert len(text.splitlines()) == 3, "the formula once, and one line for each company"
+    assert len(text.splitlines()) == 5, "the formula once, two lines for each company"
 
 
 PASSAGE = Passage(

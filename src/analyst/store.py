@@ -1,16 +1,18 @@
 """Read-only access to the figures in the DuckDB file."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
 
-from analyst.types import Fact, Item, Passage
+from analyst.types import Fact, Passage
 
 _FACTS = """
     SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
            f.value_printed AS printed, f.currency, f.scale, f.page_pdf, f.page_printed,
-           f.parser, f.remark, f.status, r.url, f.bbox AS box,
+           f.occurrence, f.parser, f.remark, f.status, r.url, f.bbox AS box,
            (SELECT [min(o.bbox[2]), max(o.bbox[4])] FROM facts o
             WHERE f.bbox IS NOT NULL AND o.bbox IS NOT NULL
             AND o.report_id = f.report_id AND o.page_pdf = f.page_pdf HAVING count(*) > 0
@@ -42,6 +44,45 @@ _SEARCH = """
 """
 
 
+_LINES = """
+    SELECT r.company, f.statement, f.label, f.occurrence, any_value(f.item) AS item,
+           list((r.fiscal_year, f.year, f.value) ORDER BY r.fiscal_year, f.year) AS printed
+    FROM facts f JOIN reports r ON r.id = f.report_id
+    GROUP BY ALL ORDER BY r.company, f.statement, max(r.fiscal_year) DESC, min(f.row_no)
+"""
+
+# The total a line belongs to, by the shortest sum of its statement
+_TOTALS = """
+    SELECT f.label, f.occurrence, arg_min(t.label, len(c.fact_ids))
+    FROM facts f JOIN reports r ON r.id = f.report_id
+    JOIN checks c ON c.passed AND len(c.signs) > 1 AND list_contains(c.fact_ids[2:], f.id)
+    JOIN facts t ON t.id = c.fact_ids[1] AND t.statement = f.statement
+    WHERE r.company = ? AND f.statement = ?
+    GROUP BY ALL
+"""
+
+
+# Every line that is added in a sum, with the total of that sum
+_PARTS_OF = """
+    SELECT DISTINCT r.company, t.statement, t.label, t.occurrence, f.statement, f.label,
+           f.occurrence
+    FROM (SELECT fact_ids[1] AS total, unnest(fact_ids[2:]) AS id, unnest(signs[2:]) AS sign
+          FROM checks WHERE passed AND len(signs) > 1) c
+    JOIN facts t ON t.id = c.total JOIN facts f ON f.id = c.id AND f.statement = t.statement
+    JOIN reports r ON r.id = t.report_id
+    WHERE c.sign = 1
+"""
+
+
+@dataclass(frozen=True)
+class Line:
+    """A line of the statements under a name that no other line of the company has."""
+
+    name: str  # as printed, with the place if the label stands in two places
+    key: str  # its name in the app, or the same as above
+    statement: str
+
+
 class Store:
     def __init__(self, path: Path) -> None:
         self._connection = duckdb.connect(str(path), read_only=True)
@@ -68,12 +109,93 @@ class Store:
             for (year,) in db.execute("SELECT DISTINCT year FROM facts ORDER BY 1").fetchall()
         ]
 
-    def fact(self, company: str, item: Item, year: int) -> Fact | None:
+        self._places: dict[tuple[str, str], list[tuple[str, str, int]]] = {}
+        self._names: dict[tuple[str, str, str, int], str] = {}
+        self.lines: dict[str, list[Line]] = {company: [] for company in self.companies}
+        self._name_lines()
+        self.parts_of = self._sums()
+
+    def _name_lines(self) -> None:
+        """Give every line one name. A line that two statements repeat counts once."""
+        rows = self._connection.execute(_LINES).fetchall()
+        same: dict[tuple[str, str], list[tuple[str, int, str | None, dict[object, Decimal]]]] = {}
+        for company, statement, label, occurrence, item, printed in rows:
+            values: dict[object, Decimal] = {(report, year): v for report, year, v in printed}
+            same.setdefault((company, label), []).append((statement, occurrence, item, values))
+        for (company, label), found in same.items():
+            found.sort(key=lambda one: one[2] is None)  # the one with a name in the app first
+            kept: list[tuple[str, int, str | None, dict[object, Decimal]]] = []
+            copies: list[tuple[tuple[str, int], int]] = []
+            for one in found:
+                twin = next((n for n, other in enumerate(kept) if one[3] == other[3]), None)
+                if twin is None:
+                    kept.append(one)
+                else:
+                    copies.append(((one[0], one[1]), twin))
+            names = [
+                label if item or len(kept) == 1 else self._placed(company, label, one, kept)
+                for one in kept
+                for item in one[2:3]
+            ]
+            for (statement, occurrence, item, values), name in zip(kept, names, strict=True):
+                self._names[company, statement, label, occurrence] = name
+                self._places.setdefault((company, name), []).append((statement, label, occurrence))
+                if any(values.values()) and names.count(name) == 1:
+                    self.lines[company].append(Line(name, item or name, statement))
+            for (statement, occurrence), twin in copies:
+                self._names[company, statement, label, occurrence] = names[twin]
+
+    def _sums(self) -> dict[str, dict[str, frozenset[str]]]:
+        """For every total the lines that are in it, also those in the totals below it."""
+        direct: dict[str, dict[str, set[str]]] = {company: {} for company in self.companies}
+        for company, *total, statement, label, occurrence in self._connection.execute(
+            _PARTS_OF
+        ).fetchall():
+            whole = self._key(company, *total)
+            part = self._key(company, statement, label, occurrence)
+            direct[company].setdefault(whole, set()).add(part)
+
+        def below(company: str, key: str, above: frozenset[str]) -> frozenset[str]:
+            own = direct[company].get(key, set()) - above
+            return frozenset(own).union(*(below(company, one, above | {key}) for one in own))
+
+        return {
+            company: {key: below(company, key, frozenset({key})) for key in totals}
+            for company, totals in direct.items()
+        }
+
+    def _key(self, company: str, statement: str, label: str, occurrence: int) -> str:
+        name = self._names[company, statement, label, occurrence]
+        return next((one.key for one in self.lines[company] if one.name == name), name)
+
+    def _placed(
+        self,
+        company: str,
+        label: str,
+        one: tuple[str, int, str | None, dict[object, Decimal]],
+        others: Sequence[tuple[str, int, str | None, dict[object, Decimal]]],
+    ) -> str:
+        """The label with its statement, or with the total it is a part of."""
+        statement, occurrence = one[:2]
+        if sum(other[0] == statement for other in others) == 1:
+            return f"{label} ({statement.replace('_', ' ')})"
+        totals = self._connection.execute(_TOTALS, [company, statement]).fetchall()
+        total = next((t for name, n, t in totals if (name, n) == (label, occurrence)), None)
+        return f"{label} (in {total})" if total else f"{label} ({statement.replace('_', ' ')})"
+
+    def fact(self, company: str, item: str, year: int) -> Fact | None:
         """Return the figure from the latest report that has it."""
         return next(iter(self.versions(company, item, year)), None)
 
-    def versions(self, company: str, item: Item, year: int) -> list[Fact]:
+    def versions(self, company: str, item: str, year: int) -> list[Fact]:
         """Return the figure from every report that has it, the latest first."""
+        if (company, item) in self._places:  # the label of a line without a name in the app
+            statement, label, occurrence = self._places[company, item][0]
+            where = (
+                "WHERE r.company = ? AND f.statement = ? AND f.label = ? AND f.occurrence = ?"
+                " AND f.year = ? ORDER BY r.fiscal_year DESC"
+            )
+            return self._facts(where, [company, statement, label, occurrence, year])
         where = "WHERE r.company = ? AND f.item = ? AND f.year = ? ORDER BY r.fiscal_year DESC"
         return self._facts(where, [company, item, year])
 
@@ -93,7 +215,11 @@ class Store:
         cursor = self._connection.cursor()  # one for each call, so threads do not mix
         rows = cursor.execute(_FACTS + where, values).fetchall()
         names = [column[0] for column in cursor.description or []]
-        return [Fact.model_validate(dict(zip(names, row, strict=True))) for row in rows]
+        found = [dict(zip(names, row, strict=True)) for row in rows]
+        for one in found:
+            place = one["company"], one["statement"], one["label"], one.pop("occurrence")
+            one["line"] = self._names[place]
+        return [Fact.model_validate(one) for one in found]
 
     def search(
         self,

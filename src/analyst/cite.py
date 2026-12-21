@@ -5,9 +5,9 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from analyst.ratios import words
+from analyst.ratios import counted, words
 from analyst.statements import are, is_hidden, name
-from analyst.types import SCALE_NAMES, Calculation, Change, Fact, Figure, money, rounded
+from analyst.types import PAYMENTS, SCALE_NAMES, Calculation, Change, Fact, Figure, money, rounded
 
 SHOWN = 5  # lines named as the reason for a change; the others are added up
 
@@ -43,6 +43,9 @@ def cite(figure: Figure) -> str:
 def say(figure: Figure) -> str:
     """The figure as a sentence, under the name of its line."""
     what = name(figure)
+    if isinstance(figure, Calculation) and figure.signs:
+        where = source(figure.inputs)
+        return f"{figure.company}, {figure.year}: {what} = {figure.amount} ({where})."
     if isinstance(figure, Change):
         verb = {"up": "rose by", "down": "fell by", None: "changed by"}[figure.direction]
         if is_hidden(figure):
@@ -184,12 +187,15 @@ def notes(figures: Sequence[Figure]) -> Iterator[str]:
 
     One sentence holds all remarks about the lines of a company: five of them hid the answer.
     """
+    results = [figure for figure in figures if isinstance(figure, Calculation)]
     for figure in figures:
         ratio = figure.new if isinstance(figure, Change) else figure
-        if isinstance(ratio, Calculation):
+        if isinstance(ratio, Calculation) and not ratio.signs:
             yield f"{ratio.label[0].upper()}{ratio.label[1:]} = {ratio.formula}."
         if isinstance(figure, Change) and figure.parts:
             yield _effects(figure)
+    if len(results) <= SHOWN:
+        yield from map(_worked_out, results)
     remarks: dict[str, dict[str, dict[str, None]]] = {}
     for fact in (fact for figure in figures for fact in inputs(figure)):
         if fact.item and fact.remark:
@@ -198,6 +204,20 @@ def notes(figures: Sequence[Figure]) -> Iterator[str]:
     for company, found in remarks.items():
         texts = [f"{_names([*items])} ({remark})" for remark, items in found.items()]
         yield f"How {company} draws these lines: {'; '.join(texts)}."
+
+
+def _worked_out(result: Calculation) -> str:
+    """The values that went into a result, each with its page."""
+    many = len({(fact.company, fact.year) for fact in result.inputs}) > 1
+    parts = []
+    for fact in result.inputs:
+        value = counted(fact) if result.signs or fact.item in PAYMENTS else fact.value
+        owner = f"{fact.company} {fact.year}, " if many else ""
+        first = f", restated, first published as {fact.first_printed}" if fact.first_printed else ""
+        where = f"PDF page {fact.page_pdf}{first}"
+        parts.append(f"{owner}{fact.label} {money(value, fact)} ({where})")
+    what = "" if result.signs else f"{result.label}, "
+    return f"{result.company}, {what}{result.year}, worked out from: {'; '.join(parts)}."
 
 
 def inputs(figure: Figure) -> tuple[Fact, ...]:

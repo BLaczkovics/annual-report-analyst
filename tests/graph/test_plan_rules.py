@@ -28,6 +28,9 @@ class Planner(LLM):
 
     def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
         assert schema
+        if schema.__name__ == "Formula":  # none of the lines fits
+            nothing = {"calculation": "", "results": [], "missing": []}
+            return Reply(schema.model_validate(nothing), ())  # type: ignore[attr-defined]
         return Reply(schema.model_validate(self.draft.model_dump()), ())  # type: ignore[attr-defined]
 
 

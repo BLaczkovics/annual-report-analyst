@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from fractions import Fraction
 
 from analyst import quotes, verify
+from analyst.calculations import Lines
 from analyst.cite import inputs as sources
 from analyst.compose import about_figures, about_text, below, plain, shown
 from analyst.graph import prompts
@@ -12,29 +13,32 @@ from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
 from analyst.llm import LLM, Call, InvalidAnswer, Unavailable
 from analyst.plans import (
+    CalculationStep,
     ChangeStep,
     FactStep,
+    Formula,
     NarrativeStep,
     Plan,
     RatioStep,
     Refusal,
+    formula_for,
     inputs,
     plan_for,
     tasks,
 )
 from analyst.question import asks_for_nothing, companies, contains
 from analyst.rag.graph import Searcher
-from analyst.settle import Reports, settle
+from analyst.settle import Reports, needs_lines, settle
 from analyst.statements import name, statements
 from analyst.store import Store
-from analyst.tools import compute_ratio, explain_change, lookup_fact, search_reports
+from analyst.tools import compute_ratio, explain_change, lookup_fact, search_reports, work_out
 from analyst.types import (
     Answer,
+    Calculation,
     Choice,
     Fact,
     Figure,
     Finding,
-    Item,
     Passage,
     Reading,
     SearchResult,
@@ -76,11 +80,11 @@ def timed(node: Callable[[State], tuple[State, tuple[Call, ...]]]) -> Callable[[
     return run
 
 
-Key = tuple[str, Item | None, int]
+Key = tuple[str, str, int]
 
 
 def _key(fact: Fact) -> Key:
-    return fact.company, fact.item, fact.year
+    return fact.company, fact.key, fact.year
 
 
 def _wanted(state: State) -> set[Key]:
@@ -206,6 +210,8 @@ class Nodes:
         self._llm = llm
         self._store = store
         self._searcher = searcher
+        names = {who: {one.name: one.key for one in own} for who, own in store.lines.items()}
+        self._lines = Lines(names, store.parts_of)
 
     def plan(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Split the question into steps, or refuse it with the reason."""
@@ -219,14 +225,31 @@ class Nodes:
             schema = plan_for(allowed, store.years, store.report_years)
             try:
                 reply = self._llm.complete(prompt, schema)
-                plan = settle(question, reply.value, Reports(store.years, store.reports))
-                calls = reply.calls
+                calls, formula = reply.calls, None
+                if needs_lines(question, reply.value, self._lines):
+                    formula, used = self._formula(question, allowed)
+                    calls += used
+                reports = Reports(store.years, store.reports, self._lines)
+                plan = settle(question, reply.value, reports, formula)
             except InvalidAnswer as error:  # twice, the second time with the reason
                 plan, calls = Plan(refusal="no_plan"), error.calls
         update: State = {"plan": plan, "tasks": tasks(plan.steps), "attempts": 0}
         if plan.refusal:
             update["answer"] = self._refuse(plan.refusal, plan.not_covered)
         return update, calls
+
+    def _formula(
+        self, question: str, companies: Sequence[str]
+    ) -> tuple[Formula | None, tuple[Call, ...]]:
+        """Let the model pick the lines of a calculation. It does not see their values."""
+        lines = {company: self._store.lines[company] for company in companies}
+        names = prompts.line_names(lines)
+        try:
+            prompt = prompts.formula(question, lines, self._store.years)
+            reply = self._llm.complete(prompt, formula_for(names, self._store.years))
+        except InvalidAnswer as error:  # then the text is searched
+            return None, error.calls
+        return reply.value, reply.calls
 
     def _refuse(self, reason: Refusal, not_covered: Sequence[str]) -> Answer:
         store = self._store
@@ -250,11 +273,13 @@ class Nodes:
         return {"results": {task.id: result}}, ()
 
     def calculate(self, state: State) -> tuple[State, tuple[Call, ...]]:
-        """Work out a ratio or a change. No model."""
+        """Work out a ratio, a change or a formula of the user. No model."""
         task = open_task(state)
-        assert task is not None and isinstance(task.step, RatioStep | ChangeStep)
+        assert task is not None and isinstance(task.step, RatioStep | ChangeStep | CalculationStep)
         step = task.step
-        if isinstance(step, ChangeStep):
+        if isinstance(step, CalculationStep):
+            result = work_out(self._store, step, state["question"])
+        elif isinstance(step, ChangeStep):
             result = explain_change(self._store, step.company, step.item, step.years)
         else:
             calculate = explain_change if step.change else compute_ratio
@@ -308,6 +333,8 @@ class Nodes:
     def _choose(self, state: State, figures: Sequence[Figure]) -> tuple[Choice, tuple[Call, ...]]:
         question = state["question"]
         possible = statements(figures, question)
+        if not possible and all(isinstance(f, Calculation) and f.signs for f in figures):
+            return Choice(), ()  # worked out for this very question
         topics = [step.topic for step in state["plan"].steps if isinstance(step, NarrativeStep)]
         reply = self._llm.complete(
             prompts.choose(question, figures, possible, topics),

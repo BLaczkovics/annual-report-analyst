@@ -70,6 +70,7 @@ class Fact(BaseModel):
     statement: str
     label: str  # as printed
     item: Item | None
+    line: str = ""  # its label, with the place if the company uses the label twice
     year: int
     value: Decimal  # in full units
     printed: str
@@ -87,6 +88,11 @@ class Fact(BaseModel):
     table: tuple[float, float] | None = None  # top and bottom of all figures on the page
 
     @property
+    def key(self) -> str:
+        """What the app looks the line up by."""
+        return self.item or self.line or self.label
+
+    @property
     def link(self) -> str:
         return f"{self.url}#page={self.page_pdf}"
 
@@ -97,10 +103,12 @@ class Fact(BaseModel):
 
 
 Unit = Literal["percent", "times", "money"]
+# Added, taken away, divided by, and taken away from what it is divided by
+Sign = Literal["+", "-", "/", "/-"]
 
 
 class Calculation(BaseModel):
-    """A ratio for one year, with everything it was worked out from."""
+    """A ratio for one year, or a result of any lines, with everything it was worked out from."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -110,7 +118,8 @@ class Calculation(BaseModel):
     value: Decimal  # not rounded
     unit: Unit
     formula: str
-    inputs: tuple[Fact, ...]  # all from one report
+    inputs: tuple[Fact, ...]  # of one company all from one report
+    signs: tuple[Sign, ...] = ()  # one for each input, if the question named the lines itself
     original: "Calculation | None" = None  # on the first report, if the company changed an input
 
     @property

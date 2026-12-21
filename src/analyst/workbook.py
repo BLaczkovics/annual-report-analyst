@@ -9,7 +9,7 @@ from typing import Any
 import xlsxwriter
 
 from analyst.cite import behind
-from analyst.ratios import RATIOS, words
+from analyst.ratios import RATIOS, turns, words
 from analyst.types import SCALE_NAMES, Answer, Calculation, Change, Fact, Finding, Item
 
 _WIDTHS = {"Line as printed": 44, "Sentence": 60, "Words of the report": 60, "Report": 24}
@@ -141,13 +141,28 @@ class _Writer:
                 sheet.write_formula(row, 5, share, self._formats["%"], float(result.share))
 
     def _formula(self, calculation: Calculation) -> str:
+        base = calculation.inputs[0].scale
+        if calculation.signs:
+            return self._own_formula(calculation, base)
         definition = _BY_NAME[calculation.label]
         cells: dict[Item, str] = {}
-        base = calculation.inputs[0].scale
         for item, fact in zip(definition.inputs, calculation.inputs, strict=True):
             factor = f"*{fact.scale}/{base}" if fact.scale != base else ""
             cells[item] = self._cells[fact.id] + factor
         return definition.spreadsheet(cells)
+
+    def _own_formula(self, calculation: Calculation, base: int) -> str:
+        """The formula of a calculation that the question describes itself."""
+        top, bottom = "", ""
+        for sign, fact in zip(calculation.signs, calculation.inputs, strict=True):
+            cell = self._cells[fact.id] + (f"*{fact.scale}/{base}" if fact.scale != base else "")
+            if turns(fact):  # a payment that is printed as an outflow
+                cell = f"ABS({cell})" if fact.value < 0 else f"(-{cell})"
+            if sign in ("/", "/-"):
+                bottom += f"{'+' if sign == '/' else '-'}{cell}" if bottom else cell
+            else:
+                top += f"{sign}{cell}" if top else cell
+        return f"({top})/({bottom})" if bottom else top
 
     def _lines(self, changes: Sequence[Change]) -> None:
         columns = ["Company", "Change in", "Years", "Line as printed", "Before", "After", "Effect"]

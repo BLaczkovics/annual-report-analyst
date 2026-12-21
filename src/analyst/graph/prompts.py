@@ -8,13 +8,15 @@ from pydantic import BaseModel, Field, create_model
 
 from analyst.plans import (
     Written,
+    WrittenCalculation,
     WrittenChange,
     WrittenFigure,
     WrittenNarrative,
     WrittenOutside,
 )
-from analyst.ratios import RATIOS, Ratio, words
+from analyst.ratios import RATIOS, SUMS, Ratio, words
 from analyst.statements import name as line_name
+from analyst.store import Line
 from analyst.types import Change, Figure, Item, Passage
 
 PLAN = """\
@@ -26,6 +28,11 @@ statements: {items}. Or a ratio, which is calculated from these lines automatica
 Figures are always for the whole group, never for a segment, a product or a country.
 - change: work out how a line changed between two years, and which other lines made it change. \
 Use it as well for what drove a line, its drivers, or what is behind it.
+- calculation: only for two cases. The question itself names several lines and wants them added \
+up, subtracted or divided, such as a total of two lines, a share of one line in another, or both \
+companies together, and no name above is that result. Or it asks for a line that statements have \
+and the list above does not, such as staff costs, goodwill or provisions. One step for all of it. \
+If one name above means what is asked, also in other words, use figure.
 - narrative: search the text of the reports for {report_years}: management's commentary and the \
 notes to the accounts. Use it for reasons, risks, events, contracts, segments, and for every \
 figure that is not exactly one of the lines or ratios above: a similar line is no answer.
@@ -105,6 +112,20 @@ def examples(companies: Sequence[str], years: Sequence[int]) -> Iterator[str]:
         search("shareholders", b, "shareholders"),
     )
     yield example("How high is Enel's debt?", "", ["Enel"])
+    yield example(
+        f"What share of {b}'s current assets are its inventories and cash together?",
+        "",
+        [],
+        WrittenCalculation(
+            asks="share of current assets that are inventories and cash", kind="calculation"
+        ),
+    )
+    yield example(
+        f"What did {a} earn in {before} once everything was paid?",
+        f"in {before}",
+        [],
+        figure("earn once everything was paid", a, "net_profit", before),
+    )
     yield example("Good morning", "", [])
     yield example(
         f"Is now a good time to sell {b} shares?",
@@ -112,6 +133,44 @@ def examples(companies: Sequence[str], years: Sequence[int]) -> Iterator[str]:
         [],
         WrittenOutside(asks="good time to sell", kind="outside"),
     )
+
+
+FORMULA = """\
+A program adds, subtracts and divides lines of financial statements. You pick the lines for it. \
+You do not calculate, and you do not need the values.
+
+{lines}
+
+Fill in, in this order:
+- "calculation": what has to be worked out, in words, with every part the question names.
+- "results": usually one. If the question asks for the same of each company, one for each. If it \
+asks for the companies together, one with the lines of all of them. Result = (sum of "plus" - sum \
+of "minus") / sum of "divided_by".
+  - Take only what the question names. If one line is the answer, take it alone. Never take a \
+total together with its own parts.
+  - Every line counts as a positive amount, also a cost or a payment. Put what is taken away in \
+"minus". Leave "divided_by" empty unless a share, a percentage or a multiple is asked for.
+  - "line": the line that means what the question says, also if the question uses other words. \
+If the question gives the words of a line, take exactly that line.
+  - "year": {last}, unless the question compares two years within one result. The same result for \
+several years is repeated by the program.
+- "missing": every part of the question that is none of the lines, such as a segment, a product, \
+a country, lease liabilities or a number of people. Never take a similar line in its place. Empty \
+if every part is a line.
+
+Examples, for a company with other lines:
+
+Question: What did Alfa spend on software and rent together?
+{{"calculation": "software costs plus rent", "results": [{{"plus": [{{"line": "Alfa: Software \
+expenses", "year": {last}}}, {{"line": "Alfa: Rental fees", "year": {last}}}], "minus": [], \
+"divided_by": []}}], "missing": []}}
+
+Question: How much of Alfa's rent was for its shops in Spain?
+{{"calculation": "rent for shops in Spain divided by rent", "results": [{{"plus": [{{"line": \
+"Alfa: Rental fees", "year": {last}}}], "minus": [], "divided_by": []}}], "missing": ["rent for \
+shops in Spain"]}}
+
+Question: {question}"""
 
 
 MOST_FINDINGS = 3  # of one search
@@ -217,6 +276,24 @@ def plan(
         examples="\n\n".join(examples(companies, years)),
         question=question,
     )
+
+
+def line_names(lines: Mapping[str, Sequence[Line]]) -> list[str]:
+    """Everything that can be picked: the lines, and the sums that have a name of their own."""
+    names = [f"{company}: {line.name}" for company, found in lines.items() for line in found]
+    return names + [f"{company}: {words(name)}" for company in lines for name in SUMS]
+
+
+def formula(question: str, lines: Mapping[str, Sequence[Line]], years: Sequence[int]) -> str:
+    """The lines of each statement by name, without values."""
+    parts = []
+    for company, found in lines.items():
+        sums = [f"{company}: {words(name)} = {RATIOS[name].formula}" for name in SUMS]
+        parts.append(f"{company}, worked out from its lines:\n" + "\n".join(sums))
+        for statement in dict.fromkeys(line.statement for line in found):
+            own = [f"{company}: {line.name}" for line in found if line.statement == statement]
+            parts.append(f"{company}, {statement.replace('_', ' ')}:\n" + "\n".join(own))
+    return FORMULA.format(lines="\n\n".join(parts), question=question, last=years[-1])
 
 
 def choose(

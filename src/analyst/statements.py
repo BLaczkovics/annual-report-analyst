@@ -50,7 +50,7 @@ def name(figure: Figure) -> str:
     if isinstance(figure, Change):
         return name(figure.new)
     if isinstance(figure, Fact):
-        return words(figure.item) if figure.item else figure.label
+        return words(figure.item) if figure.item else figure.line or figure.label
     return figure.label
 
 
@@ -201,7 +201,7 @@ def _alone(level: Level, question: str) -> Iterator[tuple[str, Reply]]:
             if holds and word != "about":
                 reply = "Yes" if word in holds else "No"
             yield f"{company}'s {what} {are(what)} {word} {limit}{sign} in {year}.", reply
-        if not limits and _compares(question) and level.unit == "times":
+        if not limits and _compares(question) and level.unit == "times" and not level.signs:
             ratio = next(ratio for key, ratio in RATIOS.items() if words(key) == level.label)
             top, bottom = _sum(ratio.plus, ratio.minus), _sum(ratio.divided_by)
             high, low = (top, bottom) if level.value >= 1 else (bottom, top)

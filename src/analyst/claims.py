@@ -348,6 +348,8 @@ def is_named(question: str, figure: Figure) -> bool:
 
 def is_similar(question: str, figure: Figure, figures: Sequence[Figure]) -> bool:
     """Not what is asked for: one side of a ratio, or EBITDA in place of EBIT."""
+    if isinstance(figure, Calculation) and figure.signs:  # worked out for this very question
+        return False
     has_ebit = any("operating" in all_names(other)[0] for other in figures)
     ebitda = means_ebit(question) and "EBITDA" in all_names(figure)[0] and not has_ebit
     return ebitda or bool(ratio_with(question, figure, figures))

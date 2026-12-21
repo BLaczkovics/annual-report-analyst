@@ -20,7 +20,7 @@ from analyst.ratios import RATIOS
 from analyst.store import Store
 
 # The longest way through the graph: every step is a ratio with the most inputs.
-MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.values()))
+MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.values())) + 80
 
 
 @dataclass(frozen=True)

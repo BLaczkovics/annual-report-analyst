@@ -9,7 +9,7 @@ from analyst.cite import notes, say, table
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.quotes import first_line, printed_lines
 from analyst.statements import is_hidden, is_movement, moved, name, replies
-from analyst.types import Change, Choice, Figure, Finding, Reading, SearchResult
+from analyst.types import Calculation, Change, Choice, Figure, Finding, Reading, SearchResult
 
 NO_AVERAGE = "I do not work out averages. These are the figures of the single years:"
 NOT_THIS = "I have no figure for exactly this: {quantity}. The closest I have:"
@@ -89,6 +89,8 @@ def _not_so(question: str, figures: Sequence[Figure]) -> list[str]:
 
 def _is_flagged(question: str, figure: Figure, choice: Choice | None) -> bool:
     """The model says that it is something else. It says so too often, also of what is named."""
+    if isinstance(figure, Calculation) and figure.signs:  # worked out for this very question
+        return False
     flagged = choice is not None and name(figure) in choice.other
     return flagged and not is_named(question, figure)
 

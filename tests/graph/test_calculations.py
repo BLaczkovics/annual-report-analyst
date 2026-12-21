@@ -186,3 +186,157 @@ def test_same_label_in_two_places_gets_its_place_as_well() -> None:
     assert "Derivative financial assets" not in names
     assert "Derivative financial assets (in Non-current assets)" in names
     assert "Derivative financial assets (in Current assets)" in names
+
+
+@pytest.mark.req("TL-6")
+def test_a_known_sum_can_be_a_part_and_is_shown_line_by_line() -> None:
+    left = result([line("MOL: free cash flow")], [line("MOL: Dividends paid to owners of parent")])
+    state = ask("What was MOL's free cash flow after dividends to the owners?", left)
+    assert only(state).amount == "HUF 201,687 million"
+    assert len(only(state).inputs) == 3
+
+
+@pytest.mark.req("TL-6")
+def test_something_is_divided_by_a_known_sum() -> None:
+    """Net debt has a part that is taken away, also below the line."""
+    share = result([line("MOL: Dividends paid to owners of parent")], by=[line("MOL: net debt")])
+    figure = only(ask("How large is MOL's dividend as a share of its net debt?", share))
+    assert figure.amount == "31.9%"
+    book = workbook(
+        "", ask("How large is MOL's dividend as a share of its net debt?", share)["answer"]
+    )
+    cells = load_workbook(BytesIO(book))["Calculations"]
+    assert cells["D2"].value == "=(ABS(Figures!D2))/(Figures!D3+Figures!D4-Figures!D5)"
+
+
+@pytest.mark.req("GR-1")
+def test_name_the_model_gave_a_printed_line_is_replaced_by_the_line() -> None:
+    """Asked for intangible assets, it once took interest paid."""
+    plan = written(
+        {
+            "asks": "intangible assets",
+            "kind": "figure",
+            "company": "MOL",
+            "name": "interest_paid",
+            "years": [2025],
+        }
+    )
+    state = Analyst(Scripted(plan), STORE).answer("What were MOL's intangible assets in 2025?")
+    assert "HUF 486,175 million" in state["answer"].text
+
+
+def kinds(state: State) -> list[str]:
+    return [step.kind for step in state["plan"].steps]
+
+
+@pytest.mark.req("TL-6")
+@pytest.mark.parametrize(
+    ("question", "formula"),
+    [
+        # a total and its own part: the debt would count twice
+        (
+            "Which loans does MOL have to pay back within a year, together with other debt?",
+            result([line("MOL: Short-term debt"), line("MOL: Total current liabilities")]),
+        ),
+        # lines the question does not name in any words
+        (
+            "What would belong to MVM's shareholders after paying everything it owes?",
+            result([line("MVM: Total assets")], [line("MVM: Goodwill")]),
+        ),
+        (
+            "Which company has more inventories and receivables together?",
+            result([line("MOL: Total current assets"), line("MVM: Total assets")]),
+        ),
+    ],
+)
+def test_lines_that_do_not_fit_the_question_are_not_calculated_with(
+    question: str, formula: Written
+) -> None:
+    state = ask(question, formula)
+    assert "calculation" not in kinds(state)
+    assert "narrative" in kinds(state), "the text may say it"
+
+
+@pytest.mark.req("TL-6")
+def test_line_on_both_sides_is_no_calculation_but_the_figures_are_given() -> None:
+    both = result(
+        [line("MOL: Trade and other receivables"), line("MOL: Inventories")],
+        [line("MOL: Inventories")],
+    )
+    state = ask("How much bigger were MOL's receivables than its inventories?", both)
+    assert kinds(state) == ["fact", "fact"]
+
+
+@pytest.mark.req("TL-6")
+def test_one_line_the_question_does_not_name_is_pointed_out() -> None:
+    left = result([line("MOL: Net sales")], [line("MOL: Other operating expenses")])
+    text = ask("What was left of MOL's revenue after overheads?", left)["answer"].text
+    assert "HUF 8,096,874 million" in text
+    assert "Your question does not name this line, so check it: Other operating expenses." in text
+
+
+@pytest.mark.req("TL-6")
+@pytest.mark.parametrize(
+    ("question", "name"),
+    [
+        ("What did MOL pay its staff in 2025, less its other operating income?", "Employee"),
+        ("What does MOL owe suppliers, plus its inventories?", "Trade and other payables"),
+    ],
+)
+def test_usual_words_for_a_line_name_it(question: str, name: str) -> None:
+    printed = next(one.name for one in STORE.lines["MOL"] if one.name.startswith(name))
+    other = "MOL: Inventories" if "inventories" in question else "MOL: Other operating income"
+    text = ask(question, result([line(f"MOL: {printed}"), line(other)]))["answer"].text
+    assert "does not name" not in text
+
+
+@pytest.mark.req("TL-6")
+def test_part_that_was_picked_is_not_missing() -> None:
+    """The model listed "dividends for owners of parent" as missing and picked the line too."""
+    share = result(
+        [line("MOL: Dividends paid to owners of parent")],
+        by=[line("MOL: Cash flows from operations")],
+    )
+    question = "What part of MOL's operating cash flow went to dividends for the owners?"
+    state = ask(question, share, missing=["dividends for owners", "operating cash flow"])
+    assert only(state).amount == "22.0%"
+
+
+@pytest.mark.req("TL-6")
+def test_line_that_only_stands_for_the_missing_part_is_not_shown() -> None:
+    per_head = result([line("MVM: Sales revenue"), line("MVM: Total equity and liabilities")])
+    state = ask("How much revenue did MVM make for each worker?", per_head, missing=["workers"])
+    assert kinds(state) == ["fact", "narrative"]
+
+
+def searched(topic: str, company: str = "MOL") -> Written:
+    return {
+        "asks": topic,
+        "kind": "narrative",
+        "company": company,
+        "topic": topic,
+        "years": [2025],
+    }
+
+
+@pytest.mark.req("TL-6", "GR-1")
+def test_amount_the_model_wants_to_search_for_is_first_looked_for_in_the_statements() -> None:
+    topic = "total current and non-current 'other' assets"
+    formula = {"missing": [], "results": [OTHER]}
+    llm = Scripted(written(searched(topic)), formulas=[formula])
+    question = "What were MOL's total current and non-current 'other' assets in 2025?"
+    assert "HUF 232,818 million" in Analyst(llm, STORE).answer(question)["answer"].text
+
+
+@pytest.mark.req("TL-6", "GR-1")
+def test_single_line_does_not_replace_a_search_it_may_not_answer() -> None:
+    formula = {"missing": [], "results": [result([line("MOL: Long-term debt")])]}
+    llm = Scripted(written(searched("maturity of long-term debt")), formulas=[formula])
+    question = "What is the maturity of MOL's long-term debt?"
+    assert kinds(Analyst(llm, STORE).answer(question)) == ["narrative"]
+
+
+def test_question_about_reasons_is_not_looked_for_in_the_statements() -> None:
+    llm = Scripted(written(searched("reasons for the fall in revenue")))
+    state = Analyst(llm, STORE).answer("Why did MOL's revenue fall?")
+    assert kinds(state) == ["narrative"]

@@ -1,11 +1,12 @@
 """The ratios the app can calculate: what they mean, and how each one is worked out."""
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, get_args
 
-from analyst.types import PAYMENTS, Item, Unit
+from analyst.types import PAYMENTS, Fact, Item, Unit
 
 Ratio = Literal[
     "operating_margin",
@@ -90,10 +91,35 @@ def amount(item: Item, value: Decimal) -> Decimal:
     return abs(value) if item in _AMOUNTS else value
 
 
-def words(name: Item | Ratio) -> str:
+# Lines without a name in the app. A payment is printed as an outflow, and both companies print
+# their net finance cost as a loss.
+_PAID = re.compile(r"\b(?:paid|payments?|repayments?|acquisition|purchase)\b", re.IGNORECASE)
+_NET_COST = re.compile(
+    r"\bnet finance (?:costs?|expenses?)|finance expenses?, net\b", re.IGNORECASE
+)
+
+
+def turns(fact: Fact) -> bool:
+    """Whether the amount a question means has the opposite sign of the printed value."""
+    if fact.item:
+        return amount(fact.item, fact.value) != fact.value
+    paid = fact.statement == "cash_flow" and _PAID.search(fact.label)
+    return bool(paid or _NET_COST.search(fact.label))
+
+
+def counted(fact: Fact) -> Decimal:
+    """The amount of a line as a calculation of the user needs it."""
+    return -fact.value if turns(fact) else fact.value
+
+
+def words(name: str) -> str:
+    """A line or a ratio as the app writes it. A printed label stays as it is."""
+    if name not in _NAMES:
+        return name
     return name.replace("_", " ").replace("ebitda", "EBITDA")
 
 
+_NAMES = frozenset({*get_args(Item), *get_args(Ratio)})
 _DEBT: tuple[Item, ...] = ("long_term_debt", "short_term_debt")
 _EBITDA: tuple[Item, ...] = ("operating_profit", "depreciation")
 
@@ -166,3 +192,6 @@ RATIOS: dict[Ratio, Definition] = {
         "finance income - finance costs", "money", ("finance_income",), ("finance_costs",)
     ),
 }
+
+# Sums of lines with a name of their own, which can be a part of another calculation
+SUMS: tuple[Ratio, ...] = tuple(name for name, one in RATIOS.items() if one.unit == "money")
