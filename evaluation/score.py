@@ -1,6 +1,7 @@
 """Score answers to the 20 questions: figures and pages by code, explanations by hand (EV-7).
 
-    python -m evaluation.score
+    python -m evaluation.score        the last evaluation, and the first one beside it
+    python -m evaluation.score first  only the first one, of 21 December 2026, before T26
 
 The folder results/ holds answers.jsonl, written by evaluation.answers, and points.yaml with the
 points for the explanations. Both systems are read in the same way, from the text of the answer
@@ -23,6 +24,8 @@ from pydantic import Field
 from evaluation.questions import Figure, Question, Strict, load, number_of, result_of
 
 RESULTS = Path(__file__).with_name("results")
+FIRST = RESULTS / "first"
+FILE = "answers.jsonl"
 SYSTEMS = ("agent", "baseline")
 
 SCALES = {
@@ -334,6 +337,25 @@ def report(scores: Sequence[Score]) -> Iterator[str]:
         yield f"Questions whose score changes between runs, {system}: {numbers_}"
 
 
+def before_and_after(first: Sequence[Score], now: Sequence[Score]) -> Iterator[str]:
+    """What the changes since the first evaluation did to both systems."""
+    rows = [list(_rows(scores))[1:] for scores in (first, now)]
+    yield "\n**The first evaluation and this one**\n"
+    yield "| | Possible | Agent, first | Agent, now | Baseline, first | Baseline, now |"
+    yield "|---|--:|--:|--:|--:|--:|"
+    for before, after in zip(*rows, strict=True):
+        name, most, *old = before.strip("| ").split(" | ")
+        new = after.strip("| ").split(" | ")[2:]
+        yield f"| {name} | {most} | {old[0]} | {new[0]} | {old[1]} | {new[1]} |"
+    for name, count in (("median", median), ("longest", max)):
+        cells = [
+            f"{count([one.seconds for one in scores if one.system == system]):.1f}"
+            for system in SYSTEMS
+            for scores in (first, now)
+        ]
+        yield f"| Seconds for an answer, {name} | | {' | '.join(cells)} |"
+
+
 def why(failures: Sequence[Failure]) -> Iterator[str]:
     """How many questions each cause touches, the false statements, and every failure."""
     yield "\n**Causes**, by the number of questions they touch\n"
@@ -375,21 +397,28 @@ def unexplained(scores: Iterable[Score], failures: Iterable[Failure]) -> set[tup
     return {(s.system, s.question.number) for s in scores if not s.is_right} - known
 
 
-def read_points() -> list[Points]:
-    data = yaml.safe_load((RESULTS / "points.yaml").read_text("utf-8"))
+def read_answers(folder: Path = RESULTS) -> list[dict[str, object]]:
+    return [json.loads(line) for line in (folder / FILE).read_text("utf-8").splitlines()]
+
+
+def read_points(folder: Path = RESULTS) -> list[Points]:
+    data = yaml.safe_load((folder / "points.yaml").read_text("utf-8"))
     return [Points.model_validate(entry) for entry in data["points"]]
 
 
-def read_failures() -> list[Failure]:
-    data = yaml.safe_load((RESULTS / "failures.yaml").read_text("utf-8"))
+def read_failures(folder: Path = RESULTS) -> list[Failure]:
+    data = yaml.safe_load((folder / "failures.yaml").read_text("utf-8"))
     return [Failure.model_validate(entry) for entry in data["failures"]]
 
 
 def main() -> int:
-    lines = (RESULTS / "answers.jsonl").read_text("utf-8").splitlines()
-    points = read_points()
-    scores = score(map(json.loads, lines), points)
-    print("\n".join([*report(scores), *compared(points), *why(read_failures())]))
+    folder = FIRST if sys.argv[1:] == ["first"] else RESULTS
+    points = read_points(folder)
+    scores = score(read_answers(folder), points)
+    lines = [*report(scores), *compared(points), *why(read_failures(folder))]
+    if folder != FIRST:
+        lines += before_and_after(score(read_answers(FIRST), read_points(FIRST)), scores)
+    print("\n".join(lines))
     return 0
 
 

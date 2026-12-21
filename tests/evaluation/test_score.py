@@ -1,19 +1,23 @@
 """Figures and pages are scored by code. These are answers known to be right or wrong."""
 
-import json
+from pathlib import Path
 
 import pytest
 
 from evaluation.questions import Question, load
 from evaluation.score import (
+    FIRST,
     RESULTS,
     Failure,
     Points,
+    Score,
+    before_and_after,
     changed,
     citations,
     compared,
     find,
     numbers,
+    read_answers,
     read_failures,
     read_points,
     report,
@@ -24,6 +28,7 @@ from evaluation.score import (
 )
 
 QUESTIONS = {question.number: question for question in load()}
+FOLDERS = pytest.mark.parametrize("folder", [FIRST, RESULTS], ids=["first", "last"])
 PAGE = "(MOL annual report 2025, PDF page 254)"
 
 
@@ -185,16 +190,38 @@ def test_answer_nobody_has_scored_is_not_called_right() -> None:
     assert "1 of 1 explanations have no points yet" in "\n".join(report(scores))
 
 
+@pytest.mark.req("EV-8")
+def test_first_evaluation_stands_beside_the_last_one() -> None:
+    def three(answer: str, points: int) -> list[Score]:
+        entries = [entry(run, answer) for run in (1, 2, 3)]
+        entries += [entry(run, "Not found.", "baseline") for run in (1, 2, 3)]
+        given = [read(run, points) for run in (1, 2, 3)]
+        return score(entries, [*given, *(read(run, 0, "baseline") for run in (1, 2, 3))])
+
+    text = "\n".join(before_and_after(three("Not found.", 0), three(RIGHT, 2)))
+    assert "| Figures | 1 | 0 | 1 | 0 | 0 |" in text
+    assert "| Points for the explanation | 2 | 0 | 2 | 0 | 0 |" in text
+    assert "| Seconds for an answer, longest | | 6.0 | 6.0 |" in text
+
+
+def test_first_evaluation_is_what_the_report_says() -> None:
+    """The first result may not change when the scoring does."""
+    scores = score(read_answers(FIRST), read_points(FIRST))
+    text = "\n".join(report(scores))
+    assert "| Figures | 49 | 19 | 14 |" in text
+    assert "| Points for the explanation | 40 | 13 | 11 |" in text
+
+
 def test_spread() -> None:
     assert (spread([3, 3, 3]), spread([2, 5, 4])) == ("3", "2 to 5")
 
 
 @pytest.mark.req("EV-8")
-def test_every_stored_answer_that_is_not_right_has_a_cause() -> None:
-    lines = (RESULTS / "answers.jsonl").read_text("utf-8").splitlines()
-    scores = score(map(json.loads, lines), [])
+@FOLDERS
+def test_every_stored_answer_that_is_not_right_has_a_cause(folder: Path) -> None:
+    scores = score(read_answers(folder), [])
     assert len(scores) == 120
-    failures = read_failures()
+    failures = read_failures(folder)
     assert unexplained(scores, failures) == set()
     assert len({(one.system, one.question) for one in failures}) == len(failures), "one entry each"
 
@@ -225,11 +252,11 @@ def test_points_by_hand_count_and_the_judges_are_shown_beside_them() -> None:
 
 
 @pytest.mark.req("EV-7")
-def test_every_stored_answer_has_points_and_a_reason() -> None:
-    points = read_points()
+@FOLDERS
+def test_every_stored_answer_has_points_and_a_reason(folder: Path) -> None:
+    points = read_points(folder)
     given = {(p.system, p.run, p.question) for p in points if p.reason}
-    lines = map(json.loads, (RESULTS / "answers.jsonl").read_text("utf-8").splitlines())
-    assert given == {(e["system"], e["run"], e["question"]) for e in lines}
+    assert given == {(e["system"], e["run"], e["question"]) for e in read_answers(folder)}
     assert len(points) == len(given)
 
 
