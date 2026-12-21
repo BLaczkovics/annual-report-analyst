@@ -123,6 +123,12 @@ def _wrong(words: list[str], root: Path) -> str | None:
             if rest[:2] == ["pytest", "-k"]:
                 tests = (path.read_text("utf-8") for path in (root / "tests").rglob("test_*.py"))
                 return None if any(rest[2] in text for text in tests) else "no such test"
+        case ["docker", "compose", "--profile", profile, *rest] if rest:
+            services = yaml.safe_load((root / "docker-compose.yml").read_text("utf-8"))["services"]
+            profiles = {name for one in services.values() for name in one.get("profiles", [])}
+            if profile not in profiles:
+                return f"no such profile: {profile}"
+            return _wrong_service(rest, root)
         case ["docker", "compose", *rest] if rest:
             return _wrong_service(rest, root)
     return "not a command this check knows"
