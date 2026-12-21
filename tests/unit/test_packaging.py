@@ -151,3 +151,10 @@ def test_every_container_reaches_ollama_on_the_host() -> None:
     services = compose("docker-compose.yml")["services"]
     for name in ("app", "ingest", "evaluate"):
         assert services[name]["extra_hosts"] == ["host.docker.internal:host-gateway"]
+
+
+@pytest.mark.req("PK-3")
+def test_app_does_not_ask_the_internet_for_its_own_address() -> None:
+    """Streamlit does this at every start and prints the answer, unless it is told an address."""
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "STREAMLIT_BROWSER_SERVER_ADDRESS=localhost" in dockerfile
