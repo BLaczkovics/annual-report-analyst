@@ -3,10 +3,11 @@
     python -m evaluation.baseline "What were MOL's total assets in 2025?"
     python -m evaluation.baseline --pages      read the statements into statement_pages.json again
 
-It has the same passages, embeddings and language model as the agent, and the same search by meaning
-and by words, over all reports at once. The agent has the balance sheet, income statement and cash
-flow as checked figures. Here they are passages like all others, cut by the same rules. Without
-them, the baseline could not answer questions about figures, and the comparison would say nothing.
+It has the same passages, embeddings and language model as the agent, and the same search by
+meaning and by words, over all reports at once. It has no reranker and no second search. The agent
+has the balance sheet, income statement and cash flow as checked figures. Here they are passages
+like all others, cut by the same rules. Without them, the baseline could not answer questions about
+figures, and the comparison would say nothing.
 """
 
 import json

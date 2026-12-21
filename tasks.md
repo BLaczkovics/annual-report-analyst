@@ -306,6 +306,7 @@ flowchart LR
 - **Goal:** use the result, not only report it.
 - **Needs:** T25. **Limit:** half a day.
 - **Tests:** a failing test for each cause before its fix. Known from the one run of the planner on 18 December, left as they were so that the 20 questions are not used for tuning: in question 3, "both years" is not seen as a period, so code takes only the latest year although the model planned both; in questions 1 and 14 a similar line is looked up and the text is not searched. Question 14 now has a line of its own (T19), so it is no fair test any more. "2023 and 2025" is read as a range, so 2024 comes with it (found on 19 December). Staff costs and the profit of minority owners are in the database but have no name the planner can ask for, so it searches the text or takes a similar line; "closing balances" and "drop" bring one year instead of two (found on 21 December with 30 new questions).
+- **Known from T25:** the most frequent causes and all failures are in `evaluation/results/failures.yaml`. The baseline has a fault to correct before the next run: the pages of the statements are cut one statement at a time, so six passages hold nothing but a page header. New answers need new points by hand.
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
 - **Proof:** before and after table; tag `m4-evaluation`.
 - **Covers:** WW-1 · **Goals:** G15

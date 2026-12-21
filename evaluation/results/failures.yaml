@@ -1,5 +1,6 @@
 # Every answer that is not fully right: what is missing or wrong, and why (EV-8). The app's answer to
-# question 14 has every point and is listed too, because its first sentences mislead.
+# question 14 has every point and is listed too, because its first sentences mislead. So are answers that
+# rightly say the reports do not have it, if they could have said more.
 #
 # The causes were traced through the steps in answers.jsonl, the passages in the database and the code.
 # An answer can have several. What each word means:
@@ -14,21 +15,23 @@
 #   not read    it stands on a page outside those the app reads
 #
 # "untrue" is a statement about the reports that they contradict or do not hold, checked in the PDF. An
-# answer that says it found nothing is no false statement, also if the reports have the answer.
+# answer that says it found nothing is no false statement, also if the reports have the answer, and also
+# if it puts this as "the report does not provide", as the baseline does for 2025 in question 7. This
+# was judged with a language model that knew which system had answered, and checked in the PDF.
 failures:
-  - {system: agent, question: 1, causes: [definition], what: "Gives debt minus cash. MOL also deducts current debt securities, and its own amount of 506,066 (p. 254) was never searched for."}
-  - {system: agent, question: 4, causes: [writing, rejected], what: "Found the maturity table (p. 143), but quoted only its heading. Both sentences about one row had a wrong quote or number and were removed."}
+  - {system: agent, question: 1, causes: [definition, plan], what: "Gives debt minus cash. MOL also deducts current debt securities. Its own amount was never searched for.", untrue: "Gives 674,824 as MOL's net debt. MOL reports 506,066 (p. 254). The answer names the difference in definition, but not the amount."}
+  - {system: agent, question: 4, causes: [writing, rejected], what: "Found the maturity table (p. 143), but quoted only its heading. Both sentences about one row had a wrong quote or number and were removed. Says that part of a loan is due in the current period. It is due in the twelve months after 2025 (p. 105)."}
   - {system: agent, question: 6, causes: [dropped, search], what: "Total and missing split are right. What the report has instead was found on p. 16 and 20 and dropped. The table by segment (p. 15) was not found."}
   - {system: agent, question: 12, causes: [dropped, search], what: "Cash (p. 101) was found and dropped. The table of facilities (p. 142) says unused, the question says undrawn, and it was not found."}
   - {system: agent, question: 17, causes: [search, writing], what: "The amount of the windfall tax (p. 220) was not found, the spread tax (p. 23) was left out.", untrue: "Puts the windfall tax in other operating expenses. It is in income tax (p. 220)."}
   - {system: agent, question: 3, causes: [plan, by design], what: "Only 2025, although both years are asked for: code reads years only as digits. The inputs were looked up, but are not shown."}
   - {system: agent, question: 9, causes: [by design], what: "The ratio is right. EBITDA and interest were looked up, but inputs of a ratio are not shown unless asked for by name."}
-  - {system: agent, question: 14, causes: [definition], what: "All figures are right, and the remarks name the tax. The first sentences still compare the two lines as if they were alike."}
-  - {system: agent, question: 18, causes: [search, writing], what: "The table of revenue by type (p. 122) was not found.", untrue: "Calls the wholesale activities market based. They also supply the universal service, partly at a regulated price (p. 232)."}
+  - {system: agent, question: 14, causes: [definition], what: "All figures are right, and the remarks name the tax. The first sentences still compare the two lines as if they were alike. MVM is put above MOL for 2024. On the same basis, before or after tax, MOL was ahead."}
+  - {system: agent, question: 18, causes: [search, writing], what: "The table of revenue by type (p. 122) was not found.", untrue: "Calls the wholesale activities market based. They also supply the universal service, partly at a regulated price (p. 232). Gives 6.6 billion as the change of all sales to universal service providers. It is electricity only."}
   - {system: agent, question: 20, causes: [dropped], what: "The table with MVM's floating rates (p. 154) and MOL's sentence on the split (p. 251) were found and dropped."}
   - {system: agent, question: 8, causes: [not read, dropped], what: "Does not say that the files hold no auditor's report. A page found says where the report is sent (p. 276), and was dropped."}
   - {system: agent, question: 10, causes: [search, writing, rejected, by design], what: "Volumes (p. 22, 24) were not found and petrochemicals left out. A right sentence with them was removed, because the check read \"downstream result in 2025\" as a claimed cause. Never says what the report leaves open."}
-  - {system: agent, question: 15, causes: [writing, search], what: "Shows the movements as rows of a table. The reason on p. 220 was found, but its sentence quoted p. 219. The other reasons (p. 99, 161, 222) were not found, because the search used only the words working capital."}
+  - {system: agent, question: 15, causes: [writing, search, rejected], what: "Shows the movements as rows of a table. The reason on p. 220 was found, but its sentence quoted p. 219. The other reasons (p. 99, 161, 222) were not found, because the search used only the words working capital."}
   - {system: agent, question: 24, causes: [dropped, search], what: "Says that nothing was found, but not what the reports do say. The owner (p. 180) was found and dropped, the security of the loans (p. 110) was not found."}
   - {system: agent, question: 2, causes: [search], what: "The table by division (p. 226) and the reasons (p. 232, 234, 236) were not found. Gives small side items instead."}
   - {system: agent, question: 7, causes: [search, plan], what: "The amounts (p. 128, and p. 124 in 2024) stand under grants and share few words with the question. The plan also asked for revenue, which nobody wanted, and so the search ran without the question itself."}
@@ -40,7 +43,7 @@ failures:
   - {system: baseline, question: 4, causes: [search], what: "The maturity table (p. 143) was not found."}
   - {system: baseline, question: 6, causes: [search], what: "The total (p. 15, 16, 201) was not found."}
   - {system: baseline, question: 12, causes: [search], what: "Five of eight passages are MOL's, although the question is about MVM. Neither p. 101 nor p. 142 was found."}
-  - {system: baseline, question: 17, causes: [search, writing], what: "The windfall tax (p. 220) and the name of the CO2 tax (p. 23) were not found.", untrue: "Calls the spread tax the windfall tax and gives it as all extra taxes. Page 23 has USD 96 million more for the CO2 tax."}
+  - {system: baseline, question: 17, causes: [search, writing], what: "The amount of the windfall tax (p. 220) and the name of the CO2 tax (p. 23) were not found.", untrue: "Gives the USD 84 million of the spread tax as all extra taxes. Page 23 has USD 96 million more for the CO2 tax."}
   - {system: baseline, question: 3, causes: [search, writing], what: "The pages with the ratio and its inputs were not found.", untrue: "Gives net debt to EBITDA of MOL as 14.9% with p. 52. That is the net gearing, from p. 105. The ratio was 0.74."}
   - {system: baseline, question: 9, causes: [search, writing], what: "The pages with EBITDA and interest were not found.", untrue: "Gives an interest cover of 2.5 with p. 22. The page has no such number. It is 33."}
   - {system: baseline, question: 14, causes: [writing], what: "Nothing on the tax that makes the lines unlike. All amounts are without the word million.", untrue: "Gives MOL's 914,589 of 2024 for 2025 as well. It was 922,729."}
