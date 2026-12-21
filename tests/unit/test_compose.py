@@ -399,3 +399,50 @@ def test_nothing_is_called_a_part_if_nothing_is_shown() -> None:
 
 def test_signs_in_a_report_do_not_change_the_page() -> None:
     assert plain("a *b* $5 and $6\n# c") == "a \\*b\\* \\$5 and \\$6 \\# c"
+
+
+@pytest.mark.req("UI-1")
+def test_many_figures_are_a_table() -> None:
+    figures = [
+        fact(company, "total_assets", year)
+        for company in ("MOL", "MVM")
+        for year in (2023, 2024, 2025)
+    ]
+    text = figures_text("Total assets of MOL and MVM since 2023", figures)
+    head, _, mol, mvm = text.splitlines()
+    assert head == "| Company | Figure | 2023 | 2024 | 2025 | Source |"
+    assert mol == (
+        "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |"
+        " Total assets: MOL annual report 2024, PDF page 53 (2023);"
+        " MOL annual report 2025, PDF page 199 (2024, 2025) |"
+    )
+    assert "| 7,025,452 | 5,704,646 (restated, first published as 5,975,709) | 5,717,106 |" in mvm
+
+
+@pytest.mark.req("UI-1")
+def test_table_has_ratios_and_leaves_changes_as_sentences() -> None:
+    figures: list[Figure] = [
+        ratio(company, name)
+        for company in ("MOL", "MVM")
+        for name in ("operating_margin", "current_ratio", "net_debt")
+    ]  # type: ignore[misc]
+    text = figures_text("", [*figures, change("MOL", "revenue")])
+    assert "| MOL | operating margin | 5." in text
+    assert "| MOL | net debt, HUF million | " in text
+    assert "\n\nMOL's revenue fell by HUF" in text
+    assert text.count("| Company |") == 1
+
+
+@pytest.mark.req("UI-1")
+def test_unchecked_figure_is_marked_in_the_table() -> None:
+    figures = [fact("MOL", "earnings_per_share", year) for year in (2023, 2024, 2025)]
+    figures += [fact("MVM", "revenue", year) for year in (2023, 2024, 2025)]
+    text = figures_text("", figures)
+    assert "earnings per share, HUF |" in text
+    assert text.count("(no sum checks this figure)") == 3
+
+
+@pytest.mark.req("UI-1")
+def test_few_figures_stay_sentences() -> None:
+    figures = [fact("MOL", "inventories", year) for year in (2023, 2024, 2025)]
+    assert "| Company |" not in figures_text("", figures)

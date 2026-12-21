@@ -1,0 +1,159 @@
+"""The downloaded spreadsheet is opened again, and its formulas are worked out."""
+
+import ast
+import operator
+import re
+from collections.abc import Callable
+from io import BytesIO
+from pathlib import Path
+from typing import Any
+
+import openpyxl
+import pytest
+from analyst.workbook import workbook
+
+from analyst.ratios import RATIOS, Ratio
+from analyst.store import Store
+from analyst.tools import compute_ratio, explain_change, lookup_fact
+from analyst.types import Answer, Finding, Passage
+
+STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
+OPERATORS: dict[type, Callable[..., Any]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.USub: operator.neg,
+}
+QUESTION = "=1+1, what is it?"  # must stay text
+
+
+def opened(answer: Answer) -> openpyxl.Workbook:
+    return openpyxl.load_workbook(BytesIO(workbook(QUESTION, answer)))
+
+
+def result(book: openpyxl.Workbook, sheet: str, cell: str) -> Any:
+    """Work out a cell from the printed figures, without the results stored beside formulas."""
+    value = book[sheet][cell].value
+    if not (isinstance(value, str) and value.startswith("=")):
+        return value
+
+    def work_out(node: ast.AST) -> Any:
+        match node:
+            case ast.Expression():
+                return work_out(node.body)
+            case ast.Constant():
+                return node.value
+            case ast.Name():
+                return result(book, *names[node.id])
+            case ast.UnaryOp():
+                return OPERATORS[type(node.op)](work_out(node.operand))
+            case ast.BinOp():
+                return OPERATORS[type(node.op)](work_out(node.left), work_out(node.right))
+            case ast.Call(func=ast.Name(id="ABS"), args=[inner]):
+                return abs(work_out(inner))
+        raise AssertionError(ast.dump(node))
+
+    names: dict[str, tuple[str, str]] = {}
+
+    def name(match: re.Match[str]) -> str:
+        names[key := f"cell_{len(names)}"] = (match["sheet"] or sheet, match["cell"])
+        return key
+
+    text = re.sub(r"(?:'?(?P<sheet>[A-Z][a-z ]+)'?!)?(?P<cell>\b[A-Z]\d+\b)", name, value[1:])
+    return work_out(ast.parse(text, mode="eval"))
+
+
+def rows(book: openpyxl.Workbook, sheet: str) -> list[dict[str, Any]]:
+    head, *found = book[sheet].iter_rows()
+    return [
+        {
+            str(top.value): result(book, sheet, cell.coordinate)
+            for top, cell in zip(head, row, strict=True)
+        }
+        for row in found
+    ]
+
+
+@pytest.mark.req("UI-6")
+def test_figure_comes_with_company_year_page_and_status() -> None:
+    facts = lookup_fact(STORE, "MOL", "total_assets", [2025]).facts
+    book = opened(Answer(text="MOL's total assets \\*", figures=[*facts]))
+    (row,) = rows(book, "Figures")
+    assert row["Company"] == "MOL"
+    assert row["Line as printed"] == "Total assets"
+    assert (row["Year"], row["Value"], row["Unit"]) == (2025, 8193438, "HUF million")
+    assert (row["Report"], row["PDF page"]) == ("MOL annual report 2025", 199)
+    assert row["Status"] == "validated"
+    link = book["Figures"]["J2"].hyperlink
+    assert link.target.startswith("https://www.bse.hu/")
+    assert link.location == "page=199"
+    assert book["Answer"]["B1"].value == QUESTION
+    assert book["Answer"]["B1"].data_type == "s"
+    assert book["Answer"]["B2"].value == "MOL's total assets *"
+    assert book.sheetnames == ["Answer", "Figures"]
+
+
+@pytest.mark.req("UI-6", "TL-2")
+@pytest.mark.parametrize("name", RATIOS)
+@pytest.mark.parametrize("company", ["MOL", "MVM"])
+def test_formula_gives_the_same_ratio(name: Ratio, company: str) -> None:
+    calculations = compute_ratio(STORE, company, name, [2024, 2025]).calculations
+    book = opened(Answer(text="", figures=[*calculations]))
+    found = rows(book, "Calculations")
+    assert len(found) == len(calculations) == 2
+    for row, calculation in zip(found, calculations, strict=True):
+        scale = calculation.inputs[0].scale if calculation.unit == "money" else 1
+        assert row["Result"] == pytest.approx(float(calculation.value) / scale)
+        assert row["Formula in words"] == calculation.formula
+    values = openpyxl.load_workbook(
+        BytesIO(workbook("", Answer(text="", figures=[*calculations]))), data_only=True
+    )
+    assert values["Calculations"]["D2"].value == pytest.approx(found[0]["Result"])
+
+
+@pytest.mark.req("UI-6")
+@pytest.mark.parametrize(
+    ("company", "name"),
+    [
+        ("MOL", "operating_profit"),
+        ("MVM", "net_debt"),
+        ("MOL", "current_ratio"),
+        ("MOL", "free_cash_flow"),
+        ("MOL", "dividends_paid"),
+        ("MVM", "effective_tax_rate"),
+    ],
+)
+def test_change_and_the_lines_behind_it_are_formulas(company: str, name: Any) -> None:
+    (change,) = explain_change(STORE, company, name, [2024, 2025]).changes
+    book = opened(Answer(text="", figures=[change]))
+    scale = STORE_SCALE if change.unit == "money" else 1
+    row = rows(book, "Calculations")[-1]
+    assert row["Result"] == pytest.approx(float(change.value) / scale)
+    if change.share is not None:
+        assert row["In percent"] == pytest.approx(float(change.share))
+    else:
+        assert row["In percent"] is None
+    if change.parts:
+        effects = [line["Effect"] for line in rows(book, "Lines behind a change")]
+        assert effects == pytest.approx([float(part.effect) / scale for part in change.parts])
+        assert sum(effects) == pytest.approx(row["Result"])
+    figures = rows(book, "Figures")
+    assert len({tuple(figure.items()) for figure in figures}) == len(figures)
+
+
+STORE_SCALE = 10**6
+
+
+@pytest.mark.req("UI-6", "UI-9")
+def test_quotes_are_marked_as_not_checked() -> None:
+    passage = Passage(
+        id="p", company="MOL", report="MOL annual report 2025", year=2025, kind="notes",
+        section="Risks", text="Oil fell.", page_pdf=7, page_printed=7, score=0.5,
+        url="https://example.org/a.pdf",
+    )  # fmt: skip
+    finding = Finding(passage=passage, quote="Oil fell.", sentence="The price of oil fell.")
+    (row,) = rows(opened(Answer(text="", findings=[finding])), "Quotes")
+    assert row["Words of the report"] == "Oil fell."
+    assert row["Status"] == "not checked by sums"
+    assert row["PDF page"] == 7
