@@ -28,7 +28,7 @@ with sync_playwright() as playwright:
         passages.first.click()
     source = page.get_by_test_id("stExpander").last
     source.locator("summary").click()
-    page.get_by_text("Status:").or_(page.get_by_text("Section:")).first.wait_for()
+    source.get_by_text("Status:").or_(source.get_by_text("Section:")).first.wait_for()
     with page.expect_download() as download:
         page.get_by_text("Download as a spreadsheet").click()
     download.value.save_as(PICTURE.with_name("answer.xlsx"))
