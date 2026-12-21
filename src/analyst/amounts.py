@@ -24,7 +24,7 @@ _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
 _DAY = re.compile(
     rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?=\s+(?:of\s+)?{_MONTH})|\b\d{{1,2}}(?=,\s+20\d\d)"
     r"|\b\d\d\.\d\d\.(?=\s?20\d\d)|(?<=20\d\d)\.\d\d\.\d\d\b"
-    r"|(?<=\bLevel )\d|(?<=\bScope )\d|(?<=\bStage )\d|(?<=\bIFRS )\d+|(?<=\bIAS )\d+"
+    r"|(?<=\b[Ll]evel )\d|(?<=\bScope )\d|(?<=\bStage )\d|(?<=\bIFRS )\d+|(?<=\bIAS )\d+"
 )
 _YEAR_BEFORE = re.compile(
     r"\b(?:(?:a|one|the) year (?:earlier|before|ago)"
@@ -65,6 +65,8 @@ class Amount(NamedTuple):
 
 def number_of(digits: str) -> Decimal | None:
     """Without separators. A date such as 31.12.2025 is no number."""
+    if re.fullmatch(r"\d+,\d{1,2}", digits):  # "74,8" in a text translated from Hungarian
+        digits = digits.replace(",", ".")
     digits = digits.replace(",", "")
     return Decimal(digits) if digits.count(".") < 2 else None
 
@@ -110,21 +112,25 @@ def amounts(text: str) -> list[Amount]:
 
 def is_same(claimed: Amount, printed: Amount) -> bool:
     """The same amount, also in another scale and rounded to the digits that are given."""
-    if claimed.percent != printed.percent and any(
-        one.currency or one.scale for one in (claimed, printed)
-    ):
+    if claimed.percent != printed.percent:
         return False
     if claimed.currency and printed.currency and claimed.currency != printed.currency:
         return False
     one, other = (a.scale if a.scale is not None else 0 if a.currency else None
                   for a in (claimed, printed))  # fmt: skip
     if one is None or other is None or one == other or claimed.number == printed.number < 1000:
-        return claimed.number == printed.number and (one is None or other in (None, one))
+        fits = is_near(claimed.number, printed.number)
+        return fits and (one is None or other in (None, one))
     return is_rounded(claimed.number, printed.number.scaleb(other - one))
 
 
 def is_rounded(short: Decimal, long: Decimal) -> bool:
     return round(long, max(0, -int(short.as_tuple().exponent))) == short
+
+
+def is_near(short: Decimal, long: Decimal) -> bool:
+    """The same, or rounded to three digits or more: 20.6 for 20.58."""
+    return short == long or (len(short.as_tuple().digits) >= 3 and is_rounded(short, long))
 
 
 def is_about(text: str, claimed: Amount, printed: Amount) -> bool:

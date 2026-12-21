@@ -2,6 +2,7 @@
 
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
+from fractions import Fraction
 
 from analyst import quotes, verify
 from analyst.cite import inputs as sources
@@ -133,7 +134,7 @@ def _once(findings: Sequence[Finding]) -> list[Finding]:
     for finding in findings:
         if not any(
             _same_quote(finding, earlier)
-            and verify.says_the_same(finding.sentence, earlier.sentence)
+            and verify.says_the_same(finding.sentence, earlier.sentence, finding.quote)
             for earlier in kept
         ):
             kept.append(finding)
@@ -146,11 +147,13 @@ def _same_quote(one: Finding, other: Finding) -> bool:
 
 def _corrects(second: Finding, first: Finding) -> bool:
     """The sentence takes the place of the wrong one: it speaks of the same thing."""
-    if quotes.is_quoted(first) and not _same_quote(first, second):
+    is_true = quotes.is_quoted(first)
+    if is_true and not _same_quote(first, second):
         return False
     name = stems(first.passage.company)
     one, other = (stems(finding.sentence) - name for finding in (first, second))
-    return bool(one and other) and 2 * len(one & other) >= min(len(one), len(other))
+    enough = Fraction(1, 2) if is_true else Fraction(3, 4)
+    return bool(one and other) and len(one & other) >= enough * min(len(one), len(other))
 
 
 def _mended(first: Reading, second: Reading) -> Reading:
@@ -174,6 +177,12 @@ def _mended(first: Reading, second: Reading) -> Reading:
             kept.append(corrected[0])
         else:
             left_out = True
+    for finding in still_wrong:  # a new one, whose quote or removal has to be shown as well
+        if not any(_same_quote(finding, other) for other in [*kept, *better]):
+            if quotes.is_quoted(finding):
+                kept.append(finding)
+            else:
+                left_out = True
     both = _once([*kept, *better])  # more than one draft may have, so that nothing right is lost
     if not both:
         return second.model_copy(update={"left_out": left_out})

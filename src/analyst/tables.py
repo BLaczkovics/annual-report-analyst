@@ -80,6 +80,9 @@ def cells(line: str) -> tuple[str, tuple[str, ...]]:
     is_date = words and re.fullmatch(rf"FY|{_MONTH.pattern}", words[-1])
     if is_date and found and _YEAR.fullmatch(found[-1]):
         words.append(found.pop())  # "Balance at 31 December 2025"
+    is_year = len(found) > 1 and _YEAR.fullmatch(found[-1]) and not found[-2].startswith("20")
+    if not words and is_year:
+        words.append(found.pop())  # losses by the year in which they expire: "2028 887,261 924,647"
     return " ".join(words), tuple(reversed(found))
 
 
@@ -91,8 +94,11 @@ def number(cell: str) -> Decimal | None:
     return -Decimal(digits) if cell.startswith(("(", "-", "–")) else Decimal(digits)  # noqa: RUF001
 
 
-def read(text: str, line: str, year: int) -> Row | None:
-    """Find the row in a passage of the report for this year. None if it is no row of a table."""
+def read(text: str, line: str, year: int, first: int = 0) -> Row | None:
+    """Find the row in a passage of the report for this year. None if it is no row of a table.
+
+    One row can stand in two tables of a passage. Then the one from this line on is meant.
+    """
     label, values = cells(line)
     is_text = len(values) == 1 and re.search(r"[.!?;:]$|[.!?]\s+[A-Z]", label)
     if not label or not values or is_text:
@@ -102,7 +108,7 @@ def read(text: str, line: str, year: int) -> Row | None:
     places = [n for n, other in enumerate(lines) if " ".join(other.split()) == wanted]
     if not places:
         return None
-    place = places[0]
+    place = next((n for n in places if n >= first), places[0])
     columns, above = _header(lines[:place])
     half = len(columns) // 2
     if len(columns) == 2 * len(values) and columns[:half] == columns[half:]:
@@ -139,6 +145,8 @@ def _year_above(lines: Sequence[str], place: int) -> int:
     ones, below "at 31 December 2025", belong to 2026 if there is another balance below them.
     """
     label = cells(lines[place])[0]
+    if place and re.search(r"\bat (?:1|31)$", lines[place - 1]):  # a date over two lines
+        label = f"{lines[place - 1]} {label}"
     if own := _DATE.search(label) or re.search(r"\bFY\s*(?P<year>20\d\d)\b", label):
         return int(own["year"])
     for line in reversed(lines[:place]):

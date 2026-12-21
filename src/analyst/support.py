@@ -11,7 +11,7 @@ from itertools import chain
 
 from analyst import prose, rows, tables, wording
 from analyst.amounts import amounts
-from analyst.quotes import left_out, printed_lines
+from analyst.quotes import first_line, printed_lines
 from analyst.types import Finding
 from analyst.wording import stems
 
@@ -48,8 +48,10 @@ _LONGEST_NAME = 80  # letters: a longer line with one number is running text
 
 def problem(finding: Finding) -> str | None:
     """The first reason why the quote does not support the sentence."""
-    lines, passage = printed_lines(finding), finding.passage
-    found = [row for line in lines if (row := tables.read(passage.text, line, passage.year))]
+    passage, first = finding.passage, first_line(finding)
+    lines = printed_lines(finding)
+    read = [tables.read(passage.text, line, passage.year, first) for line in lines]
+    found = [row for row in read if row]
     if all(len(row.cells) == 1 for row in found) and _is_text(finding.quote, found):
         found = []
     units = [*lines, *(line for row in found for line in row.above)]
@@ -69,8 +71,6 @@ def _in_general(finding: Finding) -> Iterator[str]:
     around = f"{quote} {finding.passage.section}"
     if (word := wording.MEANING.search(sentence)) and not wording.MEANING.search(quote):
         yield f"{word[0]!r} adds a meaning that the quote does not have"
-    if (cut := wording.has_not(left_out(finding))) and not wording.has_not(sentence):
-        yield f"the quote leaves out {cut!r}, which stands in its sentence"
     yield from _segment(finding)
     yield from _cause(finding)
     said = [one for one in _PLACES if one.search(sentence)]
@@ -102,7 +102,7 @@ def _segment(finding: Finding) -> Iterator[str]:
             yield f"the passage does not speak of {segment}"
     label, values = tables.cells(finding.quote)
     is_named = values and (stems(label) - _GENERAL) & stems(sentence)
-    for segment in _MOL_SEGMENTS:
+    for segment in _MOL_SEGMENTS if passage.company == "MOL" else ():
         about = re.search(rf"\b{segment}\b", f"{finding.quote} {passage.section}", re.IGNORECASE)
         if about and not said and not is_named:
             yield f"this is about {segment}"
@@ -144,6 +144,8 @@ def _cause(finding: Finding) -> Iterator[str]:
         effect & parts[1]
     )
     is_new = any(len(part - known) > max(1, len(part) / 2) for part in parts)
+    named = stems(re.split(r"[,;]", sentence[word.end() :])[0]) - company
+    is_new = is_new or (len(named - known) > 1 and 2 * len(named - known) > len(named))
     if (places[0] != places[1] and is_apart) or is_new:
         yield f"{word[0]!r} connects things that the quote does not connect"
 

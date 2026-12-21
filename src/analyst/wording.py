@@ -3,8 +3,8 @@
 import re
 
 _UP = (
-    r"(?:(?<!used )up(?! to\b)|ris(?:e|es|en|ing)|rose|grow(?:n|ing|th|s)?|grew|higher|more"
-    r"|climb\w*|increas\w*|jump\w*|surg\w*|strengthen\w*|appreciat\w*|widen\w*|above)"
+    r"(?:(?<!used )(?<!made )(?<!make )up(?! to\b)|ris(?:e|es|en|ing)|rose|grow(?:n|ing|th|s)?|grew"
+    r"|higher|more|climb\w*|increas\w*|jump\w*|surg\w*|strengthen\w*|appreciat\w*|widen\w*|above)"
 )
 _DOWN = (
     r"(?:(?<!wrote )(?<!written )down|slow\w*|fall(?:s|en|ing)?|fell|lower\w*|less|drop\w*"
@@ -107,7 +107,8 @@ _EMPTY = frozenset(
         r"\w+",
         """the and for its that with from which was were has have had are this than into been their
         also not year years company group total amount amounted million billion huf eur usd
-        reported compared report end other such while during due including included includes""",
+        reported compared report end other such while during due including included includes
+        forint forints euro euros dollar dollars""",
     )
 )
 
@@ -160,6 +161,14 @@ def quality(text: str) -> str:
     """ "better" or "worse", or nothing if the text speaks of both or of none."""
     found = {"better" if one["better"] else "worse" for one in QUALITY.finditer(text)}
     return found.pop() if len(found) == 1 else ""
+
+
+def clauses(text: str) -> list[str]:
+    """The parts of a sentence that can each have a direction of their own."""
+    return re.split(
+        r"[;,]\s|\.\s+(?=[A-Z])|\b(?:while|whereas|but|although|due to|because|owing to|driven by"
+        r"|as a result of|thanks to)\b", text,
+    )  # fmt: skip
 
 
 def limit_before(text: str) -> str:

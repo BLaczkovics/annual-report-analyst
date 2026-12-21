@@ -7,7 +7,7 @@ from analyst import question as read
 from analyst import tables
 from analyst.cite import notes, say
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
-from analyst.quotes import printed_lines
+from analyst.quotes import first_line, printed_lines
 from analyst.statements import is_hidden, moved, name, replies
 from analyst.types import Change, Choice, Figure, Finding, Reading, SearchResult
 
@@ -133,8 +133,9 @@ def shown(finding: Finding) -> Finding:
     A row of a table comes with the lines above it, because its numbers say nothing without them.
     """
     passage, lines = finding.passage, printed_lines(finding)
-    rows = [row for line in lines if (row := tables.read(passage.text, line, passage.year))]
-    row = next((row for row in rows if len(row.cells) > 1), None)
+    first = first_line(finding)
+    rows = [tables.read(passage.text, line, passage.year, first) for line in lines]
+    row = next((row for row in rows if row and len(row.cells) > 1), None)
     above = [line for line in row.above if line not in lines] if row and row.has_header else []
     text = " | ".join([*above, " ".join(finding.quote.split())])
     return finding.model_copy(update={"sentence": f'"{text}"'})

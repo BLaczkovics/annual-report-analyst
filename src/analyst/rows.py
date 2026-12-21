@@ -11,6 +11,7 @@ from analyst.amounts import (
     amounts,
     currency_of,
     is_compared,
+    is_near,
     is_rounded,
     is_start,
     scale_of,
@@ -81,6 +82,9 @@ def problems(finding: Finding, rows: Sequence[Row]) -> Iterator[str]:
     """Each number of the sentence has to belong to a row that the sentence names."""
     passage = finding.passage
     sentence = with_years(finding.sentence, passage.year)
+    for row in rows:  # "losses that expire in 2028" names the row, not the year of the number
+        if YEAR.fullmatch(row.label):
+            sentence = re.sub(rf"(?:\b(?:in|by|until)\s+)?\b{row.label}\b", "", sentence)
     claimed = amounts(sentence)
     rows = [_in_currency(row, sentence, claimed) for row in rows]
     in_labels = [one.number for row in rows for one in amounts(row.label)]  # "5% decrease"
@@ -121,7 +125,7 @@ def _about_row(
         yield from _sign(sentence, a, places[0], row)
         yield from _unit(sentence, a, places, row, passage)
         yield from _size_of_change(sentence, a, places, row)
-    yield from _direction(sentence, row)
+    yield from _direction(sentence, own, row)
     yield from _negation(sentence, own, row)
     yield from _name(sentence, own, row, passage)
 
@@ -153,7 +157,8 @@ def is_cell(a: Amount, value: Decimal) -> bool:
     value = abs(value)
     in_next_scale = a.scale in (9, 12) and value >= 100 and is_rounded(a.number, value / 1000)
     in_trillions = a.scale == 12 and is_rounded(a.number, value / 1_000_000)
-    return a.number == value or in_next_scale or in_trillions
+    is_rounded_off = value % 1 != 0 and is_near(a.number, value)
+    return a.number == value or is_rounded_off or in_next_scale or in_trillions
 
 
 def _is_worked_out(sentence: str, a: Amount, row: Row) -> bool:
@@ -221,6 +226,9 @@ def _sign(sentence: str, a: Amount, place: tuple[Column, Decimal], row: Row) -> 
             opposite = (says_loss, says_profit) if loss_first else (says_profit, says_loss)
             if opposite == (True, False):
                 yield f"the sign of {a.digits} says the opposite"
+        names_a_cost = re.search(r"loss|gain|liabilit|expens|cost|paid|payment", row.label, re.I)
+        if says_profit and not says_loss and not names_a_cost:
+            yield f"the sign of {a.digits} says the opposite"
     elif value > 0:
         is_result = _RESULT.search(row.label) and not re.search(
             r"\b(?:loss|income tax|tax expense)", row.label, re.IGNORECASE
@@ -244,8 +252,10 @@ def _unit(
             yield f"{a.digits} is a percentage"
         return
     if a.percent:
-        is_share = r"%|percent|share|ratio|rate|margin"
-        if not re.search(is_share, f"{around} {' '.join(row.cells)}", re.IGNORECASE):
+        own = [cell for cell in row.cells if (n := tables.number(cell)) and is_cell(a, n)]
+        above = [line for line in row.above if not YEAR.search(line)]  # not of a column "Change %"
+        is_share = r"%|\b(?:percent\w*|shares?|ratio|rate|margin|gearing|interest|stake)\b"
+        if not re.search(is_share, " ".join((row.label, *own, *above)), re.IGNORECASE):
             yield f"{a.digits} is no percentage"
         return
     if a.is_count:
@@ -315,12 +325,15 @@ def _size_of_change(
         said == "level" or not CHANGED.search(sentence)
     ):
         yield f"{a.digits} is a change in the table, not an amount"
-    is_amount = value > 0 and column.kind in ("value", "total") and "%" not in row.label
+    is_effect = re.search(r"\bwould\b|\beffect\b", sentence)
+    # A negative number can itself be a movement, or what something "would" do.
+    is_level = value > 0 or (len(row.by_year) == 2 and not is_effect)
+    is_amount = is_level and column.kind in ("value", "total") and "%" not in row.label
     if is_amount and said == "change" and not _is_worked_out(sentence, a, row):
         yield f"{a.digits} is an amount in the table, not the size of a change"
 
 
-def _direction(sentence: str, row: Row) -> Iterator[str]:
+def _direction(sentence: str, own: Sequence[Amount], row: Row) -> Iterator[str]:
     """ "Rose", "improved" or "was stable", against the numbers of the row."""
     if len(row.by_year) < 2 or re.search(r"\d\s*%.*(?:increase|decrease|case)", row.label, re.I):
         return
@@ -333,7 +346,8 @@ def _direction(sentence: str, row: Row) -> Iterator[str]:
         yield f"{steady[0]!r} does not fit the numbers of the row"
     if old == new:
         return
-    is_result = _RESULT.search(row.label) and not _COST.search(row.label)
+    # "Retail" is a row below the heading "EBITDA", and only the sentence says so.
+    is_result = _RESULT.search(f"{row.label} {sentence}") and not _COST.search(row.label)
     if quality and (is_result or _COST.search(row.label)):
         is_better = new > old if is_result or new < 0 else new < old
         if quality != ("better" if is_better else "worse"):
@@ -341,7 +355,7 @@ def _direction(sentence: str, row: Row) -> Iterator[str]:
     if old * new < 0 and not is_result:
         return
     grown = abs(new) > abs(old)
-    if old * new < 0:
+    if old * new < 0 or any(a.negative for a in own):
         grown = new > old
     elif new < 0 and not wording.MINUS.search(f"{row.label} {sentence}"):
         grown = not grown
@@ -352,7 +366,7 @@ def _direction(sentence: str, row: Row) -> Iterator[str]:
 def _negation(sentence: str, own: Sequence[Amount], row: Row) -> Iterator[str]:
     """ "Did not fall", or "had no receivables" about a row with a number."""
     word = wording.has_not(sentence)
-    if not word or wording.has_not(row.label):
+    if not word or word == "without" or wording.has_not(row.label):
         return
     moves = wording.MOVE.search(sentence) or wording.QUALITY.search(sentence)
     values = list(row.by_year.values()) or row.numbers
@@ -390,7 +404,7 @@ def _name(sentence: str, own: Sequence[Amount], row: Row, passage: Passage) -> I
             other = _words(label)
             if values and len(other) > 1 and other <= said and len(other) > len(words & said):
                 yield f"{own[0].digits} is not the number of {label!r}"
-    if own and words <= {"total"} and _is_one_of_many(row, passage):
+    if own and words <= {"total"} and _is_one_of_many(sentence, row, passage):
         yield f"the table does not show what {row.label!r} is the total of"
     yield from _heading(sentence, row, passage)
     yield from _measure(sentence, row)
@@ -402,7 +416,9 @@ def _words(text: str) -> set[str]:
     return stems(text) | set(re.findall(r"(?<![\d.,])\d{1,2}(?![\d.,%]|\s+(?:Jan|Dec))", text))
 
 
-def _is_one_of_many(row: Row, passage: Passage) -> bool:
+def _is_one_of_many(sentence: str, row: Row, passage: Passage) -> bool:
+    if stems(" ".join(row.above)) & stems(sentence):  # it names the table
+        return False
     lines = [tables.cells(line) for line in passage.text.splitlines()]
     return sum(bool(values) and label == row.label for label, values in lines) > 1
 

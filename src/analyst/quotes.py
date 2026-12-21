@@ -2,6 +2,7 @@
 
 import re
 from bisect import bisect_left
+from itertools import pairwise
 from operator import itemgetter
 
 from analyst.types import Finding
@@ -11,7 +12,8 @@ _MARKS = str.maketrans(
     {"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "–": "-", "—": "-", "…": ""}  # noqa: RUF001
 )
 
-_END = re.compile(r"[.!?]\s+(?=[A-Z\"])|\n(?=[•-])")  # of a sentence
+_END = re.compile(r"[.!?]\s+(?=[A-Z\"])|\n(?=[•-]|o [A-Z])")  # of a sentence
+_NOT = re.compile(r"\b(?:not|no|never|without|neither|nor|cannot)\b", re.IGNORECASE)
 _CELL = r"(?:\(?[-+]?\d[\d.,/+-]*\)?%?|[-–]|n\.?/?a\.?)"  # noqa: RUF001
 _CELLS = re.compile(rf"(?:^|\s){_CELL}\s+{_CELL}\s*$")  # a line that ends in two cells of a table
 _LAST_NUMBER = re.compile(  # but not "a loan of HUF 385", which goes on in the next line
@@ -25,8 +27,8 @@ LONGEST = 600  # letters of a quote
 def is_quoted(finding: Finding) -> bool:
     """Compare without spaces and hyphens, which the reading of a PDF puts into words.
 
-    A row of a table may be quoted with its heading, so the lines may stand apart if each one is a
-    whole line or sentence, in the order of the passage.
+    A row of a table may be quoted with its heading, so the lines may stand apart. Then each one
+    has to be a row, a heading or a sentence, in the order of the passage.
     """
     text, quote = finding.passage.text, finding.quote
     if is_cut(finding):
@@ -34,15 +36,33 @@ def is_quoted(finding: Finding) -> bool:
     if _span(text, quote):
         return True
     lines = [line for line in quote.splitlines() if _letters(line).strip(".")]
-    spans = [_span(text, line) for line in lines]
-    whole = [span for span in spans if span and _is_whole(text, *span)]
-    return bool(lines) and len(whole) == len(lines) and whole == sorted(whole)
+    spans = [span for line in lines if (span := _span(text, line))]
+    if not lines or len(spans) < len(lines) or spans != sorted(spans):
+        return False
+    return all(_is_whole(text, *span) for span in spans) and all(
+        _belongs(text, one, other) for one, other in pairwise(spans)
+    )
 
 
 def _is_whole(text: str, start: int, end: int) -> bool:
-    before, after = text[:start].rstrip(" "), text[end:].lstrip(" ")
-    begins = not before or before[-1] in "\n.!?"
-    return begins and (not after or after[0] == "\n" or text[end - 1] in ".!?")
+    """A row, or a heading or sentence. A printed line of running text is only a piece of one."""
+    first, last = text.rfind("\n", 0, start) + 1, (text + "\n").index("\n", end - 1)
+    if _Lines(text).is_row(end - 1):
+        return text[first:start].strip() == "" == text[end:last].strip()
+    return _whole_span(text, start, end) == (start, end)
+
+
+def _belongs(text: str, one: tuple[int, int], other: tuple[int, int]) -> bool:
+    """No other heading stands between a heading and its row."""
+    lines = _Lines(text)
+    if lines.is_row(one[1] - 1):
+        return True
+    at = lines.end(one[1] - 1) + 1
+    while at < other[0]:
+        if not lines.is_row(at) and not re.search(r"20\d\d|HUF|EUR|USD", text[at : lines.end(at)]):
+            return False
+        at = lines.end(at) + 1
+    return True
 
 
 def printed_lines(finding: Finding) -> list[str]:
@@ -57,17 +77,15 @@ def whole_sentence(text: str, quote: str) -> str:
     if span is None:
         return quote
     whole = " ".join(text[slice(*_whole_span(text, *span))].split())
-    return whole if len(whole) <= LONGEST else " ".join(text[slice(*span)].split())
+    part = " ".join(text[slice(*span)].split())
+    leaves_out_a_not = len(_NOT.findall(whole)) > len(_NOT.findall(part))
+    return whole if len(whole) <= LONGEST or leaves_out_a_not else part
 
 
-def left_out(finding: Finding) -> str:
-    """What the quote does not have of its sentence, because that was too long."""
-    text = finding.passage.text
-    span = _span(text, finding.quote)
-    if span is None:
-        return ""
-    start, end = _whole_span(text, *span)
-    return f"{text[start : span[0]]} {text[span[1] : end]}"
+def first_line(finding: Finding) -> int:
+    """The printed line of the passage where the quote begins."""
+    span = _span(finding.passage.text, finding.quote)
+    return finding.passage.text.count("\n", 0, span[0]) if span else 0
 
 
 def _whole_span(text: str, start: int, end: int) -> tuple[int, int]:
@@ -140,7 +158,8 @@ def _span(text: str, quote: str) -> tuple[int, int] | None:
         cut = (
             re.search(r"\d[.,]?\Z", before)
             if text[start].isdigit()
-            else re.search(r"[^\W\d_]-\n?\Z", before)  # "Non-" of "Non-current"
+            else re.search(r"[^\W\d_]-\Z", before)  # "Non-" of "Non-current"
+            or (re.search(r"[^\W\d_]-\n\Z", before) and text[start].islower())
             or (re.search(r"[^\W\d_]\Z", before) and text[start].islower())
         )
         if not cut and not (text[end - 1].isdigit() and re.match(r"[.,]?\d", text[end:])):

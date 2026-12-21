@@ -1,11 +1,12 @@
 """Checks a sentence about running text: every number with its unit, year, sign and meaning."""
 
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator, Sequence
 from itertools import pairwise
 
 from analyst import wording
 from analyst.amounts import (
+    YEAR,
     Amount,
     amounts,
     is_about,
@@ -32,6 +33,14 @@ _MOVES = stems(
     "increase decrease rose fell fall higher lower more less up down grew drop decline reduce"
 )
 _UNITS = r"(?:\s*(?:/\s?\w+|mboepd|kt|[GMT]Wh|TJ|MW|tonnes|tons|kilotons|percentage points?))?"
+_ANY_UNIT = (
+    r"\s*(?:mboepd|mmboe|kt|[kmgt]wh?\b|tj|mw|tonnes|tons|kilotons|barrels|bbl|boe|cubic|customers|people"
+    r"|employees|stations|years?\b|months?\b|days?\b|%|percent)"
+)
+_DATE = re.compile(
+    r"\b(January|February|March|April|May|June|July|August|September|October|November|December)"
+    r"\s+(20\d\d)"
+)
 _COMPANY = re.compile(
     r"^\W*(?:the )?(?P<name>[A-ZÁÉÍÓÖŐÚÜŰ][\w.-]*(?: [\w.-]+){0,3}?)"
     r" (?:Kft|Zrt|ZRt|Nyrt|Plc|Ltd|Llc|B\.V|GmbH|a\.s|s\.r\.o|d\.o\.o)\b"
@@ -42,7 +51,7 @@ def problems(finding: Finding) -> Iterator[str]:
     year = finding.passage.year
     sentence, quote = with_years(finding.sentence, year), with_years(finding.quote, year)
     claimed, printed = amounts(sentence), amounts(quote)
-    pairs = [(a, [p for p in printed if _is_meant(sentence, a, p)]) for a in claimed]
+    pairs = [(a, [p for p in printed if _is_meant(sentence, a, p, quote)]) for a in claimed]
     for a, same in pairs:
         if not same:
             is_known = any(one.number == a.number for one in printed)
@@ -56,12 +65,16 @@ def problems(finding: Finding) -> Iterator[str]:
         is_said = a.negative or wording.LOSS.search(sentence) or wording.MINUS.search(sentence)
         if is_negative and all(is_negative) and not is_said:
             yield f"{a.digits} is negative in the quote"
+        has_loss = wording.LOSS.search(quote) or wording.MINUS.search(quote)
+        if same and wording.LOSS.search(sentence) and wording.PROFIT.search(quote) and not has_loss:
+            yield f"{a.digits} is not negative in the quote"
         said = _year_in(sentence, a, claimed)
         is_settled = said and [said] == [_year_in(quote, one, printed) for one in same]
         if len(same) == 1 and not is_settled:
             yield from _something_else(sentence, a, claimed, quote, same[0], printed)
+    yield from _dates(finding, sentence, quote)
     yield from against_itself(sentence, claimed)
-    yield from _direction(sentence, claimed, quote, printed)
+    yield from _direction(sentence, quote, printed, year)
     for one, other in (wording.EXPLICIT_LIMITS, wording.EXPLICIT_LIMITS[::-1]):
         if (word := one.search(sentence)) and not one.search(quote) and other.search(quote):
             yield f"{word[0]!r} is the opposite limit"
@@ -69,8 +82,26 @@ def problems(finding: Finding) -> Iterator[str]:
     yield from _company(finding, claimed)
 
 
-def _is_meant(sentence: str, a: Amount, printed: Amount) -> bool:
+def _is_meant(sentence: str, a: Amount, printed: Amount, quote: str) -> bool:
+    if a.percent and not printed.percent:  # "between 10 and 17%"
+        behind = r"\s*(?:and|to|or|[-–])\s*\d[\d.,]*\s*(?:%|per\s?cent)"  # noqa: RUF001
+        if re.match(behind, quote[printed.end :]):
+            return is_same(a._replace(percent=False), printed)
+    has_no_unit = not (printed.currency or printed.scale)
+    if (a.currency or a.scale) and has_no_unit and not _is_money(a, printed, quote):
+        return False
     return is_same(a, printed) or is_about(sentence, a, printed)
+
+
+def _is_money(a: Amount, printed: Amount, quote: str) -> bool:
+    """ "94.7 mboepd" may not become "HUF 94.7 billion", but "(2024: 72,464)" is in HUF as well."""
+    if re.match(_ANY_UNIT, quote[printed.end :], re.IGNORECASE):
+        return False
+    units = [one for one in amounts(quote) if one.currency]
+    return not units or any(
+        (not a.currency or one.currency == a.currency) and (not a.scale or one.scale)
+        for one in units
+    )
 
 
 def _unit_of(a: Amount) -> str:
@@ -107,11 +138,33 @@ def _year_in(text: str, a: Amount, others: Sequence[Amount]) -> int | None:
     return year
 
 
+def _dates(finding: Finding, sentence: str, quote: str) -> Iterator[str]:
+    """The year of an event, which no number of the sentence belongs to."""
+    said, real = set(_DATE.findall(_plain_dates(sentence))), set(_DATE.findall(_plain_dates(quote)))
+    for month, year in sorted(said - real):
+        if any(month == other for other, _ in real):
+            yield f"{month} {year} is not in the quote"
+    known = {
+        finding.passage.year,
+        *map(int, re.findall(r"20\d\d", f"{quote} {finding.passage.section}")),
+    }
+    for year in sorted(set(map(int, YEAR.findall(finding.sentence))) - known):
+        if not is_compared(sentence, year):
+            yield f"{year} is not in the quote"
+
+
+def _plain_dates(text: str) -> str:
+    return re.sub(r"\s+of\s+(?=[A-Z]|20\d\d)|\s+", " ", text)
+
+
 def role(text: str, a: Amount) -> str:
     """The number is the size of a "change", or the "level" after it, or neither is clear."""
     front = re.sub(r"[-–(]?\s*(?:HUF|EUR|USD|[€$])?\s*[-–+(]*$", "", text[: a.start])  # noqa: RUF001
-    change = rf"\b{wording.CHANGED}\b(?:(?!\bthan\b)[^.;,]){{0,60}}?\b(?:by|of)(?: \w+)?\s*$"
+    between = r"(?:(?!\b(?:than|compared)\b)[^.;,]){0,60}?"
+    change = rf"\b{wording.CHANGED}\b{between}\b(?:by|of)(?: \w+)?\s*$"
     behind = rf"{_UNITS}\s*(?:\([^)]*\)\s*)?{wording.CHANGED}\b(?!\s+(?:than|to)\s*{_NO_YEAR})"
+    if re.match(r"\s*to\s+(?:HUF|EUR|USD)?\s*\d", text[a.end :]):  # "a stake of 51% to 74%"
+        return ""
     if re.search(change, front, re.I) or re.match(behind, text[a.end :], re.IGNORECASE):
         return "change"
     level = r"\b(?:to|at|reach\w*|amount\w* to|total\w*|was|were|is)\s*$"
@@ -122,6 +175,8 @@ def _role(sentence: str, a: Amount, quote: str, same: Sequence[Amount]) -> Itera
     """ "HUF 7.4 billion down on the year before" became "EBITDA was HUF 7.4 billion"."""
     said, real = role(sentence, a), {role(quote, one) for one in same}
     if real == {"change"} and (said == "level" or not CHANGED.search(sentence)):
+        yield f"{a.digits} is the size of a change in the quote, not an amount"
+    if real == {"change"} and is_start(sentence, a) and not a.percent:  # not a growth of 4%
         yield f"{a.digits} is the size of a change in the quote, not an amount"
     if real == {"level"} and said == "change":
         yield f"{a.digits} is an amount in the quote, not the size of a change"
@@ -139,7 +194,8 @@ def _move_near(text: str, a: Amount) -> str:
         if (begins[-1] if begins else 0) <= one.start() < a.start:
             before = way
         between = text[a.end : one.start()] if one.start() >= a.end else None
-        if between is not None and re.fullmatch(r"\)?(?:\s*[^\s,;]+){0,2}\s*", between):
+        near_by = r"\)?(?:\s*(?!(?:while|and|but)\b)[^\s,;]+){0,2}\s*"
+        if between is not None and re.fullmatch(near_by, between):
             after = after or way
     return after or before
 
@@ -154,6 +210,12 @@ def _limit(sentence: str, a: Amount, quote: str, same: Sequence[Amount]) -> Iter
     said = wording.limit_before(sentence[: a.start])
     if said and real in ({"most"}, {"least"}) and said not in real:
         yield f"{a.digits} is a limit in the other direction"
+    in_sentence, in_quote = (
+        any(one.search(text) for one in wording.EXPLICIT_LIMITS) for text in (sentence, quote)
+    )
+    is_open = re.search(r"\bor (?:above|over|more|higher|larger|greater)\b", quote)
+    if said and real == {""} and in_sentence and not in_quote and not is_open:
+        yield f"'at least' or 'at most' is not in the quote for {a.digits}"
     up_to = [re.search(r"\bup to\W*$", quote[: one.start], re.IGNORECASE) for one in same]
     if up_to and all(up_to) and not said:
         yield f"'up to' is missing before {a.digits}"
@@ -208,20 +270,48 @@ def against_itself(sentence: str, claimed: Sequence[Amount]) -> Iterator[str]:
 
 
 def _direction(
-    sentence: str, claimed: Sequence[Amount], quote: str, printed: Sequence[Amount]
+    sentence: str, quote: str, printed: Sequence[Amount], report_year: int
 ) -> Iterator[str]:
     said, real = wording.direction(sentence), wording.direction(quote)
+    opposite = "the quote says the opposite direction"
     if {said, real} == {"up", "down"}:
-        yield "the quote says the opposite direction"
+        yield opposite
     if {wording.quality(sentence), wording.quality(quote)} == {"better", "worse"}:
-        yield "the quote says the opposite direction"
-    by_year: Mapping[int | None, Amount] = {_year_in(quote, p, printed): p for p in printed}
-    if said and not real and len(printed) == 2 == len(by_year) and None not in by_year:
-        (_, old), (_, new) = sorted(by_year.items(), key=lambda one: one[0] or 0)
-        alike = (old.currency, old.scale, old.percent) == (new.currency, new.scale, new.percent)
-        is_loss = old.negative or new.negative or wording.LOSS.search(quote)
-        if alike and not is_loss and said != ("up" if new.number > old.number else "down"):
-            yield "the numbers of the quote go the other way"
+        yield opposite
+    if not real:
+        yield from _numbers_go(said, quote, printed, report_year)
+    if wording.has_not(sentence) or wording.has_not(quote):
+        return
+    parts = [(stems(part) - _MOVES, wording.direction(part)) for part in wording.clauses(quote)]
+    for clause in wording.clauses(sentence):
+        words, way = stems(clause) - _MOVES, wording.direction(clause)
+        best = max((len(words & other) for other, _ in parts), default=0)
+        ways = {real for other, real in parts if len(words & other) == best}
+        if (
+            way
+            and best >= 2
+            and 2 * best >= len(words)
+            and ways == {"down" if way == "up" else "up"}
+        ):
+            yield opposite
+
+
+def _numbers_go(
+    said: str, quote: str, printed: Sequence[Amount], report_year: int
+) -> Iterator[str]:
+    """ "22,986 (2024: 23,236)" is a fall, although the quote has no word for it."""
+    if not said or len(printed) != 2:
+        return
+    years = [_year_in(quote, one, printed) for one in printed]
+    if years.count(None) == 1 and report_year - 1 in years:
+        years = [year or report_year for year in years]
+    if None in years or years[0] == years[1]:
+        return
+    old, new = printed if (years[0] or 0) < (years[1] or 0) else printed[::-1]
+    is_alike = (old.currency, old.scale, old.percent) == (new.currency, new.scale, new.percent)
+    is_loss = old.negative or new.negative or wording.LOSS.search(quote)
+    if is_alike and not is_loss and said != ("up" if new.number > old.number else "down"):
+        yield "the numbers of the quote go the other way"
 
 
 def _negation(sentence: str, quote: str) -> Iterator[str]:

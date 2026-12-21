@@ -8,7 +8,7 @@ import re
 from analyst import support
 from analyst.quotes import is_cut, is_quoted
 from analyst.types import Finding, Reading
-from analyst.wording import direction
+from analyst.wording import direction, stems
 
 _YEAR = re.compile(r"\b20\d\d\b")
 _NUMBER = re.compile(r"\d(?:[\d.,]*\d)?")
@@ -43,16 +43,21 @@ def problems(reading: Reading) -> dict[str, str]:
     return {finding.sentence: reason for finding, reason in wrong(reading)}
 
 
-def says_the_same(one: str, other: str) -> bool:
+def says_the_same(one: str, other: str, quote: str = "") -> bool:
     """Say whether two sentences from the same quote repeat each other."""
     first, second = ({*re.findall(r"\w+", text.casefold())} for text in (one, other))
     if direction(one) != direction(other):
         return False
     if _proper_names(one) - second and _proper_names(other) - first:  # "Slovakia" and "Croatia"
         return False
+    years, others = (set(_YEAR.findall(text)) for text in (one, other))
+    if years and others and years != others:
+        return False
     a, b = (set(_NUMBER.findall(_YEAR.sub("", text))) for text in (one, other))
     if a or b:
-        return bool(a and b) and (a <= b or b <= a)
+        known = stems(quote)  # "sales of fuel rose by 4%, and sales of gas rose by 4%"
+        own, own_too = ((stems(x) - stems(y)) & known for x, y in ((one, other), (other, one)))
+        return bool(a and b) and (a <= b or b <= a) and not (own and own_too)
     return 2 * len(first & second) >= len(first | second)
 
 
