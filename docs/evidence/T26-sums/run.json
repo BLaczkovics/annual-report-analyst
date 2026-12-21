@@ -1,0 +1,25 @@
+{
+  "id": "T26-sums",
+  "requirements": [
+    "TL-6"
+  ],
+  "date": "2026-12-21T20:33:56+01:00",
+  "seconds": 132.8,
+  "commit": "bebb3a8",
+  "command": [
+    "sh",
+    "-c",
+    "for set in first second; do echo \"## Set: $set\"; echo; uv run --no-sync python -m evaluation.sums $set; echo; done"
+  ],
+  "exit_code": 0,
+  "output": "sums.md",
+  "configuration": {
+    "LLM_MODE": "live",
+    "note": "nothing else used the graphics card, and the app was stopped"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
