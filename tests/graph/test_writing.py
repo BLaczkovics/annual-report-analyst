@@ -367,7 +367,7 @@ def test_quote_is_not_lost_because_a_part_of_it_was_used_for_something_else() ->
     [
         (reading(RIGHT, INVENTED), reading((WRONG[0], "MOL's sales of fuel rose by 4%."))),
         (reading(RIGHT, ("", "MOL has 9 refineries.")), reading(RIGHT)),
-        (reading(INVENTED), reading(stated="no")),
+        (reading(INVENTED), reading(INVENTED, stated="no")),
     ],
 )
 def test_user_is_told_whatever_else_the_second_draft_says(

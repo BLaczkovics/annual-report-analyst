@@ -1,6 +1,8 @@
 """Finds the words that the model quoted in their passage, and completes what it cut short."""
 
 import re
+from bisect import bisect_left
+from operator import itemgetter
 
 from analyst.types import Finding
 
@@ -23,12 +25,24 @@ LONGEST = 600  # letters of a quote
 def is_quoted(finding: Finding) -> bool:
     """Compare without spaces and hyphens, which the reading of a PDF puts into words.
 
-    A row of a table may be quoted with its heading, so every line is looked for on its own.
+    A row of a table may be quoted with its heading, so the lines may stand apart if each one is a
+    whole line or sentence, in the order of the passage.
     """
     text, quote = finding.passage.text, finding.quote
+    if is_cut(finding):
+        return False
+    if _span(text, quote):
+        return True
     lines = [line for line in quote.splitlines() if _letters(line).strip(".")]
-    found = _span(text, quote) or (lines and all(_span(text, line) for line in lines))
-    return bool(found) and not is_cut(finding)
+    spans = [_span(text, line) for line in lines]
+    whole = [span for span in spans if span and _is_whole(text, *span)]
+    return bool(lines) and len(whole) == len(lines) and whole == sorted(whole)
+
+
+def _is_whole(text: str, start: int, end: int) -> bool:
+    before, after = text[:start].rstrip(" "), text[end:].lstrip(" ")
+    begins = not before or before[-1] in "\n.!?"
+    return begins and (not after or after[0] == "\n" or text[end - 1] in ".!?")
 
 
 def printed_lines(finding: Finding) -> list[str]:
@@ -38,20 +52,32 @@ def printed_lines(finding: Finding) -> list[str]:
 
 
 def whole_sentence(text: str, quote: str) -> str:
-    """Add what is missing of the sentence that is quoted. A "not" can stand in it."""
+    """The sentence that is quoted, in the letters of the passage. A "not" can be missing."""
     span = _span(text, quote)
     if span is None:
         return quote
-    start, end = span
+    whole = " ".join(text[slice(*_whole_span(text, *span))].split())
+    return whole if len(whole) <= LONGEST else " ".join(text[slice(*span)].split())
+
+
+def left_out(finding: Finding) -> str:
+    """What the quote does not have of its sentence, because that was too long."""
+    text = finding.passage.text
+    span = _span(text, finding.quote)
+    if span is None:
+        return ""
+    start, end = _whole_span(text, *span)
+    return f"{text[start : span[0]]} {text[span[1] : end]}"
+
+
+def _whole_span(text: str, start: int, end: int) -> tuple[int, int]:
     lines = _Lines(text)
     if lines.is_row(end - 1):  # the next row says something else
         end = lines.end(end - 1)
     elif text[end - 1] not in ".!?":
         rest = _END.search(text, end)
         end = lines.before_a_row(end, rest.start() + 1 if rest else len(text))
-    start = lines.beginning(start)
-    longer = " ".join(text[start:end].split())
-    return longer if (start, end) != span and len(longer) <= LONGEST else quote
+    return lines.beginning(start), end
 
 
 class _Lines:
@@ -134,7 +160,7 @@ def is_cut(finding: Finding) -> bool:
 def same_words(one: str, other: str) -> bool:
     """Say whether one quote holds the other."""
     a, b = _letters(one), _letters(other)
-    return a in b or b in a
+    return bool(a and b) and (a in b or b in a)
 
 
 def _letters(text: str) -> str:
@@ -144,6 +170,8 @@ def _letters(text: str) -> str:
 def _with_places(text: str) -> tuple[str, list[int]]:
     """The text without spaces and hyphens, and where each letter of it stands."""
     marks = [(letter, at) for at, sign in enumerate(text) for letter in _without_marks(sign)]
+    for gap in reversed(list(re.finditer(r"(?<=\d)\s+(?=\d)", text))):  # "9 717" is not "97 17"
+        marks.insert(bisect_left(marks, gap.start(), key=itemgetter(1)), (" ", gap.start()))
     kept = [
         (letter, at)
         for n, (letter, at) in enumerate(marks)

@@ -33,7 +33,18 @@ Net cash flows from investing activities -401,051 -238,499 -162,552 +68
 Payments in the current period -5,993 -5,095 -898 +18
 Staff costs 335,856 307,447 +28,409 +9
 Sales 701,962 653,289 +48,673 +7
-Impairment recognised in the reporting year - -"""
+Impairment recognised in the reporting year - -
+Acquisition of subsidiaries, net of cash received -360,894 -45,233 -315,661 +698
+Write-down recognised in profit or loss 120 80 +40 +50"""
+
+KEY = """HUF billion
+Basic EPS, HUF 496.2 715.4 (31)
+Net gearing 14.9% 14.0% n.a.
+Stake 95% 95%
+Total - FY 2024 29.6 33.0 1.5 2.3 45.3 3.9 115.8
+Net Debt/EBITDA 0.74 0.59 n.a.
+Natural gas price sensitivity
+-10% case 341"""
 
 SHOPS = """Retail sales of refined products (kt) 2025 2024 YoY %
 Hungary 1,358 1,395 (3)
@@ -52,6 +63,9 @@ TEXT = (
     " MVM MIFU Kft. had revenues of HUF 3 billion from heat. EBITDA fell by 17% in 2025."
     " Crude processing reached 13.4 million tons. In 2024 HUF 43,177 million was used up."
     " The limit amounted to EUR 5,000,000. Outlook for 2026."
+    " Brent averaged 69.1 USD/bbl (down from 80.8 USD/bbl in 2024)."
+    " After growth of 2.8% in 2024, the US economy expanded by 2.1% in 2025."
+    " IFRS 18 is effective for years beginning on or after 1 January 2027."
 )
 
 
@@ -82,6 +96,23 @@ def said(part: str) -> str:
         (TEXT, said("Net debt"), "Net debt was HUF 905 billion in 2025."),
         (TEXT, said("mboepd"), "Production rose by 1.2 mboepd in 2025."),
         (TEXT, said("limit"), "The limit was EUR 5 million."),
+        # what the second set of sentences showed
+        (INCOME, row(INCOME, "Sales"), "Sales grew by HUF 48,673 million between 2024 and 2025."),
+        (
+            INCOME,
+            row(INCOME, "Sales"),
+            "Sales were HUF 701,962 million in 2025, compared to HUF"
+            " 653,289 million in 2024, an increase of HUF 48,673 million or 7%.",
+        ),
+        (INCOME, row(INCOME, "Acq"), "MVM spent HUF 360,894 million on buying subsidiaries."),
+        (INCOME, row(INCOME, "Write"), "MVM wrote down plant and equipment by HUF 120 million."),
+        (KEY, row(KEY, "Net gear"), "MOL's net gearing rose from 14.0% in 2024 to 14.9% in 2025."),
+        (KEY, row(KEY, "Total"), "MOL spent HUF 115.8 billion on capex in 2024."),
+        (KEY, row(KEY, "Stake"), "MOL owns 95% of the stake."),
+        (KEY, row(KEY, "-10%"), "If prices fall by 10%, the value rises by 341."),
+        (TEXT, said("Brent"), "Brent averaged 69.1 USD/bbl in 2025, after 80.8 USD/bbl in 2024."),
+        (TEXT, said("US ec"), "US growth slowed from 2.8% in 2024 to 2.1% in 2025."),
+        (TEXT, said("IFRS 18"), "IFRS 18 is not yet effective."),
     ],
 )
 def test_right_sentence_is_not_stopped(text: str, quote: str, sentence: str) -> None:
@@ -111,6 +142,8 @@ def test_right_sentence_is_not_stopped(text: str, quote: str, sentence: str) -> 
         (TEXT, said("used up"), "In 2025 HUF 43.2 billion was used up.", "2025"),
         # better and worse
         (INCOME, row(INCOME, "Net fin"), "Net finance costs worsened in 2025.", "other way"),
+        (INCOME, row(INCOME, "Sales"), "Sales grew by 7% in 2024 compared with 2023.", "2023"),
+        (TEXT, said("US ec"), "US growth slowed from 2.1% in 2024 to 2.8% in 2025.", "not the num"),
         # units of the row
         (SHOPS, row(SHOPS, "Hun"), "Sales in Hungary were HUF 1,358 billion.", "HUF"),
         (SHOPS, row(SHOPS, "Hun"), "Sales in Hungary fell by 3 kt.", "percentage"),

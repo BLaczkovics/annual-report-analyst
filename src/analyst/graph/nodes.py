@@ -40,6 +40,7 @@ from analyst.types import (
     StepResult,
     Writing,
 )
+from analyst.wording import stems
 
 REFUSED: dict[Refusal, str] = {
     "no_question": "That is not a question I can look up.",
@@ -54,6 +55,10 @@ ABOUT = (
     " {company}'s total assets in {last}? How did {company}'s revenue change in {last}, and why?"
 )
 FULL = "Your question may ask for more than I looked up. Please ask for the rest separately."
+IN_QUOTES = (
+    "In quotation marks: the words of the report. My own sentence about them did not pass the"
+    " checks."
+)
 REMOVED = "Part of the answer was left out, because it could not be supported by the reports."
 
 
@@ -139,32 +144,40 @@ def _same_quote(one: Finding, other: Finding) -> bool:
     return one.passage.id == other.passage.id and quotes.same_words(one.quote, other.quote)
 
 
+def _corrects(second: Finding, first: Finding) -> bool:
+    """The sentence takes the place of the wrong one: it speaks of the same thing."""
+    if quotes.is_quoted(first) and not _same_quote(first, second):
+        return False
+    name = stems(first.passage.company)
+    one, other = (stems(finding.sentence) - name for finding in (first, second))
+    return bool(one and other) and 2 * len(one & other) >= min(len(one), len(other))
+
+
 def _mended(first: Reading, second: Reading) -> Reading:
     """What was right in the first draft stays, and the second one adds what is right now.
 
-    A true quote of the first draft is never lost without a word: if its sentence is still wrong,
-    the quote itself is shown.
+    Nothing of the first draft is lost without a word. If a sentence is still wrong, its quote is
+    shown, and if the quote is not in the report either, the user is told.
     """
-    wrong, still_wrong = verify.problems(first), verify.problems(second)
-    better = [f for f in second.findings if f.sentence not in still_wrong]
+    wrong = [finding for finding, _ in verify.wrong(first)]
+    still_wrong = [finding for finding, _ in verify.wrong(second)]
+    better = [finding for finding in second.findings if finding not in still_wrong]
     if second.stated == "no":
         better = []
     kept: list[Finding] = []
-    invented = 0
+    left_out = False
     for finding in first.findings:
-        corrected = [other for other in better if _same_quote(finding, other)]
-        if finding.sentence not in wrong or (quotes.is_quoted(finding) and not corrected):
+        corrected = [other for other in better if _corrects(other, finding)]
+        if finding not in wrong or (quotes.is_quoted(finding) and not corrected):
             kept.append(finding)
         elif corrected:
             kept.append(corrected[0])
         else:
-            invented += 1
-    kept = _once(kept)
-    if not kept and not better:
-        return second
+            left_out = True
     both = _once([*kept, *better])  # more than one draft may have, so that nothing right is lost
+    if not both:
+        return second.model_copy(update={"left_out": left_out})
     stated = "partly" if second.stated == "partly" else first.stated
-    left_out = invented > len(both) - len(kept)
     return Reading(stated=stated, not_stated=first.not_stated, findings=both, left_out=left_out)
 
 
@@ -339,16 +352,18 @@ class Nodes:
         figures, added = asked_for(state), left_over(state)
         parts = [*about_figures(state["question"], figures, added, draft.choice)]
         findings: list[Finding] = []
-        removed = False
+        removed = in_quotes = False
         relevant = [result for result, _ in asked(state)]
         for task, result in results.items():
             if result.search and task in draft.readings:
                 reading = draft.readings[task]
+                wrong = [finding for finding, _ in verify.wrong(reading)]
                 kept = [
-                    shown(f) if f.sentence in problems else f
+                    shown(f) if f in wrong else f
                     for f in reading.findings
-                    if f.sentence not in problems or quotes.is_quoted(f)
+                    if f not in wrong or quotes.is_quoted(f)
                 ]
+                in_quotes = in_quotes or any(quotes.is_quoted(f) for f in wrong)
                 removed = removed or reading.left_out or len(kept) < len(reading.findings)
                 parts += about_text(result.search, reading.model_copy(update={"findings": kept}))
                 findings += kept if reading.stated != "no" else []
@@ -356,6 +371,8 @@ class Nodes:
                     continue
             if result in relevant:  # nobody asked for the inputs of a ratio
                 parts += result.notes
+        if in_quotes:
+            parts.append(IN_QUOTES)
         if removed:
             parts.append(REMOVED)
         parts += dict.fromkeys(error for result in results.values() for error in result.errors)

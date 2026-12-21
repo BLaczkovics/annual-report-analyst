@@ -3,15 +3,19 @@
 import re
 
 _UP = (
-    r"(?:up|ris(?:e|es|en|ing)|rose|grow(?:n|ing|th|s)?|grew|higher|more|climb\w*|increas\w*"
-    r"|improv\w*|jump\w*|surg\w*|strengthen\w*|appreciat\w*|widen\w*|above)"
+    r"(?:(?<!used )up(?! to\b)|ris(?:e|es|en|ing)|rose|grow(?:n|ing|th|s)?|grew|higher|more"
+    r"|climb\w*|increas\w*|jump\w*|surg\w*|strengthen\w*|appreciat\w*|widen\w*|above)"
 )
 _DOWN = (
-    r"(?:down|fall(?:s|en|ing)?|fell|lower\w*|less|drop\w*|reduc\w*|decreas\w*|declin\w*"
-    r"|shr[aiu]nk\w*|contract(?:ed|ion)|deteriorat\w*|weaken\w*|narrow\w*|slip\w*|below)"
+    r"(?:(?<!wrote )(?<!written )down|slow\w*|fall(?:s|en|ing)?|fell|lower\w*|less|drop\w*"
+    r"|reduc\w*|decreas\w*|declin\w*|shr[aiu]nk\w*|contract(?:ed|ion)|weaken\w*|narrow\w*|slip\w*|below)"
 )
 MOVE = re.compile(rf"\b(?:(?P<up>{_UP})|(?P<down>{_DOWN}))\b", re.IGNORECASE)
-CHANGED = rf"(?:{_UP}|{_DOWN}|better|worse|sav\w*|chang\w*|differ\w*)"
+_BETTER = r"(?:better|improv\w*)"
+_WORSE = r"(?:wors\w*|deteriorat\w*)"
+QUALITY = re.compile(rf"\b(?:(?P<better>{_BETTER})|(?P<worse>{_WORSE}))\b", re.IGNORECASE)
+STEADY = re.compile(r"\b(?:stable|unchanged|flat|constant)\b", re.IGNORECASE)
+CHANGED = rf"(?:{_UP}|{_DOWN}|{_BETTER}|{_WORSE}|sav\w*|chang\w*|differ\w*)"
 
 # After these words, a negative number may be given without its minus.
 MINUS = re.compile(
@@ -108,11 +112,24 @@ _EMPTY = frozenset(
 )
 
 
+_SAME = {
+    stem: words[0][:5]
+    for words in (
+        ("payment", "paid", "pay", "pays"), ("cost", "spent", "spend", "expen"),
+        ("sales", "sale", "sold", "sell"), ("purchase", "bough", "buyin", "acqui"),
+        ("growth", "grew", "grow", "grown"), ("rise", "rose", "risen", "ris"),
+    )
+    for stem in words
+}  # fmt: skip
+
+
 def stems(text: str) -> set[str]:
     """The words that carry meaning, without their endings: "increased" is "increases"."""
     text = re.sub(r"['’]s\b", "", text).casefold()  # noqa: RUF001
     words = (word for word in re.findall(r"[^\W\d_]{3,}", text) if word not in _EMPTY)
-    return {re.sub(r"(?<=ss)es$|(?<=\w{2}[^s])s$|(?<=\w{3})(?:ed|ing)$", "", w)[:5] for w in words}
+    ends = r"(?<=ss)es$|(?<=\w{2}[^s])s$|(?<=\w{3})(?:ed|ing)$"
+    found = {re.sub(ends, "", word)[:5] for word in words}
+    return {_SAME.get(stem, stem) for stem in found}
 
 
 def has_not(text: str) -> str:
@@ -136,6 +153,12 @@ def range_ends(text: str) -> list[tuple[int, int]]:
 def direction(text: str) -> str:
     """ "up" or "down", or nothing if the text speaks of both or of none."""
     found = {"up" if one["up"] else "down" for one in MOVE.finditer(text)}
+    return found.pop() if len(found) == 1 else ""
+
+
+def quality(text: str) -> str:
+    """ "better" or "worse", or nothing if the text speaks of both or of none."""
+    found = {"better" if one["better"] else "worse" for one in QUALITY.finditer(text)}
     return found.pop() if len(found) == 1 else ""
 
 

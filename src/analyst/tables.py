@@ -6,6 +6,7 @@ year, the difference and the percentage. For all others it says so, and nothing 
 """
 
 import re
+from collections.abc import Sequence
 from decimal import Decimal
 from itertools import pairwise
 from typing import Literal, NamedTuple
@@ -19,24 +20,27 @@ _COLUMN = re.compile(
     re.IGNORECASE,
 )
 _NOT_A_NAME = re.compile(
-    r"\b(?:FY|full year|\d{1,2}\s+\w+|\d\d\.\d\d\.?|as (?:at|of)|at|on|restated|HUF|EUR|USD|million"
-    r"|billion|mn|bn|in|actual)\b|[().,*]",
+    r"\b(?:FY|full year|\d{1,2}\s+(?:Jan|Mar|Jun|Sep|Dec)\w*|\d\d\.\d\d\.?|as (?:at|of)|at|on"
+    r"|restated|HUF|EUR|USD|million|billion|mn|bn|in|actual)\b|[().,*]",
     re.IGNORECASE,
 )
 _UNIT = re.compile(
-    r"\b(?P<currency>HUF|EUR|USD)\s*(?P<scale>thousand|million|billion|mn|bn|/\s?\w+)?\b"
-    r"|\((?P<other>%|percentage|kt|GWh|TWh|TJ|MW|pcs|mboepd|tonnes?|kilotons?)\)",
+    r"\b(?:HUF|EUR|USD)\s*(?:thousand|million|billion|mn|bn|/\s?\w+)?\b"
+    r"|\((?:%|percentage|kt|GWh|TWh|TJ|MW|pcs|mboepd|tonnes?|kilotons?)\)",
     re.IGNORECASE,
 )
-
-
-_BALANCE = re.compile(r"\b(?P<day>1|31)\s+(?:January|December)\s+(?P<year>20\d\d)$")
-_MONTH = re.compile(r"January|March|June|September|December")
+_MONTH = re.compile(r"Jan(?:uary)?|Mar(?:ch)?|June?|Sep(?:tember)?|Dec(?:ember)?")
+_DATE = re.compile(r"\b(?P<day>1|31)\s+(?:Jan|Dec)(?:uary|ember)?\s+(?P<year>20\d\d)$")
+_YEAR = re.compile(r"\b20\d\d\b")
+_STOCK = re.compile(  # what a company has on a day; other rows of such a table are movements
+    r"\b(?:closing|opening|balance|gross|accumulated|net book value|carrying|of which)\b", re.I
+)
+_LONGEST_HEADER = 70  # letters
 
 
 class Column(NamedTuple):
     kind: Kind
-    year: int
+    year: int  # 0 if no line above says it
 
 
 class Unit(NamedTuple):
@@ -48,10 +52,23 @@ class Row(NamedTuple):
     label: str
     cells: tuple[str, ...]
     columns: tuple[Column, ...]  # empty if code does not understand them
-    title: str  # of the table, or of the part of it
-    above: tuple[str, ...]  # the printed lines that belong to the row: title, unit, years
+    above: tuple[str, ...]  # title, unit and years, as printed above the table
+    has_header: bool  # the years above are those of the columns
     blocks: tuple[Unit, ...]  # if the columns are printed once in HUF and once in USD
     line: int  # of the passage
+
+    @property
+    def numbers(self) -> list[Decimal]:
+        return [value for cell in self.cells if (value := number(cell)) is not None]
+
+    @property
+    def by_year(self) -> dict[int, Decimal]:
+        """The value of each year, the oldest first."""
+        found: dict[int, Decimal] = {}
+        for column, cell in zip(self.columns, self.cells, strict=False):
+            if column.kind == "value" and (value := number(cell)) is not None:
+                found.setdefault(column.year, value)
+        return dict(sorted(found.items()))
 
 
 def cells(line: str) -> tuple[str, tuple[str, ...]]:
@@ -60,7 +77,8 @@ def cells(line: str) -> tuple[str, tuple[str, ...]]:
     found: list[str] = []
     while words and _CELL.fullmatch(words[-1]):
         found.append(words.pop())
-    if words and found and _MONTH.fullmatch(words[-1]):
+    is_date = words and re.fullmatch(rf"FY|{_MONTH.pattern}", words[-1])
+    if is_date and found and _YEAR.fullmatch(found[-1]):
         words.append(found.pop())  # "Balance at 31 December 2025"
     return " ".join(words), tuple(reversed(found))
 
@@ -84,40 +102,61 @@ def read(text: str, line: str, year: int) -> Row | None:
     places = [n for n, other in enumerate(lines) if " ".join(other.split()) == wanted]
     if not places:
         return None
-    header, title, above = _header(lines[: places[0]])
-    columns = header if len(header) == len(values) else ()
+    place = places[0]
+    columns, above = _header(lines[:place])
+    half = len(columns) // 2
+    if len(columns) == 2 * len(values) and columns[:half] == columns[half:]:
+        columns = columns[:half]  # a ratio has no second value in USD
+    has_header = len(columns) == len(values)
     blocks: tuple[Unit, ...] = ()
-    if len(set(columns)) < len(columns):
-        blocks = _two_currencies(lines[: places[0]])
-        if not blocks:
-            columns = ()  # several companies or assets side by side
-    if not columns:
-        columns = _shown_by_numbers(values, _year_of_movement(lines, places[0]) or year)
-        if (
-            len(columns) == 6 and columns[0].kind == "value"
-        ):  # this year, last year, percent, and the same again in USD
-            blocks = _two_currencies(lines[: places[0]]) or (
+    if has_header and len(set(columns)) < len(columns):
+        blocks = _two_currencies(lines[:place])
+        if not blocks:  # several companies or assets side by side
+            has_header = False
+    if not has_header:
+        columns = _shown_by_numbers(values, year, _year_above(lines, place))
+        if len(columns) == 6 and columns[0].kind == "value":  # the last three are in USD
+            blocks = _two_currencies(lines[:place]) or (
                 Unit("HUF", "billion"), Unit("USD", "million"),
             )  # fmt: skip
-    return Row(label, values, columns, title, above, blocks, places[0])
+    if not columns:
+        columns = _like_the_others(lines, len(values), year)
+    return Row(label, values, columns, above, has_header, blocks, place)
 
 
-def _year_of_movement(lines: list[str], place: int) -> int | None:
-    """The year between two balances: "at 1 January 2024", movements, "at 31 December 2024"."""
-    if own := _balance(lines[place]):
+def _like_the_others(lines: Sequence[str], width: int, year: int) -> tuple[Column, ...]:
+    """The columns that the numbers of other rows show: "net gearing 14.9% 14.0% n.a."."""
+    rows = [values for line in lines if len(values := cells(line)[1]) == width]
+    known = [found for row in rows if (found := _shown_by_numbers(row, year, 0))]
+    is_clear = len(set(known)) == 1 and known[0][0].kind == "value"
+    return known[0] if is_clear else ()
+
+
+def _year_above(lines: Sequence[str], place: int) -> int:
+    """The year of a table that is all about one, or 0.
+
+    Between "at 1 January 2025" and "at 31 December 2025" stand the movements of 2025. The next
+    ones, below "at 31 December 2025", belong to 2026 if there is another balance below them.
+    """
+    label = cells(lines[place])[0]
+    if own := _DATE.search(label) or re.search(r"\bFY\s*(?P<year>20\d\d)\b", label):
         return int(own["year"])
     for line in reversed(lines[:place]):
-        if found := _balance(line):
-            return int(found["year"]) + (found["day"] == "31")
-    return None
+        if date := _DATE.search(cells(line)[0]):
+            year = int(date["year"])
+            later = any(
+                (below := _DATE.search(cells(other)[0])) and int(below["year"]) > year
+                for other in lines[place:]
+            )
+            is_movement = date["day"] == "31" and later and not _STOCK.search(label)
+            return year + is_movement
+        years = {int(year) for year in _YEAR.findall(line)}
+        if years and len(line) < 2 * _LONGEST_HEADER and not line.rstrip().endswith("."):
+            return years.pop() if len(years) == 1 else 0
+    return 0
 
 
-def _balance(line: str) -> re.Match[str] | None:
-    label, values = cells(line)
-    return _BALANCE.search(label) if len(values) > 1 and len(label) < 70 else None
-
-
-def _two_currencies(lines: list[str]) -> tuple[Unit, ...]:
+def _two_currencies(lines: Sequence[str]) -> tuple[Unit, ...]:
     """MOL prints its key figures in HUF, and then once more in USD."""
     for line in reversed(lines):
         found = re.findall(r"\b(HUF|USD|EUR)\s+(billion|million|bn|mn)", line)
@@ -126,50 +165,67 @@ def _two_currencies(lines: list[str]) -> tuple[Unit, ...]:
     return ()
 
 
-def _header(lines: list[str]) -> tuple[tuple[Column, ...], str, tuple[str, ...]]:
-    """The nearest line above that is made of years, with the name that stands before them."""
+def _header(lines: Sequence[str]) -> tuple[tuple[Column, ...], tuple[str, ...]]:
+    """The nearest line above that is made of years, and the lines that belong to it."""
     for n in range(len(lines) - 1, -1, -1):
         found = list(_COLUMN.finditer(lines[n]))
-        if not any(one["year"] for one in found) or _balance(lines[n]):
+        if not any(one["year"] for one in found):
             continue
         name = _NOT_A_NAME.sub(" ", lines[n][: found[0].start()]).strip()
         between = "".join(lines[n][a.end() : b.start()] for a, b in pairwise(found))
         rest = _NOT_A_NAME.sub(" ", between + lines[n][found[-1].end() :]).split()
-        if rest or len(name) > 70 or re.search(r"[.;:]\s", name):  # running text
-            continue
+        if rest or len(name) > _LONGEST_HEADER or re.search(r"[.;:]\s|\d|\bdue$", name):
+            continue  # running text, or a row such as "bond due 2026 78 72"
         years = [int(one["year"]) for one in found if one["year"]]
         columns, last = [], years[0]
         for one in found:
             last = int(one["year"]) if one["year"] else max(years)
             kind: Kind = "percent" if one["percent"] else "change" if one["change"] else "value"
             columns.append(Column(kind, last))
-        before = lines[n - 1] if n and len(lines[n - 1]) < 70 else ""
-        title = name or ("" if _UNIT.search(before) or cells(before)[1] else before.strip())
-        above = [lines[n]]
-        for line in reversed(lines[max(0, n - 3) : n]):
-            if len(line) >= 70 or cells(line)[1]:
-                break
-            above.insert(0, line)
-            if not _UNIT.search(line):  # the title
-                break
-        return tuple(columns), title, tuple(above)
-    return (), "", ()
+        return tuple(columns), (*_title(lines[:n]), lines[n], *_below(lines[n + 1 :], len(found)))
+    return (), ()
 
 
-def _shown_by_numbers(values: tuple[str, ...], year: int) -> tuple[Column, ...]:
+def _title(lines: Sequence[str]) -> list[str]:
+    """The unit and the title above a header, but not the end of a sentence."""
+    found: list[str] = []
+    for line in reversed(lines[-3:]):
+        is_text = line[:1].islower() or line.rstrip().endswith((".", ",", ";"))
+        if len(line) >= _LONGEST_HEADER or cells(line)[1] or is_text:
+            break
+        found.insert(0, line)
+        if not _UNIT.search(line):
+            break
+    return found
+
+
+def _below(lines: Sequence[str], columns: int) -> list[str]:
+    """A second line of the header, such as "Disclosed Adjusted"."""
+    words = lines[0].split() if lines else []
+    return [lines[0]] if len(words) == columns > len(set(words)) and not cells(lines[0])[1] else []
+
+
+def _is_sum(values: Sequence[Decimal]) -> bool:
+    """The last one is the sum of the others. If there are many, each may be rounded."""
+    *parts, total = values
+    unit = Decimal(1).scaleb(min(int(value.as_tuple().exponent) for value in values))
+    room = unit * len(parts) / 2 if len(parts) > 3 else 0
+    return abs(sum(parts) - total) <= room
+
+
+def _shown_by_numbers(values: Sequence[str], year: int, above: int) -> tuple[Column, ...]:
     """This year, last year, the difference, the percentage: the sums show which is which."""
     found = [number(cell) for cell in values]
     amounts = [value or Decimal(0) for value in found]
-    if len(found) > 3 and amounts[-1] and sum(amounts[:-1]) == amounts[-1]:
+    if len(found) > 2 and amounts[-1] and _is_sum(amounts):
         # What the others are is not known, but the last one is their sum.
-        return (*(Column("part", year) for _ in found[:-1]), Column("total", year))
+        return (*(Column("part", above) for _ in found[:-1]), Column("total", above))
     if len(found) == 6:
-        first, second = (_shown_by_numbers(half, year) for half in (values[:3], values[3:]))
+        first, second = (_shown_by_numbers(part, year, 0) for part in (values[:3], values[3:]))
         return first + second if first == second else ()
     if len(found) not in (3, 4) or None in found[:2] or not found[0] or not found[1]:
         return ()
-    new, old = found[0], found[1]
-    percent = found[-1]
+    new, old, percent = found[0], found[1], found[-1]
     moved = (new - old) / abs(old) * 100
     if percent is None or abs(abs(moved) - abs(percent)) > 1:
         return ()

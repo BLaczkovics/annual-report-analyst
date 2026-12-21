@@ -380,7 +380,8 @@ def test_change_on_figures_that_were_changed_later_says_so(store: Store) -> None
     (note,) = explain_change(store, "MVM", "current_liabilities", [2023, 2024]).notes
     assert "2024" in note
     assert "1,828,944" in note
-    assert explain_change(store, "MVM", "current_liabilities", [2024, 2025]).notes == []
+    (note,) = explain_change(store, "MVM", "current_liabilities", [2024, 2025]).notes
+    assert "Current provisions" in note, "the change rests on lines of 2024 that were restated"
 
 
 @pytest.mark.req("TL-5", "ING-5", "GR-4")

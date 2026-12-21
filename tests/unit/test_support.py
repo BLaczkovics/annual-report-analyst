@@ -179,7 +179,7 @@ def test_right_sentence_is_not_stopped(text: str, quote: str, sentence: str) -> 
         # the unit or the scale
         (SEGMENTS, RETAIL, "Consumer Services' EBITDA was USD 324.2 million.", "not in USD"),
         (BALANCE, CASH, "MOL's cash was HUF 271,030 billion in 2025.", "scale"),
-        (BALANCE, CASH, "MOL's cash was EUR 271,030 million in 2025.", "does not say EUR"),
+        (BALANCE, CASH, "MOL's cash was EUR 271,030 million in 2025.", "not in EUR"),
         (PRODUCTION, row(PRODUCTION, "Diesel"), "MOL sold 11,617 tonnes of diesel.", "tonnes"),
         (TEXT, said(TEXT, "heat"), "Sales of heat were 3,950 GWh.", "GWh"),
         # another table, or below another heading

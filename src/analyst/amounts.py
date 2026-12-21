@@ -11,7 +11,7 @@ _AMOUNT = re.compile(
     rf"(?P<minus>[-–]\s*)?(?P<before>{_CURRENCY})?\s*(?P<sign>[-–+])?(?P<open>\()?"  # noqa: RUF001
     r"(?<![\w.,])(?P<number>\d+(?:[.,]\d+)*)(?P<close>\))?"
     r"(?:\s*(?P<percent>%|per\s?cent\b|percentage points?\b)"
-    rf"|\s*(?P<first>{_CURRENCY})?\s*(?P<scale>{_SCALE})?"
+    rf"|\s*(?P<first>{_CURRENCY}(?!\s*[-–(]?\d))?\s*(?P<scale>{_SCALE})?"  # noqa: RUF001
     rf"\s*(?P<after>{_CURRENCY}(?!\s*[-–(]?\d))?)",  # noqa: RUF001
     re.IGNORECASE,
 )
@@ -24,6 +24,7 @@ _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
 _DAY = re.compile(
     rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?=\s+(?:of\s+)?{_MONTH})|\b\d{{1,2}}(?=,\s+20\d\d)"
     r"|\b\d\d\.\d\d\.(?=\s?20\d\d)|(?<=20\d\d)\.\d\d\.\d\d\b"
+    r"|(?<=\bLevel )\d|(?<=\bScope )\d|(?<=\bStage )\d|(?<=\bIFRS )\d+|(?<=\bIAS )\d+"
 )
 _YEAR_BEFORE = re.compile(
     r"\b(?:(?:a|one|the) year (?:earlier|before|ago)"
@@ -31,7 +32,7 @@ _YEAR_BEFORE = re.compile(
     re.IGNORECASE,
 )
 _NEXT_THOUGHT = re.compile(
-    r"\b(?:from(?=\W*(?:HUF|EUR|USD)?\W*\d)|compared|than|versus|against|while|and|but|after)\b"
+    r"\b(?:below|above|from(?=\W*(?:HUF|EUR|USD)?\W*\d)|compared|than|versus|against|while|and|but|after)\b"
 )
 
 
@@ -40,7 +41,14 @@ _ABOUT = re.compile(
 )
 
 
+_BASE = (
+    r"\b(?:compared (?:to|with)|than|from|against|versus|on|over|after|below|above|relative to)\W*"
+    r"(?:(?:in|the|at|end|of|level|that|FY|year-end|figure|for)\W+){0,5}(?:the \w+ of )?"
+)
 _COMPARED = re.compile(r"\b(?:compared (?:to|with)|than(?: in)?|versus)\W*(?:FY)?\W*$")
+
+
+_COUNTED = re.compile(r"\s*(?:barrels|bbl|tonnes|tons|cubic|boe|customers|people|vehicles)")
 
 
 class Amount(NamedTuple):
@@ -52,6 +60,7 @@ class Amount(NamedTuple):
     start: int  # of the digits
     end: int  # with the unit
     digits: str  # as they are written
+    is_count: bool  # of something, such as tonnes or people, not an amount of money
 
 
 def number_of(digits: str) -> Decimal | None:
@@ -81,17 +90,19 @@ def amounts(text: str) -> list[Amount]:
         if number is None or is_year or any(a < end and start < b for a, b in days):
             continue
         signs = (one["minus"] or "") + (one["sign"] or "")
-        is_count = re.match(r"\s*(?:barrels|tonnes|tons|cubic)", text[one.end() :])
+        if re.search(r"\d\s*$", text[: one.start()]):
+            signs = ""  # "70-90" is a range
         found.append(
             Amount(
                 number=number,
                 currency=currency_of(unit) if unit else "",
-                scale=scale_of(one["scale"]) if one["scale"] and not is_count else None,
+                scale=scale_of(one["scale"]) if one["scale"] else None,
                 percent=bool(one["percent"]),
                 negative=bool(one["open"] and one["close"]) or "-" in signs or "–" in signs,  # noqa: RUF001
                 start=start,
                 end=one.end(),
                 digits=one["number"],
+                is_count=not unit and bool(_COUNTED.match(text, one.end())),
             )
         )
     return found
@@ -105,9 +116,11 @@ def is_same(claimed: Amount, printed: Amount) -> bool:
         return False
     if claimed.currency and printed.currency and claimed.currency != printed.currency:
         return False
-    if claimed.scale is None or printed.scale is None or claimed.scale == printed.scale:
-        return claimed.number == printed.number
-    return is_rounded(claimed.number, printed.number.scaleb(printed.scale - claimed.scale))
+    one, other = (a.scale if a.scale is not None else 0 if a.currency else None
+                  for a in (claimed, printed))  # fmt: skip
+    if one is None or other is None or one == other or claimed.number == printed.number < 1000:
+        return claimed.number == printed.number and (one is None or other in (None, one))
+    return is_rounded(claimed.number, printed.number.scaleb(other - one))
 
 
 def is_rounded(short: Decimal, long: Decimal) -> bool:
@@ -134,6 +147,11 @@ def is_start(text: str, amount: Amount) -> bool:
     return bool(re.search(r"\bfrom\W*(?:HUF|EUR|USD)?\W*$", text[: amount.start]))
 
 
+def is_compared(text: str, year: int) -> bool:
+    """The year is only what another one is compared with: "17% less than in 2024"."""
+    return bool(re.search(rf"{_BASE}{year}\b", text, re.IGNORECASE))
+
+
 def year_of(text: str, amount: Amount, others: Sequence[Amount]) -> int | None:
     """The year of an amount, as in "5 in 2025, compared to 4 in 2024"."""
     before = max((one.end for one in others if one.end <= amount.start), default=0)
@@ -149,7 +167,7 @@ def year_of(text: str, amount: Amount, others: Sequence[Amount]) -> int | None:
     year = YEAR.search(behind)
     if year and not _NEXT_THOUGHT.search(behind[: year.start()]):
         return int(year[0])
-    if is_start(text, amount):  # in "from 4 to 5 in 2025", the 4 has no year
+    if is_start(text, amount):  # in "from 4 to 5 in 2025", the 4 has no year of its own
         return None
     in_front = [
         int(year[0])

@@ -31,11 +31,16 @@ def problem(finding: Finding) -> str | None:
     return support.problem(finding)
 
 
-def problems(reading: Reading) -> dict[str, str]:
-    """Return each sentence that must not be shown, with the reason."""
+def wrong(reading: Reading) -> list[tuple[Finding, str]]:
+    """Return each finding whose sentence must not be shown, with the reason."""
     if reading.stated == "no":  # nothing of it is shown
-        return {}
-    return {f.sentence: reason for f in reading.findings if (reason := problem(f))}
+        return []
+    return [(finding, reason) for finding in reading.findings if (reason := problem(finding))]
+
+
+def problems(reading: Reading) -> dict[str, str]:
+    """The same by sentence, for the second draft."""
+    return {finding.sentence: reason for finding, reason in wrong(reading)}
 
 
 def says_the_same(one: str, other: str) -> bool:

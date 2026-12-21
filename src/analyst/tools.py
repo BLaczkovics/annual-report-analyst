@@ -103,6 +103,11 @@ def explain_change(
         else:
             change = _of_ratio(RATIOS[cast(Ratio, name)], start, end)
         result.changes.append(change)
+        if lines := [part.old.label for part in change.parts if part.old.status == "restated"]:
+            result.notes.append(
+                f"{company} later changed these lines for {before}: {'; '.join(lines)}. Their"
+                " effects are on the figures of its later report."
+            )
         latest = next(iter(new.values()))
         if latest is end:
             continue
