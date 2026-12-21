@@ -38,7 +38,7 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 | G05 | Let the system choose its own path through the steps | GR-2, GR-5, RAG-4 |
 | G06 | Split a question into steps that run and fail independently | GR-1, GR-7 |
 | G07 | Keep every intermediate result, so an answer can be explained | GR-3 |
-| G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-5 |
+| G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-6 |
 | G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-13 |
 | G10 | Run on one desktop GPU, with open-source models only | MD-1 to MD-4 |
 | G11 | State what a local model costs in quality, and work without one for a demonstration | MD-5, PK-7, WW-2 |
@@ -134,6 +134,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **TL-3** `search_reports`: the RAG subgraph.
 - **TL-4** If an input is missing, `unchecked` or `failed`, the tool returns an error naming it. The LLM never calculates.
 - **TL-5** `explain_change`: company, result line or ratio, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. The growth from year to year comes with it. It runs in `calculate`, so no node is added.
+- **TL-6** `work_out`: adds, subtracts and divides any lines of the statements, also of several companies or years. The LLM only picks the lines and says which are added, taken away or divided by. The answer shows the formula and every line with its value and page. If a part is not a line, nothing is calculated, and the text is searched for that part.
 
 ## 9. Answers and UI
 
