@@ -31,8 +31,9 @@ def ask(
     steps: Sequence[Written] = (),
     missing: Sequence[str] = (),
     period: str = "",
+    others: Sequence[str] = (),
 ) -> State:
-    plan = written(*(steps or [CALCULATION | {"asks": question}]), period=period)
+    plan = written(*(steps or [CALCULATION | {"asks": question}]), period=period, others=others)
     formula = {"missing": [*missing], "results": list(results)}
     return Analyst(Scripted(plan, formulas=[formula]), STORE).answer(question)
 
@@ -633,3 +634,17 @@ def test_part_that_is_no_line_is_searched_for_beside_a_figure() -> None:
         missing=["pledged goods"],
     )
     assert write(state["plan"].steps) == ["fact MOL inventories 2025", "narrative MOL 2025"]
+
+
+@pytest.mark.req("GR-2", "TL-6")
+def test_company_without_a_report_is_no_part_to_search_for() -> None:
+    """The reports of MOL were searched for "ORLEN", and ORLEN was no longer called not covered."""
+    state = ask(
+        "How does MOL compare with ORLEN on leverage for 2025?",
+        result([line("MOL: net debt")], [line("MOL: EBITDA")]),
+        steps=[CALCULATION | {"asks": "leverage"}],
+        missing=["ORLEN"],
+        others=["ORLEN"],
+    )
+    assert write(state["plan"].steps) == ["ratio MOL net_debt_to_ebitda 2025"]
+    assert state["plan"].not_covered == ["ORLEN"]

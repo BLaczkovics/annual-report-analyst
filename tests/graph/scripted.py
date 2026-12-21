@@ -1,6 +1,6 @@
 """A language model that writes what a test tells it to."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 
 from pydantic import BaseModel
 
@@ -47,5 +47,7 @@ class Scripted(LLM):
         )
 
 
-def written(*steps: Mapping[str, object], period: str = "2025") -> Draft:
-    return Draft.model_validate({"period": period, "other_companies": [], "steps": steps})
+def written(
+    *steps: Mapping[str, object], period: str = "2025", others: Sequence[str] = ()
+) -> Draft:
+    return Draft.model_validate({"period": period, "other_companies": [*others], "steps": steps})
