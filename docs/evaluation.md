@@ -87,6 +87,16 @@ The 12 seconds between them prove nothing either. The first answer of the app to
 
 What it does show: whoever already has the number can check it in the PDF in about 28 seconds, and the app has no proven advantage there. How long it takes to find an unknown figure in the PDF was not timed, and neither were figures from the notes or the text.
 
+**Second round.** Its rules were written down before any figure was drawn:
+
+- **The same job for both ways.** The person gets a company, a statement and the name of a line as the report prints it, but no value and no page. The clock stops when the value and the page have been typed.
+- **Nobody picks the figures.** [A script](../evaluation/timing.py) draws five lines from the 23 that both companies have for 2025. Left out are the lines of the first round and four others, each with its reason in the script. The number that decides the draw is named by the person after the script was finished. Each line is asked for both companies, once with the app and once in the PDF, in alternating order.
+- **No second try.** After 90 seconds, a figure counts as not found. A figure that was started cannot be repeated. This is the last round, and both rounds stay in this report whatever comes out.
+- **When a way is called quicker.** Only if it wins all five pairs and has no more errors than the other. Otherwise the result is *no clear difference*.
+- **What it cannot show.** It is still one person who is building the app. The lines are ones the app has stored by name, which is its best case. The person has seen some of these pages before.
+
+The result will stand here once the round is done.
+
 ## Conclusions
 
 **What the app does reliably**

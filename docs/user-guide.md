@@ -307,6 +307,12 @@ To put a question of your own to the plain system:
 docker compose run --rm evaluate evaluation.baseline "What were MOL's total assets in 2025?"
 ```
 
+To see the lines from which the figures for the timing of a person are drawn, or, without `--lines`, to do the timing or show its result:
+
+```bash
+uv run python -m evaluation.timing --lines
+```
+
 **What you should see.** While it runs, one line for each answer with its time, about 25 minutes in all on an RTX 3060. The scoring prints both systems side by side: figures, pages, points and times, then each question with its three runs.
 
 **Proof.** `tests/evaluation/test_score.py`, `tests/evaluation/test_baseline.py`, and the stored answers in `evaluation/results/`.
