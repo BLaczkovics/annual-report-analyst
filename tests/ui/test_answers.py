@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 import streamlit as st
+from streamlit.elements.lib.mutable_status_container import StatusContainer
 from streamlit.testing.v1 import AppTest
 
 from analyst.config import Settings
@@ -314,6 +315,25 @@ def test_steps_appear_while_the_answer_is_written_and_nothing_old_twice(
     ]
     questions = [m.markdown[0].value for m in page.chat_message if m.name == "user"]
     assert questions == [ASSETS, NET_DEBT]
+
+
+@pytest.mark.req("UI-2")
+def test_list_of_steps_stays_open_while_the_answer_is_written(
+    page: AppTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Streamlit closes the list with every update that does not say that it is open."""
+    updates: list[dict[str, object]] = []
+    update = StatusContainer.update
+
+    def watched(self: StatusContainer, **given: object) -> None:
+        updates.append(given)
+        update(self, **given)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(StatusContainer, "update", watched)
+    ask(page, "What were MOL's total assets in 2025?")
+    working = [given for given in updates if str(given.get("label", "")).startswith("Working")]
+    assert len(working) > 2
+    assert all(given.get("expanded") is True for given in working)
 
 
 @pytest.mark.req("UI-2")
