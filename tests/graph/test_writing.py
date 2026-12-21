@@ -109,11 +109,95 @@ def test_invented_quote_is_left_out_and_the_user_is_told() -> None:
     assert "MOL annual report 2025, PDF page 27" in text, "the page is still worth reading"
 
 
+@pytest.mark.req("GR-5")
+@pytest.mark.parametrize("second", [reading(RIGHT), reading(RIGHT, INVENTED)])
+def test_second_draft_does_not_lose_a_true_quote(second: Mapping[str, object]) -> None:
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(RIGHT, WRONG), second])
+    _, text = run(llm)
+    assert '- "Sales of fuel rose by 4%." (MOL annual report 2025, PDF page 27)' in text
+    assert "number one" not in text
+
+
+@pytest.mark.req("GR-5")
+def test_second_draft_cannot_deny_what_the_first_one_quoted() -> None:
+    llm = Scripted(
+        written(CASH, STATIONS), readings=[reading(WRONG), reading(INVENTED, stated="no")]
+    )
+    assert '- "Sales of fuel rose by 4%."' in run(llm)[1]
+
+
+@pytest.mark.req("GR-5")
+def test_user_is_told_if_the_second_draft_leaves_an_invented_quote_out() -> None:
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(RIGHT, INVENTED), reading(RIGHT)])
+    assert REMOVED in run(llm)[1]
+
+
+def test_same_words_are_given_once_and_the_correction_is_kept() -> None:
+    """The second draft quoted one sentence more. Its repetition pushed the correction out."""
+    longer = (f"{RIGHT[0]} {WRONG[0]}", "MOL ran 2,311 service stations in 2025.")
+    corrected = (WRONG[0], "MOL's sales of fuel rose by 4%.")
+    llm = Scripted(
+        written(CASH, STATIONS), readings=[reading(RIGHT, WRONG), reading(longer, corrected)]
+    )
+    _, text = run(llm)
+    assert text.count("2,311") == 1
+    assert "- MOL's sales of fuel rose by 4%." in text
+
+
+def test_two_statements_from_one_row_are_both_given() -> None:
+    row = "Hungary 11.5 10.0 15"
+    both = reading((row, "MOL produced 11.5 in Hungary."), (row, "MOL produced 10.0 before."))
+    _, text = run(Scripted(written(CASH, STATIONS), readings=[both]), texts=(row,))
+    assert "11.5 in Hungary" in text
+    assert "10.0 before" in text
+
+
+def test_quote_from_another_passage_that_was_found_counts() -> None:
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(RIGHT)])
+    _, text = run(llm, texts=("Something else.", TEXT))
+    assert "- MOL ran 2,311 service stations. (MOL annual report 2025, PDF page 28)" in text
+
+
+@pytest.mark.req("GR-7")
+def test_search_that_could_not_be_written_about_is_tried_again() -> None:
+    class Interrupted(Scripted):
+        interrupted = False
+
+        def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+            if schema is not None and schema.__name__ == "Reading" and not self.interrupted:
+                self.interrupted = True
+                raise Unavailable("no server")
+            return super().complete(prompt, schema)
+
+    fuel = STATIONS | {"asks": "MOL's cash", "topic": "sales of fuel", "company": "MVM"}
+    llm = Interrupted(
+        written(STATIONS, fuel), readings=[reading(WRONG), reading(RIGHT), reading(WRONG)]
+    )
+    assert "2,311 service stations." in run(llm)[1]
+
+
+@pytest.mark.req("GR-6")
+def test_name_that_a_passage_mentions_is_not_called_missing() -> None:
+    """ "Not in the reports I have: Lukoil" stood below three sentences about Lukoil."""
+    plan = written(CASH, STATIONS).model_copy(update={"other_companies": ["OMV", "Lukoil"]})
+    source = "MOL buys crude from Lukoil. MOL ran 2,311 service stations."
+    nodes = Analyst(Scripted(plan, readings=[reading(RIGHT)]), STORE, Found(source)).answer(
+        "MOL's cash and stations in 2025, and what about OMV and Lukoil?"
+    )
+    assert "Not in the reports I have: OMV." in nodes["answer"].text
+
+
+def test_step_line_claims_no_check_that_was_not_made() -> None:
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(INVENTED, stated="no")])
+    *_, (node, state) = Analyst(llm, STORE, Found(TEXT)).stream(QUESTION)
+    assert describe(node, state) == "nothing to check"
+
+
 @pytest.mark.req("RAG-4", "GR-6")
 def test_passage_that_only_comes_close_is_named_but_not_repeated() -> None:
     _, text = run(Scripted(written(STATIONS), readings=[reading(RIGHT, stated="no")]))
     assert text == (
-        "I found no passage in MOL's reports that states this: stations."
+        "I found no passage in MOL's reports that answers what you ask about this: stations."
         " The closest: MOL annual report 2025, PDF page 27."
     )
 
@@ -181,7 +265,7 @@ def test_figures_and_pages_are_given_although_the_model_cannot_write(error: Exce
         ),
         (
             "What did the rating agencies object to in their last review of MVM?",
-            "I found no passage in MVM's reports that states this:",
+            "I found no passage in MVM's reports that answers what you ask about this:",
             "From the text",
         ),
     ],

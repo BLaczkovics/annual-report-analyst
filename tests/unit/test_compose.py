@@ -5,9 +5,21 @@ from pathlib import Path
 import pytest
 
 from analyst.compose import about_figures, about_text, below, plain
+from analyst.ratios import Ratio
+from analyst.statements import statements
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change
-from analyst.types import Choice, Figure, Finding, Item, Passage, Reading, SearchResult
+from analyst.types import (
+    Calculation,
+    Change,
+    Choice,
+    Figure,
+    Finding,
+    Item,
+    Passage,
+    Reading,
+    SearchResult,
+)
 
 STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
 
@@ -16,6 +28,14 @@ def fact(company: str, item: Item, year: int = 2025) -> Figure:
     found = STORE.fact(company, item, year)
     assert found is not None
     return found
+
+
+def change(company: str, name: Item | Ratio, years: tuple[int, int] = (2024, 2025)) -> Change:
+    return explain_change(STORE, company, name, list(years)).changes[0]
+
+
+def ratio(company: str, name: Ratio, year: int = 2025) -> Figure:
+    return compute_ratio(STORE, company, name, [year]).calculations[0]
 
 
 def figures_text(question: str, figures: list[Figure], choice: Choice | None = None) -> str:
@@ -34,10 +54,54 @@ def test_one_figure_is_one_sentence_with_unit_and_page() -> None:
 def test_yes_or_no_comes_first() -> None:
     said = "MOL's equity was higher than its total liabilities in 2025."
     figures = [fact("MOL", "equity"), fact("MOL", "total_liabilities")]
-    choice = Choice(statements=[said], reply="yes")
     question = "Is MOL's equity higher than its liabilities?"
-    text = figures_text(question, figures, choice)
+    text = figures_text(question, figures, Choice(statements=[said]))
     assert text.startswith(f"Yes. {said}\n\n- MOL's equity in 2025 was HUF")
+
+
+@pytest.mark.req("UI-1", "GR-4")
+@pytest.mark.parametrize(
+    ("question", "figures", "said"),
+    [
+        ("Is MVM's debt higher than its equity?", [ratio("MVM", "debt_to_equity")], "No."),
+        ("Does MVM have more equity than debt?", [ratio("MVM", "debt_to_equity")], "Yes."),
+        ("Is MOL's leverage above 3x in 2025?", [ratio("MOL", "net_debt_to_ebitda")], "No."),
+        ("Is MOL's leverage at most 3x?", [ratio("MOL", "net_debt_to_ebitda")], "Yes."),
+        ("Did MOL's revenue grow in 2025?", [change("MOL", "revenue")], "No."),
+        ("Did MOL's revenue fall in 2025?", [change("MOL", "revenue")], "Yes."),
+        ("Was MOL's revenue lower in 2025 than in 2024?", [change("MOL", "revenue")], "Yes."),
+        ("Was MOL's revenue lower in 2024 than in 2025?", [change("MOL", "revenue")], "No."),
+        ("Is MOL's cash lower than MVM's?", [fact("MOL", "cash"), fact("MVM", "cash")], "No."),
+        ("Does MVM have less cash than MOL?", [fact("MOL", "cash"), fact("MVM", "cash")], "Yes."),
+        ("Is MVM's net profit positive?", [fact("MVM", "net_profit")], "Yes."),
+        ("Did MVM make a loss in 2025?", [fact("MVM", "net_profit")], "No."),
+    ],
+)
+def test_code_works_out_yes_or_no(question: str, figures: list[Figure], said: str) -> None:
+    """The word came from the model: "Yes. MVM's equity was higher than its total debt"."""
+    choice = Choice(statements=statements(figures, question)[:1])
+    assert figures_text(question, figures, choice).startswith(f"{said} M")
+
+
+@pytest.mark.parametrize(
+    ("question", "figures"),
+    [
+        ("Did MOL's revenue fall by more than 10% in 2025?", [change("MOL", "revenue")]),
+        ("Did MOL's revenue not grow in 2025?", [change("MOL", "revenue")]),
+        ("Did MOL's profit suffer when prices rose?", [change("MOL", "net_profit")]),
+        (
+            "Is leverage above 0.7x at MOL from 2024 to 2025?",
+            [ratio("MOL", "net_debt_to_ebitda", 2024), ratio("MOL", "net_debt_to_ebitda")],
+        ),
+        (
+            "Did revenue and net debt of MOL fall in 2025?",
+            [change("MOL", "revenue"), change("MOL", "net_debt")],
+        ),
+    ],
+)
+def test_no_yes_or_no_where_code_cannot_tell(question: str, figures: list[Figure]) -> None:
+    text = figures_text(question, figures, Choice(statements=statements(figures, question)))
+    assert not text.startswith(("Yes", "No", "That is not so"))
 
 
 @pytest.mark.parametrize(
@@ -46,12 +110,11 @@ def test_yes_or_no_comes_first() -> None:
 def test_yes_is_no_answer_to_which(question: str) -> None:
     said = "MOL's cash was higher than MVM's in 2025."
     figures = [fact("MOL", "cash"), fact("MVM", "cash")]
-    text = figures_text(question, figures, Choice(statements=[said], reply="yes"))
-    assert text.startswith(said)
+    assert figures_text(question, figures, Choice(statements=[said])).startswith(said)
 
 
 def test_statement_that_code_did_not_make_is_not_shown() -> None:
-    choice = Choice(statements=["MOL is the best company."], reply="yes")
+    choice = Choice(statements=["MOL is the best company."])
     assert "best" not in figures_text("Is MOL's cash high?", [fact("MOL", "cash")], choice)
 
 
@@ -61,6 +124,12 @@ def test_statement_that_code_did_not_make_is_not_shown() -> None:
     [
         ("why did mol's operating cash flow fall", "operating_cash_flow", "rose"),
         ("Why did MOL's equity grow in 2025?", "equity", "fell"),
+        ("Why did MOL's operating cash flow go down in 2025?", "operating_cash_flow", "rose"),
+        ("Why was MOL's operating cash flow lower than in 2024?", "operating_cash_flow", "rose"),
+        ("What caused the drop in MOL's operating cash flow?", "operating_cash_flow", "rose"),
+        ("Can you explain the fall in operating cash flow?", "operating_cash_flow", "rose"),
+        ("Is the fall in operating cash flow due to prices?", "operating_cash_flow", "rose"),
+        ("What drove MOL's equity growth in 2025?", "equity", "fell"),
     ],
 )
 def test_wrong_premise_is_corrected(question: str, item: Item, said: str) -> None:
@@ -77,11 +146,49 @@ def test_wrong_premise_is_corrected(question: str, item: Item, said: str) -> Non
         "Did MOL's equity grow in 2025?",
         "Did it fall or grow?",
         "MOL's equity in 2025",
+        "What was MOL's equity growth in 2025?",
+        "Why did MOL's equity not grow in 2025?",
+        "Why did MOL's equity stop growing in 2025?",
+        "How did MOL's equity develop after the increase in taxes?",
+        "How did rising oil prices affect MOL's equity in 2025?",
+        "What is MOL doing to increase its equity?",
+        "When did MOL's equity grow?",
     ],
 )
 def test_right_or_open_question_is_not_corrected(question: str) -> None:
-    change = explain_change(STORE, "MOL", "equity", [2024, 2025]).changes[0]
-    assert "not so" not in figures_text(question, [change])
+    """MOL's equity fell. "That is not so" denied what nobody had said about it."""
+    assert "not so" not in figures_text(question, [change("MOL", "equity")])
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Which company's net debt grew in 2025?",
+        "Did MOL's or MVM's net debt fall in 2025?",
+        "Why did MOL's net debt fall in 2025, unlike MVM's?",
+    ],
+)
+def test_two_companies_that_moved_apart_are_not_corrected(question: str) -> None:
+    changes: list[Figure] = [change("MOL", "net_debt"), change("MVM", "net_debt")]
+    said = "MVM's net debt rose from 2024 to 2025."
+    assert "not so" not in figures_text(question, changes, Choice(statements=[said]))
+
+
+def test_larger_loss_is_not_called_a_wrong_premise() -> None:
+    question = "Why did MVM's net finance loss increase in 2025?"
+    assert "not so" not in figures_text(question, [change("MVM", "net_finance_result")])
+
+
+def test_direction_is_said_if_the_figure_itself_does_not_say_it() -> None:
+    said = "MOL's net finance result rose from 2024 to 2025."
+    figures: list[Figure] = [change("MOL", "net_finance_result")]
+    text = figures_text("Did it improve or worsen?", figures, Choice(statements=[said]))
+    assert text.startswith(f"{said}\n\nMOL's net finance result changed by HUF +89,312 million")
+
+
+def test_change_that_rounding_hides_is_none() -> None:
+    text = figures_text("How did it change?", [change("MOL", "net_margin")])
+    assert text.startswith("MOL's net margin hardly changed, by 0.0 percentage points")
 
 
 @pytest.mark.req("GR-6")
@@ -101,6 +208,69 @@ def test_one_side_of_a_ratio_is_not_the_ratio(question: str, named: str) -> None
 
 
 @pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    ("question", "figures"),
+    [
+        ("What was MVM's net profit/loss in 2025?", [fact("MVM", "net_profit")]),
+        ("MOL's revenue/EBITDA in 2025?", [fact("MOL", "revenue"), ratio("MOL", "ebitda")]),
+        ("MOL operating profit/EBIT in 2025", [fact("MOL", "operating_profit")]),
+        (
+            "MOL net debt and net debt/EBITDA 2025",
+            [ratio("MOL", "net_debt"), ratio("MOL", "net_debt_to_ebitda")],
+        ),
+        (
+            "What were MOL's EBIT and leverage in 2025?",
+            [fact("MOL", "operating_profit"), ratio("MOL", "net_debt_to_ebitda")],
+        ),
+        ("What was MOL's profit from operation in 2025?", [fact("MOL", "operating_profit")]),
+        ("Why did MOL's net finance expense go up?", [change("MOL", "net_finance_result")]),
+        ("MOL's net sales in 2025", [fact("MOL", "revenue")]),
+    ],
+)
+def test_figure_that_is_asked_for_is_not_called_the_closest(
+    question: str, figures: list[Figure]
+) -> None:
+    others = [f.label if isinstance(f, Calculation) else "" for f in figures]
+    choice = Choice(other=[*others, "revenue", "operating profit", "net finance result"])
+    text = figures_text(question, figures, choice)
+    assert "no figure" not in text
+    assert "Also looked up" not in text
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    ("question", "figure", "quantity"),
+    [
+        ("MOL FFO to net debt 2025", ratio("MOL", "net_debt"), "FFO to net debt"),
+        ("MOL's revenue per employee in 2025?", fact("MOL", "revenue"), "revenue per employee"),
+        ("What share of MOL's revenue came from Croatia?", fact("MOL", "revenue"), "share"),
+        ("MVM's cash conversion cycle in 2025", fact("MVM", "cash"), "cash conversion cycle"),
+    ],
+)
+def test_part_of_what_is_asked_for_is_not_the_answer(
+    question: str, figure: Figure, quantity: str
+) -> None:
+    choice = Choice(quantity=quantity, other=["revenue", "cash", "net debt"])
+    text = figures_text(question, [figure], choice)
+    assert text.startswith(f"I have no figure for exactly this: {quantity}. The closest I have:")
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    ("question", "name"),
+    [
+        ("Is MOL's interest cover on EBIT above 20x in 2025?", "ebitda_to_interest_paid"),
+        ("Is MOL's net debt / EBIT below 1x in 2025?", "net_debt_to_ebitda"),
+    ],
+)
+def test_statement_about_a_similar_ratio_is_no_answer(question: str, name: Ratio) -> None:
+    """ "Yes" stood before the cover on EBITDA, which is 33. The one on EBIT is 13."""
+    figures = [ratio("MOL", name)]
+    choice = Choice(statements=statements(figures, question))
+    assert figures_text(question, figures, choice).startswith("I have no figure for exactly")
+
+
+@pytest.mark.req("GR-6")
 def test_cover_on_ebitda_is_not_called_the_one_on_ebit() -> None:
     cover = compute_ratio(STORE, "MOL", "ebitda_to_interest_paid", [2025]).calculations[0]
     choice = Choice(quantity="interest cover on EBIT")
@@ -111,12 +281,46 @@ def test_cover_on_ebitda_is_not_called_the_one_on_ebit() -> None:
 
 @pytest.mark.req("GR-6")
 @pytest.mark.parametrize(
-    "question", ["average equity of MVM for 2024 and 2025", "MVM's equity, average of two years"]
+    "question",
+    [
+        "average equity of MVM for 2024 and 2025",
+        "MVM's equity, average of two years",
+        "MVM equity 2024-2025 average",
+        "the mean equity of MVM",
+    ],
 )
 def test_average_is_named_as_missing(question: str) -> None:
     figures = [fact("MVM", "equity", 2024), fact("MVM", "equity")]
     assert "I do not work out averages." in figures_text(question, figures)
     assert "average" not in figures_text("MVM equity, and average headcount", figures)
+
+
+@pytest.mark.req("GR-6")
+def test_average_is_named_as_missing_under_usual_names() -> None:
+    figures = [fact("MOL", "capital_expenditure", 2024), fact("MOL", "capital_expenditure")]
+    assert "averages" in figures_text("MOL's average capex in 2024 and 2025?", figures)
+    leverage = [ratio("MOL", "net_debt_to_ebitda", 2024), ratio("MOL", "net_debt_to_ebitda")]
+    assert "averages" in figures_text("MOL's average leverage over 2024 to 2025?", leverage)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What does MVM's equity mean for lenders?",
+        "What does MVM mean by equity, and how high was it in 2025?",
+        "MVM's average headcount and equity in 2025",
+        "Compare MVM's average cost of debt with its equity",
+    ],
+)
+def test_average_of_something_else_is_no_average_of_this(question: str) -> None:
+    assert "average" not in figures_text(question, [fact("MVM", "equity")])
+
+
+def test_average_of_a_ratio_with_one_side_only() -> None:
+    question = "average net debt/equity of MOL in 2024 and 2025"
+    text = figures_text(question, [ratio("MOL", "net_debt", 2024), ratio("MOL", "net_debt")])
+    assert text.startswith("I have no figure for exactly this: net debt/equity.")
+    assert "Also looked up" not in text
 
 
 @pytest.mark.req("GR-6")
@@ -176,7 +380,7 @@ def test_text_is_given_with_its_page_and_marked_as_not_checked() -> None:
 def test_passage_that_only_comes_close_is_not_called_an_answer() -> None:
     reading = Reading(stated="no", not_stated="", findings=[FINDING])
     assert list(about_text(SEARCH, reading)) == [
-        "I found no passage in MOL's reports that states this: stations."
+        "I found no passage in MOL's reports that answers what you ask about this: stations."
         " The closest: MOL annual report 2025, PDF page 27."
     ]
 
@@ -184,9 +388,12 @@ def test_passage_that_only_comes_close_is_not_called_an_answer() -> None:
 def test_part_of_an_answer_is_called_a_part() -> None:
     reading = Reading(stated="partly", not_stated="the countries.", findings=[FINDING])
     *_, last = about_text(SEARCH, reading)
-    assert last == (
-        "These passages answer only a part of this: stations. Probably missing: the countries."
-    )
+    assert last == "These passages answer only a part of this: stations."
+
+
+def test_nothing_is_called_a_part_if_nothing_is_shown() -> None:
+    reading = Reading(stated="partly", not_stated="the countries.", findings=[])
+    assert list(about_text(SEARCH, reading)) == []
 
 
 def test_signs_in_a_report_do_not_change_the_page() -> None:

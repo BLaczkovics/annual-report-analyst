@@ -33,7 +33,7 @@ class Scripted(LLM):
         if schema.__name__ == "Reading":
             return Reply(schema.model_validate(next(self.readings)), (call,))
         fields = [name for name in schema.model_fields if name.startswith("figure_")]
-        plain = {"quantity": "", "statements": [], "reply": "neither"}
+        plain = {"quantity": "", "statements": []}
         return Reply(
             schema.model_validate(plain | dict.fromkeys(fields, "asked for") | dict(self.choice)),
             (call,),

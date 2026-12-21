@@ -74,6 +74,43 @@ def test_negative_cash_flow_has_no_direction() -> None:
     ]
 
 
+def test_company_that_paid_more_has_the_larger_outflow() -> None:
+    """MVM's was "higher", because -360 is more than -648."""
+    figures = [fact("MOL", "investing_cash_flow"), fact("MVM", "investing_cash_flow")]
+    assert statements(figures) == ["MOL's investing cash outflow was larger than MVM's in 2025."]
+    lines = [fact("MOL", "financing_cash_flow"), fact("MOL", "investing_cash_flow")]
+    assert statements(lines, "Is one larger?") == [
+        "MOL's investing cash outflow was larger than its financing cash outflow in 2025."
+    ]
+
+
+def test_two_lines_are_compared_for_two_companies_and_years() -> None:
+    figures = [
+        fact(company, item, year)
+        for company in ("MOL", "MVM")
+        for item in ("equity", "total_liabilities")
+        for year in (2024, 2025)
+    ]
+    found = statements(figures, "Was equity higher than liabilities at both in 2024 and 2025?")
+    assert "MVM's total liabilities were higher than its equity in 2025." in found
+    assert "MOL's equity was higher than its total liabilities in 2024." in found
+    assert not any("2025" in s and "2024" in s and "higher" in s for s in found)
+
+
+def test_same_value_is_the_same_and_no_move() -> None:
+    cash = fact("MOL", "cash")
+    other = cash.model_copy(update={"company": "MVM"})
+    assert statements([cash, other]) == ["MOL's cash was the same as MVM's in 2025."]
+    before = cash.model_copy(update={"year": 2024})
+    assert statements([before, cash]) == ["MOL's cash did not change from 2024 to 2025."]
+
+
+def test_ratio_between_one_and_two_has_the_larger_top() -> None:
+    assert statements([ratio("MOL", "current_ratio")], "Do current assets exceed the rest?") == [
+        "MOL's current assets were higher than its current liabilities in 2025."
+    ]
+
+
 def test_sign_is_said_only_if_it_matters() -> None:
     profit = [fact("MVM", "net_profit")]
     positive = "MVM's net profit was positive in 2025."
@@ -88,10 +125,41 @@ def test_sign_is_said_only_if_it_matters() -> None:
     [
         ("Is MOL's leverage above 3?", "MOL's net debt to EBITDA was below 3 in 2025."),
         ("Is it under 0.5x in 2025?", "MOL's net debt to EBITDA was above 0.5 in 2025."),
+        ("Is MOL's leverage above 1, and why?", "MOL's net debt to EBITDA was below 1 in 2025."),
+        ("Is it above 0.63?", "MOL's net debt to EBITDA was about 0.63 in 2025."),
+        ("Our covenant is 3.5x, is it met?", "MOL's net debt to EBITDA was below 3.5 in 2025."),
     ],
 )
 def test_limit_in_the_question_is_compared(question: str, said: str) -> None:
     assert said in statements([ratio("MOL", "net_debt_to_ebitda")], question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What are the top 3 risks, and how did IFRS 16 change it by 31 December 2025?",
+        "Did it fall by more than 2 in 2025?",
+        "Is the current ratio above 1.5, and how high is leverage?",
+    ],
+)
+def test_other_numbers_are_no_limit(question: str) -> None:
+    found = statements([ratio("MOL", "net_debt_to_ebitda")], question)
+    assert not any(" below " in s or " above " in s for s in found)
+
+
+def test_limit_belongs_to_the_ratio_before_it() -> None:
+    figures = [ratio("MOL", "net_debt_to_ebitda"), ratio("MOL", "current_ratio")]
+    found = statements(figures, "Is MOL's leverage above 1, and its current ratio above 1.5?")
+    limits = [s for s in found if "above" in s or "below" in s]
+    assert limits == [
+        "MOL's net debt to EBITDA was below 1 in 2025.",
+        "MOL's current ratio was below 1.5 in 2025.",
+    ]
+
+
+def test_limit_below_zero_keeps_its_sign() -> None:
+    found = statements([ratio("MOL", "operating_margin")], "Is the margin above -5%?")
+    assert found == ["MOL's operating margin was above -5% in 2025."]
 
 
 def test_limit_in_percent_is_for_percentages_only() -> None:
