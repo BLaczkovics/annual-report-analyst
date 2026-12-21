@@ -21,7 +21,8 @@
 # Every difference was settled in the PDF.
 #
 # On 21 December, three changes of question 15 got the minus that the PDF prints before them (MVM 2025,
-# p. 219). An answer had turned one of them into a plus, and it had counted as right.
+# p. 219). An answer had turned one of them into a plus, and it had counted as right. EBITDA in
+# question 13 can also be calculated, with p. 197, as its note already said.
 #
 # Pages are PDF pages. Change an expected answer only if the PDF proves it wrong, and write down when
 # and why.
@@ -501,7 +502,10 @@ questions:
       - [narrative MOL 2025]
       - [ratio MOL ebitda 2025, narrative MOL 2025]
     figures:
-      - {id: reported, what: "EBITDA", value: "1,077,782", unit: HUF million, source: text, places: {mol-2025: [13, 14, 208, 254]}}
+      - {id: reported, what: "EBITDA", value: "1,077,782", unit: HUF million, source: text, places: {mol-2025: [13, 14, 208, 254]}, any_of: reported}
+      - {id: profit, what: "operating profit", value: "436,488", unit: HUF million, source: statement, places: {mol-2025: 197}, line: Profit from operation, year: 2025, needed: false}
+      - {id: depreciation, what: "depreciation", value: "641,294", unit: HUF million, source: statement, places: {mol-2025: 197}, line: "Depreciation, depletion, amortisation and impairment", year: 2025, needed: false}
+      - {id: own, what: "EBITDA, calculated", value: "1,077,782", unit: HUF million, source: calculated, formula: profit + depreciation, any_of: reported}
       - {id: clean, what: "clean CCS EBITDA", value: "1,185.8", unit: HUF billion, source: text, places: {mol-2025: [13, 14, 15]}}
       - {id: gap, what: "difference", value: "108.0", unit: HUF billion, source: calculated, formula: clean - reported / 1000, needed: false}
       - {id: inventory, what: "inventory holding loss, the largest item", value: "111,932", unit: HUF million, source: text, places: {mol-2025: 275}}

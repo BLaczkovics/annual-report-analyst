@@ -32,21 +32,31 @@ SCALES = {
     "m": 10**6,
     "billion": 10**9,
     "bn": 10**9,
+    "trillion": 10**12,
 }
 CURRENCIES = {"huf": "HUF", "ft": "HUF", "usd": "USD", "$": "USD", "eur": "EUR", "€": "EUR"}
 
-_REPORT = re.compile(r"(MOL|MVM)(?: Group)?(?:'s)? annual report (20\d\d)", re.I)
-_PAGES = re.compile(
-    r"\b(?:pages?|pp?\.)\s*(\d+(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*[-\u2013]\s*)\d+)*)", re.I
+_SCALE = "|".join(SCALES)
+_REPORT = (
+    r"(?P<company>MOL|MVM)(?: Group)?(?:'s)?"
+    r" (?:annual report (?P<year>20\d\d)|(?P<year_first>20\d\d) annual report)"
 )
-_CITED = re.compile(rf"{_REPORT.pattern}|{_PAGES.pattern}", re.I)
+# "PDF page 254, 506,066 million": the second number is an amount and no page.
+_NO_AMOUNT = rf"(?!\d|[.,]\d|\s*%|\s*(?:per\s?cent|HUF|Ft|USD|EUR|{_SCALE})\b)"
+_PAGES = (
+    r"\b(?:pages?|pp?\.?)\s*(?P<pages>\d+"
+    rf"(?:\s*[-\u2013]\s*\d+|,\d+|(?:,\s+(?:and\s+)?|\s+and\s+|\s*&\s*)\d+{_NO_AMOUNT})*)"
+)
+_CITED = re.compile(rf"{_REPORT}|{_PAGES}", re.I)
+_LIST_ITEM = re.compile(r"^\s*\d+[.)]\s", re.M)
 _NUMBER = re.compile(
-    r"(?:(?P<before>HUF|Ft|USD|EUR|[$€])\s?)?(?P<sign>[-\u2212\u2013+(]?)(?<![\d.,])"
+    r"(?:(?P<plus>\+)?(?P<before>HUF|Ft|USD|EUR|[$€])\s?)?(?P<sign>[-\u2212\u2013+(]?)(?<![\d.,])"
     r"(?P<digits>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d]|[.,]\d)\)?"
-    r"(?:\s?(?P<percent>%|percent\b)|\s(?P<scale>thousand|million|mn|m|billion|bn)\b)?"
+    rf"(?:\s?(?P<percent>%|per\s?cent\b)|\s?(?P<scale>{_SCALE})\b)?"
     r"(?:\s(?P<after>HUF|Ft|USD|EUR)\b)?",
     re.I,
 )
+WIDEST_RANGE = 10  # pages; "pages 1 to 300" proves nothing
 FEWEST_DIGITS = 3  # 506 billion still says what 506,066 million is, 0.5 trillion does not
 
 
@@ -69,7 +79,7 @@ class Number:
 def numbers(text: str) -> list[Number]:
     """Every number of an answer except pages and the years of reports."""
     found = []
-    for match in _NUMBER.finditer(_CITED.sub(" ; ", text)):
+    for match in _NUMBER.finditer(_CITED.sub(" ; ", _LIST_ITEM.sub("", text))):
         digits = match["digits"].replace(",", "")
         currency = match["before"] or match["after"]
         found.append(
@@ -79,7 +89,7 @@ def numbers(text: str) -> list[Number]:
                 scale=SCALES[match["scale"].lower()] if match["scale"] else None,
                 currency=CURRENCIES[currency.lower()] if currency else None,
                 percent=bool(match["percent"]),
-                plus=match["sign"] == "+",
+                plus=bool(match["plus"]) or match["sign"] == "+",
             )
         )
     return found
@@ -89,13 +99,13 @@ def citations(text: str) -> set[tuple[str, int]]:
     """Every page an answer names, as ("mol-2025", 254). A page belongs to the last report named."""
     found, report = set(), None
     for match in _CITED.finditer(text):
-        if match[1]:
-            report = f"{match[1].lower()}-{match[2]}"
+        if match["company"]:
+            report = f"{match['company'].lower()}-{match['year'] or match['year_first']}"
         elif report:
-            numbers_ = [int(number) for number in re.findall(r"\d+", match[3])]
-            if len(numbers_) == 2 and re.search(r"\d\s*[-\u2013]\s*\d", match[3]):
-                numbers_ = [*range(numbers_[0], numbers_[1] + 1)]
-            found |= {(report, number) for number in numbers_}
+            for first, last in re.findall(r"(\d+)(?:\s*[-\u2013]\s*(\d+))?", match["pages"]):
+                start, end = int(first), int(last or first)
+                between = range(start, end + 1) if end - start <= WIDEST_RANGE else (start, end)
+                found |= {(report, number) for number in between}
     return found
 
 
@@ -110,14 +120,16 @@ def is_same(number: Number, figure: Figure, figures: Sequence[Figure]) -> bool:
         return False
     exact = abs(signed)
     money = re.fullmatch(r"(HUF|USD|EUR) (million|billion)", figure.unit)
+    if number.percent != (figure.unit == "%"):
+        return False
+    if number.currency and not re.match(rf"{number.currency}[ /]", figure.unit):
+        return False
     if money:
-        if number.percent or number.currency not in (None, money[1]):
-            return False
-        own = SCALES[money[2]]
         if number.scale is None and number.currency is None and exact < 1000:
             return False  # "84" alone can be anything
+        own = SCALES[money[2]]
         exact = exact * own / (number.scale or own)
-    elif number.percent != (figure.unit == "%") or (number.currency and "/" not in figure.unit):
+    elif number.scale and number.scale != SCALES.get(figure.unit.split()[0]):
         return False
     printed = len(figure.value.partition(".")[2].rstrip(")%"))
     if not money and number.places < printed:
@@ -154,7 +166,12 @@ def places(figure: Figure, figures: Sequence[Figure]) -> Iterator[tuple[str, int
 
 
 def find(question: Question, answer: str) -> Found:
-    """Look for every figure that is scored, and for its page."""
+    """Look for every figure that is scored, and for its page.
+
+    A person has to look at what code does not see: a page that stands in the answer but belongs to
+    another statement, a small number that means something else, and two rules of questions.yaml
+    (values of question 3 from different definitions, the cover of 26.6 in question 9).
+    """
     given, cited = numbers(answer), citations(answer)
     needed: dict[str, bool] = {}
     pages: dict[str, bool] = {}
@@ -217,9 +234,14 @@ class Score:
 
     @property
     def is_right(self) -> bool:
-        """Every figure with a page that proves it, and the full points."""
+        """Every figure with a page that proves it, and the full points.
+
+        If the reports do not have the answer, it is right to say so, which gives 1 point.
+        """
         needed = len(self.found.needed)
-        return self.marks == (needed, needed, 2)
+        enough = 1 if self.question.in_reports == "no" else 2
+        has_figures = self.found.right == self.found.right_pages == needed
+        return has_figures and self.points is not None and self.points >= enough
 
 
 def score(answers: Iterable[dict[str, object]], points: Iterable[Points]) -> list[Score]:

@@ -250,8 +250,7 @@ def test_every_stored_answer_has_points_and_a_reason() -> None:
         (1, "MOL annual report 2025, PDF page 254, 506,066 million HUF.", 1, 1),
         (4, "Within a month HUF 63,219 million, later HUF 0.586 trillion.", 2, 0),
         (16, "at most 20 per cent", 1, 0),
-        # the pages that the note of question 13 allows
-        (13, "EBITDA was HUF 1,077,782 million (MOL annual report 2025, PDF page 33).", 1, 1),
+        # calculated, as the note of question 13 allows
         (13, "EBITDA was HUF 1,077,782 million (MOL annual report 2025, PDF page 197).", 1, 1),
     ],
 )
