@@ -10,12 +10,12 @@ from typing import Any
 
 import openpyxl
 import pytest
-from analyst.workbook import workbook
 
 from analyst.ratios import RATIOS, Ratio
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
 from analyst.types import Answer, Finding, Passage
+from analyst.workbook import workbook
 
 STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
 OPERATORS: dict[type, Callable[..., Any]] = {
@@ -101,6 +101,9 @@ def test_formula_gives_the_same_ratio(name: Ratio, company: str) -> None:
     calculations = compute_ratio(STORE, company, name, [2024, 2025]).calculations
     book = opened(Answer(text="", figures=[*calculations]))
     found = rows(book, "Calculations")
+    first = [row for row in found if "first published" in row["Result of"]]
+    found = [row for row in found if row not in first]
+    assert len(first) == sum(calculation.original is not None for calculation in calculations)
     assert len(found) == len(calculations) == 2
     for row, calculation in zip(found, calculations, strict=True):
         scale = calculation.inputs[0].scale if calculation.unit == "money" else 1
@@ -122,6 +125,10 @@ def test_formula_gives_the_same_ratio(name: Ratio, company: str) -> None:
         ("MOL", "free_cash_flow"),
         ("MOL", "dividends_paid"),
         ("MVM", "effective_tax_rate"),
+        ("MOL", "operating_margin"),
+        ("MVM", "capital_expenditure"),
+        ("MOL", "interest_paid"),
+        ("MOL", "income_tax_paid"),
     ],
 )
 def test_change_and_the_lines_behind_it_are_formulas(company: str, name: Any) -> None:
@@ -129,8 +136,17 @@ def test_change_and_the_lines_behind_it_are_formulas(company: str, name: Any) ->
     book = opened(Answer(text="", figures=[change]))
     scale = STORE_SCALE if change.unit == "money" else 1
     row = rows(book, "Calculations")[-1]
-    assert row["Result"] == pytest.approx(float(change.value) / scale)
+    said = change.amount.split(" (")[0]  # as the answer writes it, without a sign
+    if change.unit == "percent":
+        assert row["Unit"] == "percentage points"
+        assert f"{abs(row['Result']):.1f} percentage points" == said
+        assert book["Calculations"].cell(len(book["Calculations"]["D"]), 4).number_format == "0.0"
+    elif change.unit == "money":
+        assert f"HUF {abs(row['Result']):,.0f} million" == said.lstrip("+-").replace("-", "")
+    if change.direction:
+        assert (row["Result"] > 0) == (change.direction == "up")
     if change.share is not None:
+        assert (row["Result"] > 0) == (row["In percent"] > 0)
         assert row["In percent"] == pytest.approx(float(change.share))
     else:
         assert row["In percent"] is None
@@ -157,3 +173,41 @@ def test_quotes_are_marked_as_not_checked() -> None:
     assert row["Words of the report"] == "Oil fell."
     assert row["Status"] == "not checked by sums"
     assert row["PDF page"] == 7
+
+
+@pytest.mark.req("UI-6")
+def test_ratio_on_the_figures_first_published_is_a_formula_too() -> None:
+    calculations = compute_ratio(STORE, "MVM", "current_ratio", [2024]).calculations
+    book = opened(Answer(text="", figures=[*calculations]))
+    now, first = rows(book, "Calculations")
+    assert now["Result"] == pytest.approx(1.1686, abs=1e-4)
+    assert first["Result"] == pytest.approx(1.1468, abs=1e-4)
+    assert first["Result of"] == "current ratio, on the figures first published"
+    figures = {(row["Report"], row["Value"]): row for row in rows(book, "Figures")}
+    assert len(figures) == 4
+    changed = figures["MVM annual report 2025", 2137258]
+    assert (changed["Status"], changed["First published as"]) == ("restated", "2,408,321")
+    old = figures["MVM annual report 2024", 2408321]
+    assert old["First published as"] == "this value, changed in the next report"
+
+
+@pytest.mark.req("UI-6")
+def test_line_of_a_change_says_which_value_is_the_corrected_one() -> None:
+    changes = explain_change(STORE, "MVM", "current_assets", [2023, 2024, 2025]).changes
+    book = opened(Answer(text="", figures=[*changes]))
+    found = {
+        row["Report"]: row
+        for row in rows(book, "Figures")
+        if row["Line as printed"].startswith("Other non-financial assets") and row["Year"] == 2024
+    }
+    first, later = found["MVM annual report 2024"], found["MVM annual report 2025"]
+    assert first["First published as"] == "this value, changed in the next report"
+    assert later["First published as"] == "another value, in the report before"
+
+
+@pytest.mark.req("UI-6")
+def test_ratio_in_two_changes_is_calculated_once() -> None:
+    changes = explain_change(STORE, "MOL", "operating_margin", [2023, 2024, 2025]).changes
+    found = rows(opened(Answer(text="", figures=[*changes])), "Calculations")
+    ratios = [row["Year"] for row in found if row["Result of"] == "operating margin"]
+    assert len(ratios) == len({*ratios}) + 1, "2024 is in two reports"

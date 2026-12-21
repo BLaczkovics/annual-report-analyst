@@ -1,11 +1,15 @@
 """What stands on the page before the first question, beside an answer, and after the next one."""
 
+from collections.abc import Iterator
+from typing import Any
+
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from analyst.config import Settings
 from analyst.graph.build import Analyst
-from analyst.llm import LLM
+from analyst.llm import LLM, Unavailable
 from analyst.store import Store
 from analyst.ui.start import EXAMPLES
 from tests.ui.test_app import open_page
@@ -128,7 +132,7 @@ def test_ratio_shows_formula_inputs_and_links_to_their_pages(page: AppTest) -> N
 def test_source_shows_a_picture_of_each_page_once(page: AppTest) -> None:
     ask(page, NET_DEBT)  # debt is on page 9, cash on page 8
     (source,) = [box for box in page.expander if box.label.startswith("net debt")]
-    assert [type(child).__name__ for child in source.children.values()].count("Image") == 2
+    assert images(source) == 2
 
 
 @pytest.mark.req("UI-6")
@@ -160,5 +164,159 @@ def test_years_of_one_line_share_a_box(page: AppTest) -> None:
         "Equity, MVM: 2023, 2024, 2025",
         "Cash and cash equivalents, MVM: 2023, 2024, 2025",
     ]
-    kinds = [type(child).__name__ for child in page.expander[0].children.values()]
-    assert kinds.count("Image") == 2, "2024 and 2025 stand on one page"
+    assert images(page.expander[0]) == 2, "2024 and 2025 stand on one page"
+
+
+def draw_boxes(company: str, name: str, years: list[int]) -> None:
+    """A page with nothing but the sources of some figures. Runs as a script of its own."""
+    from pathlib import Path
+    from typing import Any, cast
+
+    from analyst.ratios import RATIOS
+    from analyst.store import Store
+    from analyst.tools import compute_ratio, explain_change
+    from analyst.ui.show import show_figures
+
+    data = Path("data")
+    store, line = Store(data / "analyst.duckdb"), cast(Any, name)
+    ratios = compute_ratio(store, company, line, years).calculations if name in RATIOS else []
+    figures = ratios if len(years) == 1 else explain_change(store, company, line, years).changes
+    show_figures(figures, data / "pages")
+
+
+def boxes(company: str, name: str, years: list[int]) -> AppTest:
+    page = AppTest.from_function(draw_boxes, args=(company, name, years)).run(timeout=20)
+    assert not page.exception
+    return page
+
+
+def images(box: Any) -> int:
+    return [type(child).__name__ for child in box.children.values()].count("Image")
+
+
+@pytest.mark.req("UI-1")
+@pytest.mark.parametrize("company", ["MOL", "MVM"])
+def test_box_of_several_changes_does_not_say_that_all_went_one_way(company: str) -> None:
+    page = boxes(company, "total_assets", [2023, 2024, 2025])  # up and down, or down and up
+    (box,) = page.expander
+    assert box.label.startswith(f"Change in Total assets, {company}: 2023 to 2024")
+    text = words(page)
+    assert "**Increase in Total assets, 20" in text
+    assert "**Decrease in Total assets, 20" in text
+
+
+@pytest.mark.req("UI-1")
+def test_box_shows_each_printed_figure_once() -> None:
+    text = words(boxes("MOL", "total_assets", [2023, 2024, 2025]))
+    assert text.count("**Total assets, 2023: ") == 1
+    assert text.count("**Total assets, 2024: ") == 2, "one from each report"
+    assert text.count("**Total assets, 2025: ") == 1
+
+
+@pytest.mark.req("UI-1", "UI-5", "UI-7")
+def test_lines_behind_a_change_have_their_page_and_picture() -> None:
+    page = boxes("MVM", "operating_cash_flow", [2024, 2025])  # its lines begin on page 11
+    assert "Changes in inventories" in words(page)
+    assert "[11](https://bet.hu/" in words(page)
+    assert images(page.expander[0]) == 2
+
+
+@pytest.mark.req("UI-4", "UI-7")
+def test_ratio_on_the_figures_first_published_has_its_inputs() -> None:
+    page = boxes("MVM", "current_ratio", [2024])
+    text = words(page)
+    assert "**On the figures first published: 1.15**" in text
+    assert "HUF 2,408,321 million" in text
+    assert "HUF 2,137,258 million" in text
+    assert "MVM annual report 2024, PDF page 8" in text
+    assert images(page.expander[0]) == 4, "two pages of two reports"
+
+
+@pytest.mark.req("UI-3")
+def test_passages_nobody_judged_are_not_called_dropped(
+    page: AppTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    complete = LLM.complete
+
+    def fails(self: LLM, messages: Any, schema: Any, *rest: Any, **options: Any) -> Any:
+        if schema.__name__ == "Verdicts":
+            raise Unavailable("the model does not answer")
+        return complete(self, messages, schema, *rest, **options)
+
+    monkeypatch.setattr(LLM, "complete", fails)
+    ask(page, REASON)
+    (panel,) = [box for box in page.expander if box.label.startswith("Passages")]
+    text = "\n".join(element.value for element in panel.markdown)
+    assert "stopped" in panel.label
+    assert "the model does not answer" in text
+    assert "dropped" not in text
+    assert text.count("**not judged**") == 8
+
+
+@pytest.mark.req("UI-1")
+def test_signs_in_a_question_do_not_change_how_it_looks(page: AppTest) -> None:
+    ask(page, "What is *organic* capex of $1bn and $2bn_x_?")
+    assert page.chat_message[0].markdown[0].value == (
+        r"What is \*organic\* capex of \$1bn and \$2bn\_x\_?"
+    )
+
+
+def stop_after(monkeypatch: pytest.MonkeyPatch, events: int, error: Exception | None) -> None:
+    """End the run in the middle of an answer, as another question or an error does."""
+    watch = Analyst.watch
+
+    def cut(self: Analyst, question: str) -> Iterator[Any]:
+        for number, event in enumerate(watch(self, question)):
+            if number == events:
+                if error:
+                    raise error
+                st.stop()
+            yield event
+
+    monkeypatch.setattr(Analyst, "watch", cut)
+
+
+@pytest.mark.req("UI-1", "UI-2")
+def test_steps_appear_while_the_answer_is_written_and_nothing_old_twice(
+    page: AppTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ask(page, ASSETS)
+    with monkeypatch.context() as patch:
+        stop_after(patch, 3, None)  # plan began and ended, facts began
+        ask(page, NET_DEBT)
+    old, new = page.status
+    assert old.label.startswith("Done in")
+    assert new.label == "Working: facts"
+    assert [line.value.split("**")[1] for line in new.markdown] == ["plan"]
+    assert [box.label for box in page.expander] == [
+        "Total assets, MOL, 2025: HUF 8,193,438 million"
+    ]
+    questions = [m.markdown[0].value for m in page.chat_message if m.name == "user"]
+    assert questions == [ASSETS, NET_DEBT]
+
+
+@pytest.mark.req("UI-2")
+def test_question_that_was_cut_short_stays_with_its_steps(
+    page: AppTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with monkeypatch.context() as patch:
+        stop_after(patch, 3, None)
+        ask(page, NET_DEBT)
+    ask(page, ASSETS)
+    first, second = page.status
+    assert first.label == "Stopped before the answer was ready"
+    assert "net debt" in first.markdown[0].value
+    assert second.label.startswith("Done in")
+
+
+@pytest.mark.req("UI-2")
+def test_unexpected_error_stays_with_its_question(
+    page: AppTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with monkeypatch.context() as patch:
+        stop_after(patch, 3, RuntimeError("database gone"))
+        ask(page, NET_DEBT)
+    ask(page, ASSETS)
+    assert "database gone" in page.error[0].value
+    assert page.status[0].label == "Stopped"
+    assert "HUF 8,193,438 million" in words(page)
