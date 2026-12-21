@@ -265,7 +265,7 @@ flowchart LR
 ### T22 Verify and loop back
 - **Goal:** nothing unsupported reaches the user.
 - **Needs:** T21.
-- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told; a sentence that calculates in words, such as "net debt was [f1] plus [f2] minus [f3]", is rejected even if every figure is right; a cause without a source, such as "due to improved operational performance", is rejected as well (found on 19 December).
+- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told. Since T21 code writes the sentences about figures, so these checks are about sentences from passages: a sentence that calculates in words is rejected even if every number is right; a cause that the quote does not name, such as "due to improved operational performance", is rejected as well (found on 19 December). Also found on 21 December, all with a true quote: a number of a table row given for the wrong year, with the wrong sign (a loss in brackets as a profit), with the wrong unit or scale, or under the heading of another table on the page; the direction of a row, such as "rose by 3%" for (3); "fell to" for "fell by"; two numbers of one sentence swapped; the figure of a segment given as that of the group
 - **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
 - **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
@@ -277,7 +277,7 @@ flowchart LR
 ### T23 Finish the interface
 - **Goal:** a viewer understands what the agent did without reading code.
 - **Needs:** T22.
-- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; a figure that two statements print differently is shown as such, not as a wrong sum; the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; a figure that two statements print differently is shown as such, not as a wrong sum; an answer with many figures, such as two companies in three years, is a table and not a list of ten sentences (found on 20 December); the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
 - **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12
@@ -301,7 +301,7 @@ flowchart LR
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.
 - **Needs:** T25. **Limit:** half a day.
-- **Tests:** a failing test for each cause before its fix. Known from the one run of the planner on 18 December, left as they were so that the 20 questions are not used for tuning: in question 3, "both years" is not seen as a period, so code takes only the latest year although the model planned both; in questions 1 and 14 a similar line is looked up and the text is not searched. Question 14 now has a line of its own (T19), so it is no fair test any more. "2023 and 2025" is read as a range, so 2024 comes with it (found on 19 December).
+- **Tests:** a failing test for each cause before its fix. Known from the one run of the planner on 18 December, left as they were so that the 20 questions are not used for tuning: in question 3, "both years" is not seen as a period, so code takes only the latest year although the model planned both; in questions 1 and 14 a similar line is looked up and the text is not searched. Question 14 now has a line of its own (T19), so it is no fair test any more. "2023 and 2025" is read as a range, so 2024 comes with it (found on 19 December). Staff costs and the profit of minority owners are in the database but have no name the planner can ask for, so it searches the text or takes a similar line; "closing balances" and "drop" bring one year instead of two (found on 21 December with 30 new questions).
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
 - **Proof:** before and after table; tag `m4-evaluation`.
 - **Covers:** WW-1 · **Goals:** G15

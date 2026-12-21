@@ -25,7 +25,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in a sentence. It can compare companies and years. It also searches the text of the reports and names the pages that answer the question. It does not yet put them into words.
+**What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in sentences. It can compare companies and years. It also searches the text of the reports and says what they state, with a quote and the page.
 
 **How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
 
@@ -37,16 +37,25 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | facts | the figures found, or what is missing |
 | calculate | the ratio or the change, or which figure stands in the way |
 | research | what was searched for, how many passages answer the question, and their pages |
-| synthesise | the sentence, with references such as `[f1]` in place of figures |
-| verify | whether every figure has a source. If not, the sentence is written again once, then left out |
+| synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
+| verify | whether every quote is in its passage, and every number in its quote. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 
-Then the answer with the name of the line as printed, currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
+Then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. If your question takes something for granted that is not so, the answer says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* If the app has only a similar figure, or you ask for an average, it says that it has no figure for exactly this.
+
+Below the answer, each figure opens its source: page, status, and the sums it was checked with. Each sentence from the text opens its quote. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
 
 If you name no year, the latest is taken. A company or a year without a report is named in the answer. Without a figure for any year you asked for, for a quarter, or if it is unclear which company you mean, the app says so and gives no figure.
 
 ### Searches in the text
 
-Ask for something that is in the commentary or the notes, for example *What legal disputes does MOL report in 2024?* The app searches the reports of the company and the years of your question, and a model judges every passage it finds. If none of them answers, in any of the years, it searches once more with other words. Then the answer names the pages that may help, or says that nothing was found.
+Ask for something that is in the commentary or the notes, for example *What legal disputes does MOL report in 2024?* The app searches the reports of the company and the years of your question, and a model judges every passage it finds. If none of them answers, in any of the years, it searches once more with other words. Then the answer has one of these forms:
+
+- usually up to three sentences with their pages. They are marked, because no sum checks the numbers in them. In quotation marks, they are the words of the report
+- "These passages answer only a part of this"
+- "I found no passage in MOL's reports that answers what you ask", with the closest pages
+- "I found nothing about this"
+
+A number from a table can stand without its unit, because the unit is printed above the table and not in the passage.
 
 Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. For the other 10, it said "nothing found" only 3 times and otherwise named pages that come close.
 

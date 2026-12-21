@@ -33,14 +33,14 @@ flowchart LR
 
 Two rules hold everywhere:
 
-1. **The LLM never produces a number.** It points to a result, and code inserts the value.
+1. **The LLM never produces a figure of the statements.** It points to a result, and code writes the value. A number from a passage has to stand in the quoted words.
 2. **Nothing unchecked is presented as checked.** Every fact carries its status to the screen.
 
 ## 2. Open items from the requirements, settled here
 
 | ID | Decision | Reason | Rejected |
 |---|---|---|---|
-| D26 | The LLM writes references such as `[f3]`; code renders value, unit and page | A model cannot mistype a figure it never types, and a reference is tied to one company, year and line | Free text checked afterwards: a correct number on the wrong year would pass |
+| D26 | The LLM writes no sentence about figures. It chooses from true statements that code made, and code renders value, unit and page. For passages it quotes, and code checks the quote (changed in T21) | A model cannot mistype a figure it never types, or misname one it does not write about | References such as `[f3]` in sentences of the model, the first version: right figures in false sentences. Free text checked afterwards: a correct number on the wrong year would pass |
 | D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
 | D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,800 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
 | D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU. `bge-reranker-v2-m3` int8 was compared with it and is slightly better, but takes over ten times as long on a CPU (section 7) | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 571 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
@@ -60,7 +60,10 @@ src/analyst/
   verify.py        pure functions, no LLM
   tools.py         lookup_fact, compute_ratio, explain_change, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
+  statements.py    what is true about figures: higher, lower, rose, fell
+  claims.py        what a question claims about a figure
   cite.py          how a figure is written into an answer: value, source, definition, remarks
+  compose.py       puts the answer together
   llm.py           one client, three modes: live, record, replay
   graph/           state.py, prompts.py, nodes.py, routing.py, build.py
   rag/             state.py, nodes.py, build.py    (runs on its own)
@@ -213,8 +216,8 @@ class State(TypedDict):
     plan: Plan                                         # steps, what is not covered, refusal
     tasks: list[Task]                                  # in order, with what each one needs
     results: Annotated[dict[str, StepResult], merge]   # by task id
-    draft: str | None
-    verification: Verification | None
+    draft: Writing                                     # what the model chose and quoted
+    problems: dict[str, str]                           # rejected sentences, with the reason
     attempts: int
     answer: Answer | None
 ```
@@ -267,29 +270,39 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 
 **Facts, calculate.** No LLM. Each step stores a result or a named error. Errors do not stop other steps. A tool takes all inputs of a ratio from one report, the latest that has them all. A ratio to something that is zero or negative is refused, because the result would mean nothing.
 
-Code writes the rest of the answer, so that it does not depend on the model:
+**Synthesise.** Until T21 the model wrote the sentences about figures, with references such as `[f1]` for values it did not see. The figures were right and the sentences were often false: a debt of 0.76 times equity was "higher than equity", net debt was called "FFO to net debt", and a fall in the question was confirmed although the line rose. Showing the model the values made it better, not safe. So the two parts of an answer are written differently now.
 
-- The source begins with the name of the line as printed. The model may call a similar line by the name that was asked for, and then the reader can see it.
-- A figure that was asked for and that the sentence leaves out is added after it.
-- The direction of a change stands in the source: "down from … to …". The model does not see the values, and called a fall "revenue growth".
-- The formula, the effect of single lines, and the remarks of the company files follow.
-- If a company changed its figures between the years that are compared, the answer says that they are not fully comparable. MVM did so for 2024. Its 2025 report prints new balances for the beginning of 2024 as well, in a note that is not read, so 2023 stays as first published.
+*Figures: the model chooses, code writes.*
 
-**Synthesise.** The prompt holds the question and a numbered list of results: `f1…` for facts, `r1…` for ratios, `c1…` for commentary passages. Rules for the model: refer to figures only by reference, cite a passage for every claim about causes, and say what is missing.
+- Code compares the values and lists what is true about them, without numbers: which line rose, which company is higher, which side of a ratio is larger (`statements.py`).
+- The model gets this list and the names of the figures. It says which statements answer the question, and which figures are something else than what is asked for. It writes no sentence.
+- Code writes every figure as a sentence under the name of its own line, with the name as printed, unit, report and page.
+- Code reads in the question itself what it claims about a line (`claims.py`): yes or no, a wrong premise such as "why did it fall" when it rose, a limit such as "above 3x". It also finds averages and one side of a ratio ("FFO / net debt"), because the model misses them. Code recognises such a question only by its whole form. For any other wording it says neither yes nor no and corrects nothing, and the answer has only the true statement. A list of wordings to avoid was tried first, and there was always one more.
 
-**Verify.** Code, in this order:
+*Text: the model judges, quotes, then says it.* One call for each search, with the passages that were kept.
+
+- First it says whether the passages state what is asked: yes, partly or no. The order matters: after writing three sentences it said "yes" nearly always.
+- Then it copies up to three sentences or table rows, and says each in one sentence of its own. If they are written again, what is new is added to what was right.
+- With "no", nothing is repeated. The answer names the closest pages and says that they do not state it.
+
+If the model cannot be used, the answer still has every figure and the pages that were found.
+
+Below the answer stand the formula, the effect of single lines on a change, and one remark for each company on how it draws its lines. If a company changed its figures between the years that are compared, the answer says that they are not fully comparable. MVM did so for 2024. Its 2025 report prints new balances for the beginning of 2024 as well, in a note that is not read, so 2023 stays as first published.
+
+**Verify.** Code. Sentences about figures need no check, because code wrote them from the results. A sentence about a passage is rejected if:
 
 | Check | Fails when |
 |---|---|
-| References exist | `[f9]` is not in the results |
-| No loose digits | a number is typed directly and is not in a cited passage. Years, and digits inside company names, are exempt |
-| Passage cited | a sentence uses a passage figure without citing that passage |
-| Context matches | the sentence names a company or year that differs from the referenced result. Since T19: companies, where a name right after the figure counts, else the last one before it, and a year right after the figure |
-| Status shown | an `unchecked` or `restated` fact is used without its label, or a `failed` fact is used at all |
+| Quote | the words are not in the passage, or begin inside a word ("current" of "non-current"), or are only the end of a sentence that began on another page. Code completes half a sentence, so that no "not" or "except" is lost |
+| Numbers | a number is not in the quote, or a year not in the passage |
+| Unit | it names a currency or a scale, such as million, that the passage does not have |
+| Direction | it says "rose" and the quote "fell", or gives the size of a change as an amount |
+| Not | only one of sentence and quote has a "not" |
+| Added meaning | it explains the quote with words such as "indicating" |
 
-First failure: back to `synthesise`, with the failing sentences listed. Second failure: the sentence is removed and the user is told.
+First failure: back to `synthesise`, with the sentence and the reason. The sentences that were right stay, and so does every true quote. Second failure: if the quote is in the passage, the quote itself is shown. If not, the sentence is removed and the user is told.
 
-**Known limit.** The verifier checks numbers and citations, not reasoning. "Margin fell because of fuel prices" passes if the passage is cited, even if the passage says something weaker. The explanation score in the evaluation covers this.
+**Known limit.** The verifier checks words, numbers and quotes, not reasoning. A sentence that says a little more than its quote can pass, and whether a passage answers the question is the model's judgement. The explanation score in the evaluation covers this.
 
 ## 7. RAG subgraph
 
@@ -345,10 +358,11 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 
 | Question | Normal | Worst case |
 |---|---|---|
-| Figures only | 2 (plan, synthesise) | 4 |
-| With a search in the reports of one company | 3 (plus grade) | 7 (plus grade, rewrite, grade) |
+| Figures only | 2 (plan, choose) | 4 |
+| Text only, one company | 3 (plan, grade, read) | 12 (plan 2, rewrite 2, grade 4, read 4) |
+| Both, one company | 4 | 14 |
 
-The second company adds 1 call, or 3 if it needs a second pass. A question about both companies therefore costs more, and the load test reports it as its own type.
+The worst case counts one repeat for every answer that does not fit its schema, a second pass of the search, and a second draft. The second company adds 2 calls to a search, for grade and read. A question about both companies therefore costs more, and the load test reports it as its own type.
 
 ## 9. UI
 
@@ -407,7 +421,7 @@ Scoring is by code for figure and page, and by hand, 0 to 2, for the explanation
 | Scale | millions read as thousands | missing scale is an error; compare totals across both reports |
 | Signs in cash flow | parentheses lost | cash reconciliation rule |
 | Plan quality | wrong item or company chosen | closed lists in the schema; plan accuracy measured on its own |
-| Synthesis ignoring the reference format | loose digits | verifier; share of first drafts that fail is tracked |
+| A sentence from a passage that says something else than its quote | a false statement beside a right page | verifier, and the quote below the answer. On 21 December, 15 of 65 sentences of first drafts broke a check, in 10 of 50 questions used for building |
 | VRAM | a model partly on CPU, with latency several times higher. Windows already uses about 1.6 of the 12 GB | start-up check of `ollama ps`, with a warning in the UI; idle GPU memory recorded with every measurement |
 | Memory | WSL and Docker see 15.5 of the 32 GB, the WSL default | ingestion and the app are not run at the same time; peak memory is recorded |
 | A figure misprinted in the report | an important figure stays unparsed, or is silently repaired | one narrow repair rule, recorded in `marks`; the accounting rules still have to pass |
@@ -450,7 +464,7 @@ Every bug gets a failing test first, on the step that broke. The failing test is
 |---|---|
 | Skeleton (Fri) | one hand-checked balance sheet answers one question through Compose and the UI |
 | Ingestion (Sat) | one command, same output twice; every fact has a status; extraction table per statement and company exists |
-| Graph (Sun) | all five question types run; no loose digit reaches a final answer in the test set |
+| Graph (Sun) | all five question types run; no figure without its source reaches a final answer in the test set |
 | Evaluation (Mon) | 20 questions scored for both systems, failures explained |
 | Load (Tue) | 200 queries, bottleneck named from node timings, one optimisation measured before and after |
 | Package (Tue) | fresh clone reaches a first answer from the README alone, with and without GPU, and in replay mode |
