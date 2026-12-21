@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.fresh import ASK, MODES, main, stop
+from tools.fresh import ASK, BUILDER, MODES, build, main, stop
 from tools.repo import ROOT
 
 GUIDE = Path(__file__).parents[2] / "docs" / "user-guide.md"
@@ -41,3 +41,10 @@ def test_what_is_printed_is_the_answer_not_a_step() -> None:
     ).stdout
     assert "Answer: MOL's total assets in 2025 were HUF 8,193,438 million" in found
     assert "Status: Recorded answer" in found
+
+
+@pytest.mark.req("PK-7")
+def test_build_has_no_cache_at_all() -> None:
+    """--no-cache keeps the cache mounts, so packages would not be downloaded: an empty builder."""
+    assert build("replay") == ["docker", "compose", "build", "--builder", BUILDER, "replay"]
+    assert BUILDER != "default"
