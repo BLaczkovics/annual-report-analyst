@@ -341,7 +341,8 @@ def test_both_companies_name_the_same_lines() -> None:
         {item for lines in load_company(company).items.values() for item in lines}
         for company in ("MOL", "MVM")
     ]
-    assert names[0] == names[1]
+    assert names[0] - names[1] == {"earnings_per_share"}, "MVM is not listed"
+    assert names[1] <= names[0]
 
 
 @pytest.mark.req("ING-6", "ING-12")

@@ -8,7 +8,7 @@ a passage near the top of either list comes near the top of the result.
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from analyst.llm import LLM
 from analyst.store import Store
@@ -71,9 +71,15 @@ def combine(*rankings: Sequence[Passage], limit: int) -> list[Passage]:
 
 
 def search(
-    store: Store, llm: LLM, question: str, company: str, years: Sequence[int], limit: int = 20
+    store: Store,
+    llm: LLM,
+    query: str,
+    company: str,
+    years: Sequence[int],
+    limit: int = 20,
+    without: Collection[str] = (),
 ) -> list[Passage]:
-    """Search the reports of one company for these years."""
-    (vector,) = llm.embed([question])
-    by_meaning = store.search(company, years, vector, limit=None)
-    return combine(by_meaning, by_words(question, by_meaning), limit=limit)
+    """Search the reports of one company for these years, `without` passages already seen."""
+    (vector,) = llm.embed([query])
+    by_meaning = [p for p in store.search(company, years, vector) if p.id not in without]
+    return combine(by_meaning, by_words(query, by_meaning), limit=limit)

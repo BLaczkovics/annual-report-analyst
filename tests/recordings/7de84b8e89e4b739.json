@@ -1,0 +1,124 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: MOL's biggest risks for lenders according to the 2025 report, not the boilerplate\nTo look for: risks for lenders\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 1. Material accounting policies and other explanatory information > Significant impact on operation\nSignificant impact on operation\na) Russia – Ukraine conflict\nThe economic consequences of the Russian invasion of Ukraine on 24 February 2022 may continue to affect MOL Group in the future.\nManagement is continuously reviewing and assessing the impact of the current geopolitical situation, international sanctions and other\npotential restrictions on the supply chain and business activities. MOL Group has made decisions in its credit policy to minimise exposure.\nMOL Group has exposure to Russia mainly through receivables related to BaiTex Llc. Payments made by BaiTex Llc. to MOL Group in 2023,\n2024 and 2025 are in a restricted bank account due to Russian counter-sanctions, therefore the amount is not available for general use.\nMOL Group impaired the full value of the investment, receivables and the balance of the restricted bank account in 2023, 2024 and 2025.\nMOL Group’s exposure to Ukraine is not significant apart of the physical crude flow. MOL Group’s refining business is exposed to the\nphysical flow of crude oil through the Russian, Belarusian and Ukrainian transportation systems. The physical flow of crude oil from Russia\nhas been temporarily interrupted due to war damage to the Ukrainian energy infrastructure. However, there is an alternative\n\n[2] MOL annual report 2025, 20. Financial risk and capital management > Credit risk\ninternal data.\nVarious solutions support the customer credit management procedures, including monitoring of credit exposures for immediate\ninformation on breach and expiry of credit limits or guarantees. When such credit situations occur, deliveries shall be blocked; decisions\non the unblocking of deliveries shall be made by authorised persons on both Financial and Business sides.\nCredit risk of the investment portfolio is safeguarded by a rating grid concept. For bank deposits, an Internal Rating system is applied to\nreasonably diversify and mitigate the partner bank counterparty risks of MOL Group by proper distribution of available cash among banks\n(both Group and entity level) based on their external and respective sovereign ratings. For securities, external ratings are taken into\naccount for the limit calculation. Limits are set by Group Financial Risk Management, their utilisations and escalation procedures are\ncontinuously managed and controlled by Cash Management areas of the Group.\n\n[3] MOL annual report 2025, 20. Financial risk and capital management > Dividend\nIn April 2025 the Board of Directors on behalf of the 2025 Annual General Meeting of MOL Nyrt. approved to pay HUF 220,423 million\nin financial liability; dividends of shares in OTP-MOL swap agreement (HUF 11,023 million) presented as change in fair value of derivative\ninstruments, dividend towards MOL Nyrt .’s Employee Share Ownership Programme Organisation (HUF 3,465 million) has no effect on the\nstatement of financial position because the organisation is consolidated to the Group.\nTreasury share put and call option transactions\nMOL Nyrt. has two option and one total return swap agreements concluded with financial institutions in respect of 68,676,013 pieces of\nseries “A” shares (“Shares”) as of 31 December 2025. Under the option agreements, MOL Nyrt. holds American call options and the\nfinancial institutions hold European put options in respect of the Shares. The expiry of both the put and call options are identical. (More\ninformation about the treasury shares with put&call options are included in Note 21.)\n\n[4] MOL annual report 2025, 20. Financial risk and capital management > Liquidity risk\nLiquidity risk\nThe Group aims to manage liquidity risk by covering liquidity needs from bank deposits, other cash equivalents and from adequate amount\nof committed credit facilities. Besides, on operational level various cash pools throughout the Group help to optimise liquidity surplus and\nneed on a daily basis.\nThe existing bank facilities and the available cash and cash equivalents ensure both level of liquidity and financial flexibility for the Group.\n31 Dec 2025 31 Dec 2024\nThe amount of undrawn major committed credit facilities\nLong-term loan facilities available 1,277,466 1,089,836\nShort-term facilities available 56,629 57,316\nTotal loan facilities available 1,334,095 1,147,152\nCash and cash equivalents 360,767 433,610\nTotal available liquidity 1,694,862 1,580,782\nMOL Group Finance Zrt. as borrower and MOL as guarantor signed a EUR 740 million ESG KPI Linked multicurrency revolving credit facility\nagreement on 11 September 2025. The tenor of the facility is 5 years with two 1-year extension options. Simultaneously, the total available\nc ommitment has been cancelled under the EUR 570 million revolving credit facility agreement concluded by MOL Group Finance Zrt. on\n26 September 2019, which amount was later increased to EUR 780 million. The agreement was arranged as a club deal with 12 banking\n\n[5] MOL annual report 2025, 20. Financial risk and capital management > Capital management\nCapital management\nThe primary objective of the MOL Group’ s capital management is to ensure that it maintains a strong credit rating and healthy capital\nratios in order to support its business and maximise shareholder value.\nThe MOL Group manages its capital structure and makes adjustments to it in light of changes in economic conditions.\n2x is the early warning indicator in net debt to EBITDA where MOL Group might consider making changes in its capital structure. Since net\ndebt to EBITDA ratio stabilised well below 1 during 2025, there is no open decision point on it.\nThe long-term healthy net gearing ratio is expected to be 30% debt and 70% equity at MOL Group. If the debt ratio exceeds permanently\nthe 30% level, the MOL Group might consider making changes in its capital structure. The ratio is well below the 30% significantly (10.0%\nin 2025) there is no open decision point on it. For the calculation of the net gearing and net debt/EBITDA ratio please refer to Note 20/C.\nTo maintain or adjust the capital structure, the MOL Group may adjust the dividend payment to shareholders, return capital from\nshareholders or issue new shares. Treasury share (put-call option) transactions are also applied for such purposes.\n\n[6] MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT > Market and financial risks\nCredit risk deferred payment terms to eligible customers which • Customer evaluation model, continuous monitoring\nexposes it to credit risk. • Group-wide credit insurance program\n• Diversified funding sources/instruments\nMOL Group has significant debt outstanding. Inability • Diversified, balanced, and decently long maturity\nFinancing/Refinancing risk to refinance those or inability to draw down funds profile\ncould cause liquidity problems. • Investment grade rating (BBB-) supports smooth capital\nmarkets access\n\n[7] MOL annual report 2025, 1. Material accounting policies and other explanatory information > Effect of climate-related matters and energy transition on the significant accounting estimates\nEffect of climate-related matters and energy transition on the significant accounting estimates\nAs part of the Enterprise Risk Management framework MOL Group identified climate- related matters as a material risk. MOL Group’s long -\nterm transformational strategy was created assessing these risks and represents how MOL Group plans to mitigate the low-carbon\neconomy transition risks. In addition, MOL Group’s strategy was revised in 2024 and the Board and its committees are continuously\nmonitoring progress against climate related targets. As sustainable growth becomes more and more important, MOL Group Finance Plc.\nas borrower and MOL as guarantor signed a EUR 740 million ESG KPI Linked multicurrency revolving credit facility agreement. The\nsustainability targets in the Agreement are aligned with the Shape Tomorrow Strategy of MOL Group and as such the transaction\nunderscores the Group’s commitment to its long -term strategy. For more information on MOL Group’s actions and plans regarding climate -\nrelated matters, please refer to the respective parts of the Integrated Annual Report of the Group.\nMOL has considered the future effects of MOL’s own strategic decisions and commitments on having its portfolio adhered to the energy\ntransition targets (including emission targets), the short- and long-term effects of climate change and energy transition in preparing the\n\n[8] MOL annual report 2025, 20. Financial risk and capital management > Interest rate risk\nInterest rate risk\nAs an energy company, MOL Group has limited interest rate exposure. The ratio of fix / floating interest burdened debt is monitored by\nGroup Treasury.\nBeside contracting loan agreements with a given fix / float interest rate MOL Group also has the flexibility to manage its level of interest\nrate risk exposure via interest rate swaps.\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: MOL's biggest risks for lenders according to the 2025 report, not the boilerplate"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T11:41:49.879660496Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"answers\", \"passage_2\": \"answers\", \"passage_3\": \"unrelated\", \"passage_4\": \"answers\", \"passage_5\": \"answers\", \"passage_6\": \"answers\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2513874936,
+    "load_duration": 1627503,
+    "prompt_eval_count": 2168,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1055512999,
+    "eval_count": 76,
+    "eval_duration": 1382170000
+  }
+}

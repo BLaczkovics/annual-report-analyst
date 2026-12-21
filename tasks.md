@@ -221,50 +221,56 @@ flowchart LR
 ### T17 Write the 20 questions first
 - **Goal:** the test is fixed before the system is tuned, so it cannot be bent to fit.
 - **Needs:** T15; the PDFs.
-- **Tests:** the file matches its schema; each expected figure exists in the facts or is marked as missing on purpose.
+- **Tests:** the file matches its schema; each expected figure is in the database, or printed on its page in the PDF, or follows from others by its formula; questions without an answer name the page that was looked at.
 - **Done when:** 20 questions with expected steps, figures, pages and rubric are committed, **before** any prompt is tuned.
 - **Proof:** commit date earlier than the first commit of T18.
 - **Covers:** EV-4, EV-5 · **Goals:** G02, G15
+- **Status:** done
 
 ### T18 Plan and route
 - **Goal:** the system decides for itself which steps a question needs.
 - **Needs:** T08, T09, T17.
-- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December).
+- **Tests:** routing for every step type, order of dependent steps, refusal, one retry for an invalid plan; a question without a year takes the latest one; "current and non-current liabilities" gives two lines, not their total; figures that a planned ratio looks up anyway are not planned twice; input that is no question, such as "test", "MOL" or "What can you do?", gets a short note on what can be asked, not an invented plan; "cash MOL" gives the latest year, not the first one (found on 17 December). The figure of another year or company is never given in place of the one asked for (found in the review on 18 December).
 - **Done when:** plans are compared with the expected steps of the 20 questions, and the hit rate is known.
 - **Proof:** plan table; AC-04.
-- **Covers:** GR-1, GR-2, GR-3, GR-7 · **Goals:** G04, G05, G06, G07
+- **Covers:** GR-2, GR-7 · **Goals:** G04, G05, G06, G07
+- **Status:** done
 
 ### T19 Figures and ratios
 - **Goal:** exact answers without the LLM.
 - **Needs:** T15.
-- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers; "MVM net debt 2025" is debt minus cash, calculated by the tool. On 17 December the model subtracted equity instead, in words and with right figures.
+- **Tests:** each ratio against a hand calculation; EBITDA equals the figure both companies report themselves, in both years; missing, `failed` and `unchecked` inputs are refused by name; a `restated` input gives both results, the later report first; the parts of a change add up exactly to the change, also where costs are printed as positive numbers; "MVM net debt 2025" is debt minus cash, calculated by the tool. On 17 December the model subtracted equity instead, in words and with right figures. Never a failed figure, also not as a part of a change. A figure asked for is in the answer or named as missing. The line is named as printed. Years that a company changed in between are not compared without a warning (the last four found in the reviews on 19 December). A ratio has a change too, with its direction.
 - **Done when:** lookup, ratio and change tools work alone and inside the graph.
 - **Proof:** table of hand calculations against the tool.
 - **Covers:** TL-1, TL-2, TL-4, TL-5, GR-6 · **Goals:** G08
+- **Status:** done
 
 ### T20 RAG subgraph
 - **Goal:** a search module that judges its own results.
 - **Needs:** T09, T14.
-- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph.
+- **Tests:** filters; second pass with a changed query; "no evidence"; runs without the main graph. Several searches for one question in the same reports do not multiply the time: 10 of 46 plans have more than one (found on 18 December). A question that also asks for a figure is searched by its topic.
 - **Done when:** it works alone and as a step of the graph, and the two rerankers have been compared. A small model for rewriting and grading is tried on the same labelled passages.
 - **Proof:** AC-07; comparison table.
-- **Covers:** RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
+- **Covers:** GR-1, GR-3, RAG-1, RAG-2, RAG-3, RAG-4, RAG-5, TL-3, MD-2, MD-4 · **Goals:** G03, G08
+- **Status:** done
 
 ### T21 Write the answer
 - **Goal:** readable answers in which no number comes from the model.
 - **Needs:** T18, T19, T20.
-- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version.
+- **Tests:** references become value, unit and page; a missing result is named; "is debt higher than equity?" gets a clear yes or no. For this the model needs to know the order of the values, which it does not see in the thin version. The sentence does not call a figure by a name it does not have: for "MOL ffo / net debt 2025" it said that the ratio was HUF 674,824 million, and for an interest cover on EBIT it gave the one on EBITDA. The printed name beside the figure shows it since T19, but the sentence is still wrong (found on 18 and 19 December). A question with a wrong premise is corrected: to "why did mol's operating cash flow fall" it answered that it fell, although it rose. One note stands for several lines, and five remarks for one comparison are too many. A result the tools do not have, such as an average, is named as missing. What the search did not find is never claimed: to "Does MOL own aircraft? And what was its cash in 2025?" it wrote "MOL owns aircraft" above "I found nothing about this". A passage that only comes close is not called an answer, because the search keeps such passages for 7 of 10 questions without an answer. If the model cannot be used for the sentence, the figures are still given (found on 20 December).
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12
+- **Status:** done
 
 ### T22 Verify and loop back
 - **Goal:** nothing unsupported reaches the user.
 - **Needs:** T21.
-- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told; a sentence that calculates in words, such as "net debt was [f1] plus [f2] minus [f3]", is rejected even if every figure is right.
-- **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
+- **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told. Since T21 code writes the sentences about figures, so these checks are about sentences from passages: a sentence that calculates in words is rejected even if every number is right; a cause that the quote does not name, such as "due to improved operational performance", is rejected as well (found on 19 December). Also found on 21 December, all with a true quote: a number of a table row given for the wrong year, with the wrong sign (a loss in brackets as a profit), with the wrong unit or scale, or under the heading of another table on the page; the direction of a row, such as "rose by 3%" for (3); "fell to" for "fell by"; two numbers of one sentence swapped; the figure of a segment given as that of the group
+- **Done when:** planted errors of every kind are caught; it is known how many wrong sentences pass and how many right ones are stopped on sentences the checks have not seen; a stopped sentence is replaced by its quote or named as missing. (Changed on 21 December: code that compares words cannot let every right sentence through. The numbers are in `design.md`, section 6.)
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
 - **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
+- **Status:** done
 
 ---
 
@@ -273,7 +279,7 @@ flowchart LR
 ### T23 Finish the interface
 - **Goal:** a viewer understands what the agent did without reading code.
 - **Needs:** T22.
-- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; a figure that two statements print differently is shown as such, not as a wrong sum; the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
+- **Tests:** Streamlit tests: steps appear, sources open, refusal and recorded mode are shown; the downloaded spreadsheet holds the figures of the answer, and its formulas give the same ratio; each source links to the right file and page; the example questions on the empty page all get an answer; a figure that two statements print differently is shown as such, not as a wrong sum; an answer with many figures, such as two companies in three years, is a table and not a list of ten sentences (found on 20 December); the steps stay with every answer after the next question, and nothing of an old answer is shown twice while a new one is written (found on 17 December).
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
 - **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12
@@ -289,7 +295,7 @@ flowchart LR
 ### T25 Evaluate agent and baseline
 - **Goal:** know how good it is, and whether the agent is worth its time.
 - **Needs:** T22, T17.
-- **Tests:** scoring of figure and page on known right and wrong answers.
+- **Tests:** scoring of figure and page on known right and wrong answers. A run in which a model had to be loaded again does not count: an open page of the app loaded its own model every five seconds and made small models look two to ten times slower (found on 20 December). The same search can be judged differently in two runs, so results are given as a range over the three.
 - **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, the checking time is measured (EV-10), and conclusions are written.
 - **Proof:** AC-11.
 - **Covers:** EV-6, EV-7, EV-8, EV-9, EV-10 · **Goals:** G02, G15
@@ -297,7 +303,7 @@ flowchart LR
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.
 - **Needs:** T25. **Limit:** half a day.
-- **Tests:** a failing test for each cause before its fix.
+- **Tests:** a failing test for each cause before its fix. Known from the one run of the planner on 18 December, left as they were so that the 20 questions are not used for tuning: in question 3, "both years" is not seen as a period, so code takes only the latest year although the model planned both; in questions 1 and 14 a similar line is looked up and the text is not searched. Question 14 now has a line of its own (T19), so it is no fair test any more. "2023 and 2025" is read as a range, so 2024 comes with it (found on 19 December). Staff costs and the profit of minority owners are in the database but have no name the planner can ask for, so it searches the text or takes a similar line; "closing balances" and "drop" bring one year instead of two (found on 21 December with 30 new questions).
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
 - **Proof:** before and after table; tag `m4-evaluation`.
 - **Covers:** WW-1 · **Goals:** G15

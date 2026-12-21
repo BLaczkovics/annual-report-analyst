@@ -1,0 +1,55 @@
+Question: MVM net debt 2025
+  plan       MVM, net debt, 2025
+  facts      Cash and cash equivalents 2025: HUF 271,030 million
+  facts      Non-current loans and borrowings 2025: HUF 1,254,617 million
+  facts      Current loans and borrowings 2025: HUF 307,301 million
+  calculate  net debt 2025: HUF 1,290,888 million
+  synthesise chose the figures alone
+  verify     nothing to check
+  answer: MVM's net debt in 2025 was HUF 1,290,888 million (net debt 2025, MVM annual report 2025, PDF pages 8 and 9).
+
+- Net debt = long term debt + short term debt - cash.
+- How MVM draws these lines: long term debt and short term debt (without lease liabilities); cash (without restricted cash, which has its own line).
+  figures in the answer: 1
+
+Question: net debt to EBITDA of MOL and MVM in 2025
+  plan       MOL, net debt to ebitda, 2025; MVM, net debt to ebitda, 2025
+  facts      Cash and cash equivalents 2025: HUF 360,767 million
+  facts      Depreciation, depletion, amortisation and impairment 2025: HUF 641,294 million
+  facts      Long-term debt 2025: HUF 654,194 million
+  facts      Profit from operation 2025: HUF 436,488 million
+  facts      Short-term debt 2025: HUF 381,397 million
+  facts      Cash and cash equivalents 2025: HUF 271,030 million
+  facts      Depreciation/Amortisation 2025: HUF 297,601 million
+  facts      Non-current loans and borrowings 2025: HUF 1,254,617 million
+  facts      Operating profit 2025: HUF 474,369 million
+  facts      Current loans and borrowings 2025: HUF 307,301 million
+  calculate  net debt to EBITDA 2025: 0.63
+  calculate  net debt to EBITDA 2025: 1.67
+  synthesise chose MVM's net debt to EBITDA was higher than MOL's in 2025.
+  verify     nothing to check
+  answer: MVM's net debt to EBITDA was higher than MOL's in 2025.
+
+- MOL's net debt to EBITDA in 2025 was 0.63 (net debt to EBITDA 2025, MOL annual report 2025, PDF pages 197 and 199).
+- MVM's net debt to EBITDA in 2025 was 1.67 (net debt to EBITDA 2025, MVM annual report 2025, PDF pages 8, 9 and 10).
+
+- Net debt to EBITDA = (long term debt + short term debt - cash) / (operating profit + depreciation).
+- How MOL draws these lines: long term debt and short term debt (includes lease liabilities); cash (MOL's own net debt also subtracts current debt securities); depreciation (includes impairment, so EBITDA is before impairment).
+- How MVM draws these lines: long term debt and short term debt (without lease liabilities); cash (without restricted cash, which has its own line); depreciation (without impairment, which has its own line and lowers EBITDA).
+  figures in the answer: 2
+
+Question: did mol's net debt go up or down in 2025 and by how much
+  plan       MOL, change of net debt, 2024, 2025
+  facts      Cash and cash equivalents 2024: HUF 433,610 million; Cash and cash equivalents 2025: HUF 360,767 million
+  facts      Long-term debt 2024: HUF 962,758 million; Long-term debt 2025: HUF 654,194 million
+  facts      Short-term debt 2024: HUF 290,246 million; Short-term debt 2025: HUF 381,397 million
+  calculate  Decrease in net debt 2024 to 2025: HUF 144,570 million (17.6%)
+  synthesise chose MOL's net debt fell from 2024 to 2025.
+  verify     nothing to check
+  answer: MOL's net debt fell by HUF 144,570 million (17.6%) (net debt, down from HUF 819,394 million in 2024 to HUF 674,824 million in 2025, MOL annual report 2025, PDF page 199).
+
+- Net debt = long term debt + short term debt - cash.
+- Effect of single lines on net debt of MOL, 2024 to 2025: Long-term debt HUF -308,564 million; Short-term debt HUF +91,151 million; Cash and cash equivalents HUF +72,843 million.
+- How MOL draws these lines: long term debt and short term debt (includes lease liabilities); cash (MOL's own net debt also subtracts current debt securities).
+  figures in the answer: 1
+

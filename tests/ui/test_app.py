@@ -6,7 +6,9 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from analyst.llm import LLM, ModelState
+from analyst.llm import LLM, ModelState, Unavailable
+from analyst.rag.rerank import Reranker
+from analyst.ui.describe import cell
 
 APP = Path(__file__).parents[2] / "src" / "analyst" / "ui" / "app.py"
 
@@ -32,8 +34,8 @@ def test_models_on_the_gpu(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_model_partly_on_the_cpu_is_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
-    text = open_page(monkeypatch, "live", 0.6, 1.0).warning[0].value
-    assert "model-0: not completely on a GPU" in text
+    warnings = [box.value for box in open_page(monkeypatch, "live", 0.6, 1.0).warning]
+    assert any("model-0: not completely on a GPU" in text for text in warnings)
 
 
 def test_missing_model_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -45,6 +47,25 @@ def test_models_are_loaded_when_the_page_opens(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(LLM, "load", lambda self: loaded.append(True))
     open_page(monkeypatch, "live", None, None)
     assert loaded
+
+
+def test_missing_reranker_is_named_before_the_first_question(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("RERANKER_PATH", str(tmp_path))
+    warnings = [box.value for box in open_page(monkeypatch, "live", 1.0, 1.0).warning]
+    assert any("make reranker" in text for text in warnings)
+
+
+def test_warning_goes_once_the_reranker_is_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(self: Reranker) -> None:
+        raise Unavailable("make reranker")
+
+    monkeypatch.setattr(Reranker, "load", missing)
+    page = open_page(monkeypatch, "live", 1.0, 1.0)
+    assert page.warning
+    monkeypatch.setattr(Reranker, "load", lambda self: None)
+    assert not page.run(timeout=20).warning
 
 
 def test_missing_server_is_an_error_on_the_page(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -64,9 +85,47 @@ def test_question_is_answered_with_figure_page_and_steps(monkeypatch: pytest.Mon
     page.chat_input[0].set_value("What were MOL's total assets in 2025?").run(timeout=20)
     assert not page.exception
     text = "\n".join(element.value for element in page.markdown)
-    assert "HUF 8,193,438 million (MOL annual report 2025, PDF page 199)" in text
+    assert "HUF 8,193,438 million (Total assets 2025, MOL annual report 2025, PDF page 199)" in text
     assert "**Status:** validated" in text
     assert all(f"**{node}**" in text for node in ("plan", "facts", "synthesise", "verify"))
+
+
+@pytest.mark.req("UI-1", "TL-5")
+def test_change_is_shown_with_every_line_behind_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    question = "Which lines made MOL's operating profit fall in 2025?"
+    page.chat_input[0].set_value(question).run(timeout=20)
+    assert not page.exception
+    text = "\n".join(element.value for element in page.markdown)
+    assert "| Line | 2024 | 2025 | Effect |" in text
+    assert "| Employee benefits expense | 444,386 | 499,012 | HUF -54,626 million |" in text
+
+
+@pytest.mark.req("UI-9")
+def test_sentence_from_the_text_shows_its_quote(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    question = "Which lines made MOL's operating profit fall in 2025?"
+    page.chat_input[0].set_value(question).run(timeout=20)
+    quotes = [box for box in page.expander if box.label.startswith("Quote from MOL annual report")]
+    assert quotes
+    assert all(box.markdown[0].value.startswith("> ") for box in quotes)
+    assert all("no sum checks its numbers" in box.markdown[1].value for box in quotes)
+
+
+def test_label_cannot_break_the_table() -> None:
+    assert cell("Gas | power sales") == "Gas \\| power sales"
+
+
+def test_input_that_is_no_question_gets_a_note_and_no_figure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = open_page(monkeypatch, "replay")
+    page.chat_input[0].set_value("test").run(timeout=20)
+    assert not page.exception
+    text = "\n".join(element.value for element in page.markdown)
+    assert "That is not a question I can look up." in text
+    assert "refused: no question" in text
+    assert "HUF" not in text
 
 
 def test_question_without_a_recording_is_an_error_on_the_page(

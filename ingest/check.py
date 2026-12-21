@@ -40,6 +40,7 @@ class Rule(Strict):
     first: Label | None = None
     last: Label | None = None
     without: tuple[Label, ...] = ()
+    explains: bool = True  # false if it only splits the total, such as between the owners
 
     @model_validator(mode="after")
     def clear(self) -> "Rule":
@@ -53,6 +54,7 @@ class Company(Strict):
     company: str
     same_line: dict[Label, list[Label]] = Field(default={})  # other wordings of a line
     items: dict[StatementName, dict[str, Label]]
+    remarks: dict[str, str] = Field(default={})  # what an item has in it that others may not
     checks: dict[StatementName, list[Rule]]
 
 
@@ -70,6 +72,7 @@ class Check:
     passed: bool | None  # None: a line is missing, so the rule says nothing
     missing: tuple[str, ...] = ()
     hints: tuple[str, ...] = ()
+    signs: tuple[int, ...] = ()  # of each figure, the total first; empty if it explains nothing
 
     @property
     def between_statements(self) -> bool:
@@ -223,6 +226,7 @@ def _apply(rule: Rule, statement: Statement, year: int, lines: _Lines) -> Check:
         actual=actual,
         passed=actual == total.value,
         hints=_hints(total, parts_found, actual),
+        signs=tuple(sign for sign, _ in terms) if rule.explains else (),
     )
 
 

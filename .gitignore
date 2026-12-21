@@ -17,3 +17,6 @@ data/*.new
 
 # Settings of this machine, such as the GPU
 .env
+
+# The reranker, downloaded by make reranker
+models/

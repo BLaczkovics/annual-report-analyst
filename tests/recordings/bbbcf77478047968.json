@@ -1,0 +1,124 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: ffo\nTo look for: ffo\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 21. Financial instruments > Financial liabilities\nDecember 2024: fair value was HUF 449,175 million, carrying amount was HUF 494,972 million). HUF 245,498 million of the fair value of\nthe issued bonds is categorised as Level 1 and HUF 197,235 million is categorised as Level 2. The Level 1 fair value is determined by the\nlatest observed mid market prices available from an external market data vendor, while in case of Level 2 fair value the prices are defined\nby the external data vendor using a benchmark yield with an additional estimated spread.\nImpairment only accounted for on trade receivables and loans given. No impairment is recognised on the remaining financial instruments\nbased on materiality, history, expectations and change in credit risk.\nContract assets and contract liabilities from contracts with customers are not material for the Group.\nThe carrying amount of hedging instruments designated in hedge accounting programmes are the followings:\n2025 2024\n\n[2] MOL annual report 2025, 9. Property, plant and equipment, investment property and intangible assets > Accounting policies\nThe fair value of investment property is HUF 92,208 million as of 31 December 2025. The valuation was performed by the Group's own\nvaluation experts using DCF valuation method.\nThere are no contractual obligations to purchase, construct, or develop or for repairs, maintenance or enhancements of the Group’s\ninvestment property and there are no restrictions on the realisability of it as of 31 December 2025.\nc) Intangible assets\nAccounting policies\nAn intangible asset is recognised initially at cost. For intangible assets acquired in a business combination, the cost is the fair value at the acquisition date.\nFollowing initial recognition, intangible assets, other than goodwill are stated at the amount initially recognised, less accumulated amortisation and\naccumulated impairment losses.\nIntangible assets, excluding development costs, created within the business are not capitalised.\nDevelopment costs are capitalised if the recognition criteria according to IAS 38 are fulfilled. Costs in development stage cannot be amortised. The carrying\nvalue of development costs is reviewed for impairment annually when the asset is not yet in use or more frequently when an indicator of impairment arises\nduring the reporting year indicating that the carrying value may not be recoverable.\n\n[3] MOL annual report 2025, 22. Fair value measurement of financial instruments\n22. Fair value measurement of financial instruments\n31 Dec 2025 31 Dec 2024\nLevel 3 Level 3\nLevel 1 Level 2 Level 1 Level 2\nTotal fair Total fair\nFair value value value\nhierarchy\nFinancial assets\nEquity instruments 53,786 143,959 - 197,745 50,801 109,450 - 160,251\nDebt securities - 235,606 - 235,606 - 77,973 - 77,974\nCommodity\nderivatives - 23,694 - 23,694 - 16,618 - 16,617\nOther derivatives - - - - - 5,181 - 5,181\nOther - - 1,249 1,249 - - 2,278 2,278\nTotal financial\nassets 53,786 403,259 1,249 458,294 50,801 209,222 2,279 262,302\n\n[4] MOL annual report 2025, 21. Financial instruments > Financial liabilities\nThe most significant items among debt securities are bonds issued by listed entities and banks and MNB 1 week discount bills held as part\nof the Group’s liquidity management strategy. For the changes in the other comprehensive income due to the valuation of debt\ninstruments please refer to Note 8.\nThe Group uses several valuation techniques to determine the fair value of the financial instruments. The fair value of commodity\nderivatives is determined based on the present value of estimated future cash flows using observable forward prices.\nThe fair value of debt instruments is calculated by discounting the present value of estimated future cash flows with observable zero\ncoupon bond yield curves adjusted with issuer-specific credit risk factors.\nThe Group determines fair value of contingent considerations based on the present value of estimated future cash flows using observable\nmarket prices.\nThe fair values of financial instruments measured at amortised cost approximate their carrying amounts except for the issued bonds. The\nfair value of the issued bonds is HUF 442,733 million, while their carrying amount is HUF 473,262 million as of 31 December 2025 (31\nDecember 2024: fair value was HUF 449,175 million, carrying amount was HUF 494,972 million). HUF 245,498 million of the fair value of\n\n[5] MOL annual report 2025, 22. Fair value measurement of financial instruments > Financial liabilities\nFinancial liabilities\nCommodity\nderivatives - 24,595 - 24,595 - 15,669 - 15,669\nForeign exchange\nderivatives - 6 - 6 - - - -\nOther derivatives - 7,944 - 7,944 - 2,825 - 2,825\nInterest rate\nderivatives - - - - - 459 - 459\nOther - 263 - 263 - - - -\nTotal financial\nliabilities - 32,808 - 32,808 - 18,953 - 18,953\nOther financial assets (both current and non- current) relate to the disposal of MOL’s UK portfolio and INA’s Angolan portfolio which are\nclassified as a financial asset and measured at fair value through profit or loss. The fair values of these considerations are considered level\n3 valuation inputs under the fair value hierarchy.\nOn 4 June, 2024 MOL received notice from WPL, the counterparty to MOL in the 2022 sale of MOL’s entire UK E&P portfolio , that it entered\nadministration and the earn-out consideration was fully written down in June 2024. The write-off is presented as discontinued operation\nin the statement of profit and loss, for more information please refer to Note 19.\nThe fair value of the Angolan Block 3/05 earn-out consideration is determined by multiplying the average daily Brent price exceeding a\npre- agreed Brent price and the number of produced oil barrels for the companies’ percentage interest under the relevant J oint Operation\n\n[6] MOL annual report 2025, 21. Financial instruments > Financial liabilities\nelected upon initial recognition to measure the investment at fair value through other comprehensive income. The market value of the\nshares amounted to HUF 4,096 million as of 31 December 2025. Fair value of these shares are calculated using available market prices and\nis considered level 1 among the fair value hierarchy.\n\n[7] MOL annual report 2025, 19. Asset held for sale and discontinued operation > Financial assets - Classification\nFinancial assets - Classification\nThe Group’s financial assets are classified at the time of initial recognition depending on their nature and purpose. To determine which measurement\ncategory a financial asset falls into, it should be first considered whether the financial asset is an investment in an equity instrument or a debt instrument.\nEquity instruments should be classified as fair value through profit or loss, however if the equity instrument is not held for trading, fair value through other\ncomprehensive income option can be elected at initial recognition. If the financial asset is a debt instrument, the instrument should be classified either as\namortised cost, fair value through other comprehensive income of fair value through profit and loss based on the Group’s busi ness model for managing the\nfinancial assets and the contractual cash flow characteristics of the financial assets. All derivatives in scope of IFRS 9 are measured at fair value. Value\nchanges are recognised in profit or loss unless the entity has elected to apply hedge accounting by designating the derivative as a hedging instrument in an\neligible hedging relationship. In case of deliverable transactions, which are part of normal sales and purchases of the entity ,the accounting treatment of\nsale of goods shall be applied.\n\n[8] MOL annual report 2025, 20. Financial risk and capital management > Fair valuation reserves\nFair valuation reserves\nThe fair valuation reserve includes the cumulative net change in the fair value of effective cash flow hedges and financial assets at fair\nvalue through other comprehensive income.\nEquity component of debt and difference in buy-back prices\nEquity component of compound debt instruments includes the residual amount of the proceeds from the issuance of the instrument above\nits liability component, which is determined as the present value of future cash payments associated with the instrument. The equity\ncomponent of compound debt instruments is recognised when the Group becomes party to the instrument.\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: ffo"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T08:54:57.174645851Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"answers\", \"passage_4\": \"same subject\", \"passage_5\": \"same subject\", \"passage_6\": \"same subject\", \"passage_7\": \"same subject\", \"passage_8\": \"same subject\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2535966101,
+    "load_duration": 912843,
+    "prompt_eval_count": 2190,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1051817000,
+    "eval_count": 80,
+    "eval_duration": 1462807000
+  }
+}

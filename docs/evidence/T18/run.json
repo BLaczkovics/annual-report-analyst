@@ -1,0 +1,30 @@
+{
+  "id": "T18",
+  "requirements": [
+    "GR-2",
+    "GR-7"
+  ],
+  "date": "2026-12-18T13:27:18+01:00",
+  "seconds": 2.0,
+  "commit": "02c061d",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.plans",
+    "evaluation"
+  ],
+  "exit_code": 0,
+  "output": "plans.md",
+  "configuration": {
+    "LLM_MODE": "replay",
+    "LLM_MODEL": "qwen3:8b"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

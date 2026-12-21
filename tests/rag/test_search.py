@@ -58,3 +58,11 @@ def test_order_is_the_same_every_time() -> None:
 
 def test_question_without_words_finds_nothing() -> None:
     assert by_words("what is it?", [passage(1, "cash")]) == []
+
+
+@pytest.mark.req("RAG-6")
+def test_rare_words_count_more_and_long_passages_less() -> None:
+    common = [passage(number, "gas price and gas supply") for number in range(5)]
+    rare, long = passage(10, "margin call"), passage(11, "margin call " + "other " * 200)
+    assert by_words("gas margin", [*common, rare])[0] == rare
+    assert by_words("margin", [long, rare, *common]) == [rare, long]

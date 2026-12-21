@@ -1,0 +1,27 @@
+{
+  "id": "AC-05",
+  "requirements": [
+    "GR-6",
+    "TL-1",
+    "TL-4"
+  ],
+  "date": "2026-12-21T11:06:42+01:00",
+  "seconds": 6.6,
+  "commit": "a649bc0",
+  "command": [
+    "sh",
+    "-c",
+    "cp data/analyst.duckdb \"${TMPDIR:-/tmp}/failed.duckdb\" && uv run --no-sync python -c \"\nimport duckdb, sys\ndb = duckdb.connect(sys.argv[1])\ndb.execute(\\\"UPDATE checks SET passed = false WHERE report_id = 'mol-2025' AND year = 2025 AND rule LIKE 'Total assets = Total non%'\\\")\ndb.execute(\\\"UPDATE facts SET status = 'failed' WHERE report_id = 'mol-2025' AND year = 2025 AND item = 'total_assets'\\\")\n\" \"${TMPDIR:-/tmp}/failed.duckdb\" && ANALYST_DATABASE=\"${TMPDIR:-/tmp}/failed.duckdb\" LLM_MODE=live uv run --no-sync python -m tools.trace \"What were the total assets of MOL in 2025?\" \"equity ratio of MOL in 2024 and 2025\""
+  ],
+  "exit_code": 0,
+  "output": "trace.txt",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

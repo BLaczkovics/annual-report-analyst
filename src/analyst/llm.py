@@ -35,10 +35,6 @@ class NotRecorded(LLMError):
     """Replay was asked for a request that was never recorded."""
 
 
-class InvalidAnswer(LLMError):
-    """The answer was cut off, or did not fit the schema twice in a row."""
-
-
 @dataclass(frozen=True)
 class Call:
     """One request to the model, as needed for the trace and the load test."""
@@ -51,6 +47,14 @@ class Call:
     prompt_tokens: int
     output_tokens: int
     replayed: bool
+
+
+class InvalidAnswer(LLMError):
+    """The answer was cut off, or did not fit the schema twice in a row."""
+
+    def __init__(self, message: str, calls: tuple[Call, ...] = ()) -> None:
+        super().__init__(message)
+        self.calls = calls  # they took time, although they gave nothing
 
 
 @dataclass(frozen=True)
@@ -93,12 +97,16 @@ class LLM:
                 {"role": "assistant", "content": first.text},
                 {"role": "user", "content": _correction(error)},
             ]
-        second = self._call(messages, schema)
+        try:
+            second = self._call(messages, schema)
+        except InvalidAnswer as error:
+            raise InvalidAnswer(str(error), (first, *error.calls)) from error
         try:
             return Reply(schema.model_validate_json(second.text), (first, second))
         except ValidationError as error:
             raise InvalidAnswer(
-                f"no valid {schema.__name__} after two attempts: {_reasons(error)}"
+                f"no valid {schema.__name__} after two attempts: {_reasons(error)}",
+                (first, second),
             ) from error
 
     def states(self) -> tuple[ModelState, ...]:
@@ -129,13 +137,13 @@ class LLM:
             part = list(texts[start : start + EMBEDDED_AT_ONCE])
             # Without this, Ollama silently ignores the end of a text that is too long.
             request = {"model": self.settings.embedding_model, "input": part, "truncate": False}
-            path = self.settings.recordings / f"{_key(request)}.json"
+            path = self.settings.recordings / f"{request_key(request)}.json"
             if self.settings.mode == "replay":
-                response = _recorded(path, part[0])
+                response = recorded(path, part[0])
             else:
                 response = self._send("POST", "/api/embed", request)
                 if self.settings.mode == "record":
-                    _store(path, request, response)
+                    keep(path, request, response)
             if len(response["embeddings"]) != len(part):
                 raise InvalidAnswer(f"{len(part)} texts, {len(response['embeddings'])} vectors")
             result += response["embeddings"]
@@ -156,21 +164,19 @@ class LLM:
         }
         if schema is not None:
             request["format"] = schema.model_json_schema()
-        key = _key(request)
+        key = request_key(request)
         path = self.settings.recordings / f"{key}.json"
 
         if self.settings.mode == "replay":
-            response, seconds = _recorded(path, messages[0]["content"]), 0.0
+            response, seconds = recorded(path, messages[0]["content"]), 0.0
         else:
             started = time.perf_counter()
             response = self._send("POST", "/api/chat", request)
             seconds = time.perf_counter() - started
             if self.settings.mode == "record":
-                _store(path, request, response)
+                keep(path, request, response)
 
-        if response["done_reason"] == "length":
-            raise InvalidAnswer(f"answer cut off after {response['eval_count']} tokens")
-        return Call(
+        call = Call(
             key=key,
             text=response["message"]["content"],
             seconds=seconds,
@@ -180,6 +186,9 @@ class LLM:
             output_tokens=response["eval_count"],
             replayed=self.settings.mode == "replay",
         )
+        if response["done_reason"] == "length":
+            raise InvalidAnswer(f"answer cut off after {call.output_tokens} tokens", (call,))
+        return call
 
     def _send(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         url = self.settings.ollama_url
@@ -194,17 +203,17 @@ class LLM:
         return answer
 
 
-def _key(request: dict[str, Any]) -> str:
+def request_key(request: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def _store(path: Path, request: dict[str, Any], response: dict[str, Any]) -> None:
+def keep(path: Path, request: dict[str, Any], response: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     recording = {"request": request, "response": response}
     path.write_text(json.dumps(recording, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _recorded(path: Path, text: str) -> dict[str, Any]:
+def recorded(path: Path, text: str) -> dict[str, Any]:
     if not path.is_file():
         raise NotRecorded(
             f"no recording {path.name} for the prompt beginning {text[:80]!r}."

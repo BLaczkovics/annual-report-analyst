@@ -21,10 +21,12 @@ items:
     profit_before_tax: Profit before tax
     income_tax: Income tax expense
     net_profit: Profit after tax
+    net_profit_to_owners: Profit after tax attributable to the owners of the Company
   balance_sheet:
     property_plant_equipment: Property, plant and equipment
     non_current_assets: Non-current assets
     inventories: Inventories
+    receivables: Trade receivables and other non-derivative financial assets
     cash: Cash and cash equivalents
     current_assets: Current assets
     total_assets: Total assets
@@ -32,14 +34,32 @@ items:
     long_term_debt: Non-current loans and borrowings
     non_current_liabilities: Non-current liabilities
     short_term_debt: Current loans and borrowings
+    payables: Trade payables and other non-derivative financial liabilities
     current_liabilities: Current liabilities
     total_liabilities: Liabilities
   cash_flow:
+    income_tax_paid: Income tax paid
+    cash_flow_before_working_capital: Cash flows from operating activities before changes in working capital
     operating_cash_flow: Net cash flows from operating activities # after income tax paid, as at MOL
     capital_expenditure: Acquisition of property, plant and equipment, intangible assets
     investing_cash_flow: Cash flows from investing activities
     interest_paid: Interest paid
+    dividends_paid: Dividends, interim dividends paid
     financing_cash_flow: Cash flows from financing activities
+
+# Shown beside the figure, because the two companies draw these lines differently.
+remarks:
+  revenue: without the state subsidy for household energy prices, which is other operating income
+  depreciation: without impairment, which has its own line and lowers EBITDA
+  receivables: includes interim dividends already paid to the owner
+  current_assets: includes interim dividends already paid to the owner
+  cash: without restricted cash, which has its own line
+  equity: includes a revaluation of nuclear assets, while most companies show them at cost
+  long_term_debt: without lease liabilities
+  short_term_debt: without lease liabilities
+  payables: includes short-term leases, accruals and deposits
+  cash_flow_before_working_capital: before income tax paid
+  interest_paid: without interest on leases
 
 checks:
   comprehensive_income:
@@ -61,6 +81,7 @@ checks:
       parts:
         - Profit after tax attributable to the owners of the Company
         - Profit/Loss after tax attributable to non-controlling interests
+      explains: false
     - total: &not_reclassified "Other comprehensive income that cannot be accounted for in profit or loss in subsequent periods:"
       first: Revaluation of tangible assets (net of tax)
       last: Changes in fair value of interests measured at fair value through other comprehensive income (net of tax)

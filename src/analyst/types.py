@@ -1,10 +1,9 @@
 """The things the parts of the app hand to each other."""
 
-from collections.abc import Sequence
-from decimal import Decimal
-from typing import Any, Literal
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, create_model
+from pydantic import BaseModel, ConfigDict
 
 Status = Literal["validated", "unchecked", "restated", "failed"]
 Item = Literal[
@@ -13,6 +12,7 @@ Item = Literal[
     "current_assets",
     "property_plant_equipment",
     "inventories",
+    "receivables",
     "cash",
     "equity",
     "total_liabilities",
@@ -20,7 +20,31 @@ Item = Literal[
     "current_liabilities",
     "long_term_debt",
     "short_term_debt",
+    "payables",
+    "revenue",
+    "depreciation",
+    "operating_profit",
+    "finance_income",
+    "finance_costs",
+    "profit_before_tax",
+    "income_tax",
+    "net_profit",
+    "net_profit_to_owners",
+    "earnings_per_share",
+    "income_tax_paid",
+    "cash_flow_before_working_capital",
+    "operating_cash_flow",
+    "capital_expenditure",
+    "interest_paid",
+    "dividends_paid",
+    "investing_cash_flow",
+    "financing_cash_flow",
 ]
+
+# Printed as negative numbers. What counts is the amount that was paid.
+PAYMENTS: frozenset[Item] = frozenset(
+    {"capital_expenditure", "interest_paid", "income_tax_paid", "dividends_paid"}
+)
 
 SCALE_NAMES = {1: "", 10**3: " thousand", 10**6: " million", 10**9: " billion"}
 
@@ -53,12 +77,139 @@ class Fact(BaseModel):
     page_pdf: int
     page_printed: int
     parser: str
+    remark: str | None = None  # what this line has in it that the same line elsewhere may not
+    first_printed: str | None = None  # by an earlier report, if the company changed it later
     status: Status
     checks: tuple[SumCheck, ...]  # the sums that cover it
 
     @property
     def amount(self) -> str:
-        return f"{self.currency} {self.printed}{SCALE_NAMES[self.scale]}"
+        printed = self.printed.rstrip(",.")  # one report has a stray comma
+        return f"{self.currency} {printed}{SCALE_NAMES[self.scale]}"
+
+
+Unit = Literal["percent", "times", "money"]
+
+
+class Calculation(BaseModel):
+    """A ratio for one year, with everything it was worked out from."""
+
+    model_config = ConfigDict(frozen=True)
+
+    label: str
+    company: str
+    year: int
+    value: Decimal  # not rounded
+    unit: Unit
+    formula: str
+    inputs: tuple[Fact, ...]  # all from one report
+    original: "Calculation | None" = None  # on the first report, if the company changed an input
+
+    @property
+    def amount(self) -> str:
+        if self.unit == "percent":
+            return f"{rounded(self.value * 100, 1)}%"
+        if self.unit == "times":
+            return rounded(self.value, 2)
+        return money(self.value, self.inputs[0])
+
+
+class Part(BaseModel):
+    """A line that moved a result."""
+
+    model_config = ConfigDict(frozen=True)
+
+    old: Fact
+    new: Fact
+    effect: Decimal  # on the result: a cost that rises has a negative effect
+
+
+class Change(BaseModel):
+    """What happened to a line or a ratio between two years.
+
+    The effects of the parts add up exactly to the change.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    old: Fact | Calculation
+    new: Fact | Calculation
+    parts: tuple[Part, ...] = ()  # the largest effect first; empty if no sum explains the line
+
+    @property
+    def company(self) -> str:
+        return self.new.company
+
+    @property
+    def year(self) -> str:
+        return f"{self.old.year} to {self.new.year}"
+
+    @property
+    def value(self) -> Decimal:
+        return self.new.value - self.old.value
+
+    @property
+    def unit(self) -> Unit:
+        return self.new.unit if isinstance(self.new, Calculation) else "money"
+
+    @property
+    def _sizes(self) -> tuple[Decimal, Decimal] | None:
+        """Both values as amounts that can grow or shrink, if the line has such a meaning."""
+        old, new = self.old.value, self.new.value
+        if isinstance(self.new, Fact) and self.new.item in PAYMENTS:
+            return abs(old), abs(new)
+        if self.unit != "money":
+            return old, new
+        return (old, new) if min(old, new) >= 0 else None
+
+    @property
+    def share(self) -> Decimal | None:
+        """The change of an amount as a share of the old value."""
+        if self.unit != "money" or self._sizes is None or not self._sizes[0]:
+            return None
+        return (self._sizes[1] - self._sizes[0]) / self._sizes[0]
+
+    @property
+    def direction(self) -> Literal["up", "down"] | None:
+        """None if nothing changed, or for a line where "up" could mean both."""
+        if not self._sizes or not self.value:
+            return None
+        return "up" if self._sizes[1] > self._sizes[0] else "down"
+
+    @property
+    def label(self) -> str:
+        word = {"up": "Increase", "down": "Decrease", None: "Change"}[self.direction]
+        return f"{word} in {self.new.label}"
+
+    @property
+    def amount(self) -> str:
+        if self.unit == "percent":
+            return f"{rounded(abs(self.value) * 100, 1)} percentage points"
+        if self.unit == "times":
+            return rounded(abs(self.value), 2)
+        like = self.new.inputs[0] if isinstance(self.new, Calculation) else self.new
+        if self._sizes is None:
+            return money(self.value, like, "+")
+        share = f" ({rounded(abs(self.share) * 100, 1)}%)" if self.share is not None else ""
+        return money(abs(self.value), like) + share
+
+
+Figure = Fact | Calculation | Change  # what a sentence of the answer can refer to
+
+
+def rounded(value: Decimal, places: int, sign: str = "") -> str:
+    """Round half up, as people do. Python's own formatting rounds 0.125 to 0.12."""
+    found = value.quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP) + 0  # no "-0.0"
+    return f"{found:{sign},}"
+
+
+def money(value: Decimal, like: Fact, sign: str = "") -> str:
+    """Write a value in the unit of a printed figure."""
+    places = 0 if like.scale > 1 else 2
+    return f"{like.currency} {rounded(value / like.scale, places, sign)}{SCALE_NAMES[like.scale]}"
+
+
+Grade = Literal["answers", "same subject", "unrelated"]
 
 
 class Passage(BaseModel):
@@ -76,49 +227,81 @@ class Passage(BaseModel):
     page_pdf: int
     page_printed: int
     score: float  # cosine similarity with the search, 1 is the same direction
+    rerank_score: float | None = None  # how well it fits the query, 0 to 1
+    grade: Grade | None = None  # what the language model says about it
 
 
-class FactStep(BaseModel):
-    """Look up one line of the statements of one company, for one or more years."""
+class SearchResult(BaseModel):
+    """What the search module looked for in the reports of one company, and what it found."""
 
-    kind: Literal["fact"]
     company: str
-    item: Item
-    years: list[int] = Field(min_length=1, max_length=3)
-
-
-class Plan(BaseModel):
-    answerable: bool
-    steps: list[FactStep] = Field(max_length=6)
+    years: tuple[int, ...]  # financial years of the reports
+    topic: str
+    queries: list[list[str]]  # of each pass
+    passages: list[Passage]  # everything that was judged, in that order
+    failed: str = ""  # why the search could not be finished
 
     @property
-    def out_of_scope(self) -> bool:
-        return not self.answerable or not self.steps
+    def found(self) -> list[Passage]:
+        return [passage for passage in self.passages if passage.grade == "answers"]
 
-
-def plan_for(companies: Sequence[str], years: Sequence[int]) -> type[Plan]:
-    """A plan that can only name companies and years of the database.
-
-    The model is held to this schema while it writes, so it cannot invent a company.
-    """
-    company: Any = Literal[tuple(companies)]
-    year: Any = Literal[tuple(years)]
-    step = create_model(
-        "FactStep",
-        __base__=FactStep,
-        __doc__=FactStep.__doc__,
-        company=(company, ...),
-        years=(list[year], Field(min_length=1, max_length=3)),
-    )
-    return create_model("Plan", __base__=Plan, steps=(list[step], Field(max_length=6)))
+    def pages(self) -> dict[int, str]:
+        """The pages that answer, as "12, 40", for each year that has any."""
+        pages: dict[int, list[int]] = {}
+        for passage in sorted(self.found, key=lambda p: (p.year, p.page_pdf)):
+            pages.setdefault(passage.year, []).append(passage.page_pdf)
+        return {year: ", ".join(map(str, dict.fromkeys(found))) for year, found in pages.items()}
 
 
 class StepResult(BaseModel):
     facts: list[Fact] = []
+    calculations: list[Calculation] = []
+    changes: list[Change] = []
+    search: SearchResult | None = None
     missing: list[str] = []  # what was asked for and is not there
+    errors: list[str] = []  # why there is no result, as sentences for the user
+    notes: list[str] = []  # what one has to know about the result, as sentences for the user
+
+    @property
+    def figures(self) -> list[Figure]:
+        return [*self.facts, *self.calculations, *self.changes]
+
+
+class Choice(BaseModel):
+    """Which true statements about the figures answer the question. The model only picks them."""
+
+    quantity: str = ""  # what is asked for, in the words of the question
+    other: list[str] = []  # names of figures that are not what is asked for
+    statements: list[str] = []
+
+
+class Finding(BaseModel):
+    """What a passage says, with the words of the passage that say it."""
+
+    passage: Passage
+    quote: str
+    sentence: str
+
+
+class Reading(BaseModel):
+    """What the passages of one search say about its topic."""
+
+    stated: Literal["yes", "partly", "no"]
+    not_stated: str  # makes the model judge first; often wrong, so only the trace shows it
+    findings: list[Finding]
+    left_out: bool = False  # a finding of the first draft had no true quote and was not replaced
+
+
+class Writing(BaseModel):
+    """What the model contributed to the answer. It holds no figure of the statements."""
+
+    choice: Choice | None = None
+    readings: dict[str, Reading] = {}  # by task
+    failed: str = ""  # why the model could not be used, if so
 
 
 class Answer(BaseModel):
-    text: str
-    facts: list[Fact] = []  # the figures used in the text, in that order
+    text: str  # markdown
+    figures: list[Figure] = []  # used in the text, in that order
+    findings: list[Finding] = []  # what the text says with the words of the reports
     refused: bool = False

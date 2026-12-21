@@ -1,0 +1,124 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: What is MOL's dividend policy according to the 2024 report?\nTo look for: dividend policy\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2024, 24. Financial risk and capital management > Dividend\nIn April 2024 the Board of Directors on behalf of the 2024 Annual General Meeting of MOL Plc. approved to pay HUF 197,959 million\nin financial liability; dividends of shares in OTP-MOL swap agreement(HUF 10,020 million) presented as change in fair value of derivative\ninstruments, dividend towards MOL Plc.’s Employee Share Ownership Programme Organisatio n (HUF 2,905 million) has no effect on the\nstatement of financial position because the organisation is consolidated to the group.\nTreasury share put and call option transactions\nMOL Plc. has two option and one total return swap agreements concluded with financial institutions in respect of 68,676,013 pieces of\nseries “A” shares (“Shares”) as of 1 December 4. Under the option agreements, MOL Plc. holds American call options, an d the financial\ninstitutions hold European put options in respect of the Shares. The expiry of both the put and call options are identical. (More information\nabout the treasury shares with put&call options are included in Note 21.)\n\n[2] MOL annual report 2024, 24. Financial risk and capital management > d) Equity\nd) Equity\nAccounting policies\nRetained earnings and other reserves shown in the consolidated financial statements do not represent the distributable reserves for\ndividend purposes. Reserves for dividend purposes are determined based on the reconciliation of MOL Plc.’s equity prepared i n accordance\nwith Act C of on Accounting (“ ungarian Accounting Law”).\nReserves of exchange differences on translation\nThe reserves of exchange differences on translation represents translation differences arising on consolidation of financial statements of\nforeign entities. Exchange differences arising on such monetary items that, in substance, forms part of the company's net investment in a\nforeign entity are classified as other comprehensive income in the consolidated financial statements until the disposal of the net\ninvestment. Upon disposal of the corresponding assets, the cumulative revaluation or reserves of exchange differences on translation are\nrecognised as income or expenses in the same period in which the gain or loss on disposal is recognised. When a subsidiary that is a foreign\noperation repays a quasi-equity loan or returns share capital there is a reduction in the parent’s absolute ownership interest, the pro rata\nshare of the CTA should be reclassified to profit and loss.\n\n[3] MOL annual report 2024, 24. Financial risk and capital management > Series “C” shares\nSeries “C” shares\n1 Jan 2023 578 578 - - - 578\n31 Dec 2023 578 578 - - - 578\n31 Dec 2024 578 578 - - - 578\nThe par value of the treasury shares owned by the Group companies is HUF 22,986 million (31 December 2023: HUF 23,236 million).\nDividend\nIn April 2024 the Board of Directors on behalf of the 2024 Annual General Meeting of MOL Plc. approved to pay HUF 197,959 million\ndividend in respect of 2023, which equals to HUF 249.98 dividend per share. The total amount of reserves legally available for distribution\nbased on MOL Plc.’s reconciliation of equity i s HUF 2,412,820 million as of 31 December 2024.\nThe approved dividend (HUF 197,959 million) and the dividend shown in the statement of changes in equity (HUF 158,874 million) are\ndifferent because the following movements are not presented as dividend payments: dividend of shares under retransfer agreement (HUF\n10,744 million) represents in substance MOL's contribution to social responsibility activities and therefore charged to the statement of\nprofit or loss; dividend of shares under put and call option, and total return swap transactions (HUF 15,416 million) presented as a decrease\nin financial liability; dividends of shares in OTP-MOL swap agreement(HUF 10,020 million) presented as change in fair value of derivative\n\n[4] MOL annual report 2024, 31. Earnings per share\n31. Earnings per share\nAccounting policies\nBasic earnings per share are calculated by dividing the net profit for the period attributable to ordinary shareholders by the weighted\naverage number of ordinary shares outstanding during the period, after deduction of the average number of treasury shares held over\nthe period.\nThe calculation of diluted earnings per share is consistent with the calculation of basic earnings per share taking into consideration all\ndilutive potential ordinary shares that were outstanding during the period:\n• the net profit for the period attributable to ordinary shares is increased by the after-tax number of dividends and interest\nrecognised in the period in respect of the dilutive potential ordinary shares and adjusted for any other changes in income or\nexpense that would result from the conversion of the dilutive potential ordinary shares.\n• the weighted average number of ordinary shares outstanding is increased by the weighted average number of additional\nordinary shares which would have been outstanding assuming the conversion of all dilutive potential ordinary shares.\n\n[5] MOL annual report 2024, 10. Investments in associates and joint ventures > Associates\nAssociates\nPearl Petroleum Company Limited\nMOL Group owns 1 % stake in Pearl Petroleum Company Limited (Pearl) which holds all of the companies’ legal rights in Khor Mo r and\nChemchemal gas-condensate fields in the Kurdistan Region of Iraq. MOL shall be entitled to appoint a director. 100% approval by the\nBoard of Directors is required for financing and other contractual clauses. Since the agreement between the shareholders grants MOL\nGroup a significant influence on Pearl’s operations, the company is treated as an associated company and is consolida ted using the equity\nmethod accordingly. On Pearl investment an impairment of HUF 2,104 million was recognised for 2024.\nAnnual dividend is depend on the repayment of outstanding receivables. There was no dividend in 2024 and 2023.\n\n[6] MOL annual report 2024, 9. Finance result\n9. Finance result\nAccounting policies\nForeign exchange gains and losses are aggregated separately on a monthly basis for transactions similar in nature. Foreign exchange gains or losses of each\ntransaction group are aggregated and presented in the statement of profit or loss within finance income and expense.\nNon-foreign exchange type items are not aggregated in such manner and presented separately based on the total income/expense for the year.\n2024 2023\nFinance result\nInterest income 23,968 53,133\nDividend income 3,562 1,666\nForeign exchange gains 53,221 136,022\nOther finance income 8,049 4,356\nTotal finance income 88,800 195,177\nInterest expense 21,636 27,765\nUnwinding of discount on provisions 36,558 25,157\nForeign exchange losses 93,978 123,778\nOther finance expense 3,544 5,951\nTotal finance expense 155,716 182,651\nNet finance expense (+) / income (-) 66,916 (12,526)\nInterest expense on lease liabilities accounted for in the period is HUF 14,022 million (2023: HUF 13,544 million). Finance income on the\nnet investment in the lease accounted for in the period is HUF 392 million (2023: HUF 442 million). For other information on lease\nagreements please refer to Note 9/a and Note 20/c. Dividend income relates to equity instruments which are designated upon initial\nrecognition as at fair value through other comprehensive income.\n\n[7] MOL annual report 2024, 24. Financial risk and capital management > Capital management\nCapital management\nThe primary objective of the MOL Group’s capital management is to ensure that it maintains a strong credit rating and healthy capital\nratios in order to support its business and maximise shareholder value.\nThe MOL Group manages its capital structure and makes adjustments to it in light of changes in economic conditions.\n2x is the early warning indicator in net debt to EBITDA where MOL Group might consider making changes in its capital structure. Since net\ndebt to EBITDA ratio stabilized well below 1 during 2024, there is no open decision point on it.\nThe long-term healthy net gearing ratio is expected to be 30% debt and 70% equity at MOL Group. If the ratio diverges permanently from\nthis level the MOL Group might consider making changes in its capital structure. Since the ratio does not differ from the 30% significantly\n(14.9% in 2024) there is no open decision point on it. For the calculation of the net gearing and net debt/EBITDA ratio please refer to Note\n20/C.\nTo maintain or adjust the capital structure, the MOL Group may adjust the dividend payment to shareholders, return capital from\nshareholders or issue new shares. Treasury share (put-call option) transactions are also applied for such purposes.\n\n[8] MOL annual report 2024, 5. Material accounting policies and other explanatory information > Significant impact on operation\nSignificant impact on operation\na) Russia – Ukraine conflict\nThe economic consequences of Russia’s invasion of Ukraine that commenced on 4 February may affect MOL Group. Management\nis continuously investigating and assessing the possible effects of the current geopolitical situation, international sanctions and other\npossible limitations on the supply chain and business activities. MOL Group has made decisions in its credit policy to minimise the exposure.\nMOL Group is exposed to Russia mainly through BaiTex Llc. and related receivables. Payments made by BaiTex Llc. towards MOL Group in\n2023 and 2024 are held on a restricted bank account as a result of counter-sanctions of Russia, therefore the amount is not available for\ngeneral use. MOL Group impaired all the investment value, receivables, and the restricted bank account balance in 2023 and 2024. MOL\nGroup exposure to Ukraine is not material.\nMOL Group’s refining business is exposed to the physical flow of crude oil through the transportation system in Russia and Uk raine. The\nphysical flow of the crude oil from Russia has been periodically disrupted due to war damage on Ukrainian energy infrastructure. An\nalternative supply route from the Mediterranean Sea, via Croatia, exists however that can supply MOL Group refineries in Hungary and\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: What is MOL's dividend policy according to the 2024 report?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T11:41:33.072317953Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"answers\", \"passage_4\": \"unrelated\", \"passage_5\": \"unrelated\", \"passage_6\": \"unrelated\", \"passage_7\": \"same subject\", \"passage_8\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2834919670,
+    "load_duration": 1070794,
+    "prompt_eval_count": 2585,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1242829000,
+    "eval_count": 80,
+    "eval_duration": 1470236000
+  }
+}

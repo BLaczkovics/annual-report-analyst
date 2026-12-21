@@ -1,0 +1,68 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: How did MVM's revenue change in 2025, and what does management give as the reason?\n\nFigures that were found:\nfigure_1: MVM, change in revenue, 2024 to 2025\n\nStatements about them. All of them are true:\n1. MVM's revenue fell from 2024 to 2025.\n\nAnother part of the program answers this from the text of the reports, so leave it out: reason for revenue change\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most four, or none if it only asks for the figures."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        },
+        "statements": {
+          "items": {
+            "const": 1,
+            "type": "integer"
+          },
+          "maxItems": 4,
+          "title": "Statements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1",
+        "statements"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T11:41:16.742380985Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"quantity\": \"How did MVM's revenue change in 2025, and what does management give as the reason?\", \"figure_1\": \"asked for\", \"statements\": [1]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1107992732,
+    "load_duration": 893159,
+    "prompt_eval_count": 278,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 184579000,
+    "eval_count": 44,
+    "eval_duration": 748148000
+  }
+}

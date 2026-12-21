@@ -25,7 +25,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Looks up lines of the balance sheets of MOL and MVM for 2023 to 2025 and answers in a sentence. It can compare companies and years. The other statements are in the database too, but cannot be asked about yet.
+**What it does.** Splits the question into steps, looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025, calculates ratios and changes from them, and answers in sentences. It can compare companies and years. It also searches the text of the reports and says what they state, with a quote and the page.
 
 **How to operate it.** Type a question, for example *What were MOL's total assets in 2025?*
 
@@ -33,14 +33,52 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 | Step | What it did |
 |---|---|
-| plan | which lines of which company and year are needed, or that the question cannot be answered |
+| plan | which figures, ratios, changes and searches are needed, or why the question cannot be answered |
 | facts | the figures found, or what is missing |
-| synthesise | the sentence, with references such as `[f1]` in place of figures |
-| verify | whether every figure has a source. If not, the sentence is written again once, then left out |
+| calculate | the ratio or the change, or which figure stands in the way |
+| research | what was searched for, how many passages answer the question, and their pages |
+| synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
+| verify | whether every quote is in its passage, and whether the quote supports the sentence: number, year, sign, unit, direction, cause. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 
-Then the answer with currency, report and page. Below it, each figure opens its source: page, status, and the sums it was checked with. If a company changed a figure in its next report, the answer gives the newer value, with the status `restated`.
+Then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. If your question takes something for granted that is not so, the answer says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* If the app has only a similar figure, or you ask for an average, it says that it has no figure for exactly this.
 
-**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
+Below the answer, each figure opens its source: page, status, and the sums it was checked with. Each sentence from the text opens its quote. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
+
+If you name no year, the latest is taken. A company or a year without a report is named in the answer. Without a figure for any year you asked for, for a quarter, or if it is unclear which company you mean, the app says so and gives no figure.
+
+### Searches in the text
+
+Ask for something that is in the commentary or the notes, for example *What legal disputes does MOL report in 2024?* The app searches the reports of the company and the years of your question, and a model judges every passage it finds. If none of them answers, in any of the years, it searches once more with other words. Then the answer has one of these forms:
+
+- usually up to three sentences with their pages. They are marked, because no sum checks the numbers in them. In quotation marks, they are the words of the report
+- "These passages answer only a part of this"
+- "I found no passage in MOL's reports that answers what you ask", with the closest pages
+- "I found nothing about this"
+
+A row of a table in quotation marks stands there because the app could not say for sure what each number is, or because the sentence about it was wrong twice. The lines printed above the table come with it. A number can still be without its unit if the table began on an earlier page.
+
+Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. For the other 10, it said "nothing found" only 3 times and otherwise named pages that come close.
+
+### Ratios and changes
+
+| Ask for | For example | You get |
+|---|---|---|
+| a ratio | *MVM net debt 2025* | the result, its formula, and the pages of all inputs |
+| a change | *How did MOL's operating profit change in 2025?* | the change, in percent too, and the five lines with the largest effect. The source below the answer lists all of them |
+| a change of a ratio | *Did MOL's net debt go up or down in 2025?* | the same, with the lines behind it where the ratio is an amount |
+| a longer period | *MOL trade payables since 2023* | every year, then from end to end |
+
+The ratios: operating margin, net margin, current ratio, quick ratio, debt to equity, liabilities to equity, return on equity, operating cash flow to operating profit, effective tax rate, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest paid, free cash flow, total debt, equity ratio, working capital, and net finance result. The formulas are in `src/analyst/ratios.py`. Companies define some of them differently, so read the formula in the answer before you compare it with a figure from elsewhere.
+
+Sentences below the answer tell you what the figure alone does not:
+
+- what a line has in it that the other company's may not, such as leases in MOL's debt
+- that a company changed its figures between two years, so that they are not fully comparable
+- which figure is missing or did not pass its checks. Then there is no ratio, because the app never estimates
+
+What the list does not have, such as gross margin or interest cover on EBIT, is searched for in the text and not replaced by something similar.
+
+**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, `tests/graph/test_graph.py`, `tests/ui/test_app.py`, and [a question asked in a real browser](evidence/AC-01/page.png).
 
 ## Check the code
 
@@ -55,6 +93,64 @@ make check
 **What you should see.** No error, and `passed` in the last line of the tests. Tests that need the downloaded reports are skipped if `data/raw/` is empty.
 
 **Proof.** The CI run on each pull request.
+
+## Read the 20 test questions
+
+**What it does.** Lists the questions the system is tested with, whether the reports hold the answer, and the figures that are scored, with their PDF pages. Use it to check the expected answers against the reports.
+
+**How to operate it.** In the repository folder:
+
+```bash
+uv run python -m evaluation.questions
+```
+
+**What you should see.** A table with 20 rows. The rubric for explanations, the traps and the quotes are in `evaluation/questions.yaml`. Where the questions come from is in `evaluation/analyst_questions.md`.
+
+**Proof.** [The list](evidence/T17/questions.md) and `tests/evaluation/test_questions.py`.
+
+## See the steps of an answer without the page
+
+**What it does.** Prints what each node does for a question, and the answer.
+
+**How to operate it.** Any number of questions, each in quotes:
+
+```bash
+uv run python -m tools.trace "What was OMV's revenue in 2024?" "cash MOL"
+```
+
+**What you should see.** One line for each node, then the answer or the reason for a refusal.
+
+**Proof.** [Questions the reports do not cover](evidence/AC-04/refusals.txt).
+
+## Check the calculations
+
+**What it does.** Compares every ratio, 12 changes of lines and 20 changes of ratios with results worked out by hand from the PDF files. They are in `tests/by_hand/calculations.yaml`, each with its calculation.
+
+**How to operate it.**
+
+```bash
+uv run python -m evaluation.calculations
+```
+
+**What you should see.** `different: 0` in the first line, then a table with both results.
+
+**Proof.** [The table](evidence/T19/calculations.md).
+
+## Compare plans
+
+**What it does.** Plans the 20 questions and compares each plan with the expected ones. Nothing is looked up, so it shows only whether the system takes the right steps.
+
+**How to operate it.** `building` instead of `evaluation` takes the questions the planner was built with:
+
+```bash
+uv run python -m evaluation.plans evaluation
+```
+
+With `LLM_MODE=replay` it uses the recorded answers and needs no model.
+
+**What you should see.** How many plans are right, how many miss nothing, how many search more than once, the time in the model, and a table with every plan. It takes about a minute on an RTX 3060.
+
+**Proof.** `tests/evaluation/test_plan_comparison.py`, [the 20 plans when the planner was finished](evidence/T18/plans.md), and [with the lines and ratios added since](evidence/T19-plans/plans.md).
 
 ## Set the model
 
@@ -139,7 +235,7 @@ docker compose run --rm ingest
 | You want | Do this |
 |---|---|
 | add a report | add an entry to `ingest/manifest.yaml`: link, checksum, size, and the pages of statements, commentary and notes; then run the command |
-| add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item. The app takes companies and years from the data |
+| add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item, and what a line has in it that other companies show elsewhere (`remarks`). The app takes companies and years from the data |
 | read everything again, after a change of the program | add `--all` |
 | see every sum that was right | add `--rules` |
 | use the new data in the app | `docker compose up --build` |
@@ -170,7 +266,7 @@ Add `--first-reading` to see what the first parser alone would have given; this 
 
 ## Test the search
 
-**What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The app does not use the passages yet.
+**What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The next section tests what the app makes of it.
 
 **How to operate it.** It needs an Ollama that can be reached from the command line, with the model `bge-m3`:
 
@@ -181,6 +277,30 @@ OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.search
 **What you should see.** A table with the place of the first fitting passage for each question, by meaning alone and with both rankings, and the number of questions with a fitting passage among the first 20. The searches are in `evaluation/search_test.yaml`.
 
 **Proof.** `tests/ingest/test_chunk.py`, `tests/rag/test_search.py`, and [the ten searches](evidence/T14/searches.md).
+
+## Test the search module
+
+**What it does.** Runs labelled searches through the whole module: search, rerank, judge, and a second pass if nothing fits. It compares rerankers, or language models, on the same searches. Some have no answer in the reports, and the right result is to say so. The module can also be asked directly, with a question, a company and the years:
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434 uv run python -m analyst.rag "Does MOL hold any cryptocurrencies?" MOL 2025
+```
+
+**How to operate it.** It needs the reranker, which `make reranker` downloads (23 MB), and an Ollama with the models named:
+
+```bash
+make reranker
+```
+
+```bash
+OLLAMA_BASE_URL=http://localhost:11434 uv run python -m evaluation.passages models qwen3:8b
+```
+
+If the app is running, stop it first with `docker compose stop app`. An open page loads its own model again every five seconds, which pushes the model being tested out of the graphics memory. The times would then be far too long.
+
+**What you should see.** A table with one row for each model: how many searches kept a passage that answers, how often it rightly said that there is nothing, how many of the passages kept are right, and the time.
+
+**Proof.** `tests/rag/test_subgraph.py`, `tests/graph/test_research.py`, and [the models](evidence/T20/models.md), [the rerankers](evidence/T20-rerankers/rerankers.md), and [two searches with a second pass](evidence/AC-07/traces.md).
 
 ## See what is proven
 

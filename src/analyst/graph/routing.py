@@ -3,32 +3,32 @@
 from langgraph.graph import END
 
 from analyst.graph.state import State
+from analyst.plans import Task
 
-NODE_FOR = {"fact": "facts"}  # kind of step -> node
+NODE_FOR = {
+    "fact": "facts",
+    "ratio": "calculate",
+    "change": "calculate",
+    "narrative": "research",
+}  # kind of step -> node
 MAX_DRAFTS = 2
 
 
-def first_open_step(state: State) -> int | None:
-    """Return the position of the first planned step that has no result yet."""
+def open_task(state: State) -> Task | None:
+    """Return the first task without a result whose own needs have one."""
     results = state.get("results", {})
-    for position in range(len(state["plan"].steps)):
-        if step_id(position) not in results:
-            return position
+    for task in state["tasks"]:
+        if task.id not in results and all(need in results for need in task.needs):
+            return task
     return None
-
-
-def step_id(position: int) -> str:
-    return f"s{position + 1}"
 
 
 def next_node(state: State) -> str:
     """After `plan` and after every step."""
-    if state["plan"].out_of_scope:
+    if "answer" in state:  # refused
         return END
-    position = first_open_step(state)
-    if position is None:
-        return "synthesise"
-    return NODE_FOR[state["plan"].steps[position].kind]
+    task = open_task(state)
+    return NODE_FOR[task.step.kind] if task else "synthesise"
 
 
 def after_verify(state: State) -> str:

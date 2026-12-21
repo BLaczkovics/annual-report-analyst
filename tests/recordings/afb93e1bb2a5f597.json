@@ -1,0 +1,16 @@
+{
+  "request": {
+    "reranker": "ms-marco-minilm-l6",
+    "query": "Why did operating profit fall?",
+    "texts": [
+      "The Board of Directors held seven meetings during the year.",
+      "Operating profit decreased because refinery margins narrowed."
+    ]
+  },
+  "response": {
+    "scores": [
+      1.442654502170626e-05,
+      0.9979956150054932
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "T20-rerankers",
+  "requirements": [
+    "MD-4"
+  ],
+  "date": "2026-12-20T16:42:32+01:00",
+  "seconds": 469.4,
+  "commit": "83fa946",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.passages",
+    "rerankers",
+    "models/ms-marco-minilm-l6",
+    "models/ms-marco-minilm-l12",
+    "models/bge-reranker-v2-m3"
+  ],
+  "exit_code": 0,
+  "output": "rerankers.md",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436",
+    "note": "nothing else used the graphics card or the processor"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

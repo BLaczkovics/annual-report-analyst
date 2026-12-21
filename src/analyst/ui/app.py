@@ -2,21 +2,27 @@
 
 import streamlit as st
 
+from analyst.cite import inputs
+from analyst.compose import plain
 from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
+from analyst.rag.graph import Searcher
+from analyst.rag.rerank import Reranker
 from analyst.store import Store
-from analyst.types import Answer, Fact
+from analyst.types import Answer, Calculation, Change, Fact, Figure, Finding, money
+from analyst.ui.describe import cell, describe
 
 EXAMPLE = "What were MOL's total assets in 2025?"
 
 
 @st.cache_resource
-def connect() -> tuple[LLM, Analyst]:
+def connect() -> tuple[LLM, Reranker, Analyst]:
+    """What all visitors share."""
     settings = Settings.from_env()
-    llm = LLM(settings)
-    return llm, Analyst(llm, Store(settings.database))
+    llm, store, reranker = LLM(settings), Store(settings.database), Reranker(settings)
+    return llm, reranker, Analyst(llm, store, Searcher(llm, reranker, store))
 
 
 @st.fragment(run_every=5)
@@ -44,40 +50,49 @@ def show_models(llm: LLM) -> None:
         st.success("Models are loaded on the GPU.")
 
 
-def describe(node: str, state: State) -> str:
-    """Say in one line what a node has just done."""
-    if node == "plan":
-        steps = [
-            f"{step.item.replace('_', ' ')} of {step.company}, {', '.join(map(str, step.years))}"
-            for step in state["plan"].steps
-        ]
-        return "; ".join(steps) if not state["plan"].out_of_scope else "not a question I can answer"
-    if node == "facts":
-        result = list(state["results"].values())[-1]
-        found = [f"{fact.label} {fact.year}: {fact.amount}" for fact in result.facts]
-        return "; ".join(found + [f"not found: {name}" for name in result.missing])
-    if node == "synthesise":
-        return state["draft"] or "nothing to write"
-    if state["problems"]:
-        return "; ".join(f'rejected "{s}": {reason}' for s, reason in state["problems"].items())
-    return "every figure in the draft has a source"
+def show_fact(fact: Fact) -> None:
+    st.markdown(
+        f"**{fact.label}, {fact.year}: {fact.amount}**  \n"
+        f"**Source:** {fact.report}, PDF page {fact.page_pdf}, "
+        f"printed page {fact.page_printed}  \n"
+        f"**Status:** {fact.status}, read with {fact.parser}"
+    )
+    for check in fact.checks:
+        st.markdown(f"- {'right' if check.passed else '**wrong**'}: {check.rule}")
 
 
-def show_source(fact: Fact) -> None:
-    with st.expander(f"{fact.label}, {fact.year}: {fact.amount}"):
-        st.markdown(
-            f"**Source:** {fact.report}, PDF page {fact.page_pdf}, "
-            f"printed page {fact.page_printed}  \n"
-            f"**Status:** {fact.status}, read with {fact.parser}"
-        )
-        for check in fact.checks:
-            st.markdown(f"- {'right' if check.passed else '**wrong**'}: {check.rule}")
+def show_source(figure: Figure) -> None:
+    """The printed figures behind a figure of the answer, and for a change every line of it."""
+    with st.expander(f"{figure.label}, {figure.company}, {figure.year}: {figure.amount}"):
+        ratio = figure.new if isinstance(figure, Change) else figure
+        if isinstance(ratio, Calculation):
+            st.markdown(f"**Formula:** {ratio.formula}")
+        if isinstance(figure, Change) and figure.parts:
+            rows = [
+                f"| {cell(p.new.label)} | {p.old.printed} | {p.new.printed} "
+                f"| {money(p.effect, p.new, '+')} |"
+                for p in figure.parts
+            ]
+            head = f"| Line | {figure.old.year} | {figure.new.year} | Effect |\n|---|--:|--:|--:|\n"
+            st.markdown(head + "\n".join(rows))
+        for fact in inputs(figure):
+            show_fact(fact)
+
+
+def show_quote(finding: Finding) -> None:
+    """The words of the report behind a sentence about its text."""
+    passage = finding.passage
+    with st.expander(f"Quote from {passage.report}, PDF page {passage.page_pdf}"):
+        st.markdown(f"> {plain(finding.quote)}")
+        st.markdown(f"**Section:** {plain(passage.section) or 'none'}, no sum checks its numbers")
 
 
 def show_answer(answer: Answer) -> None:
     st.markdown(answer.text)
-    for fact in answer.facts:
-        show_source(fact)
+    for figure in answer.figures:
+        show_source(figure)
+    for finding in answer.findings:
+        show_quote(finding)
 
 
 def ask(analyst: Analyst, question: str) -> Answer | None:
@@ -98,11 +113,15 @@ def ask(analyst: Analyst, question: str) -> Answer | None:
 
 st.set_page_config(page_title="Annual Report Analyst")
 st.title("Annual Report Analyst")
-llm, analyst = connect()
+llm, reranker, analyst = connect()
 if llm.settings.mode == "replay":
     st.info("Replay mode: answers are recorded, no model is running.")
 else:
     show_models(llm)
+    try:
+        reranker.load()  # does nothing the second time
+    except LLMError as error:
+        st.warning(f"The text of the reports cannot be searched. {error}")
 
 history: list[tuple[str, Answer]] = st.session_state.setdefault("history", [])
 for old_question, old_answer in history:

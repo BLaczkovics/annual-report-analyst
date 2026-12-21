@@ -1,0 +1,68 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: Which lines made MOL's operating profit fall in 2025?\n\nFigures that were found:\nfigure_1: MOL, change in operating profit, 2024 to 2025\n\nStatements about them. All of them are true:\n1. MOL's operating profit fell from 2024 to 2025.\n\nAnother part of the program answers this from the text of the reports, so leave it out: drivers of operating profit change\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most four, or none if it only asks for the figures."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        },
+        "statements": {
+          "items": {
+            "const": 1,
+            "type": "integer"
+          },
+          "maxItems": 4,
+          "title": "Statements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1",
+        "statements"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T09:29:12.873010823Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"quantity\": \"lines that caused MOL's operating profit to fall in 2025\", \"figure_1\": \"something else\", \"statements\": []}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 841445685,
+    "load_duration": 696987,
+    "prompt_eval_count": 274,
+    "prompt_eval_cached_count": 40,
+    "prompt_eval_duration": 166299000,
+    "eval_count": 36,
+    "eval_duration": 652637000
+  }
+}

@@ -114,7 +114,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **GR-2** Conditional edges: after `plan`, and after each step, go to the node for the next open step, or to `synthesise` when none is left; after `plan`, go straight to a refusal when out of scope; after `verify`, finish or loop back.
 - **GR-3** State is typed and holds the question, plan, per-step results, retrieved chunks with scores, draft, verification result, loop count and per-node timings.
 - **GR-4** `verify` is code. Every figure in the answer must match one of: a `validated` fact after rounding, an `unchecked` or `restated` fact shown with that label, a ratio tool result, or a number printed in a cited chunk. A `failed` fact never passes. Years, page numbers and list numbering are exempt. Every cited page must belong to a fact or chunk used in the answer.
-- **GR-5** A failed check loops back once, with the failing figures named. If it fails again, the unsupported sentence is removed and the user is told.
+- **GR-5** A failed check loops back once, with the failing figures named. If it fails again, the unsupported sentence is removed and the user is told. If its quote is in the report, the quote stands in its place, in quotation marks, and the answer says so.
 - **GR-6** A step with no result is reported as missing. The answer never fills the gap.
 - **GR-7** Each step declares what it depends on, runs on its own and stores its own result. One failed step does not stop the others.
 
@@ -130,10 +130,10 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 ## 8. Tools
 
 - **TL-1** `lookup_fact`: company, line item, period → value, unit, page, status.
-- **TL-2** `compute_ratio`: ratio name, company, period(s) → result, formula, inputs with pages. Accepts `validated` and `restated` inputs. With a restated input, all inputs come from the later report, and the result on the original figures is returned beside it. Ratios: operating margin, net margin, current ratio, liabilities to equity, return on closing equity, year-on-year growth, operating cash flow to operating profit, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest paid (MOL's statements do not print interest expense). EBITDA is operating profit plus depreciation and amortisation; net debt is long-term and short-term borrowings minus cash. The definition is shown with the result, because companies define both differently.
+- **TL-2** `compute_ratio`: ratio name, company, period(s) → result, formula, inputs with pages. Accepts `validated` and `restated` inputs. With a restated input, all inputs come from the later report, and the result on the original figures is returned beside it. Ratios: operating margin, net margin, current ratio, quick ratio, debt to equity, liabilities to equity, return on closing equity, operating cash flow to operating profit, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest paid (MOL's statements do not print interest expense), effective tax rate, free cash flow, total debt, equity ratio, working capital, net finance result. EBITDA is operating profit plus depreciation and amortisation; free cash flow is operating cash flow minus capital expenditure; net debt is long-term and short-term borrowings minus cash. The definition is shown with the result, because companies define both differently.
 - **TL-3** `search_reports`: the RAG subgraph.
 - **TL-4** If an input is missing, `unchecked` or `failed`, the tool returns an error naming it. The LLM never calculates.
-- **TL-5** `explain_change`: company, result line, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. It runs in `calculate`, so no node is added.
+- **TL-5** `explain_change`: company, result line or ratio, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. The growth from year to year comes with it. It runs in `calculate`, so no node is added.
 
 ## 9. Answers and UI
 
@@ -177,7 +177,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 
 **Layer 2: questions and answers**
 
-- **EV-4** 20 questions: 5 single figure, 5 ratio or comparison, 4 commentary, 3 combined ("what changed and why"), 3 that must be refused because the reports do not contain the answer.
+- **EV-4** 20 questions: 5 single figure, 5 ratio or comparison, 4 commentary, 3 combined ("what changed and why"), 3 that are probably not in the reports. The kind is the one the author of the question gave. Whether the reports hold the answer is decided from the PDFs, as yes, partly or no. At least 3 of the 20 have no answer in the reports, and the right answer says so.
 - **EV-5** The questions come from outside the project: the 20 are chosen from `evaluation/analyst_questions.md` by a rule fixed beforehand. Expected answers are written from the PDFs. Both are committed before any prompt tuning.
 - **EV-6** The plain-RAG baseline (one retrieval, one LLM call, same models) answers the same 20 questions.
 - **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric). No LLM judge: a local 8B model grading its own output is weak evidence.

@@ -1,0 +1,27 @@
+{
+  "id": "T22-third",
+  "requirements": [
+    "GR-4",
+    "WW-3"
+  ],
+  "date": "2026-12-21T12:23:41+01:00",
+  "seconds": 0.6,
+  "commit": "609a258",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.sentences",
+    "third"
+  ],
+  "exit_code": 0,
+  "output": "third-first-run.md",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
