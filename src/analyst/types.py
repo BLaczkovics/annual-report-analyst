@@ -273,7 +273,6 @@ class Choice(BaseModel):
     quantity: str = ""  # what is asked for, in the words of the question
     other: list[str] = []  # names of figures that are not what is asked for
     statements: list[str] = []
-    reply: Literal["yes", "no", "neither"] = "neither"
 
 
 class Finding(BaseModel):
@@ -288,8 +287,9 @@ class Reading(BaseModel):
     """What the passages of one search say about its topic."""
 
     stated: Literal["yes", "partly", "no"]
-    not_stated: str
+    not_stated: str  # makes the model judge first; often wrong, so only the trace shows it
     findings: list[Finding]
+    left_out: bool = False  # a finding of the first draft had no true quote and was not replaced
 
 
 class Writing(BaseModel):

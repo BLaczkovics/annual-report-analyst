@@ -5,7 +5,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from decimal import Decimal
 
 from analyst.ratios import words
-from analyst.statements import are, name
+from analyst.statements import are, is_hidden, name
 from analyst.types import Calculation, Change, Fact, Figure, money
 
 SHOWN = 5  # lines named as the reason for a change; the others are added up
@@ -44,6 +44,8 @@ def say(figure: Figure) -> str:
     what = name(figure)
     if isinstance(figure, Change):
         verb = {"up": "rose by", "down": "fell by", None: "changed by"}[figure.direction]
+        if is_hidden(figure):
+            verb = "hardly changed, by"
         return f"{figure.company}'s {what} {verb} {cite(figure)}."
     return f"{figure.company}'s {what} in {figure.year} {are(what)} {cite(figure)}."
 

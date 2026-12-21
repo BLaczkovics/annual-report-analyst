@@ -32,8 +32,7 @@ def _search(search: SearchResult) -> str:
 def _writing(draft: Writing) -> str:
     parts = []
     if choice := draft.choice:
-        answer = "" if choice.reply == "neither" else f"{choice.reply}, "
-        parts.append(f"chose {answer}{' '.join(choice.statements) or 'the figures alone'}")
+        parts.append(f"chose {' '.join(choice.statements) or 'the figures alone'}")
         if choice.other:
             parts.append(f"not exactly asked for: {', '.join(choice.other)}")
     for reading in draft.readings.values():
@@ -61,7 +60,8 @@ def describe(node: str, state: State) -> str:
         return _writing(state["draft"])
     if state["problems"]:
         return "; ".join(f'rejected "{s}": {reason}' for s, reason in state["problems"].items())
-    return "every quote is in its passage" if state["draft"].readings else "nothing to check"
+    checked = any(reading.stated != "no" for reading in state["draft"].readings.values())
+    return "every quote is in its passage" if checked else "nothing to check"
 
 
 def cell(text: str) -> str:

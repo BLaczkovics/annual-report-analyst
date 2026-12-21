@@ -73,6 +73,7 @@ def test_yes_or_no_comes_first() -> None:
         ("Was MOL's revenue lower in 2024 than in 2025?", [change("MOL", "revenue")], "No."),
         ("Is MOL's cash lower than MVM's?", [fact("MOL", "cash"), fact("MVM", "cash")], "No."),
         ("Does MVM have less cash than MOL?", [fact("MOL", "cash"), fact("MVM", "cash")], "Yes."),
+        ("Is MOL's debt to equity ratio below 1?", [ratio("MOL", "debt_to_equity")], "Yes."),
         ("Is MVM's net profit positive?", [fact("MVM", "net_profit")], "Yes."),
         ("Did MVM make a loss in 2025?", [fact("MVM", "net_profit")], "No."),
     ],

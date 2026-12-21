@@ -27,16 +27,13 @@ _DIRECTION = re.compile(
     r"|trend|(?:improv|increas|decreas|declin|deteriorat|worsen)\w*)\b",
     re.IGNORECASE,
 )
-_RISE = re.compile(r"\b(?:ris(?:e|en|ing)|rose|grow(?:n|ing|th)?|grew|increas\w*)\b", re.IGNORECASE)
-_FALL = re.compile(
-    r"\b(?:fall(?:en|ing)?|fell|drop\w*|shr[iau]nk\w*|(?:decreas|declin)\w*)\b", re.IGNORECASE
-)
 _YES_OR_NO = re.compile(
     r"(?:^|[.?!,:;]\s*|\band\s+)(?:is|are|was|were|do|does|did|has|have|had|can|could)\b",
     re.IGNORECASE,
 )
 _OPEN_ANSWER = re.compile(r"\b(?:or|which|how|what|why|who|when|where)\b", re.IGNORECASE)
 _AVERAGE = r"\b(?:average|mean|median|cagr)\b"
+_NOT_OF_IT = r"(?:and|or|with|by|for|that|cost|headcount)"  # "average headcount and equity"
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
 _OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
 _FIRST_WORDS = frozenset(
@@ -112,28 +109,30 @@ def asks_for_a_direction(question: str) -> bool:
     return bool(_DIRECTION.search(question))
 
 
-def says_direction(question: str) -> str:
-    """ "rose" or "fell", if the question speaks of one of them only."""
-    rise, fall = bool(_RISE.search(question)), bool(_FALL.search(question))
-    return "" if rise == fall else "rose" if rise else "fell"
-
-
 def is_yes_or_no(question: str) -> bool:
     """Say whether yes or no can be an answer. "Is A or B higher?" and "which" ask for a name."""
     return bool(_YES_OR_NO.search(question)) and not _OPEN_ANSWER.search(question)
 
 
-def asks_for_an_average(question: str, name: str) -> bool:
+def asks_for_an_average(question: str, names: Iterable[str]) -> bool:
     """Say whether it is an average of this line, which the app does not work out."""
-    near = rf"{_AVERAGE}\W+(?:\w+\W+){{0,5}}{re.escape(name)}\b|{re.escape(name)}\W+{_AVERAGE}"
-    return bool(re.search(near, question, re.IGNORECASE))
+    line = rf"(?:{'|'.join(map(re.escape, names))})"
+    before = rf"{_AVERAGE}\s+(?:(?!{_NOT_OF_IT}\b)[\w'’-]+\s+){{0,5}}{line}\b"  # noqa: RUF001
+    years = r"(?:(?:in|for|from|over)\s+)?(?:20\d\d(?:\s*(?:-|–|to|and)\s*20\d\d)?[\s,]*)?"  # noqa: RUF001
+    after = rf"{line}[\s,]*{years}average\b(?!\s+(?!(?:of|for|over|in)\b)\w)"
+    return bool(re.search(rf"{before}|{after}", question, re.IGNORECASE))
 
 
-def ratio_with(question: str, name: str) -> str:
-    """The ratio that is asked for, if the line is only one side of it, as in "FFO / net debt"."""
-    side = re.escape(name)
-    found = re.search(rf"[\w-]+\s*/\s*{side}\b|\b{side}\s*/\s*[\w-]+", question, re.IGNORECASE)
-    return found[0] if found else ""
+def ratio_with(question: str, names: Iterable[str]) -> tuple[str, str] | None:
+    """A ratio of which the line is only one side, as in "FFO / net debt", with the other side."""
+    side = rf"(?:{'|'.join(map(re.escape, names))})"
+    found = re.search(
+        rf"\b(?P<top>[\w-]+)\s*/\s*{side}\b|\b{side}\s*/\s*(?P<bottom>[\w-]+)"
+        rf"|\b(?P<short>(?-i:[A-Z]{{2,}}))\s+to\s+{side}\b",
+        question,
+        re.IGNORECASE,
+    )
+    return (found[0], found["top"] or found["bottom"] or found["short"]) if found else None
 
 
 def means_ebit(question: str) -> bool:

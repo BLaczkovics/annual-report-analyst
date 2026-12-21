@@ -7,6 +7,7 @@ from analyst import verify
 from analyst.cite import inputs as sources
 from analyst.compose import about_figures, about_text, below, shown
 from analyst.graph import prompts
+from analyst.graph.prompts import MOST_FINDINGS
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
 from analyst.llm import LLM, Call, InvalidAnswer, Unavailable
@@ -21,7 +22,7 @@ from analyst.plans import (
     plan_for,
     tasks,
 )
-from analyst.question import asks_for_nothing, companies
+from analyst.question import asks_for_nothing, companies, contains
 from analyst.rag.graph import Searcher
 from analyst.settle import Reports, settle
 from analyst.statements import name, statements
@@ -34,6 +35,7 @@ from analyst.types import (
     Figure,
     Finding,
     Item,
+    Passage,
     Reading,
     SearchResult,
     StepResult,
@@ -97,8 +99,8 @@ def _wanted(state: State) -> set[Key]:
 def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
     """The results with the figures the answer is written about.
 
-    Inputs that nobody asked for are left out: a model that sees them writes about them instead,
-    or takes one for the ratio.
+    Inputs that nobody asked for are left out: they would stand beside the ratio as if they were
+    part of the answer.
     """
     wanted = _wanted(state)
     for result in state.get("results", {}).values():
@@ -122,22 +124,52 @@ def left_over(state: State) -> list[Fact]:
 
 
 def _once(findings: Sequence[Finding]) -> list[Finding]:
-    """Without those that quote the same words again."""
+    """Without those that repeat an earlier one. One row of a table can say two things."""
     kept: list[Finding] = []
     for finding in findings:
-        if not any(finding.quote in earlier.quote for earlier in kept):
+        if not any(
+            _same_quote(finding, earlier)
+            and verify.same_numbers(finding.sentence, earlier.sentence)
+            for earlier in kept
+        ):
             kept.append(finding)
     return kept
 
 
+def _same_quote(one: Finding, other: Finding) -> bool:
+    return one.passage.id == other.passage.id and verify.same_words(one.quote, other.quote)
+
+
 def _mended(first: Reading, second: Reading) -> Reading:
-    """The sentences of the first draft that were right stay. The others are written again."""
+    """What was right in the first draft stays, and the second one adds what is right now.
+
+    A true quote of the first draft is never lost: if its sentence is still wrong, the quote
+    itself is shown.
+    """
     wrong = verify.problems(first)
     right = [finding for finding in first.findings if finding.sentence not in wrong]
-    if not right:
+    still_wrong = verify.problems(second)
+    better = [f for f in second.findings if f.sentence not in still_wrong]
+    kept = _once([*right, *(better if second.stated != "no" else [])])
+    for finding in first.findings:
+        is_true = finding.sentence in wrong and verify.is_quoted(finding)
+        if is_true and not any(_same_quote(finding, other) for other in kept):
+            kept.append(finding)
+    if not kept:
         return second
-    findings = _once([*right, *second.findings])[: len(first.findings)]
-    return first.model_copy(update={"findings": findings})
+    left_out = len(kept) < len(first.findings)
+    return first.model_copy(update={"findings": kept[:MOST_FINDINGS], "left_out": left_out})
+
+
+def _finding(passages: Sequence[Passage], number: int, quote: str, sentence: str) -> Finding:
+    """The model sometimes names another passage than the one it quotes."""
+    named = passages[number - 1]
+    for passage in [named, *passages]:
+        finding = Finding(passage=passage, quote=quote, sentence=sentence)
+        if verify.is_quoted(finding):
+            whole = verify.whole_sentence(passage.text, quote)
+            return finding.model_copy(update={"quote": whole})
+    return Finding(passage=named, quote=quote, sentence=sentence)
 
 
 class Nodes:
@@ -232,7 +264,7 @@ class Nodes:
             if not search or not search.found or search.failed:
                 continue
             problems = verify.problems(readings[task]) if task in readings else {}
-            if state["attempts"] and not problems:
+            if task in readings and not problems:
                 continue  # nothing to write again
             try:
                 reading, used = self._read(state["question"], search, problems)
@@ -259,7 +291,6 @@ class Nodes:
             quantity=found["quantity"],
             other=list(dict.fromkeys(other)),
             statements=list(chosen),
-            reply=found["reply"],
         )
         return choice, reply.calls
 
@@ -273,10 +304,11 @@ class Nodes:
         )
         found = reply.value.model_dump()
         findings = [
-            Finding(
-                passage=passages[int(one["passage"].removeprefix("passage_")) - 1],
-                quote=one["quote"],
-                sentence=one["sentence"],
+            _finding(
+                passages,
+                int(one["passage"].removeprefix("passage_")),
+                one["quote"],
+                one["sentence"],
             )
             for one in found["findings"]
         ]
@@ -307,7 +339,7 @@ class Nodes:
                     for f in reading.findings
                     if f.sentence not in problems or verify.is_quoted(f)
                 ]
-                removed = removed or len(kept) < len(reading.findings)
+                removed = removed or reading.left_out or len(kept) < len(reading.findings)
                 parts += about_text(result.search, reading.model_copy(update={"findings": kept}))
                 findings += kept if reading.stated != "no" else []
                 if kept or reading.stated == "no":
@@ -317,7 +349,9 @@ class Nodes:
         if removed:
             parts.append(REMOVED)
         parts += dict.fromkeys(error for result in results.values() for error in result.errors)
-        missing = plan.not_covered + [
+        searched = [p.text for r in results.values() if r.search for p in r.search.found]
+        # A name that no report is about can still stand in a passage.
+        missing = [n for n in plan.not_covered if not any(contains(t, n) for t in searched)] + [
             line for result in results.values() for line in result.missing
         ]
         if missing:

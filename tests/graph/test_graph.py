@@ -52,7 +52,7 @@ def test_state_keeps_plan_results_draft_and_times(analyst: Analyst) -> None:
     assert state["plan"].steps == [FactStep(company="MOL", item="total_assets", years=[2025])]
     assert list(state["results"]) == ["s1"]
     assert (choice := state["draft"].choice)
-    assert (choice.other, choice.statements, choice.reply) == ([], [], "neither")
+    assert (choice.other, choice.statements) == ([], [])
     assert (state["problems"], state["attempts"]) == ({}, 1)
     timings = {timing.node: timing for timing in state["timings"]}
     assert timings["plan"].model_seconds > 0

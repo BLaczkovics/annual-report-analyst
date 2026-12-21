@@ -14,8 +14,8 @@ _UNITS = {
     "EUR": r"\bEUR\b|€|\beuros?\b",
     "USD": r"USD|\$|dollar",
     "thousand": r"thousand|'000|\bth\b",
-    "million": r"million|\bmn?\b",
-    "billion": r"billion|\bbn\b",
+    "million": r"million|(?<![a-z])mn?\b",  # also "HUF 402.1mn"
+    "billion": r"billion|(?<![a-z])bn\b",
 }
 _DAY = re.compile(r"\b\d{1,2}(?=\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))")
 # With these words, the model explained a quote instead of repeating it.
@@ -27,10 +27,15 @@ _MEANING = re.compile(
 _UP = r"(?:up|ris(?:e|en|ing)|rose|grow(?:n|ing|th)?|grew|higher|more|above|climb\w*|increas\w*)"
 _DOWN = r"(?:down|fall(?:en|ing)?|fell|lower|less|below|drop\w*|reduc\w*|decreas\w*|declin\w*)"
 _MOVES = rf"(?:{_UP}|{_DOWN}|better|worse|improv\w*|sav\w*|chang\w*|differ\w*)"
+_NOT = re.compile(r"\b(?:not|no(?!\.)|never|without|none|nor|neither|cannot)\b|n['’]t\b", re.I)  # noqa: RUF001
 # Typesetting, not words: quotation marks, dashes, and the dots of a quote that was cut short
 _MARKS = str.maketrans(
     {"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "–": "-", "—": "-", "…": ""}  # noqa: RUF001
 )
+
+
+_END = re.compile(r"[.!?]\s+(?=[A-Z\"])|\n(?=[•-])")  # of a sentence
+LONGEST = 600  # letters of a quote
 
 
 def problem(finding: Finding) -> str | None:
@@ -54,6 +59,9 @@ def problem(finding: Finding) -> str | None:
             rf"\b{_MOVES}\b", sentence, re.IGNORECASE
         ):
             return f"{number} is the size of a change in the quote, not an amount"
+    if bool(_NOT.search(sentence)) != bool(negation := _NOT.search(finding.quote)):
+        word = (negation or _NOT.search(sentence) or [""])[0]
+        return f"{word!r} is only in one of quote and sentence"
     if {_direction(sentence), _direction(finding.quote)} == {"up", "down"}:
         return "the quote says the opposite direction"
     for unit, spellings in _UNITS.items():
@@ -68,15 +76,47 @@ def is_quoted(finding: Finding) -> bool:
 
     A row of a table may be quoted with its heading, so every line is looked for on its own.
     """
-    text = _letters(finding.passage.text)
-    lines = [_letters(line).strip(".") for line in finding.quote.splitlines()]
-    lines = [line for line in lines if line]
-    return bool(lines) and all(line in text for line in lines) and not _is_cut(finding)
+    text, quote = finding.passage.text, finding.quote
+    lines = [line for line in quote.splitlines() if _letters(line).strip(".")]
+    found = _span(text, quote) or (lines and all(_span(text, line) for line in lines))
+    return bool(found) and not _is_cut(finding)
+
+
+def whole_sentence(text: str, quote: str) -> str:
+    """Add what is missing of the sentence that is quoted. A "not" can stand in it."""
+    span = _span(text, quote)
+    if span is None:
+        return quote
+    start, end = span
+    if text[start].islower():
+        ends = [found.end() for found in _END.finditer(text, 0, start)]
+        start = ends[-1] if ends else 0
+    if text[end - 1] not in ".!?" and re.match(r"\s+[a-z]", text[end:]):
+        rest = _END.search(text, end)
+        end = rest.start() + 1 if rest else len(text)
+    longer = " ".join(text[start:end].split())
+    return longer if (start, end) != span and len(longer) <= LONGEST else quote
+
+
+def _span(text: str, quote: str) -> tuple[int, int] | None:
+    """Where the quote stands, unless it begins or ends inside a number."""
+    letters, places = _with_places(text)
+    wanted = _letters(quote).strip(".")
+    at = letters.find(wanted) if wanted else -1
+    while at >= 0:
+        start, end = places[at], places[at + len(wanted) - 1] + 1
+        cut = re.search(r"\d[.,]?$", text[:start]) and text[start].isdigit()
+        if not cut and not (text[end - 1].isdigit() and re.match(r"[.,]?\d", text[end:])):
+            return start, end + (text[end : end + 1] == ".")
+        at = letters.find(wanted, at + 1)
+    return None
 
 
 def _is_cut(finding: Finding) -> bool:
     """A passage can begin in the middle of a sentence. What is missing may turn its meaning."""
     text = finding.passage.text.strip()
+    if re.match(r"[a-z]\)", text):  # a heading
+        return False
     return text[:1].islower() and _letters(text).startswith(_letters(finding.quote)[:20])
 
 
@@ -108,12 +148,41 @@ def problems(reading: Reading) -> dict[str, str]:
 
 
 def _letters(text: str) -> str:
-    text = re.sub(r"\s+", "", text.translate(_MARKS)).casefold()
-    return re.sub(r"(?<=[a-z])-(?=[a-z])", "", text)  # at the end of a printed line
+    return _with_places(text)[0]
+
+
+def _with_places(text: str) -> tuple[str, list[int]]:
+    """The text without spaces and hyphens, and where each letter of it stands."""
+    marks = [(letter, at) for at, sign in enumerate(text) for letter in _plain_sign(sign)]
+    kept = [
+        (letter, at)
+        for n, (letter, at) in enumerate(marks)
+        if letter != "-"  # at the end of a printed line, a hyphen is not part of the word
+        or not (0 < n < len(marks) - 1 and (marks[n - 1][0] + marks[n + 1][0]).isalpha())
+    ]
+    return "".join(letter for letter, _ in kept), [at for _, at in kept]
+
+
+def _plain_sign(sign: str) -> str:
+    return "" if sign.isspace() else sign.translate(_MARKS).casefold()
 
 
 def _plain(number: str) -> str:
-    return number.replace(",", "")
+    """Without separators, and 2.0 as 2."""
+    number = number.replace(",", "")
+    return number.rstrip("0").rstrip(".") if number.count(".") == 1 else number
+
+
+def same_words(one: str, other: str) -> bool:
+    """Say whether one quote holds the other."""
+    a, b = _letters(one), _letters(other)
+    return a in b or b in a
+
+
+def same_numbers(one: str, other: str) -> bool:
+    """Say whether the numbers of one sentence are all in the other."""
+    a, b = _numbers(one), _numbers(other)
+    return a <= b or b <= a
 
 
 def _numbers(text: str) -> set[str]:

@@ -114,6 +114,8 @@ def examples(companies: Sequence[str], years: Sequence[int]) -> Iterator[str]:
     )
 
 
+MOST_FINDINGS = 3  # of one search
+
 CHOOSE = """\
 A program looked up figures in annual reports to answer a question. You decide how they answer it. \
 You do not write the answer, and you do not need the values.
@@ -131,9 +133,8 @@ Fill in, in this order:
 - for every figure: "asked for" if it is this quantity, also under another usual name, or if it is \
 needed to compare. "something else" if the question asks for a different quantity: another ratio, \
 a part of this amount, or something worked out from it, such as an average or a share.
-- "statements": the numbers of the statements that answer the question directly, at most three, or \
-none if it only asks for the figures.
-- "reply": "yes" or "no" if the question can be answered with yes or no, else "neither"."""
+- "statements": the numbers of the statements that answer the question directly, at most four, or \
+none if it only asks for the figures."""
 
 SEARCHED = """
 Another part of the program answers this from the text of the reports, so leave it out: {topics}
@@ -178,8 +179,7 @@ def choice_for(figures: int, statements: int) -> type[BaseModel]:
         fields[f"figure_{number}"] = (Literal["asked for", "something else"], ...)
     if statements:
         one: Any = Literal[tuple(range(1, statements + 1))]
-        fields["statements"] = (Annotated[list[one], Field(max_length=3)], ...)
-    fields["reply"] = (Literal["yes", "no", "neither"], ...)
+        fields["statements"] = (Annotated[list[one], Field(max_length=4)], ...)
     return cast(type[BaseModel], create_model("Choice", **fields))
 
 
@@ -192,7 +192,7 @@ def reading_for(passages: int) -> type[BaseModel]:
     fields: Any = {
         "stated": (Literal["yes", "partly", "no"], ...),
         "not_stated": (str, ...),
-        "findings": (Annotated[list[finding], Field(min_length=1, max_length=3)], ...),
+        "findings": (Annotated[list[finding], Field(min_length=1, max_length=MOST_FINDINGS)], ...),
     }
     return cast(type[BaseModel], create_model("Reading", **fields))
 
