@@ -168,3 +168,10 @@ def test_mvm_has_no_upstream_segment() -> None:
     sentence = "MVM's EBITDA from the Serbian market was HUF 6.0 billion."
     found = finding(quote, quote, sentence, section="Upstream activities", company="MVM")
     assert problem(found) is None
+
+
+@pytest.mark.req("GR-4")
+def test_indicators_in_a_quote_do_not_allow_an_added_meaning() -> None:
+    quote = "Of the indicators in the contracts, the ratio of debt to assets shall be lower than 0.9."
+    sentence = "The ratio of debt to assets shall be lower than 0.9, indicating strong compliance."
+    assert "adds a meaning" in str(problem(finding(quote, quote, sentence)))
