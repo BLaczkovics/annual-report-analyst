@@ -146,19 +146,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T18:21:01.759028184Z",
+    "created_at": "2026-12-21T19:11:57.797628751Z",
     "message": {
       "role": "assistant",
       "content": "{\"passage_1\": \"answers\", \"passage_2\": \"answers\", \"passage_3\": \"same subject\", \"passage_4\": \"same subject\", \"passage_5\": \"same subject\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"same subject\", \"passage_12\": \"unrelated\"}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 4332509692,
-    "load_duration": 1862702,
+    "total_duration": 4493357240,
+    "load_duration": 1194734,
     "prompt_eval_count": 3648,
     "prompt_eval_cached_count": 3,
-    "prompt_eval_duration": 2010285000,
+    "prompt_eval_duration": 2104670000,
     "eval_count": 122,
-    "eval_duration": 2294374000
+    "eval_duration": 2333422000
   }
 }

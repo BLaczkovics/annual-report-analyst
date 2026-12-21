@@ -36,19 +36,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T18:20:54.615085353Z",
+    "created_at": "2026-12-21T19:11:50.55582204Z",
     "message": {
       "role": "assistant",
       "content": "{\"queries\": [\"Employee Count and Structure\", \"Number of Full-Time Employees\", \"Staffing Levels and Workforce\"]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 635483699,
-    "load_duration": 767518,
+    "total_duration": 686985441,
+    "load_duration": 697517,
     "prompt_eval_count": 131,
     "prompt_eval_cached_count": 4,
-    "prompt_eval_duration": 113930000,
+    "prompt_eval_duration": 106935000,
     "eval_count": 26,
-    "eval_duration": 445027000
+    "eval_duration": 456664000
   }
 }

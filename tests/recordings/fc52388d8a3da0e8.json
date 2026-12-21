@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: ownership of aircraft\nTo look for: ownership of aircraft\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 2. Segmental information > NON-CURRENT ASSETS\nNON-CURRENT ASSETS\nProperty, plant and equipment 804,971 2,020,874 746,253 246,623 156,387 415,979 (29,495) 4,361,592\nIntangible assets 181,767 108,292 110,412 7,269 7,187 72,646 (1,398) 486,175\nInvestments in associates and joint ventures 185,600 11,343 - - - 18,616 - 215,559\n*From which the increase of the emission quotas, presented as intangible assets, is HUF 162,863 million in the financial year\nInter-\nConsumer Gas Circular Corporate segment Upstream Downstream Services Midstream Economy and other transfers Total 2024\n\n[2] MOL annual report 2025, 21. Financial instruments > Financial liabilities\nat fair value through profit or loss in order to reduce a measurement or recognition inconsistency. The Group does not have any financial\ninstrument whose classification has changed as a result of amendments in business model categorisation.\nThe Group elected upon initial recognition to measure investments in equity instruments at fair value through other comprehensive\nincome, as these instruments are not held for trading. Investments in venture funds are measured at fair value through profit or loss.\nThe most significant equity instruments are JANAF interest held by INA d.d., the company that owns and operates the Adria pipeline\nsystem, and 15.00% ownership interest held in Waberer`s International Nyrt. The market value of JANAF shares as of 31 December 2025\namounted to HUF 35,661 million (31 December 2024: HUF 40,212 million), while the market value of Waberer`s International Nyrt. shares\namounted to HUF 13,960 million as of 31 December 2025 (31 December 2024: HUF 10,590 million). The Group also acquired a 0.4%\nminority interest in MBH Bank Nyrt. in secondary public offering in December 2025. The shares are not held for trading, so the Group\nelected upon initial recognition to measure the investment at fair value through other comprehensive income. The market value of the\n\n[3] MOL annual report 2025, 6. Investments in associates and joint ventures > The joint venture’s statement of financial position:\nThe joint venture’s statement of financial position:\nNon-current assets 35,152 35,043 45,776 46,702\nCurrent assets 23,656 19,256 24,036 21,828\nNon-current liabilities 4,847 4,352 15,729 20,951\nCurrent liabilities 6,262 8,333 24,721 15,364\nNet assets 47,699 41,614 29,362 32,215\nProportion of the Group's ownership at year end 51% 51% 25% 25%\nGroup's share of assets 24,326 21,223 7,341 8,054\nFair value adjustment - 243 - -\nImpairment (24,326) (21,466) - -\nCarrying amount of the investment - - 7,341 8,054\n\n[4] MOL annual report 2025, 2. Segmental information > equipment and joint ventures\nequipment and joint ventures\n(Note 9) (Note 9) (Note 6) (Note 14)\n2024\nHungary 128,068 2,091,962 28,689 12,560\nCroatia 92,578 809,702 1,637 11,407\nSlovakia 16,025 636,858 6,771 120\nAzerbaijan 196,782 460,597 - -\nRest of European Union 76,920 520,311 - 50,073\nRest of Europe 999 65,093 - 68\nRest of the World 6,068 48,248 207,657 715\nTotal 517,440 4,632,771 244,754 74,943\n\n[5] MOL annual report 2025, 9. Property, plant and equipment, investment property and intangible assets > Accounting policies\nAcquisition of subsidiary 110 91 2,326 1,148 3,675\nAmortisation for the year (18,279) (7,896) (1,159) - (27,334)\nImpairment (1,942) (759) (6,437) (42,857) (51,995)\nReversal of impairment - - 45 - 45\nDisposals (111,770) (451) - - (112,221)\nDisposal of subsidiaries - - - - -\nExchange differences (7,313) (536) (13,792) (27,346) (48,987)\nTransfers and other movements 14,006 (10,928) (9,144) - (6,066)\nClosing net book value 169,898 43,500 115,989 156,988 486,375\nAt 31 Dec 2025\nGross book value 359,588 132,241 203,086 312,646 1,007,561\nAccumulated amortisation and impairment (189,690) (88,741) (87,097) (155,658) (521,186)\nNet book value 169,898 43,500 115,989 156,988 486,375\nFrom this net value of assets held for sale (150) (50) - - (200)\n486,175\n\n[6] MOL annual report 2025, 2. Segmental information > a) Assets by geographical areas\na) Assets by geographical areas\nIntangible assets Property, plant and Investments in associates Other non-current assets\nequipment and joint ventures\n(Note 9) (Note 9) (Note 6) (Note 14)\n2025\nHungary 183,342 2,076,918 32,301 18,495\nCroatia 90,641 790,013 1,582 7,378\nSlovakia 14,986 583,871 6,095 113\nAzerbaijan 121,314 367,528 - -\nRest of European Union 70,158 439,362 - 47,377\nRest of Europe 757 62,327 - 2,354\nRest of the World 4,977 41,573 175,581 859\nTotal 486,175 4,361,592 215,559 76,576\nIntangible assets Property, plant and Investments in associates Other non-current assets\n\n[7] MOL annual report 2025, 6. Investments in associates and joint ventures\n6. Investments in associates and joint ventures\nAccounting policies\nStatement of financial position\nAn associate is an entity over which the Group has significant influence, and which is neither a subsidiary nor a joint venture. An arrangement is under joint\ncontrol when the decisions about its relevant activities require the unanimous consent of the parties sharing the control of the arrangements. Joint\narrangements can be joint operation and joint venture. The type of the arrangement should be determined by considering the rights and obligations of the\nparties arising from the arrangement in the normal course of business. Joint ventures are joint arrangements in which the parties that share control have\nrights to the net assets of the arrangement.\nThe Group’s investments in its associates and joint ventures are accounted for using the equity method of accounting. Under t he equity method, the\ninvestment in the associate is carried at cost plus post- acquisition changes in the Group’s share of net assets. Goodwill relating to an undertaking is included\nin the carrying amount of the investment and is not amortised.\nInvestments in associates and joint ventures are assessed to determine whether there is any objective evidence of impairment. If there is evidence of\n\n[8] MOL annual report 2025, 9. Property, plant and equipment, investment property and intangible assets > Leased assets\nLeased assets\nAccounting policies\nThe Group recognises the right-of-use assets and lease liabilities for most leases.\nThe Group measures the right-of-use asset at cost, less accumulated depreciation and any accumulated impairment losses. Capitalised leased assets are\ndepreciated over the shorter of the estimated useful life of the asset or the lease term. The lease liability is initially measured at the present value of the\nlease payments payable over the lease term, discounted at the rate implicit in the lease if that can be readily determined, otherwise the Group as lessee\napplies incremental borrowing rate. The lease liability is measured subsequently using the effective interest rate method.\nThe Group has elected not to recognise right-of-use assets and lease liabilities for some leases of low-value assets and short-term leases. Low-value assets\nmainly comprise those assets which value, when new, do not exceed USD 5,000. Short-term leases are leases with a lease term of 12 months or less. The\nGroup recognises the lease payments associated with these leases as expense on a straight-line basis over the lease term.\nThe Group presents right-of- use assets from leases in ‘Property, plant and equipment’, the same line item as it presents underlying assets of the same\nnature that it owns.\n\n[9] MOL annual report 2025, 2. Segmental information > Other segment information\nOther segment information\nCapital expenditure: 123,165 453,241 63,307 18,244 62,574 58,360 (2,411) 776,480\nProperty, plant and equipment 104,949 348,062 56,567 15,579 60,133 39,404 (2,411) 622,283\nIntangible assets* 18,216 105,179 6,740 2,665 2,441 18,956 - 154,197\nProvisions made and used during the year and revision of previous estimates (7) 24,817 442 (117) (20,249) (661) (1,789) 2,436\nNON-CURRENT ASSETS\nProperty, plant and equipment 925,091 2,009,517 964,239 246,027 134,197 396,290 (42,590) 4,632,771\nIntangible assets 256,576 60,488 128,924 5,268 5,337 63,792 (2,945) 517,440\nInvestments in associates and joint ventures 214,182 12,568 - - - 18,004 - 244,754\n*From which the increase of the emission quotas, presented as intangible assets, is HUF 113,816 million in the financial year\nThe operating profit of the segments includes the profit arising both from external sales and transfers to other business segments.\nCorporate and other segment provides maintenance, financing and other services to the business segments. The internal transfer prices\napplied are based on prevailing market prices. Divisional figures contain the results of the fully consolidated subsidiaries engaged in the\nrespective divisions.\nThe differences between the capital expenditures presented above and the additions in the intangible and tangible movement schedule\n\n[10] MOL annual report 2025, 8. Components of other comprehensive income\n8. Components of other comprehensive income\nExchange differences on translating foreign operations\nAccounting policies\nThe difference on translating consolidated foreign operations which functional currency is different from the presentation currency of the Group are\nrecognised in other comprehensive income and cumulated in a separate component of equity until disposal or liquidation of the foreign operation when\nthey become part of the gain or loss on disposal. These exchange differences are not recognised in profit or loss because the changes in exchange rates\nhave little or no direct effect on the present and future cash flows from operations . When a subsidiary that is a foreign operation repays a quasi-equity loan\nor returns share capital there is a reduction in the parent’s absolute ownership interest, the pro rata share of the CTA shou ld be reclassified to profit and\nloss.\n2025 2024\nGains/(losses) arising during the year (273,256) 251,402\nRecycling reserves from OCI to profit or loss due to disposal 1,200 (443)\nExchange differences on translating continuing foreign operations, net of tax (272,056) 250,959\nTranslation reserve has decreased compared to the previous year due to HUF strengthened against EUR and USD.\n\n[11] MOL annual report 2025, 10. Business combinations and transactions with non-controlling interests > Acquisition of Mercarius Flottakezelő Kft.\n17 December 2024\nMercarius Flottakezelő Kft.\nNon-current assets 85,719\nIntangible assets 133\nProperty, plant and equipment 84,570\nOther financial assets (non-current) 1,006\nOther non-current asset 10\nCurrent assets 14,973\nInventories 177\nTrade and other receivables 4,389\nOther financial assets (current) 1,762\nCash and cash equivalents 7,457\nOther current assets 1,188\nAssets classified as held for sale 421\nNon-current liabilities (50,910)\nNon-current provisions (120)\nLong-term debt (45,591)\nOther non-current liabilities (635)\nDeferred tax liability (4,564)\nCurrent liabilities (20,578)\nCurrent provisions (33)\nShort-term debt (15,403)\nTrade and other payables (2,923)\nOther current financial liabilities (24)\nIncome tax payable (122)\nOther current liabilities (2,073)\nNet assets 29,625\nOf which minority's part 19,751\nAcquired net assets 9,874\n\n[12] MOL annual report 2025, 12. Material non-controlling interest > Summarised statement of financial position\nSummarised statement of financial position\nCurrent assets 362,891 357,168\nNon-current assets 1,057,634 1,100,378\nTotal assets 1,420,525 1,457,546\nCurrent liabilities (488,294) (391,117)\nNon-current liabilities (237,402) (349,280)\nTotal liabilities (725,696) (740,397)\nTotal equity 694,829 717,149\nAttributable to owners of parent 341,036 351,991\nAttributable to non-controlling interest 353,793 365,158\n31 Dec 2025 31 Dec 2024\nSummarised cash flow information\nCash flows from operations 138,925 115,339\nCash flows used in investing activities (90,696) (114,691)\nCash flows used in financing activities (28,330) (20,891)\nIncrease/(decrease) in cash and cash equivalents 19,899 (20,243)\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: ownership of aircraft"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:06:31.10498885Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"same subject\", \"passage_4\": \"unrelated\", \"passage_5\": \"unrelated\", \"passage_6\": \"same subject\", \"passage_7\": \"same subject\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"same subject\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4635986198,
+    "load_duration": 1257514,
+    "prompt_eval_count": 4236,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2188934000,
+    "eval_count": 124,
+    "eval_duration": 2407933000
+  }
+}

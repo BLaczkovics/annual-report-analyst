@@ -231,19 +231,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T12:15:01.956173472Z",
+    "created_at": "2026-12-21T19:02:59.0975951Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"Total assets, equity and cash of MOL and MVM since 2023\",\n  \"figure_1\": \"asked for\",\n  \"figure_2\": \"asked for\",\n  \"figure_3\": \"asked for\",\n  \"figure_4\": \"asked for\",\n  \"figure_5\": \"asked for\",\n  \"figure_6\": \"asked for\",\n  \"figure_7\": \"asked for\",\n  \"figure_8\": \"asked for\",\n  \"figure_9\": \"asked for\",\n  \"figure_10\": \"asked for\",\n  \"figure_11\": \"asked for\",\n  \"figure_12\": \"asked for\",\n  \"figure_13\": \"asked for\",\n  \"figure_14\": \"asked for\",\n  \"figure_15\": \"asked for\",\n  \"figure_16\": \"asked for\",\n  \"figure_17\": \"asked for\",\n  \"figure_18\": \"asked for\",\n  \"statements\": [1, 2, 3, 4]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 5230050007,
-    "load_duration": 869029,
+    "total_duration": 5073692751,
+    "load_duration": 784566,
     "prompt_eval_count": 1050,
     "prompt_eval_cached_count": 3,
-    "prompt_eval_duration": 539462000,
+    "prompt_eval_duration": 517957999,
     "eval_count": 250,
-    "eval_duration": 4561051000
+    "eval_duration": 4424745000
   }
 }

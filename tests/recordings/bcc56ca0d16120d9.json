@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: reasons for the fall in operating cash flow\nTo look for: reasons for the fall in operating cash flow\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 19. Asset held for sale and discontinued operation > Impairment of Financial Assets\nIf the expected cash inflow of the financial asset significantly exceeds its carrying amount (the criteria of the impairment only partially or not at all exist),\nthe impairment that was recognised earlier must be reversed partly or fully. As a result of the reversal the amount of the receivable must not exceed the\noriginal outstanding receivable\n\n[2] MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS > Key Financial Highlights\n► In the Upstream segment, EBITDA reached HUF 398.7 bn (USD 1,125 mn) in 2025, marking a 1% decrease compared to 2024\n► Circular Economy Services reported EBITDA of HUF -11.3 bn (USD -34 mn) as the Deposit Refund Scheme was ramped up during\nthe year that led to extra operational expenses; still, the negative EBITDA result was 44% lower in HUF terms than in 2024\nthanks to efforts to enhance operational efficiency showing first results.\n► Operating cash flow grew by 19% in HUF terms and amounted to HUF 976.8bn (USD 2,798 mn), supported by a release of\nworking capital amounting to HUF 54.1 bn (USD 175 mn).\n\n[3] MOL annual report 2025, 26. Notes to the consolidated statements of cash flows > Analysis of net cash flow related to sale of subsidiaries, joint operations as business combinations\nAnalysis of net cash flow related to sale of subsidiaries, joint operations as business combinations\nCash consideration 17,492 398\nCash at bank or on hand disposed (520) (130)\nNet cash inflow/(outflow) related to sale of subsidiaries, joint operations 16,972 268\n2025 2024\nAnalysis of increase/decrease in other financial assets\nPrepayments for business combination (351)\nChange of escrow account of decommissioning - 2,435\nBought/sold bonds (161,754) (9,260)\nNet change of given loans 22,083 11,766\nOther changes (2,267) (9,402)\nTotal change in other financial assets (142,289) (4,461)\n2025 2024\n\n[4] MOL annual report 2025, 20. Financial risk and capital management > a) Key exposures\na) Key exposures\nRisk Management identifies and measures the key risk drivers and quantifies their impact on the MOL Group’s operating results. MOL\nGroup is monitoring key exposures, the diesel crack spread, the crude oil price and gasoline crack spread have the biggest contribution to\nthe cash flow volatility.\nCommodity price risk\nMOL Group as an integrated oil and gas company is exposed to commodity price risk on demand and supply side as well. The main\ncommodity risks stem from the fact downstream processing more crude oil than our own crude oil production. In Upstream MOL Group\nhas long position in crude oil and in Downstream MOL Group has a long position in refinery margin. Investors buying oil industry shares\nare generally willing to take the risk of oil business so commodity price risk should not be fully eliminated from the cash flow. When\nnecessary, commodity hedging is considered to eliminate risks other than ‘business as usual’ risks or general market price vo latility.\nIn 2025 MOL Group concluded short and mid-term commodity swap and option transactions. These transactions are mainly conducted\nfor operational hedging purposes, in order to mitigate the effects of the price volatility in our operations and at the same time, when\npossible, to lock in favourable forward curve structure.\nCommodity risk is monitored based on Value at Risk measure.\n\n[5] MOL annual report 2025, 9. Property, plant and equipment, investment property and intangible assets > Accounting policies\nimpairment loss was recognised. The reversal is limited so that the carrying amount of the asset neither exceeds its recoverable amount, nor is higher than\nits carrying amount net of depreciation, had no impairment loss been recognised in prior years.\nSignificant accounting estimates and judgements\nImpairment of non-current assets, including goodwill\nThe impairment calculation requires an estimate of the recoverable amount of the cash generating units. Value in use is usually determined on the basis of\ndiscounted estimated future net cash flows. In determination of cash flows the most significant variables are discount rates, terminal values, the period for\nwhich cash flow projections are made, as well as the assumptions and estimates used to determine the cash inflows and outflows, including commodity\nprices, operating expenses, future production profiles and the global and regional supply-demand equilibrium for crude oil, natural gas and refined products.\nAs approved by the year-end RRC, MOL Group has upgraded its reserve estimates of matured oil and gas fields in CEE. By this all reserves are determined\nat 2P basis consistently with industry best practice.\n\n[6] MOL annual report 2025, 19. Asset held for sale and discontinued operation > Cash flows from operations - -\nCash flows from operations - -\nCash flows used in investing activities - 1,331\nCash flows used in financing activities - -\n\n[7] MOL annual report 2025, 3.3 UPSTREAM > Capital Expenditures\nfor the year. Higher production volume was mainly driven by Kazakhstan’s new wells (put into production in 2024), Hungary’s newly drilled\nexploration and development wells that were put into the production in 2025 and Azerbaijan’s production increase that is most ly driven\nby higher entitlement share due to PSA mechanism. All of which, was slightly counterbalanced by the lower production in Croatia due\nnatural decline, and decreased production in Pakistan as a result of system constraint at transmission system operator side.\nGroup-level average unit direct production cost, excluding DD&A but including JVs and associates, increased by 11% and reached 6.9\nUSD/boe in 2025, mainly due to higher FX effect (stronger HUF and EUR compared to last year).\nUpstream organic CAPEX reached HUF 133.4 bn (including HUF 5.8 bn for Oil field services companies) in 2025, increasing by 18% year-on-\nyear. The higher amount is mainly driven by the start of Croatia’s offshore drilling campaign , higher spending in Hungary’s development\nprojects, and the inclusion of OFS in 2025 reporting, which was mainly spent for asset replacement and maintenance. More than 90% of\norganic CAPEX was spent in the CEE region and Azerbaijan, mostly for development projects.\nIn 2025, Upstream continued to be a key cash flow contributor of the MOL Group , with HUF 265.3 bn simplified free cash flow (defined as\n\n[8] MOL annual report 2025, 26. Notes to the consolidated statements of cash flows > Analysis of cash flow related to joint ventures and associates\nAnalysis of cash flow related to joint ventures and associates\nCash consideration of acquisition and capital increase (2,594) (1,360)\nDividend from joint ventures and associates 13,783 19,272\nNet movements of loans 37,887 (365)\nTotal 49,076 17,547\n2025 2024\nAnalysis of other items\nFair value change - commodity (6,124) 12,335\nGain/Loss on receivables sold 4,122 1,475\nWrite-off of inventories, net 22,414 17,917\nWrite-off of receivables, net 9,304 58,253\nOther non-highlighted items 742 (1,240)\nTotal 30,458 88,740\n\n[9] MOL annual report 2025, 3.5.1 CONSUMER SERVICES\ngrowth despite a decreasing network size, showing the loyalty of our customers and the strength of our non-fuel product offering. By the\nend of 2025, the total number of service stations was 2,311, out of that Fresh Corner sites increased by 6%, reaching 1,409 service stations.\nConsumer Services’ simplified free cash flow (defined as the difference between EBITDA and organic CAPEX) contribution to the Group\nincreased by 37 percent to HUF 283 bn in 2025.\nFuel margin contributed significantly to results, delivering above 18% increase YoY beside decreasing fuel volume (approx. 1% YoY), while\nthroughput per site remained flat. This is in line with the 1% decrease in the size of the network. Non-fuel turnover grew by 11% while\nmargin rose by 12% YoY. The non-fuel margin share slightly decreased year-on-year to 35.4%.\nThis means that Consumer Services managed well the decreasing size of the network and utilized the strength of the MOL brand which\nkept attrition low.\n3.5.1.2 OPERATIONAL OVERVIEW OF 2025\nThe segment consists of two main business lines: “Retail” includes both fuel and non - fuel retailing, while “Mobility” is comprised of all\nother services provided for people “on -the- go”.\n\n[10] MOL annual report 2025, 26. Notes to the consolidated statements of cash flows\n26. Notes to the consolidated statements of cash flows\nAccounting policies\nBank overdrafts repayable on demand are included as component of cash and cash equivalent in case where the use of short-term overdrafts\nforms an integral part of the entity’s cash management practices.\nThe Group has classified cash payments for the principal portion of lease payments and cash payments for the interest portion of lease\npayments as financing activities.\n2025 2024\nAnalysis of net cash outflow on acquisition of subsidiaries, joint operations as business combinations\nCash consideration (11,561) (36,596)\nCash at bank or on hand acquired 670 35,772\nNet cash outflow on acquisition of subsidiaries, joint operations (10,891) (824)\n2025 2024\n\n[11] MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT\nfollowed.\nThe Group faces financial, operational and strategic risks, including but not limited to the below.\nRisks/processes Risk description Risk mitigation methods\nMarket and financial risks\nThe Group is exposed to commodity price risk on\n• Integrated business model\nboth the purchasing side and the sales side. The main\n• Continuous monitoring\ncommodity risks stem from its long positions in crude\nCommodity price risk • When necessary, commodity hedging instruments to\noil, refinery margin and petrochemical margin.\nmitigate other than ‘business as usual’ risks or general\nmarket price volatility\n• Monitoring FX risk and balancing the FX exposures of\nThe Group has FX exposure due to mismatch of\nthe operating & investment cash flow with the\nForeign exchange (FX) risk currency composition of cash inflows and outflows,\nfinancing cash flow exposures when necessary and\ninvestments, debts.\noptimal\n• Continuous monitoring\nMOL Group has a mixture of floating and fixed • Adequate mix of funding portfolio\nInterest rate (IR) risk\ninterest rate debts. Floating rate debt are subject to •\nWhen necessary, interest rate swap hedging\ninterest rate changes.\ninstruments to mitigate risks\nMOL Group provides products and services with • Diversified customer portfolio\nCredit risk deferred payment terms to eligible customers which • Customer evaluation model, continuous monitoring\n\n[12] MOL annual report 2025, 22. Fair value measurement of financial instruments > Total financial\npre- agreed Brent price and the number of produced oil barrels for the companies’ percentage interest under the relevant J oint Operation\nAgreements and Production Sharing Agreement. Cash flows are estimated based on inputs including quoted Brent price and production\nvolumes related to the disposed operations. The fair value of the consideration is determined by the restart of the production on each\nPunja and Caco-Gazela field together with reaching the predetermined threshold production. Future cash flows are estimated based on\nbest estimation on when production will restart and when threshold would be reached. As of 31 December 2025, the Group has no longer\nany right related to the Angolan Block 3/05 earn-out consideration. The fair value of the Angolan Block 3/05A earn-out consideration is\ndependent on the start date of the production.\nThe following table shows the changes in the value of level 3 financial assets for the period ended at 31 December 2025:\n2025 2024\nOpening Balance 2,279 24,716\nIncrease - -\nDecrease - -\nGains/losses arising during the year (1,029) 2,580\nWrite-off - (25,017)\nClosing Balance 1,249 2,279\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: reasons for the fall in operating cash flow"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:05:44.749454605Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"unrelated\", \"passage_4\": \"same subject\", \"passage_5\": \"same subject\", \"passage_6\": \"unrelated\", \"passage_7\": \"same subject\", \"passage_8\": \"unrelated\", \"passage_9\": \"same subject\", \"passage_10\": \"unrelated\", \"passage_11\": \"same subject\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4293491175,
+    "load_duration": 1449715,
+    "prompt_eval_count": 3102,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1795537000,
+    "eval_count": 124,
+    "eval_duration": 2464979000
+  }
+}

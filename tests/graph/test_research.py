@@ -113,12 +113,12 @@ def test_search_without_a_valid_judgement_is_not_called_empty() -> None:
 @pytest.mark.req("GR-7")
 def test_figures_are_given_although_the_search_cannot_run(model: LLM, tmp_path: Path) -> None:
     """Without a reranker, the whole answer was lost, with figures that had been found."""
-    question = "Which lines made MOL's operating profit fall in 2025?"
+    question = "How did MVM's revenue change in 2025, and what does management give as the reason?"
     no_reranker = Reranker(Settings(reranker=tmp_path))
     store = Store(DATABASE)
     state = Analyst(model, store, Searcher(model, no_reranker, store)).answer(question)
-    assert "HUF 148,384 million" in state["answer"].text
-    assert "The search in the text of MOL's annual report for 2025 did not work" in (
+    assert "HUF 719,682 million" in state["answer"].text
+    assert "The search in the text of MVM's annual report for 2025 did not work" in (
         state["answer"].text
     )
     assert "make reranker" in state["answer"].text

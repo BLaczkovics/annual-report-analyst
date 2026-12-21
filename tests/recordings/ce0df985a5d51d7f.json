@@ -40,19 +40,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T12:14:50.793605898Z",
+    "created_at": "2026-12-21T19:02:05.339055685Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"MVM net debt for 2025\",\n  \"figure_1\": \"asked for\"\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1041166483,
-    "load_duration": 702939,
+    "total_duration": 751859093,
+    "load_duration": 771419,
     "prompt_eval_count": 225,
-    "prompt_eval_cached_count": 224,
-    "prompt_eval_duration": 294680000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 150685000,
     "eval_count": 30,
-    "eval_duration": 530039000
+    "eval_duration": 515827000
   }
 }

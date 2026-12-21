@@ -20,11 +20,10 @@ def replayed(question: str) -> tuple[list[str], str]:
 
 @pytest.mark.req("GR-5")
 def test_miscopied_number_is_corrected_in_the_second_draft() -> None:
-    # The first draft quoted a dividend of HUF 197,953 million. The report prints 197,959.
-    steps, text = replayed("What is MOL's dividend policy according to the 2024 report?")
+    # The first draft gave 19,993 employees with a quote that does not have this number.
+    steps, text = replayed("What does MVM say about its number of employees in 2025?")
     assert steps.count("synthesise") == steps.count("verify") == 2
-    assert "MOL approved a dividend of HUF 249.98 per share for 2023." in text
-    assert "197,953" not in text
+    assert "19,993 employees" in text
     assert "left out" not in text
 
 
@@ -33,10 +32,16 @@ def test_second_unsupported_number_is_removed_and_the_user_is_told() -> None:
     question = "MOL's biggest risks for lenders according to the 2025 report, not the boilerplate"
     steps, text = replayed(question)
     assert steps.count("synthesise") == steps.count("verify") == 2
-    assert "10.0%" not in text  # a gearing ratio that the quote does not have
-    assert '"The long-term healthy net gearing ratio is expected to be 30% debt' in text
-    assert "In quotation marks: the words of the report." in text
+    assert "significant debt" not in text  # its quote is not in the passage
     assert "Part of the answer was left out" in text
+
+
+@pytest.mark.req("GR-5")
+def test_words_of_the_report_take_the_place_of_a_sentence_that_was_wrong_twice() -> None:
+    steps, text = replayed("What is MOL's dividend policy according to the 2024 report?")
+    assert steps.count("synthesise") == steps.count("verify") == 2
+    assert '- "The approved dividend (HUF 197,959 million) and the dividend shown' in text
+    assert "In quotation marks: the words of the report." in text
 
 
 @pytest.mark.req("WW-3")

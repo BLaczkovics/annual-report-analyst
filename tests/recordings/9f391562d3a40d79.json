@@ -80,19 +80,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T18:21:06.387878121Z",
+    "created_at": "2026-12-21T19:12:02.48165876Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Average headcount (persons) Staff category * 2025 2024\",\n      \"sentence\": \"MVM stated that the average headcount for the Group in 2025 was 19,993 employees.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Total payroll staff 19,941 19,314\",\n      \"sentence\": \"MVM stated that the total payroll staff for the Group in 2025 was 19,941 employees.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Not on the payroll 52 11\",\n      \"sentence\": \"MVM stated that 52 employees were not on the payroll in 2025.\"\n    }\n  ]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 4624654757,
-    "load_duration": 660360,
+    "total_duration": 4679515476,
+    "load_duration": 773592,
     "prompt_eval_count": 868,
     "prompt_eval_cached_count": 3,
-    "prompt_eval_duration": 427795000,
+    "prompt_eval_duration": 426941000,
     "eval_count": 224,
-    "eval_duration": 3928364000
+    "eval_duration": 3993372000
   }
 }

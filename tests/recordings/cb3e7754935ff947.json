@@ -1,0 +1,99 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MOL. Use only what the passages say.\n\npassage_1 (MOL annual report 2024, 24. Financial risk and capital management > Series “C” shares):\nSeries “C” shares\n1 Jan 2023 578 578 - - - 578\n31 Dec 2023 578 578 - - - 578\n31 Dec 2024 578 578 - - - 578\nThe par value of the treasury shares owned by the Group companies is HUF 22,986 million (31 December 2023: HUF 23,236 million).\nDividend\nIn April 2024 the Board of Directors on behalf of the 2024 Annual General Meeting of MOL Plc. approved to pay HUF 197,959 million\ndividend in respect of 2023, which equals to HUF 249.98 dividend per share. The total amount of reserves legally available for distribution\nbased on MOL Plc.’s reconciliation of equity i s HUF 2,412,820 million as of 31 December 2024.\nThe approved dividend (HUF 197,959 million) and the dividend shown in the statement of changes in equity (HUF 158,874 million) are\ndifferent because the following movements are not presented as dividend payments: dividend of shares under retransfer agreement (HUF\n10,744 million) represents in substance MOL's contribution to social responsibility activities and therefore charged to the statement of\nprofit or loss; dividend of shares under put and call option, and total return swap transactions (HUF 15,416 million) presented as a decrease\nin financial liability; dividends of shares in OTP-MOL swap agreement(HUF 10,020 million) presented as change in fair value of derivative\n\npassage_2 (MOL annual report 2024, 9. Finance result):\n9. Finance result\nAccounting policies\nForeign exchange gains and losses are aggregated separately on a monthly basis for transactions similar in nature. Foreign exchange gains or losses of each\ntransaction group are aggregated and presented in the statement of profit or loss within finance income and expense.\nNon-foreign exchange type items are not aggregated in such manner and presented separately based on the total income/expense for the year.\n2024 2023\nFinance result\nInterest income 23,968 53,133\nDividend income 3,562 1,666\nForeign exchange gains 53,221 136,022\nOther finance income 8,049 4,356\nTotal finance income 88,800 195,177\nInterest expense 21,636 27,765\nUnwinding of discount on provisions 36,558 25,157\nForeign exchange losses 93,978 123,778\nOther finance expense 3,544 5,951\nTotal finance expense 155,716 182,651\nNet finance expense (+) / income (-) 66,916 (12,526)\nInterest expense on lease liabilities accounted for in the period is HUF 14,022 million (2023: HUF 13,544 million). Finance income on the\nnet investment in the lease accounted for in the period is HUF 392 million (2023: HUF 442 million). For other information on lease\nagreements please refer to Note 9/a and Note 20/c. Dividend income relates to equity instruments which are designated upon initial\nrecognition as at fair value through other comprehensive income.\n\npassage_3 (MOL annual report 2024, 30. Notes to the consolidated statements of cash flows > Analysis of other items):\nConsolidated Financial Statements 2024 124 124\nNon-cash changes\nCash\nRealised Non-\n01 Jan flows 31 Dec\nand FV change New financing\n2024 used in Acquisitions/ Accrued 2024\nnon- on lease CF related\nbalance financing Disposals Interest balance\nrealised derivatives liabilities movements\nactivities\nFX\nLong-term debt 913,181 (148,382) 69,828 (428) - 38,319 90,240 - 962,758\nOther non-current financial liabilities 5,142 (423) - 939 - - - 1,517 7,175\nShort-term debt 185,401 7,584 - 79,712 - 14,733 - 2,816 290,246\nOther current financial liabilities 204,916 28,115 - 13,758 (1,816) - - (5,399) 239,574\nTotal Cash flows used in financing activities from financial liabilities - - - - - - - - (113,106)\nOther items impacting Cash flows used in financing activities - - - - - - - - (217,203)\nTotal Cash flows used in financing activities (330,309) - - - - - - - -\nThe Other items impacting Cash flows used in financing activities, HUF 243,155 million is the paid dividend to shareholders from retained\nearnings.\n\nQuestion: What is MOL's dividend policy according to the 2024 report?\nAnswer only this part of it: dividend policy\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about dividend policy, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about dividend policy but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MOL. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:03:35.558871398Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"partly\",\n  \"not_stated\": \"dividend policy framework\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"In April 2024 the Board of Directors on behalf of the 2024 Annual General Meeting of MOL Plc. approved to pay HUF 197,959 million dividend in respect of 2023, which equals to HUF 249.98 dividend per share.\",\n      \"sentence\": \"MOL approved a dividend of HUF 249.98 per share for 2023 in April 2024.\"\n    },\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"The total amount of reserves legally available for distribution based on MOL Plc.’s reconciliation of equity is HUF 2,412,820 million as of 31 December 2024.\",\n      \"sentence\": \"MOL had HUF 2,412,820 million in reserves legally available for distribution as of 31 December 2024.\"\n    },\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"The approved dividend (HUF 197,959 million) and the dividend shown in the statement of changes in equity (HUF 158,874 million) are different because the following movements are not presented as dividend payments...\",\n      \"sentence\": \"MOL's dividend payment for 2023 (HUF 197,959 million) differs from the dividend shown in the statement of changes in equity (HUF 158,874 million) due to non-dividend payments related to social responsibility and financial instruments.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 8394129774,
+    "load_duration": 885281,
+    "prompt_eval_count": 1604,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 810370000,
+    "eval_count": 403,
+    "eval_duration": 7319960000
+  }
+}

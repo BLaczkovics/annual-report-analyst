@@ -215,19 +215,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:44:18.667629717Z",
+    "created_at": "2026-12-21T19:10:37.612294705Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"answerable\": true,\n  \"steps\": [\n    {\n      \"kind\": \"narrative\",\n      \"company\": \"MVM\",\n      \"topic\": \"energy market\",\n      \"years\": [2025]\n    }\n  ]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1109589339,
-    "load_duration": 847878,
+    "total_duration": 1081857846,
+    "load_duration": 782542,
     "prompt_eval_count": 206,
     "prompt_eval_cached_count": 175,
-    "prompt_eval_duration": 48088000,
+    "prompt_eval_duration": 45869000,
     "eval_count": 57,
-    "eval_duration": 1028492999
+    "eval_duration": 1013103000
   }
 }

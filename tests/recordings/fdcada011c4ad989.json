@@ -1,0 +1,383 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You plan how to answer a question about the annual reports of MOL and MVM. You do not answer it.\n\nKinds of step:\n- figure: get one figure, for any of the years 2023, 2024 and 2025. Its name is a line of the financial statements: total_assets, non_current_assets, current_assets, property_plant_equipment, inventories, receivables, cash, equity, total_liabilities, non_current_liabilities, current_liabilities, long_term_debt, short_term_debt, payables, revenue, depreciation, operating_profit, finance_income, finance_costs, profit_before_tax, income_tax, net_profit, net_profit_to_owners, earnings_per_share, income_tax_paid, cash_flow_before_working_capital, operating_cash_flow, capital_expenditure, interest_paid, dividends_paid, investing_cash_flow, financing_cash_flow. Or a ratio, which is calculated from these lines automatically: operating_margin (operating profit / revenue), net_margin (net profit / revenue), current_ratio (current assets / current liabilities), quick_ratio (current assets without inventories / current liabilities), debt_to_equity (financial debt / equity), liabilities_to_equity (total liabilities / equity), return_on_equity (net profit / equity at year end), cash_flow_to_profit (operating cash flow / operating profit), effective_tax_rate (income tax / profit before tax), ebitda (operating profit + depreciation), ebitda_margin (EBITDA / revenue), net_debt (long-term and short-term debt - cash), net_debt_to_ebitda (leverage, net debt / EBITDA), ebitda_to_interest_paid (interest cover, EBITDA / interest paid), free_cash_flow (operating cash flow - capital expenditure), total_debt (total or gross debt, long-term + short-term debt), equity_ratio (equity / total assets), working_capital (current assets - current liabilities), net_finance_result (finance income - finance costs). Figures are always for the whole group, never for a segment, a product or a country.\n- change: work out how a line changed between two years, and which other lines made it change. Use it as well for what drove a line, its drivers, or what is behind it.\n- calculation: only for two cases. The question itself names several lines and wants them added up, subtracted or divided, such as a total of two lines, a share of one line in another, or both companies together, and no name above is that result. Or it asks for a line that statements have and the list above does not, such as staff costs, goodwill or provisions. One step for all of it. If one name above means what is asked, also in other words, use figure. To compare figures (which is higher, is one above the other) or for an average, write a figure for each of them.\n- narrative: search the text of the reports for 2024 and 2025: management's commentary and the notes to the accounts. Use it for reasons, risks, events, contracts, segments, and for every figure that is not exactly one of the lines or ratios above: a similar line is no answer.\n- outside: only for what no annual report holds, such as share prices, advice on buying shares, or matters that have nothing to do with the companies.\n\nFields:\n- \"period\": the words of the question that name years or ask how something developed, or \"\" if there are none; the steps then take 2025, the latest year. The last two years are 2024 and 2025. If the question names more years than there are, use those there are.\n- \"other_companies\": every company the question names that is not MOL or MVM. Plan the rest of the question without them.\n- \"steps\": one step for each thing the question asks for and each company, with all the years it needs. If the question names no company, write the steps for each company. If the input asks for nothing, such as a greeting or a question about you, write no steps.\n- \"asks\": the words of the question that ask for this step. Never add a step for something the question does not ask for, even if it is related.\n\nExamples:\n\nQuestion: MOL finance costs\n{\"period\": \"\", \"other_companies\": [], \"steps\": [{\"asks\": \"finance costs\", \"kind\": \"figure\", \"company\": \"MOL\", \"name\": \"finance_costs\", \"years\": [2025]}]}\n\nQuestion: MVM's long-term and short-term debt in 2024, and its goodwill by country\n{\"period\": \"in 2024\", \"other_companies\": [], \"steps\": [{\"asks\": \"long-term debt\", \"kind\": \"figure\", \"company\": \"MVM\", \"name\": \"long_term_debt\", \"years\": [2024]}, {\"asks\": \"short-term debt\", \"kind\": \"figure\", \"company\": \"MVM\", \"name\": \"short_term_debt\", \"years\": [2024]}, {\"asks\": \"goodwill by country\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"goodwill by country\", \"years\": [2024]}]}\n\nQuestion: Has the net margin of MOL, MVM and Enel improved?\n{\"period\": \"improved\", \"other_companies\": [\"Enel\"], \"steps\": [{\"asks\": \"net margin\", \"kind\": \"figure\", \"company\": \"MOL\", \"name\": \"net_margin\", \"years\": [2024, 2025]}, {\"asks\": \"net margin\", \"kind\": \"figure\", \"company\": \"MVM\", \"name\": \"net_margin\", \"years\": [2024, 2025]}]}\n\nQuestion: Why did MVM's net profit change in 2025, and who are its shareholders?\n{\"period\": \"change in 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"net profit change\", \"kind\": \"change\", \"company\": \"MVM\", \"name\": \"net_profit\", \"years\": [2024, 2025]}, {\"asks\": \"why\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"reasons for the change in net profit\", \"years\": [2025]}, {\"asks\": \"shareholders\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"shareholders\", \"years\": [2025]}]}\n\nQuestion: How high is Enel's debt?\n{\"period\": \"\", \"other_companies\": [\"Enel\"], \"steps\": []}\n\nQuestion: What share of MVM's current assets are its inventories and cash together?\n{\"period\": \"\", \"other_companies\": [], \"steps\": [{\"asks\": \"share of current assets that are inventories and cash\", \"kind\": \"calculation\"}]}\n\nQuestion: What did MOL earn in 2024 once everything was paid?\n{\"period\": \"in 2024\", \"other_companies\": [], \"steps\": [{\"asks\": \"earn once everything was paid\", \"kind\": \"figure\", \"company\": \"MOL\", \"name\": \"net_profit\", \"years\": [2024]}]}\n\nQuestion: Good morning\n{\"period\": \"\", \"other_companies\": [], \"steps\": []}\n\nQuestion: Is now a good time to sell MVM shares?\n{\"period\": \"\", \"other_companies\": [], \"steps\": [{\"asks\": \"good time to sell\", \"kind\": \"outside\"}]}\n\nQuestion: MVM net debt 2025"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "WrittenCalculation": {
+          "description": "Lines the app has no name for, or a result of lines. They are picked in a second call.",
+          "properties": {
+            "asks": {
+              "title": "Asks",
+              "type": "string"
+            },
+            "kind": {
+              "const": "calculation",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "asks",
+            "kind"
+          ],
+          "title": "WrittenCalculation",
+          "type": "object"
+        },
+        "WrittenChange": {
+          "properties": {
+            "asks": {
+              "title": "Asks",
+              "type": "string"
+            },
+            "kind": {
+              "const": "change",
+              "title": "Kind",
+              "type": "string"
+            },
+            "company": {
+              "const": "MVM",
+              "title": "Company",
+              "type": "string"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "total_assets",
+                    "non_current_assets",
+                    "current_assets",
+                    "property_plant_equipment",
+                    "inventories",
+                    "receivables",
+                    "cash",
+                    "equity",
+                    "total_liabilities",
+                    "non_current_liabilities",
+                    "current_liabilities",
+                    "long_term_debt",
+                    "short_term_debt",
+                    "payables",
+                    "revenue",
+                    "depreciation",
+                    "operating_profit",
+                    "finance_income",
+                    "finance_costs",
+                    "profit_before_tax",
+                    "income_tax",
+                    "net_profit",
+                    "net_profit_to_owners",
+                    "earnings_per_share",
+                    "income_tax_paid",
+                    "cash_flow_before_working_capital",
+                    "operating_cash_flow",
+                    "capital_expenditure",
+                    "interest_paid",
+                    "dividends_paid",
+                    "investing_cash_flow",
+                    "financing_cash_flow"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "operating_margin",
+                    "net_margin",
+                    "current_ratio",
+                    "quick_ratio",
+                    "debt_to_equity",
+                    "liabilities_to_equity",
+                    "return_on_equity",
+                    "cash_flow_to_profit",
+                    "effective_tax_rate",
+                    "ebitda",
+                    "ebitda_margin",
+                    "net_debt",
+                    "net_debt_to_ebitda",
+                    "ebitda_to_interest_paid",
+                    "free_cash_flow",
+                    "total_debt",
+                    "equity_ratio",
+                    "working_capital",
+                    "net_finance_result"
+                  ],
+                  "type": "string"
+                }
+              ],
+              "title": "Name"
+            },
+            "years": {
+              "items": {
+                "enum": [
+                  2025,
+                  2024,
+                  2023
+                ],
+                "type": "integer"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "title": "Years",
+              "type": "array"
+            }
+          },
+          "required": [
+            "asks",
+            "kind",
+            "company",
+            "name",
+            "years"
+          ],
+          "title": "WrittenChange",
+          "type": "object"
+        },
+        "WrittenFigure": {
+          "description": "A fact or a ratio. The model need not know which of the two it is.",
+          "properties": {
+            "asks": {
+              "title": "Asks",
+              "type": "string"
+            },
+            "kind": {
+              "const": "figure",
+              "title": "Kind",
+              "type": "string"
+            },
+            "company": {
+              "const": "MVM",
+              "title": "Company",
+              "type": "string"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "total_assets",
+                    "non_current_assets",
+                    "current_assets",
+                    "property_plant_equipment",
+                    "inventories",
+                    "receivables",
+                    "cash",
+                    "equity",
+                    "total_liabilities",
+                    "non_current_liabilities",
+                    "current_liabilities",
+                    "long_term_debt",
+                    "short_term_debt",
+                    "payables",
+                    "revenue",
+                    "depreciation",
+                    "operating_profit",
+                    "finance_income",
+                    "finance_costs",
+                    "profit_before_tax",
+                    "income_tax",
+                    "net_profit",
+                    "net_profit_to_owners",
+                    "earnings_per_share",
+                    "income_tax_paid",
+                    "cash_flow_before_working_capital",
+                    "operating_cash_flow",
+                    "capital_expenditure",
+                    "interest_paid",
+                    "dividends_paid",
+                    "investing_cash_flow",
+                    "financing_cash_flow"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "enum": [
+                    "operating_margin",
+                    "net_margin",
+                    "current_ratio",
+                    "quick_ratio",
+                    "debt_to_equity",
+                    "liabilities_to_equity",
+                    "return_on_equity",
+                    "cash_flow_to_profit",
+                    "effective_tax_rate",
+                    "ebitda",
+                    "ebitda_margin",
+                    "net_debt",
+                    "net_debt_to_ebitda",
+                    "ebitda_to_interest_paid",
+                    "free_cash_flow",
+                    "total_debt",
+                    "equity_ratio",
+                    "working_capital",
+                    "net_finance_result"
+                  ],
+                  "type": "string"
+                }
+              ],
+              "title": "Name"
+            },
+            "years": {
+              "items": {
+                "enum": [
+                  2025,
+                  2024,
+                  2023
+                ],
+                "type": "integer"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "title": "Years",
+              "type": "array"
+            }
+          },
+          "required": [
+            "asks",
+            "kind",
+            "company",
+            "name",
+            "years"
+          ],
+          "title": "WrittenFigure",
+          "type": "object"
+        },
+        "WrittenNarrative": {
+          "properties": {
+            "asks": {
+              "title": "Asks",
+              "type": "string"
+            },
+            "kind": {
+              "const": "narrative",
+              "title": "Kind",
+              "type": "string"
+            },
+            "company": {
+              "const": "MVM",
+              "title": "Company",
+              "type": "string"
+            },
+            "topic": {
+              "title": "Topic",
+              "type": "string"
+            },
+            "years": {
+              "items": {
+                "enum": [
+                  2025,
+                  2024
+                ],
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "title": "Years",
+              "type": "array"
+            }
+          },
+          "required": [
+            "asks",
+            "kind",
+            "company",
+            "topic",
+            "years"
+          ],
+          "title": "WrittenNarrative",
+          "type": "object"
+        },
+        "WrittenOutside": {
+          "description": "For what annual reports never hold.",
+          "properties": {
+            "asks": {
+              "title": "Asks",
+              "type": "string"
+            },
+            "kind": {
+              "const": "outside",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "asks",
+            "kind"
+          ],
+          "title": "WrittenOutside",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "period": {
+          "title": "Period",
+          "type": "string"
+        },
+        "other_companies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Other Companies",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WrittenFigure"
+              },
+              {
+                "$ref": "#/$defs/WrittenChange"
+              },
+              {
+                "$ref": "#/$defs/WrittenCalculation"
+              },
+              {
+                "$ref": "#/$defs/WrittenNarrative"
+              },
+              {
+                "$ref": "#/$defs/WrittenOutside"
+              }
+            ]
+          },
+          "maxItems": 14,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "period",
+        "other_companies",
+        "steps"
+      ],
+      "title": "Draft",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:27:12.220533913Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"period\": \"\", \"other_companies\": [], \"steps\": [{\"asks\": \"net debt\", \"kind\": \"figure\", \"company\": \"MVM\", \"name\": \"net_debt\", \"years\": [2025]}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 946173217,
+    "load_duration": 1031138,
+    "prompt_eval_count": 1677,
+    "prompt_eval_cached_count": 1655,
+    "prompt_eval_duration": 28457000,
+    "eval_count": 52,
+    "eval_duration": 910525000
+  }
+}

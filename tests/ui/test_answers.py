@@ -113,12 +113,12 @@ def test_old_answer_is_shown_once(page: AppTest) -> None:
 def test_passages_are_shown_with_scores_and_what_became_of_them(page: AppTest) -> None:
     ask(page, REASON)
     (panel,) = [box for box in page.expander if box.label.startswith("Passages")]
-    assert panel.label == 'Passages for "reason for revenue change", MVM: kept 4 of 8'
+    assert panel.label == 'Passages for "reason for revenue change", MVM: kept 4 of 12'
     text = "\n".join(element.value for element in panel.markdown)
     assert "**Searched for:** reason for revenue change" in text
     assert text.count("**kept**") == 4
-    assert text.count("**dropped**") == 4
-    assert text.count("similarity 0.") == text.count("reranker ") == 8
+    assert text.count("**dropped**") == 8
+    assert text.count("similarity 0.") == text.count("reranker ") == 12
     assert "annual%20report.pdf#page=216" in text
 
 
@@ -272,7 +272,7 @@ def test_passages_nobody_judged_are_not_called_dropped(
     assert "stopped" in panel.label
     assert "the model does not answer" in text
     assert "dropped" not in text
-    assert text.count("**not judged**") == 8
+    assert text.count("**not judged**") == 12
 
 
 @pytest.mark.req("UI-1")

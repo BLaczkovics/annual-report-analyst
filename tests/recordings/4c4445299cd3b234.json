@@ -18,19 +18,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:25:01.264862636Z",
+    "created_at": "2026-12-21T19:10:26.040264766Z",
     "message": {
       "role": "assistant",
-      "content": "Operating margin is a financial ratio that measures a company's profitability by calculating the percentage of revenue that remains after subtracting operating expenses."
+      "content": "Operating margin is a financial ratio that measures a company's profitability by showing the percentage of revenue that remains after subtracting operating expenses."
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 479165119,
-    "load_duration": 867277,
+    "total_duration": 907942306,
+    "load_duration": 1891736,
     "prompt_eval_count": 27,
-    "prompt_eval_cached_count": 26,
-    "prompt_eval_duration": 17231000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 208816000,
     "eval_count": 27,
-    "eval_duration": 445756000
+    "eval_duration": 449251000
   }
 }

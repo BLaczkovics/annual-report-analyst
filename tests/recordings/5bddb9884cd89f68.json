@@ -40,19 +40,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T09:29:19.553746015Z",
+    "created_at": "2026-12-21T19:06:32.375070387Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"Does MOL own aircraft? And what was its cash in 2025?\",\n  \"figure_1\": \"asked for\"\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 874019081,
-    "load_duration": 637858,
+    "total_duration": 1264819035,
+    "load_duration": 909102,
     "prompt_eval_count": 246,
-    "prompt_eval_cached_count": 40,
-    "prompt_eval_duration": 126895000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 175436000,
     "eval_count": 39,
-    "eval_duration": 706867000
+    "eval_duration": 719559000
   }
 }

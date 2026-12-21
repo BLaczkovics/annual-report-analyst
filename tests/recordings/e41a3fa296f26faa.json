@@ -59,19 +59,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T12:13:01.869632009Z",
+    "created_at": "2026-12-21T19:02:30.969159158Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"the operating margin of MOL and MVM in 2025\",\n  \"figure_1\": \"asked for\",\n  \"figure_2\": \"asked for\",\n  \"statements\": [1]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1051537148,
-    "load_duration": 994464,
+    "total_duration": 1159416538,
+    "load_duration": 729600,
     "prompt_eval_count": 269,
-    "prompt_eval_cached_count": 40,
-    "prompt_eval_duration": 134822000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 180624000,
     "eval_count": 53,
-    "eval_duration": 891541000
+    "eval_duration": 895574000
   }
 }

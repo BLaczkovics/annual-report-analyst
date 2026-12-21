@@ -104,7 +104,7 @@ def test_change_is_shown_with_every_line_behind_it(monkeypatch: pytest.MonkeyPat
 @pytest.mark.req("UI-9")
 def test_sentence_from_the_text_shows_its_quote(monkeypatch: pytest.MonkeyPatch) -> None:
     page = open_page(monkeypatch, "replay")
-    question = "Which lines made MOL's operating profit fall in 2025?"
+    question = "What does MOL say about its dependence on Russian crude? 2025"
     page.chat_input[0].set_value(question).run(timeout=20)
     quotes = [box for box in page.expander if box.label.startswith("Quote from MOL annual report")]
     assert quotes

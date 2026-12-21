@@ -1036,8 +1036,8 @@
         0.0010109294
       ]
     ],
-    "total_duration": 10641763,
-    "load_duration": 684759,
+    "total_duration": 17622377,
+    "load_duration": 685361,
     "prompt_eval_count": 12
   }
 }
