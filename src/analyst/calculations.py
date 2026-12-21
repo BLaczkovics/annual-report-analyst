@@ -155,6 +155,7 @@ def _picked(question: str, written: WrittenResult, lines: Lines) -> list[_Picked
     for sign, chosen in sides:
         for one in chosen:
             company, name = one.line.split(": ", 1)
+            name = _closer(question, name, lines.keys[company])
             key = lines.keys[company].get(name, name)
             signs: dict[str, Sign] = {key: sign}
             if known := _SUMS.get(name):  # as the lines it is made of
@@ -169,6 +170,25 @@ def _picked(question: str, written: WrittenResult, lines: Lines) -> list[_Picked
             is_named = bool((own_words - _WEAK or own_words) & asked)
             found.append(_Picked(name, terms, is_named))
     return found
+
+
+def _closer(question: str, picked: str, known: Iterable[str]) -> str:
+    """The line that has all its words in the question, if the picked one has others as well.
+
+    For "other assets" the model took "Other current financial assets" in place of "Other current
+    assets".
+    """
+    asked, own = _words(question), _words(picked)
+    if own <= asked or picked in _SUMS:
+        return picked
+    better = [name for name in known if _words(name) < own and _words(name) <= asked]
+    return max(better, key=lambda name: len(_words(name)), default=picked)
+
+
+def _words(text: str) -> set[str]:
+    """The words as they stand there, with "non-current" as one and without "total"."""
+    found = re.findall(r"non-\w+|[^\W\d_]+", re.sub(r"['’]s\b", "", text).casefold())  # noqa: RUF001
+    return {word for word in found if word != "total"}
 
 
 def _cancels(terms: Iterable[Term]) -> bool:
