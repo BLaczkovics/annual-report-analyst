@@ -1,4 +1,4 @@
-"""Score answers to the 20 questions: figures and pages by code, explanations by judges (EV-7).
+"""Score answers to the 20 questions: figures and pages by code, explanations by hand (EV-7).
 
     python -m evaluation.score
 
@@ -172,16 +172,18 @@ def find(question: Question, answer: str) -> Found:
 
 
 class Points(Strict):
-    """What three judges gave for one explanation. The middle one counts, with its reason."""
+    """What one explanation got by hand and why, and what three judges gave as a cross-check."""
 
     system: str
     run: int
     question: int
-    judges: tuple[int, int, int]
+    points: int
     reason: str
+    judges: tuple[int, int, int]
 
     @property
-    def points(self) -> int:
+    def middle(self) -> int:
+        """Of the judges. It is shown beside the points and does not count."""
         return sorted(self.judges)[1]
 
 
@@ -206,7 +208,7 @@ class Score:
     run: int
     question: Question
     found: Found
-    points: int | None  # None until the answer has been judged
+    points: int | None  # None until somebody has scored the answer
     seconds: float
 
     @property
@@ -328,10 +330,32 @@ def why(failures: Sequence[Failure]) -> Iterator[str]:
         yield f"| {one.question} | {one.system} | {causes} | {one.what} | {one.untrue} |"
 
 
+def compared(points: Sequence[Points]) -> Iterator[str]:
+    """The points given by hand beside those of the judges, and where they differ."""
+    first = {(p.question, p.system, p.reason): p for p in points}.values()  # same text, one entry
+    sums = [
+        [sum(getattr(p, name) for p in points if p.system == system) / 3 for system in SYSTEMS]
+        for name in ("points", "middle")
+    ]
+    yield "\n**Points by hand and by the judges**\n\n| | Agent | Baseline |\n|---|--:|--:|"
+    yield f"| By hand, these count | {sums[0][0]:g} | {sums[0][1]:g} |"
+    yield f"| Judges, the middle of three | {sums[1][0]:g} | {sums[1][1]:g} |"
+    other = [p for p in first if p.points != p.middle]
+    yield f"\nThe same for {len(first) - len(other)} of {len(first)} different answers. Not for:\n"
+    yield "| No. | System | By hand | Judges |\n|--:|---|--:|--:|"
+    for p in other:
+        yield f"| {p.question} | {p.system} | {p.points} | {p.middle} |"
+
+
 def unexplained(scores: Iterable[Score], failures: Iterable[Failure]) -> set[tuple[str, int]]:
     """Answers that are not fully right and have no cause."""
     known = {(one.system, one.question) for one in failures}
     return {(s.system, s.question.number) for s in scores if not s.is_right} - known
+
+
+def read_points() -> list[Points]:
+    data = yaml.safe_load((RESULTS / "points.yaml").read_text("utf-8"))
+    return [Points.model_validate(entry) for entry in data["points"]]
 
 
 def read_failures() -> list[Failure]:
@@ -341,9 +365,9 @@ def read_failures() -> list[Failure]:
 
 def main() -> int:
     lines = (RESULTS / "answers.jsonl").read_text("utf-8").splitlines()
-    points = yaml.safe_load((RESULTS / "points.yaml").read_text("utf-8"))["points"]
-    scores = score(map(json.loads, lines), [Points.model_validate(entry) for entry in points])
-    print("\n".join([*report(scores), *why(read_failures())]))
+    points = read_points()
+    scores = score(map(json.loads, lines), points)
+    print("\n".join([*report(scores), *compared(points), *why(read_failures())]))
     return 0
 
 

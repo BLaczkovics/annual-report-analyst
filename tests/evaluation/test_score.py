@@ -11,9 +11,11 @@ from evaluation.score import (
     Points,
     changed,
     citations,
+    compared,
     find,
     numbers,
     read_failures,
+    read_points,
     report,
     score,
     spread,
@@ -140,8 +142,14 @@ def entry(run: int, answer: str, system: str = "agent", loaded: bool = False) ->
 
 
 def read(run: int, points: int, system: str = "agent") -> Points:
-    judges = (points, points, points)
-    return Points(system=system, run=run, question=1, judges=judges, reason="by the rubric")
+    values = {
+        "system": system,
+        "run": run,
+        "question": 1,
+        "points": points,
+        "judges": (points,) * 3,
+    }
+    return Points.model_validate(values | {"reason": "by the rubric"})
 
 
 RIGHT = f"Net debt was HUF 506,066 million {PAGE}."
@@ -171,7 +179,7 @@ def test_run_in_which_a_model_was_loaded_again_does_not_count() -> None:
 
 
 @pytest.mark.req("EV-7")
-def test_answer_nobody_has_judged_is_not_called_right() -> None:
+def test_answer_nobody_has_scored_is_not_called_right() -> None:
     scores = score([entry(1, RIGHT)], [])
     assert not scores[0].is_right
     assert "1 of 1 explanations have no points yet" in "\n".join(report(scores))
@@ -205,7 +213,21 @@ def test_causes_and_false_statements_are_counted() -> None:
 
 
 @pytest.mark.req("EV-7")
-def test_the_middle_one_of_three_judges_counts() -> None:
-    for judges, points in (((0, 2, 1), 1), ((2, 0, 2), 2), ((0, 0, 1), 0)):
-        entry_ = {"system": "agent", "run": 1, "question": 1, "judges": judges, "reason": "-"}
-        assert Points.model_validate(entry_).points == points
+def test_points_by_hand_count_and_the_judges_are_shown_beside_them() -> None:
+    points = [read(run, 2).model_copy(update={"judges": (0, 1, 1)}) for run in (1, 2, 3)]
+    scores = score([entry(run, RIGHT) for run in (1, 2, 3)], points)
+    assert [one.points for one in scores] == [2, 2, 2]
+    text = "\n".join(compared(points))
+    assert "| By hand, these count | 2 | 0 |" in text
+    assert "| Judges, the middle of three | 1 | 0 |" in text
+    assert "The same for 0 of 1 different answers" in text
+    assert "| 1 | agent | 2 | 1 |" in text
+
+
+@pytest.mark.req("EV-7")
+def test_every_stored_answer_has_points_and_a_reason() -> None:
+    points = read_points()
+    given = {(p.system, p.run, p.question) for p in points if p.reason}
+    lines = map(json.loads, (RESULTS / "answers.jsonl").read_text("utf-8").splitlines())
+    assert given == {(e["system"], e["run"], e["question"]) for e in lines}
+    assert len(points) == len(given)

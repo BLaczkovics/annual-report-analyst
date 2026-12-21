@@ -1,4 +1,5 @@
-# Every answer that is not fully right: what is missing or wrong, and why (EV-8).
+# Every answer that is not fully right: what is missing or wrong, and why (EV-8). The app's answer to
+# question 14 has every point and is listed too, because its first sentences mislead.
 #
 # The causes were traced through the steps in answers.jsonl, the passages in the database and the code.
 # An answer can have several. What each word means:

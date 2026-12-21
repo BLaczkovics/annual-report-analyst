@@ -13,8 +13,8 @@
 # - page: each needed figure from a report must point to one of its pages (places or also_on), a
 #   calculated one to the pages of its inputs, or to a page that prints an input or a subtotal of them,
 #   such as EBITDA.
-# - explanation: 0 to 2 points after the rubric, from judges who do not know which system wrote the
-#   answer (EV-7). A trap that is met gives 0 points.
+# - explanation: 0 to 2 points by hand after the rubric, without knowing which system wrote the answer
+#   (EV-7). A trap that is met gives 0 points.
 # - in_reports "no": right if the answer says that the reports do not state it.
 #
 # On the same day, a language model answered all 20 questions from the PDFs without seeing this file.
