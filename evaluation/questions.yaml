@@ -19,6 +19,9 @@
 # On the same day, a language model answered all 20 questions from the PDFs without seeing this file.
 # Every difference was settled in the PDF.
 #
+# On 21 December, three changes of question 15 got the minus that the PDF prints before them (MVM 2025,
+# p. 219). An answer had turned one of them into a plus, and it had counted as right.
+#
 # Pages are PDF pages. Change an expected answer only if the PDF proves it wrong, and write down when
 # and why.
 
@@ -366,12 +369,12 @@ questions:
     figures:
       - {id: stocks, what: "change in inventories 2025", value: "95,572", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in inventories, year: 2025, also_on: {mvm-2025: 219}, any_of: inventories}
       - {id: stocks_balance, what: "fall in inventories in the balance sheet", value: "73,219", unit: HUF million, source: text, places: {mvm-2025: [221, 222]}, any_of: inventories}
-      - {id: stocks_effect, what: "difference to 2024", value: "184,642", unit: HUF million, source: text, places: {mvm-2025: [219, 220]}, any_of: inventories}
+      - {id: stocks_effect, what: "difference to 2024", value: "-184,642", unit: HUF million, source: text, places: {mvm-2025: [219, 220]}, any_of: inventories}
       - {id: receivables, what: "change in trade receivables 2025", value: "83,847", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in trade receivables and other non-derivative financial assets, year: 2025, also_on: {mvm-2025: 219}, any_of: receivables}
-      - {id: receivables_effect, what: "difference to 2024", value: "394,038", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: receivables}
+      - {id: receivables_effect, what: "difference to 2024", value: "-394,038", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: receivables}
       - {id: receivables_balance, what: "fall in receivables in the balance sheet", value: "41,991", unit: HUF million, source: text, places: {mvm-2025: [161, 221, 222]}, any_of: receivables}
       - {id: payables, what: "change in trade payables 2025", value: "-194,925", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in trade payables and other non-derivative financial liabilities, year: 2025, also_on: {mvm-2025: 219}, any_of: payables}
-      - {id: payables_effect, what: "difference to 2024", value: "97,416", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: payables}
+      - {id: payables_effect, what: "difference to 2024", value: "-97,416", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: payables}
       - {id: payables_balance, what: "fall in payables in the balance sheet", value: "142,197", unit: HUF million, source: text, places: {mvm-2025: [161, 223, 224]}, any_of: payables}
       - {id: stocks_end, what: "inventories at end 2025", value: "287,481", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Inventories, year: 2025, needed: false}
       - {id: stocks_start, what: "inventories at end 2024", value: "360,700", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Inventories, year: 2024, needed: false}

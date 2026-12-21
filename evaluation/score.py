@@ -50,13 +50,14 @@ FEWEST_DIGITS = 3  # 506 billion still says what 506,066 million is, 0.5 trillio
 
 @dataclass(frozen=True)
 class Number:
-    """A number of an answer, without its sign: "fell by 5" and "-5" say the same."""
+    """A number of an answer. A missing minus is no error: "fell by 5" and "-5" say the same."""
 
     value: Decimal
     places: int  # behind the point
     scale: int | None  # as the word behind the number says it
     currency: str | None
     percent: bool
+    plus: bool = False  # written out, which is wrong for a figure the report prints with a minus
 
     @property
     def digits(self) -> int:
@@ -76,6 +77,7 @@ def numbers(text: str) -> list[Number]:
                 scale=SCALES[match["scale"].lower()] if match["scale"] else None,
                 currency=CURRENCIES[currency.lower()] if currency else None,
                 percent=bool(match["percent"]),
+                plus=match["sign"] == "+",
             )
         )
     return found
@@ -101,7 +103,10 @@ def is_same(number: Number, figure: Figure, figures: Sequence[Figure]) -> bool:
     A calculated ratio needs the digits of the expected value. An amount needs three digits, or all
     the report prints, and must not name another currency or scale.
     """
-    exact = abs(result_of(figure, figures) if figure.formula else number_of(figure.value))
+    signed = result_of(figure, figures) if figure.formula else number_of(figure.value)
+    if number.plus and signed < 0:
+        return False
+    exact = abs(signed)
     money = re.fullmatch(r"(HUF|USD|EUR) (million|billion)", figure.unit)
     if money:
         if number.percent or number.currency not in (None, money[1]):
