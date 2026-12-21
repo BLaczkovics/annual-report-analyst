@@ -82,7 +82,7 @@ NEGATED = re.compile(r"\b(?:not|never|cannot)\s+(?:\w{1,4}\s+){0,2}?(\w{4,})", r
 
 # With these words, the model explained a quote instead of repeating it.
 MEANING = re.compile(
-    r"\b(?:indicat|suggest|impl(?:y|ies)|demonstrat|highlight|reflect|signal)\w*"
+    r"\b(?:indicat(?!ors?\b)|suggest|impl(?:y|ies)|demonstrat|highlight|reflect|signal)\w*"
     r"|\bwhich (?:is (?:related|part)|means|shows)\b",
     re.IGNORECASE,
 )
