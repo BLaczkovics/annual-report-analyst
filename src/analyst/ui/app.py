@@ -3,6 +3,7 @@
 import streamlit as st
 
 from analyst.cite import inputs
+from analyst.compose import plain
 from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.graph.state import State
@@ -10,7 +11,7 @@ from analyst.llm import LLM, LLMError
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
-from analyst.types import Answer, Calculation, Change, Fact, Figure, money
+from analyst.types import Answer, Calculation, Change, Fact, Figure, Finding, money
 from analyst.ui.describe import cell, describe
 
 EXAMPLE = "What were MOL's total assets in 2025?"
@@ -78,10 +79,20 @@ def show_source(figure: Figure) -> None:
             show_fact(fact)
 
 
+def show_quote(finding: Finding) -> None:
+    """The words of the report behind a sentence about its text."""
+    passage = finding.passage
+    with st.expander(f"Quote from {passage.report}, PDF page {passage.page_pdf}"):
+        st.markdown(f"> {plain(finding.quote)}")
+        st.markdown(f"**Section:** {plain(passage.section) or 'none'}, no sum checks its numbers")
+
+
 def show_answer(answer: Answer) -> None:
     st.markdown(answer.text)
     for figure in answer.figures:
         show_source(figure)
+    for finding in answer.findings:
+        show_quote(finding)
 
 
 def ask(analyst: Analyst, question: str) -> Answer | None:

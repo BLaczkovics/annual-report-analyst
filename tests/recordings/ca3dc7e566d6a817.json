@@ -1,0 +1,68 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: Does MOL own aircraft? And what was its cash in 2025?\n\nFigures that were found:\nfigure_1: MOL, cash, 2025\n\nStatements about them. All of them are true:\nnone\n\nAnother part of the program answers this from the text of the reports, so leave it out: ownership of aircraft\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most three, or none if it only asks for the figures.\n- \"reply\": \"yes\" or \"no\" if the question can be answered with yes or no, else \"neither\"."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        },
+        "reply": {
+          "enum": [
+            "yes",
+            "no",
+            "neither"
+          ],
+          "title": "Reply",
+          "type": "string"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1",
+        "reply"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T08:55:18.323473086Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"quantity\": \"Does MOL own aircraft? And what was its cash in 2025?\",\n  \"figure_1\": \"asked for\",\n  \"reply\": \"neither\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1144078938,
+    "load_duration": 596026,
+    "prompt_eval_count": 273,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 179706000,
+    "eval_count": 47,
+    "eval_duration": 846958000
+  }
+}

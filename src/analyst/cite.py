@@ -5,24 +5,21 @@ from collections.abc import Iterable, Iterator, Sequence
 from decimal import Decimal
 
 from analyst.ratios import words
+from analyst.statements import are, name
 from analyst.types import Calculation, Change, Fact, Figure, money
 
 SHOWN = 5  # lines named as the reason for a change; the others are added up
 
 
-def cite(figure: Figure, named: bool = False) -> str:
-    """The value with its source, in place of a reference.
-
-    The source begins with the name of the line as printed. The sentence around it is written by a
-    model that may call it something else. `named`: the name stands in front of it anyway.
-    """
-    text = [] if named else [f"{figure.label} {figure.year}"]
+def cite(figure: Figure) -> str:
+    """The value with its source, which begins with the name of the line as printed."""
+    text = [f"{figure.label} {figure.year}"]
     notes: list[str] = []
     match figure:
         case Change():
             old, new = figure.old, figure.new
             direction = f"{figure.direction} " if figure.direction else ""
-            text = [] if named else [new.label]
+            text = [new.label]
             text.append(f"{direction}from {old.amount} in {old.year} to {new.amount} in {new.year}")
             for one in (old, new):
                 if isinstance(one, Fact) and one.first_printed:
@@ -42,26 +39,34 @@ def cite(figure: Figure, named: bool = False) -> str:
     return f"{figure.amount} ({'; '.join([', '.join([*text, _source(inputs(figure))]), *notes])})"
 
 
-def add(figure: Figure) -> str:
-    """A figure that the sentence leaves out, as a sentence of its own."""
-    name = figure.label[0].upper() + figure.label[1:]
-    return f"{name}, {figure.company}, {figure.year}: {cite(figure, named=True)}."
+def say(figure: Figure) -> str:
+    """The figure as a sentence, under the name of its line."""
+    what = name(figure)
+    if isinstance(figure, Change):
+        verb = {"up": "rose by", "down": "fell by", None: "changed by"}[figure.direction]
+        return f"{figure.company}'s {what} {verb} {cite(figure)}."
+    return f"{figure.company}'s {what} in {figure.year} {are(what)} {cite(figure)}."
 
 
 def notes(figures: Sequence[Figure]) -> Iterator[str]:
-    """Sentences to put below the answer: definitions, the lines behind a change, remarks."""
+    """Sentences to put below the answer: definitions, the lines behind a change, remarks.
+
+    One sentence holds all remarks about the lines of a company: five of them hid the answer.
+    """
     for figure in figures:
         ratio = figure.new if isinstance(figure, Change) else figure
         if isinstance(ratio, Calculation):
             yield f"{ratio.label[0].upper()}{ratio.label[1:]} = {ratio.formula}."
         if isinstance(figure, Change) and figure.parts:
             yield _effects(figure)
-    remarks: dict[tuple[str, str], dict[str, None]] = {}
+    remarks: dict[str, dict[str, dict[str, None]]] = {}
     for fact in (fact for figure in figures for fact in inputs(figure)):
         if fact.item and fact.remark:
-            remarks.setdefault((fact.company, fact.remark), {})[words(fact.item)] = None
-    for (company, remark), items in remarks.items():
-        yield f"{company}, {_names([*items])}: {remark}."
+            same = remarks.setdefault(fact.company, {}).setdefault(fact.remark, {})
+            same[words(fact.item)] = None
+    for company, found in remarks.items():
+        texts = [f"{_names([*items])} ({remark})" for remark, items in found.items()]
+        yield f"How {company} draws these lines: {'; '.join(texts)}."
 
 
 def inputs(figure: Figure) -> tuple[Fact, ...]:
@@ -79,10 +84,10 @@ def _effects(change: Change) -> str:
     labels = Counter(part.new.label for part in change.parts)
     parts = []
     for part in shown:
-        name = part.new.label
-        if labels[name] > 1:  # such as current and non-current assets of the same kind
-            name += f" ({part.old.printed} to {part.new.printed})"
-        parts.append(f"{name} {money(part.effect, part.new, '+')}")
+        line = part.new.label
+        if labels[line] > 1:  # such as current and non-current assets of the same kind
+            line += f" ({part.old.printed} to {part.new.printed})"
+        parts.append(f"{line} {money(part.effect, part.new, '+')}")
     if others:
         rest = sum((p.effect for p in others), Decimal(0))
         parts.append(f"{len(others)} other lines together {money(rest, shown[0].new, '+')}")

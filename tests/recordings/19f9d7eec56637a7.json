@@ -1,0 +1,98 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MVM. Use only what the passages say.\n\npassage_1 (MVM annual report 2025, 28. Financial instruments > a) Credit risk (counterparty risk)):\nTo mitigate the above risk the Group applies various procedures and measures:\n• preliminary review of creditworthiness of new partners; periodic review of existing partners;\n• establishing individual partner limits and ongoing checking of adherence to such limits,\nmonitoring of any breaches of limit, developing action plans;\n• establishing partner limits for treasury partners based on an internal model, taking the data\nof external rating agencies into account, and continuous monitoring thereof;\n• for treasury partners, in addition to the ISDA contracts that provide the legal background of\nhedge transactions, the use of a Credit Support Annex that requires in the case of all\npartners two-way margining on a weekly basis, based on the current market value (MtM) of\nthe transactions concluded;\n• regular review and modification if necessary of the recorded partner limits, taking into\naccount past experience and available information relating to the partner;\n• continuous reconciliation of cash flows required from the partner and cash flows that can\nactually be realised;\n• continuous check of the changes in outstanding receivables;\n• application of collection measures;\n• requesting financial collateral in advance to secure the exposure in the case of partners\nconsidered risky and those who fail to meet the required rating category.\n\npassage_2 (MVM annual report 2025, 3. Significant accounting policies > p) Green certificates):\nof the green certificates recorded as assets is measured by the MVM Group — similarly to\ninitial recognition — based on the market price quoted on the active market on the reporting\ndate, and impairment is recognised if necessary.\nRevenue from the sale of green certificates is recognised under ‘Other operating income’, net\nof the carrying amount of the related intangible asset.\nq) Impairment\nFinancial assets\nBased on the new impairment model introduced by IFRS 9, the Group classifies financial\nassets in the amortised cost and the FVOCI debt instruments categories, loan commitments\nand financial guarantee contracts as well as contract assets into one of the following three\nstages, depending on the change in the initial credit quality of the instrument:\n1. Performing (Stage 1);\n2. Underperforming (Stage 2);\n3. Non-performing (Stage 3).\nBased on the model, upon initial recognition of the instruments the Group recognises\nimpairment for losses estimated on the basis of default events expected to occur during the\nnext 12 months. If the credit quality of the instrument deteriorates significantly, the instrument\nis reclassified into Stage 2 (underperforming), and impairment is assessed at the lifetime\nexpected loss. The Group assesses significant deterioration based on ratings assigned by\nrating agencies and its own rating models.\n\nQuestion: What did the rating agencies object to in their last review of MVM?\nAnswer only this part of it: rating agencies' objections\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about rating agencies' objections, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about rating agencies' objections but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MVM. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T08:55:25.409188731Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"no\",\n  \"not_stated\": \"rating agencies' objections\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"The Group assesses significant deterioration based on ratings assigned by rating agencies and its own rating models.\",\n      \"sentence\": \"MVM uses ratings assigned by rating agencies and its own rating models to assess significant deterioration in credit quality.\"\n    },\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"establishing partner limits for treasury partners based on an internal model, taking the data of external rating agencies into account, and continuous monitoring thereof;\",\n      \"sentence\": \"MVM takes data from external rating agencies into account when establishing partner limits for treasury partners.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 3471116268,
+    "load_duration": 716167,
+    "prompt_eval_count": 884,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 421291000,
+    "eval_count": 167,
+    "eval_duration": 2913791000
+  }
+}

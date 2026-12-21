@@ -1,0 +1,68 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: What were MOL's total assets in 2025?\n\nFigures that were found:\nfigure_1: MOL, total assets, 2025\n\nStatements about them. All of them are true:\nnone\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most three, or none if it only asks for the figures.\n- \"reply\": \"yes\" or \"no\" if the question can be answered with yes or no, else \"neither\"."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        },
+        "reply": {
+          "enum": [
+            "yes",
+            "no",
+            "neither"
+          ],
+          "title": "Reply",
+          "type": "string"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1",
+        "reply"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T08:54:05.667746582Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"quantity\": \"MOL's total assets in 2025\", \"figure_1\": \"asked for\", \"reply\": \"neither\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5289309132,
+    "load_duration": 4207453128,
+    "prompt_eval_count": 247,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 369333000,
+    "eval_count": 36,
+    "eval_duration": 709092000
+  }
+}

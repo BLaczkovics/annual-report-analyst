@@ -2,7 +2,9 @@
 
 import json
 from collections.abc import Iterator, Mapping, Sequence
-from typing import get_args
+from typing import Annotated, Any, Literal, cast, get_args
+
+from pydantic import BaseModel, Field, create_model
 
 from analyst.plans import (
     Written,
@@ -11,8 +13,9 @@ from analyst.plans import (
     WrittenNarrative,
     WrittenOutside,
 )
-from analyst.ratios import RATIOS, Ratio
-from analyst.types import Figure, Item
+from analyst.ratios import RATIOS, Ratio, words
+from analyst.statements import name as line_name
+from analyst.types import Change, Figure, Item, Passage
 
 PLAN = """\
 You plan how to answer a question about the annual reports of {companies}. You do not answer it.
@@ -111,27 +114,92 @@ def examples(companies: Sequence[str], years: Sequence[int]) -> Iterator[str]:
     )
 
 
-SYNTHESISE = """\
-Answer the question in one or two full sentences that name the company and the year. Use only \
-these figures:
+CHOOSE = """\
+A program looked up figures in annual reports to answer a question. You decide how they answer it. \
+You do not write the answer, and you do not need the values.
+
+Question: {question}
+
+Figures that were found:
 {figures}
 
-You do not see the values. Write a reference such as [f1] where the value belongs, and write the \
-sentence as if the value stood there, for example: "Inventories of ABC were [f1] in 2020." Never \
-type a number yourself, except a year.
+Statements about them. All of them are true:
+{statements}
+{searched}
+Fill in, in this order:
+- "quantity": the quantity the question asks for, in its own words.
+- for every figure: "asked for" if it is this quantity, also under another usual name, or if it is \
+needed to compare. "something else" if the question asks for a different quantity: another ratio, \
+a part of this amount, or something worked out from it, such as an average or a share.
+- "statements": the numbers of the statements that answer the question directly, at most three, or \
+none if it only asks for the figures.
+- "reply": "yes" or "no" if the question can be answered with yes or no, else "neither"."""
 
-Question: {question}"""
+SEARCHED = """
+Another part of the program answers this from the text of the reports, so leave it out: {topics}
+"""
+
+READ = """\
+You answer a question from passages of the annual reports of {company}. Use only what the passages \
+say.
+
+{passages}
+
+Question: {question}
+Answer only this part of it: {topic}
+The rest of the question, such as other companies or figures of the statements, is answered \
+elsewhere. Do not mention it.
+
+Fill in, in this order:
+- "stated": "yes" if the passages state what is asked about {topic}, "partly" if they state only \
+some of it, "no" if they are only about a similar subject.
+- "not_stated": what is asked about {topic} but not stated in the passages, in a few words, or "" \
+if nothing is missing.
+- "findings": one to three things the passages say that come closest to an answer, the most \
+important first. For each one:
+  - "passage": where it stands.
+  - "quote": the whole sentence or table row of the passage that says it, copied exactly.
+  - "sentence": the same in one short, clear sentence that names {company}. If the quote is about \
+one product, plant, country or segment, say which. Add nothing that the quote does not say, and \
+give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if \
+the passage does."""
 
 AGAIN = """
 
-Your last draft was rejected:
+Your last answer had mistakes:
 {problems}
-Write it again without this mistake."""
+Answer again without these mistakes."""
 
 
-def names(words: Sequence[str]) -> str:
+def choice_for(figures: int, statements: int) -> type[BaseModel]:
+    """One field for each figure, and only numbers of statements that exist."""
+    fields: Any = {"quantity": (str, ...)}
+    for number in range(1, figures + 1):
+        fields[f"figure_{number}"] = (Literal["asked for", "something else"], ...)
+    if statements:
+        one: Any = Literal[tuple(range(1, statements + 1))]
+        fields["statements"] = (Annotated[list[one], Field(max_length=3)], ...)
+    fields["reply"] = (Literal["yes", "no", "neither"], ...)
+    return cast(type[BaseModel], create_model("Choice", **fields))
+
+
+def reading_for(passages: int) -> type[BaseModel]:
+    """The judgement comes first: after writing three sentences, the model always says "yes"."""
+    places: Any = Literal[tuple(f"passage_{number}" for number in range(1, passages + 1))]
+    finding: Any = create_model(
+        "Finding", passage=(places, ...), quote=(str, ...), sentence=(str, ...)
+    )
+    fields: Any = {
+        "stated": (Literal["yes", "partly", "no"], ...),
+        "not_stated": (str, ...),
+        "findings": (Annotated[list[finding], Field(min_length=1, max_length=3)], ...),
+    }
+    return cast(type[BaseModel], create_model("Reading", **fields))
+
+
+def names(parts: Sequence[str]) -> str:
     """A, B and C"""
-    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+    return " and ".join([", ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts)
 
 
 def plan(
@@ -151,9 +219,38 @@ def plan(
     )
 
 
-def synthesise(question: str, facts: Mapping[str, Figure], problems: Mapping[str, str]) -> str:
-    figures = "\n".join(f"[{r}] {f.label}, {f.company}, {f.year}" for r, f in facts.items())
-    prompt = SYNTHESISE.format(figures=figures, question=question)
+def choose(
+    question: str, figures: Sequence[Figure], statements: Sequence[str], topics: Sequence[str]
+) -> str:
+    meanings = {words(name): ratio.meaning for name, ratio in RATIOS.items()}
+    lines = []
+    for number, figure in enumerate(figures, 1):
+        name = line_name(figure)
+        meaning = f" ({meanings[name]})" if name in meanings else ""
+        change = "change in " if isinstance(figure, Change) else ""
+        lines.append(f"figure_{number}: {figure.company}, {change}{name}{meaning}, {figure.year}")
+    return CHOOSE.format(
+        question=question,
+        figures="\n".join(lines),
+        statements="\n".join(f"{n}. {s}" for n, s in enumerate(statements, 1)) or "none",
+        searched=SEARCHED.format(topics="; ".join(topics)) if topics else "",
+    )
+
+
+def read(
+    question: str,
+    topic: str,
+    company: str,
+    passages: Sequence[Passage],
+    problems: Mapping[str, str],
+) -> str:
+    texts = [
+        f"passage_{number} ({p.report}, {p.section}):\n{p.text}"
+        for number, p in enumerate(passages, 1)
+    ]
+    prompt = READ.format(
+        question=question, topic=topic, company=company, passages="\n\n".join(texts)
+    )
     if problems:
         prompt += AGAIN.format(problems="\n".join(f"- {s} ({p})" for s, p in problems.items()))
     return prompt

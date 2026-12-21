@@ -267,7 +267,41 @@ class StepResult(BaseModel):
         return [*self.facts, *self.calculations, *self.changes]
 
 
+class Choice(BaseModel):
+    """Which true statements about the figures answer the question. The model only picks them."""
+
+    quantity: str = ""  # what is asked for, in the words of the question
+    other: list[str] = []  # names of figures that are not what is asked for
+    statements: list[str] = []
+    reply: Literal["yes", "no", "neither"] = "neither"
+
+
+class Finding(BaseModel):
+    """What a passage says, with the words of the passage that say it."""
+
+    passage: Passage
+    quote: str
+    sentence: str
+
+
+class Reading(BaseModel):
+    """What the passages of one search say about its topic."""
+
+    stated: Literal["yes", "partly", "no"]
+    not_stated: str
+    findings: list[Finding]
+
+
+class Writing(BaseModel):
+    """What the model contributed to the answer. It holds no figure of the statements."""
+
+    choice: Choice | None = None
+    readings: dict[str, Reading] = {}  # by task
+    failed: str = ""  # why the model could not be used, if so
+
+
 class Answer(BaseModel):
-    text: str
+    text: str  # markdown
     figures: list[Figure] = []  # used in the text, in that order
+    findings: list[Finding] = []  # what the text says with the words of the reports
     refused: bool = False

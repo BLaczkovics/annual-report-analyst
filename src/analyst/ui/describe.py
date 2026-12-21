@@ -2,7 +2,7 @@
 
 from analyst.graph.state import State
 from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
-from analyst.types import SearchResult
+from analyst.types import SearchResult, Writing
 
 
 def _step(step: Step) -> str:
@@ -29,6 +29,20 @@ def _search(search: SearchResult) -> str:
     return line + (f"; stopped: {search.failed}" if search.failed else "")
 
 
+def _writing(draft: Writing) -> str:
+    parts = []
+    if choice := draft.choice:
+        answer = "" if choice.reply == "neither" else f"{choice.reply}, "
+        parts.append(f"chose {answer}{' '.join(choice.statements) or 'the figures alone'}")
+        if choice.other:
+            parts.append(f"not exactly asked for: {', '.join(choice.other)}")
+    for reading in draft.readings.values():
+        parts.append(f"the passages state it: {reading.stated}; {len(reading.findings)} quotes")
+    if draft.failed:
+        parts.append(f"the model could not be used: {draft.failed}")
+    return "; ".join(parts) or "nothing to write"
+
+
 def describe(node: str, state: State) -> str:
     """Say in one line what a node has just done."""
     if node == "plan":
@@ -44,10 +58,10 @@ def describe(node: str, state: State) -> str:
         found += [f"not found: {name}" for name in result.missing]
         return "; ".join(found + result.errors)
     if node == "synthesise":
-        return state["draft"] or "nothing to write"
+        return _writing(state["draft"])
     if state["problems"]:
         return "; ".join(f'rejected "{s}": {reason}' for s, reason in state["problems"].items())
-    return "every figure in the draft has a source"
+    return "every quote is in its passage" if state["draft"].readings else "nothing to check"
 
 
 def cell(text: str) -> str:

@@ -1,15 +1,15 @@
 """The nodes of the main graph. Each one does one job and returns what it adds to the state."""
 
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 
 from analyst import verify
-from analyst.cite import add, cite, notes
 from analyst.cite import inputs as sources
+from analyst.compose import about_figures, about_text, below, shown
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
-from analyst.llm import LLM, Call, InvalidAnswer
+from analyst.llm import LLM, Call, InvalidAnswer, Unavailable
 from analyst.plans import (
     ChangeStep,
     FactStep,
@@ -24,9 +24,21 @@ from analyst.plans import (
 from analyst.question import asks_for_nothing, companies
 from analyst.rag.graph import Searcher
 from analyst.settle import Reports, settle
+from analyst.statements import name, statements
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact, search_reports
-from analyst.types import Answer, Fact, Figure, Item, StepResult
+from analyst.types import (
+    Answer,
+    Choice,
+    Fact,
+    Figure,
+    Finding,
+    Item,
+    Reading,
+    SearchResult,
+    StepResult,
+    Writing,
+)
 
 REFUSED: dict[Refusal, str] = {
     "no_question": "That is not a question I can look up.",
@@ -95,10 +107,10 @@ def asked(state: State) -> Iterator[tuple[StepResult, list[Figure]]]:
             yield result, figures
 
 
-def references(state: State) -> dict[str, Figure]:
-    """Number what the answer can refer to: f1, f2, ..."""
+def asked_for(state: State) -> list[Figure]:
+    """The figures the answer is about, each one once."""
     found = [figure for _, figures in asked(state) for figure in figures]
-    return {f"f{number}": figure for number, figure in enumerate(found, start=1)}
+    return [figure for n, figure in enumerate(found) if figure not in found[:n]]
 
 
 def left_over(state: State) -> list[Fact]:
@@ -107,6 +119,25 @@ def left_over(state: State) -> list[Fact]:
     calculated = [f for r in results for f in r.figures if not isinstance(f, Fact)]
     shown = _wanted(state) | {_key(fact) for figure in calculated for fact in sources(figure)}
     return [fact for result in results for fact in result.facts if _key(fact) not in shown]
+
+
+def _once(findings: Sequence[Finding]) -> list[Finding]:
+    """Without those that quote the same words again."""
+    kept: list[Finding] = []
+    for finding in findings:
+        if not any(finding.quote in earlier.quote for earlier in kept):
+            kept.append(finding)
+    return kept
+
+
+def _mended(first: Reading, second: Reading) -> Reading:
+    """The sentences of the first draft that were right stay. The others are written again."""
+    wrong = verify.problems(first)
+    right = [finding for finding in first.findings if finding.sentence not in wrong]
+    if not right:
+        return second
+    findings = _once([*right, *second.findings])[: len(first.findings)]
+    return first.model_copy(update={"findings": findings})
 
 
 class Nodes:
@@ -180,43 +211,120 @@ class Nodes:
         return {"results": {task.id: result}}, calls
 
     def synthesise(self, state: State) -> tuple[State, tuple[Call, ...]]:
-        """Write a draft with references in place of figures."""
-        facts = references(state)
-        if not facts:  # nothing to write about; `verify` says what is missing
-            return {"draft": "", "attempts": state["attempts"] + 1}, ()
+        """Let the model choose what to say about the figures, and quote the passages.
+
+        If it cannot be used, the answer still has all figures and the pages that were found.
+        """
+        writing = state.get("draft", Writing())
+        calls: list[Call] = []
+        failed = ""
+        try:
+            if state["attempts"] == 0 and (figures := asked_for(state)):
+                choice, used = self._choose(state, figures)
+                writing = writing.model_copy(update={"choice": choice})
+                calls += used
+        except (InvalidAnswer, Unavailable) as error:
+            failed = str(error)
+            calls += error.calls if isinstance(error, InvalidAnswer) else ()
+        readings = dict(writing.readings)
+        for task, result in state.get("results", {}).items():
+            search = result.search
+            if not search or not search.found or search.failed:
+                continue
+            problems = verify.problems(readings[task]) if task in readings else {}
+            if state["attempts"] and not problems:
+                continue  # nothing to write again
+            try:
+                reading, used = self._read(state["question"], search, problems)
+                calls += used
+                readings[task] = _mended(readings[task], reading) if problems else reading
+            except (InvalidAnswer, Unavailable) as error:
+                failed = str(error)
+                calls += error.calls if isinstance(error, InvalidAnswer) else ()
+        draft = writing.model_copy(update={"readings": readings, "failed": failed})
+        return {"draft": draft, "attempts": state["attempts"] + 1}, tuple(calls)
+
+    def _choose(self, state: State, figures: Sequence[Figure]) -> tuple[Choice, tuple[Call, ...]]:
+        question = state["question"]
+        possible = statements(figures, question)
+        topics = [step.topic for step in state["plan"].steps if isinstance(step, NarrativeStep)]
         reply = self._llm.complete(
-            prompts.synthesise(state["question"], facts, state.get("problems", {}))
+            prompts.choose(question, figures, possible, topics),
+            prompts.choice_for(len(figures), len(possible)),
         )
-        return {"draft": reply.value, "attempts": state["attempts"] + 1}, reply.calls
+        found = reply.value.model_dump()
+        other = [name(f) for n, f in enumerate(figures, 1) if found[f"figure_{n}"] != "asked for"]
+        chosen = dict.fromkeys(possible[number - 1] for number in found.get("statements", []))
+        choice = Choice(
+            quantity=found["quantity"],
+            other=list(dict.fromkeys(other)),
+            statements=list(chosen),
+            reply=found["reply"],
+        )
+        return choice, reply.calls
+
+    def _read(
+        self, question: str, search: SearchResult, problems: Mapping[str, str]
+    ) -> tuple[Reading, tuple[Call, ...]]:
+        passages = search.found
+        reply = self._llm.complete(
+            prompts.read(question, search.topic, search.company, passages, problems),
+            prompts.reading_for(len(passages)),
+        )
+        found = reply.value.model_dump()
+        findings = [
+            Finding(
+                passage=passages[int(one["passage"].removeprefix("passage_")) - 1],
+                quote=one["quote"],
+                sentence=one["sentence"],
+            )
+            for one in found["findings"]
+        ]
+        return Reading(
+            stated=found["stated"], not_stated=found["not_stated"], findings=_once(findings)
+        ), reply.calls
 
     def verify(self, state: State) -> tuple[State, tuple[Call, ...]]:
-        """Check the draft, then put the figures in. No model."""
-        facts, draft = references(state), state["draft"]
-        problems = verify.problems(draft, facts)
+        """Check what the model wrote, then put the answer together. No model."""
+        draft = state["draft"]
+        problems: dict[str, str] = {}
+        for reading in draft.readings.values():
+            problems |= verify.problems(reading)
         if problems and state["attempts"] < MAX_DRAFTS:
             return {"problems": problems}, ()
 
-        kept = [] if draft in problems else verify.sentences(draft)
-        kept = [sentence for sentence in kept if sentence not in problems]
-        used = [facts[r] for r in dict.fromkeys(verify.REFERENCE.findall(" ".join(kept)))]
-        parts = [verify.REFERENCE.sub(lambda m: cite(facts[m[1]]), s) for s in kept]
-        if problems:
+        results, plan = state["results"], state["plan"]
+        figures, added = asked_for(state), left_over(state)
+        parts = [*about_figures(state["question"], figures, added, draft.choice)]
+        findings: list[Finding] = []
+        removed = False
+        relevant = [result for result, _ in asked(state)]
+        for task, result in results.items():
+            if result.search and task in draft.readings:
+                reading = draft.readings[task]
+                kept = [
+                    shown(f) if f.sentence in problems else f
+                    for f in reading.findings
+                    if f.sentence not in problems or verify.is_quoted(f)
+                ]
+                removed = removed or len(kept) < len(reading.findings)
+                parts += about_text(result.search, reading.model_copy(update={"findings": kept}))
+                findings += kept if reading.stated != "no" else []
+                if kept or reading.stated == "no":
+                    continue
+            if result in relevant:  # nobody asked for the inputs of a ratio
+                parts += result.notes
+        if removed:
             parts.append(REMOVED)
-        results = state["results"].values()
-        left_out = [figure for figure in facts.values() if figure not in used]
-        left_out += left_over(state)
-        parts += [add(figure) for figure in left_out]
-        parts += dict.fromkeys(notes([*used, *left_out]))
-        parts += dict.fromkeys(note for result, _ in asked(state) for note in result.notes)
-        parts += dict.fromkeys(error for result in results for error in result.errors)
-        missing = state["plan"].not_covered + [
-            name for result in results for name in result.missing
+        parts += dict.fromkeys(error for result in results.values() for error in result.errors)
+        missing = plan.not_covered + [
+            line for result in results.values() for line in result.missing
         ]
         if missing:
             parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
-        if state["plan"].full:
+        if plan.full:
             parts.append(FULL)
-        return {
-            "problems": problems,
-            "answer": Answer(text=" ".join(parts), figures=[*used, *left_out]),
-        }, ()
+        parts += below([*figures, *added])
+        text = "\n\n".join(dict.fromkeys(parts))
+        answer = Answer(text=text, figures=[*figures, *added], findings=findings)
+        return {"problems": problems, "answer": answer}, ()

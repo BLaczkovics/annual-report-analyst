@@ -101,6 +101,17 @@ def test_change_is_shown_with_every_line_behind_it(monkeypatch: pytest.MonkeyPat
     assert "| Employee benefits expense | 444,386 | 499,012 | HUF -54,626 million |" in text
 
 
+@pytest.mark.req("UI-9")
+def test_sentence_from_the_text_shows_its_quote(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    question = "Which lines made MOL's operating profit fall in 2025?"
+    page.chat_input[0].set_value(question).run(timeout=20)
+    quotes = [box for box in page.expander if box.label.startswith("Quote from MOL annual report")]
+    assert quotes
+    assert all(box.markdown[0].value.startswith("> ") for box in quotes)
+    assert all("no sum checks its numbers" in box.markdown[1].value for box in quotes)
+
+
 def test_label_cannot_break_the_table() -> None:
     assert cell("Gas | power sales") == "Gas \\| power sales"
 
