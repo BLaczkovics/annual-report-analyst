@@ -19,7 +19,8 @@ def draw(report: Report, raw: Path, folder: Path, again: bool = False) -> list[s
     ]
     names = {file_name(report.id, page) for page in pages}
     for old in folder.glob(file_name(report.id, "*")):
-        if again or old.name not in names:
+        is_own = old.stem.rsplit("-", 1)[0] == report.id  # and not of "mol-2024-second"
+        if is_own and (again or old.name not in names):
             old.unlink()
     wanted = [page for page in pages if not (folder / file_name(report.id, page)).exists()]
     if not wanted:

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from analyst.cite import behind, cell, inputs
+from analyst.cite import behind, inputs, source
 from analyst.compose import plain
 from analyst.pictures import cited
 from analyst.statements import name
@@ -76,7 +76,8 @@ def _show_group(figures: Sequence[Figure]) -> None:
     for fact in shown:
         show_fact(fact)
     for first in dict.fromkeys(ratio.original for ratio in ratios if ratio.original):
-        st.markdown(f"**On the figures first published: {first.amount}**")
+        where = source(first.inputs)
+        st.markdown(f"**{first.year} on the figures first published: {first.amount}** ({where})")
         for fact in first.inputs:
             if fact.id not in {one.id for one in shown}:
                 show_fact(fact)
@@ -89,7 +90,7 @@ def _ends(figure: Figure) -> tuple[Fact | Calculation, ...]:
 def lines(change: Change) -> str:
     """The lines behind a change as a table. They can stand on another page than the result."""
     rows = [
-        f"| {cell(plain(p.new.label))} | {p.old.printed} | {p.new.printed} "
+        f"| {plain(p.new.label)} | {p.old.printed} | {p.new.printed} "
         f"| {money(p.effect, p.new, '+')} | [{p.new.page_pdf}]({p.new.link}) |"
         for p in change.parts
     ]

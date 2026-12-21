@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from analyst import quotes, verify
 from analyst.cite import inputs as sources
-from analyst.compose import about_figures, about_text, below, shown
+from analyst.compose import about_figures, about_text, below, plain, shown
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
@@ -379,19 +379,19 @@ class Nodes:
                 if kept or reading.stated == "no":
                     continue
             if result in relevant:  # nobody asked for the inputs of a ratio
-                parts += result.notes
+                parts += map(plain, result.notes)
         if in_quotes:
             parts.append(IN_QUOTES)
         if removed:
             parts.append(REMOVED)
-        parts += dict.fromkeys(error for result in results.values() for error in result.errors)
+        parts += [plain(error) for result in results.values() for error in result.errors]
         searched = [p.text for r in results.values() if r.search for p in r.search.found]
         # A name that no report is about can still stand in a passage.
         missing = [n for n in plan.not_covered if not any(contains(t, n) for t in searched)] + [
             line for result in results.values() for line in result.missing
         ]
         if missing:
-            parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
+            parts.append(plain(f"Not in the reports I have: {'; '.join(missing)}."))
         if plan.full:
             parts.append(FULL)
         parts += below([*figures, *added])

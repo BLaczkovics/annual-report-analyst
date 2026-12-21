@@ -30,14 +30,14 @@ def cite(figure: Figure) -> str:
                     notes.append(f"{one.year} on the figures first published: {first}")
         case Calculation():
             if first_ := figure.original:
-                source = _source(first_.inputs)
-                notes.append(f"{first_.amount} on the figures first published, {source}")
+                where = source(first_.inputs)
+                notes.append(f"{first_.amount} on the figures first published, {where}")
         case Fact():
             if figure.first_printed:
                 notes.append(f"restated, first published as {figure.first_printed}")
             if figure.status == "unchecked":
                 notes.append("no sum in the report checks this figure")
-    return f"{figure.amount} ({'; '.join([', '.join([*text, _source(inputs(figure))]), *notes])})"
+    return f"{figure.amount} ({'; '.join([', '.join([*text, source(inputs(figure))]), *notes])})"
 
 
 def say(figure: Figure) -> str:
@@ -161,9 +161,9 @@ def _places(row: _Row) -> str:
         first = [figure for figure in versions.values() if figure.value != latest.value]
         if isinstance(latest, Calculation) and latest.original:
             first = [latest.original]
-        places.setdefault(_source(inputs(latest)), []).append(str(year))
+        places.setdefault(source(inputs(latest)), []).append(str(year))
         for figure in first:
-            places.setdefault(_source(inputs(figure)), []).append(f"{year} as first published")
+            places.setdefault(source(inputs(figure)), []).append(f"{year} as first published")
     return "; ".join(
         f"{place} ({', '.join(years)})" if len(places) > 1 else place
         for place, years in sorted(places.items())
@@ -259,7 +259,7 @@ def _effects(change: Change) -> str:
     )
 
 
-def _source(facts: Iterable[Fact]) -> str:
+def source(facts: Iterable[Fact]) -> str:
     """Name each report once, with its pages."""
     pages: dict[str, set[int]] = {}
     for fact in facts:
