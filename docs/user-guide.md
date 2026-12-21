@@ -447,9 +447,15 @@ To run a command and keep its output as proof, with a name for the folder and th
 uv run python -m tools.evidence AC-00 --req EV-1 -- uv run python -m evaluation.questions
 ```
 
-**What you should see.** A folder under `docs/evidence/` with the output and a `run.json`, which holds date, commit, command, configuration and hardware.
+To see whether someone new gets an answer, from a fresh clone of a branch: it builds without Docker's cache, starts the app with the command of [Start it](#start-it), and clicks the first example. For now only replay mode. It takes a few minutes and removes the clone and its containers afterwards:
 
-**Proof.** `tests/unit/test_verification.py`, `tests/unit/test_evidence.py`, `tests/unit/test_guide.py`, and [every command of this guide, run as written](evidence/T24/commands.md).
+```bash
+uv run python -m tools.fresh replay main
+```
+
+**What you should see.** A folder under `docs/evidence/` with the output and a `run.json`, which holds date, commit, command, configuration and hardware. The fresh start prints each command with its output, then the question, *Recorded answer*, the notice and the answer.
+
+**Proof.** `tests/unit/test_verification.py`, `tests/unit/test_evidence.py`, `tests/unit/test_guide.py`, `tests/unit/test_fresh.py`, [the fresh start in replay mode](evidence/AC-10-replay/start.md), and [every command of this guide, run as written](evidence/T24/commands.md).
 
 ## See the steps of an answer without the page
 
