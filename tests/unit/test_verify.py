@@ -4,7 +4,7 @@ import pytest
 
 from analyst.quotes import is_quoted, whole_sentence
 from analyst.types import Finding, Passage, Reading
-from analyst.verify import problem, problems, says_the_same
+from analyst.verify import adds_nothing, problem, problems, says_the_same
 
 TEXT = (
     "Nuclear energy The amount of EBITDA from nuclear energy was HUF 7.4 billion down on the"
@@ -252,3 +252,44 @@ def test_only_the_wrong_sentence_is_named() -> None:
 def test_nothing_is_checked_that_is_not_shown() -> None:
     wrong = finding(REVENUE, "It rose by 5.")
     assert problems(Reading(stated="no", not_stated="", findings=[wrong])) == {}
+
+
+GAS = (
+    "Storage revenues increased by HUF 9.5 billion, mainly due to the higher fee income. "
+    "Revenue from gas distribution decreased by HUF 1.3 billion."
+)
+
+
+@pytest.mark.parametrize(
+    ("earlier", "later", "same"),
+    [
+        (
+            "Profit decreased by 8% in 2025 compared to 2024.",
+            "Profit decreased by 8% in 2025.",
+            True,
+        ),
+        (
+            "Storage revenue increased by HUF 9.5 billion mainly due to higher fee income, while"
+            " revenue from gas distribution decreased by HUF 1.3 billion.",
+            "MVM reported that storage revenues increased by HUF 9.5 billion mainly due to higher"
+            " fee income.",
+            True,
+        ),
+        (
+            "Storage revenue increased by HUF 9.5 billion.",
+            "Storage revenue increased by HUF 9.5 billion mainly due to higher fee income.",
+            False,
+        ),
+        (
+            "Storage revenue increased by HUF 9.5 billion.",
+            "Gas distribution revenue decreased by HUF 1.3 billion.",
+            False,
+        ),
+        ("Profit rose by 8% in 2024.", "Profit rose by 8% in 2025.", False),
+    ],
+)
+def test_a_part_of_an_earlier_sentence_is_a_repetition(
+    earlier: str, later: str, same: bool
+) -> None:
+    quote = GAS if "torage" in earlier else "Profit 517.3 563.1 (8)"
+    assert adds_nothing(later, earlier, quote) == same

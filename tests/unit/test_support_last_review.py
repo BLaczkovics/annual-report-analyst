@@ -172,6 +172,8 @@ def test_mvm_has_no_upstream_segment() -> None:
 
 @pytest.mark.req("GR-4")
 def test_indicators_in_a_quote_do_not_allow_an_added_meaning() -> None:
-    quote = "Of the indicators in the contracts, the ratio of debt to assets shall be lower than 0.9."
+    quote = (
+        "Of the indicators in the contracts, the ratio of debt to assets shall be lower than 0.9."
+    )
     sentence = "The ratio of debt to assets shall be lower than 0.9, indicating strong compliance."
     assert "adds a meaning" in str(problem(finding(quote, quote, sentence)))
