@@ -350,3 +350,51 @@ def test_faults_of_the_first_version(model: LLM, question: str, starts: str, nev
     text = Analyst(model, STORE).answer(question)["answer"].text
     assert text.startswith(starts)
     assert never not in text
+
+
+@pytest.mark.req("GR-5")
+def test_quote_is_not_lost_because_a_part_of_it_was_used_for_something_else() -> None:
+    both = f"{RIGHT[0]} {WRONG[0]}"
+    text = f"{RIGHT[0]} {WRONG[0]}"
+    first, second = reading((both, "MOL's sales of fuel rose by 5%.")), reading(RIGHT)
+    _, answer = run(Scripted(written(CASH, STATIONS), readings=[first, second]), texts=(text,))
+    assert "Sales of fuel rose by 4%." in answer
+
+
+@pytest.mark.req("GR-5")
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (reading(RIGHT, INVENTED), reading((WRONG[0], "MOL's sales of fuel rose by 4%."))),
+        (reading(RIGHT, ("", "MOL has 9 refineries.")), reading(RIGHT)),
+        (reading(INVENTED), reading(stated="no")),
+    ],
+)
+def test_user_is_told_whatever_else_the_second_draft_says(
+    first: Mapping[str, object], second: Mapping[str, object]
+) -> None:
+    _, answer = run(Scripted(written(CASH, STATIONS), readings=[first, second]))
+    assert "number one" not in answer
+    assert "refineries" not in answer
+    assert REMOVED in answer
+
+
+@pytest.mark.req("GR-5")
+def test_user_is_told_why_there_are_quotation_marks() -> None:
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(WRONG), reading(WRONG)])
+    _, answer = run(llm)
+    assert '- "Sales of fuel rose by 4%."' in answer
+    assert "In quotation marks: the words of the report" in answer
+    _, answer = run(Scripted(written(CASH, STATIONS), readings=[reading(RIGHT)]))
+    assert "In quotation marks" not in answer
+
+
+@pytest.mark.req("GR-5")
+def test_same_sentence_can_be_right_with_one_quote_and_wrong_with_another() -> None:
+    text = "Sales rose by 4%. Margins were stable."
+    both = reading(
+        ("Sales rose by 4%.", "Sales rose by 4%."), ("Margins were stable.", "Sales rose by 4%.")
+    )
+    _, answer = run(Scripted(written(CASH, STATIONS), readings=[both, both]), texts=(text,))
+    assert "- Sales rose by 4%. (MOL" in answer
+    assert '- "Margins were stable."' in answer

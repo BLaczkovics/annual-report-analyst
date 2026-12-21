@@ -199,7 +199,7 @@ def test_right_sentence_is_not_stopped(text: str, quote: str, sentence: str) -> 
             TEXT,
             said(TEXT, "Hungary"),
             "HUF 64,552 million relates to Hungary and HUF 102,638 million to Croatia.",
-            "exchanged",
+            "something else",
         ),
         (
             PRODUCTION,

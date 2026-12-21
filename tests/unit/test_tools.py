@@ -397,7 +397,8 @@ def test_reasons_that_the_company_changed_later_are_named(store: Store) -> None:
     assert note.startswith("MVM later changed these lines for 2024: ")
     assert "Changes in other non-financial assets" in note
     assert "first published" in note
-    assert explain_change(store, "MVM", "operating_cash_flow", [2024, 2025]).notes == []
+    (note,) = explain_change(store, "MVM", "operating_cash_flow", [2024, 2025]).notes
+    assert "of its later report" in note
 
 
 @pytest.mark.req("TL-4", "TL-5", "GR-6")
@@ -625,3 +626,13 @@ def test_later_figure_that_cannot_be_used_is_mentioned(changed: Any, status: str
     (note,) = result.notes
     assert note.startswith("The latest report is not used for the change from 2023 to 2024: ")
     assert "Total assets, 2024," in note
+
+
+@pytest.mark.req("GR-4", "TL-5")
+def test_restated_lines_behind_a_change_are_named(store: Store) -> None:
+    """The change from 2024 to 2025 rests on lines of 2024 that MVM had changed."""
+    found = explain_change(store, "MVM", "operating_profit", [2024, 2025])
+    old = [part.old for change in found.changes for part in change.parts]
+    assert any(fact.status == "restated" for fact in old)
+    note = next(note for note in found.notes if "2024" in note)
+    assert "Material-type expenses" in note
