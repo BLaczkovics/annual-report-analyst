@@ -311,6 +311,7 @@ flowchart LR
 - **Done (21 December):** known lines are looked up before the text is searched, the search also uses the words of a report, useful quotes are shown, the baseline has no header-only passages. Added with approval: calculations with any lines (TL-6), because a user asked for "total current and non-current other assets" and got no answer.
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
 - **Not met (21 December):** the evaluation was run again and the first result is kept, but the most frequent cause is not fixed. A passage that was not found still touches 8 questions of the app instead of 10. Tables are still missed. The answers got slower (21 s instead of 12.6) and have 5 false statements instead of 3. See `docs/evaluation.md`.
+- **Closed (21 December) with this condition not met**, by decision: fixing the search for tables takes longer than the half day of T26, and the time of the answers belongs to LT-5.
 - **Proof:** before and after table; tag `m4-evaluation`.
 - **Covers:** WW-1, TL-6 · **Goals:** G15
 
