@@ -200,7 +200,7 @@ def test_net_debt_is_debt_minus_cash_and_the_definition_is_shown(store: Store) -
     assert [fact.printed for fact in found.inputs] == ["1,254,617", "307,301", "271,030"]
     text = " ".join(notes([found]))
     assert "Net debt = long term debt + short term debt - cash." in text
-    assert "MVM, long term debt and short term debt: without lease liabilities." in text
+    assert "long term debt and short term debt (without lease liabilities)" in text
 
 
 def test_formula_in_words_has_brackets_where_they_are_needed() -> None:
@@ -580,7 +580,7 @@ def test_a_single_line_left_over_is_named() -> None:
 
 def test_same_remark_on_two_lines_is_written_once(store: Store) -> None:
     text = list(notes([ratio(store, "MOL", "net_debt", 2025)]))
-    assert "MOL, long term debt and short term debt: includes lease liabilities." in text
+    assert "long term debt and short term debt (includes lease liabilities); cash (" in text[-1]
 
 
 def test_old_value_of_zero_has_no_percentage(store: Store) -> None:
