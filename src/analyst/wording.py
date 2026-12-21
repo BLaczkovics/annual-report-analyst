@@ -15,28 +15,29 @@ CHANGED = rf"(?:{_UP}|{_DOWN}|better|worse|sav\w*|chang\w*|differ\w*)"
 
 # After these words, a negative number may be given without its minus.
 MINUS = re.compile(
-    r"\b(?:loss(?:es)?|negative|minus|deficit|outflows?|expens\w+|costs?|charges?|paid|pay|spen[dt]\w*"
+    r"\b(?:loss(?:es)?|lost|negative|minus|deficit|outflows?|expens\w+|costs?|charges?|paid|pay|spen[dt]\w*"
     r"|payments?|used|purchas\w*|acqui\w*|impair\w*|deduct\w*|writ\w+|repa(?:id|y\w*)|liabilit\w*"
     r"|invest(?:ed|ing|ments?)|capex|expenditures?|amorti\w*|depreciat\w*|derecogni\w*|disposals?"
     r"|provisions?|offset\w*|eliminat\w*|contra\w*|unfavou?rabl\w*)\b"
     rf"|\b{_DOWN}\b|[(–-]\s?\d",  # noqa: RUF001
     re.IGNORECASE,
 )
-LOSS = re.compile(r"\b(?:loss(?:es)?|negative|deficit|minus)\b", re.IGNORECASE)
+LOSS = re.compile(r"\b(?:loss(?:es)?|lost|negative|deficit|minus)\b", re.IGNORECASE)
 PROFIT = re.compile(r"\b(?:profits?|gains?|income|earned)\b", re.IGNORECASE)
 
 CAUSE = re.compile(
     r"\b(?:due to|because(?: of)?|owing to|driven by|as a (?:result|consequence) of"
     r"|result(?:ed|ing|s)? (?:from|in)|thanks to|caused(?: by)?|lead(?:s|ing)? to|led to"
     r"|contribut\w+ to|attributable to|on account of|explained by|triggered by|stemm\w+ from"
-    r"|supported by|which is why|therefore|reasons? (?:for|behind|was|is|why))\b|, as\b",
+    r"|supported by|which is why|therefore|reasons? (?:for|behind|was|is|why))\b"
+    r"|, as (?:it|they|the|this|there|its)\b",
     re.IGNORECASE,
 )
 CAUSE_IN_QUOTE = re.compile(
     rf"{CAUSE.pattern}|\b(?:due|owing|reasons?|because|caus\w+|driv\w+|result\w*|led|lead\w*"
     r"|contribut\w+|consequen\w+|effects?|affect\w*|influenc\w*|impact\w*|so that|attribut\w+|since"
     r"|following|thanks|support\w*|mitigat\w*|offset\w*|thereby|in view of|given|burden\w*|unlike"
-    r"|precaution)\b",
+    r"|precaution|as (?:it|they|the|this|there|its))\b",
     re.IGNORECASE,
 )
 SUM = re.compile(
@@ -46,7 +47,8 @@ SUM = re.compile(
     re.IGNORECASE,
 )
 _LIMITS = re.compile(
-    r"\b(?:(?P<most>below|under|(?:less|lower) than|at most|up to|maximum|max\.?|within"
+    r"\b(?:(?P<most>below|under|nearly|almost|(?:less|lower) than|at most|up to|maximum|max\.?"
+    r"|within"
     r"|(?:not|no) (?:be )?(?:more|higher|greater) than|not (?:to )?exceed\w*|cannot exceed"
     r"|upper limit|not above)"
     r"|(?P<least>above|over|(?:more|higher|greater) than|at least|minimum|min\.?|exceed\w*"
@@ -59,6 +61,14 @@ EXPLICIT_LIMITS = (
     re.compile(r"\b(?:at least|minimum|lower limit|(?:no|not) less than)\b", re.IGNORECASE),
 )
 NOT = re.compile(r"\b(?:not|no(?!\.)|never|without|none|nor|neither|cannot)\b|n['’]t\b", re.I)  # noqa: RUF001
+_RANGE = re.compile(
+    r"\b(?:range[sd]? (?:of|from|between)|between)\s+(?P<least>\d[\d.,]*)\s*%?\s*(?:and|to|[-–])"  # noqa: RUF001
+    r"\s*(?P<most>\d[\d.,]*)",
+    re.IGNORECASE,
+)
+MONTH = re.compile(
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November)\b"
+)
 _LIMIT_WITH_NOT = re.compile(
     r"\b(?:not|no|cannot)\s+(?:to |be |fall |have )*(?:more|less|fewer|higher|lower|greater|later"
     r"|earlier|exceed\w*|above|below)\b",
@@ -78,7 +88,8 @@ SUPERLATIVE = re.compile(
     re.IGNORECASE,
 )
 SAME_SUPERLATIVE = (
-    ("largest", "biggest", "highest", "greatest", "most", "main", "major", "primar", "significant"),
+    ("largest", "biggest", "highest", "greatest", "most", "main", "major", "primar", "significant",
+     "number one"),
     ("only", "sole", "exclusiv"), ("first", "initial"), ("lowest", "smallest"),
     ("best", "strongest"),
 )  # fmt: skip
@@ -108,6 +119,18 @@ def has_not(text: str) -> str:
     """The word that negates a text. "Not more than" is a limit and says no more than "at most"."""
     found = NOT.search(_LIMIT_WITH_NOT.sub(" ", text))
     return found[0] if found else ""
+
+
+def is_negated(quote: str, sentence: str) -> bool:
+    """Say whether the sentence repeats what the quote negates, and not another part of it."""
+    said = stems(sentence)
+    behind = [stems(" ".join(quote[one.end() :].split()[:6])) for one in NOT.finditer(quote)]
+    return any(not words or 2 * len(words & said) >= len(words) for words in behind)
+
+
+def range_ends(text: str) -> list[tuple[int, int]]:
+    """Where the two numbers of "from 5 to 7" or "in a range of 5 and 7" stand."""
+    return [(one.start("least"), one.start("most")) for one in _RANGE.finditer(text)]
 
 
 def direction(text: str) -> str:

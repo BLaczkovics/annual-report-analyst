@@ -64,10 +64,18 @@ _PLACES = tuple(
     for words in (
         "Hungar(?:y|ian)", "Croatian?", "Slovak(?:ian?)?", "Slovenian?", "Romanian?", "Serbian?",
         "Czech(?:ia)?", "Poland|Polish", "Austrian?", "German(?:y)?", "Ital(?:y|ian)", "Russian?",
-        "Pakistani?", "Ukrain(?:e|ian)", "EU|Europe(?:an)?",
+        "Pakistani?", "Ukrain(?:e|ian)", "EU|Europe(?:an)?", "Chin(?:a|ese)", "Iraqi?",
+        "Azerbaijani?", "Bulgarian?", "Turk(?:ey|ish)", "Kazakh(?:stan)?",
     )
 )  # fmt: skip
 _NO_YEAR = r"(?:HUF|EUR|USD|(?!20\d\d\b)\d)"
+_NEGATIVE = re.compile(
+    r"\b(?:negative|loss)\b[^.;,]{0,40}$|[-–]\s?(?:HUF|EUR|USD)\s*$",  # noqa: RUF001
+    re.IGNORECASE,
+)
+_CLAUSE = re.compile(r"[;.]\s+(?=[A-Z•])|,?\s+\b(?:while|whereas|alongside)\b")
+_ENDS = ("least", "most")
+_ENDED = re.compile(r"\b(?:abolish|ceas|end|terminat|expir|scrap)\w*", re.IGNORECASE)
 _MONTHS = stems(
     "January February March April May June July August September October November December"
 )
@@ -144,16 +152,35 @@ def _about_row(
             yield f"{a.digits} is the number of {column.year}"
         yield from _sign(sentence, a, value, column, row)
         yield from _unit(a, places, row, passage)
+        if all(place.kind == "change" for place, _ in places) and (
+            _role(sentence, a) == "level" or not _CHANGED.search(sentence)
+        ):
+            yield f"{a.digits} is a change in the table, not an amount"
         is_change = value > 0 and column.kind in ("value", "total") and "%" not in row.label
         if is_change and _role(sentence, a) == "change" and not _is_difference(a, by_year):
             yield f"{a.digits} is an amount in the table, not the size of a change"
     yield from _direction(sentence, by_year, row)
     words = stems(row.label)
-    if words and not words & stems(sentence):
+    if (words and not words & stems(sentence)) or _is_opposite(sentence, row.label):
         yield f"the row is about {row.label!r}"
+    if words <= {"total"} and _is_one_of_many(row, passage):
+        yield f"the table does not show what {row.label!r} is the total of"
     yield from _heading(sentence, row, passage)
     yield from _measure(sentence, row)
     yield from _part_of_group(sentence, row, passage)
+
+
+def _is_opposite(sentence: str, label: str) -> bool:
+    """ "Current" is a part of "non-current", and means the opposite."""
+    pattern = r"\b(non-?\s?)?(current|controlling|fuel|financial|recurring)\b"
+    said, printed = ({(bool(a), b.casefold()) for a, b in re.findall(pattern, text, re.IGNORECASE)}
+                     for text in (sentence, label))  # fmt: skip
+    return any((not non, word) in said and (non, word) not in said for non, word in printed)
+
+
+def _is_one_of_many(row: Row, passage: Passage) -> bool:
+    lines = [tables.cells(line) for line in passage.text.splitlines()]
+    return sum(bool(values) and label == row.label for label, values in lines) > 1
 
 
 def _measure(sentence: str, row: Row) -> Iterator[str]:
@@ -195,8 +222,10 @@ def _values(row: Row) -> dict[int, Decimal]:
 
 def _is_cell(a: Amount, value: Decimal) -> bool:
     """Tables are in millions as a rule, and sentences often in billions."""
-    in_billions = a.scale == 9 and abs(value) >= 100 and is_rounded(a.number, abs(value) / 1000)
-    return a.number == abs(value) or in_billions
+    value = abs(value)
+    in_billions = a.scale == 9 and value >= 100 and is_rounded(a.number, value / 1000)
+    in_trillions = a.scale == 12 and is_rounded(a.number, value / 1_000_000)
+    return a.number == value or in_billions or in_trillions
 
 
 def _is_difference(a: Amount, by_year: Mapping[int, Decimal]) -> bool:
@@ -229,7 +258,7 @@ def _sign(sentence: str, a: Amount, value: Decimal, column: Column, row: Row) ->
             if (said_loss and not said_profit) if loss_first else (said_profit and not said_loss):
                 yield f"the sign of {a.digits} says the opposite"
     elif value > 0:
-        is_result = re.match(r"(?!.*\bloss)", row.label, re.I) and re.search(
+        is_result = re.match(r"(?!.*\b(?:loss|income tax))", row.label, re.I) and re.search(
             r"profit|gain|income|result|EBITDA", row.label, re.IGNORECASE
         )
         only_gains = all(number >= 0 for number in _numbers(row))
@@ -266,6 +295,9 @@ def _unit(
     printed = re.findall(r"HUF|EUR|USD|CZK|CNY|€|\$", f"{around} {passage.section} {passage.text}")
     if a.currency and a.currency not in {"HUF", *map(currency_of, printed)}:
         yield f"the passage does not say {a.currency}"
+    is_large = a.currency and not a.scale and abs(places[0][1]) >= 1000
+    if is_large and not re.search(r"\bper\b|/|EPS|price", around):
+        yield f"the scale of {a.digits} is missing"
     if a.scale:
         near = re.findall(r"thousand|million|billion|\bmn\b|\bbn\b", f"{around} {passage.section}")
         all_over = re.findall(r"(?:HUF|USD|EUR) (thousand|million|billion|mn|bn)\b", passage.text)
@@ -273,7 +305,8 @@ def _unit(
         if not scales and (passage.kind == "notes" or passage.company == "MVM"):
             scales = [6]  # what both state for all their tables
         is_exact = any(a.number == abs(value) for _, value in places)
-        if (a.scale if is_exact else a.scale - 3) not in scales:
+        by = 0 if is_exact else 6 if a.scale == 12 else 3
+        if a.scale - by not in scales:
             yield f"the table does not give {a.digits} in this scale"
 
 
@@ -316,7 +349,7 @@ def _exchanged_rows(sentence: str, claimed: Sequence[Amount], rows: Sequence[Row
         near = _around(sentence, a, claimed)
         own = [row for row in rows if any(_is_cell(a, value) for value in _numbers(row))]
         others = [row for row in rows if row not in own]
-        if own and not any(stems(row.label) & near for row in own):
+        if own and not any(stems(row.label) <= near for row in own):
             for row in others:
                 if stems(row.label) and stems(row.label) <= near:
                     yield f"{a.digits} is not the number of {row.label!r}"
@@ -342,16 +375,22 @@ def _about_text(finding: Finding) -> Iterator[str]:
         pairs.append((a, same))
     for a, same in pairs:
         said, real = year_of(sentence, a, claimed), {year_of(quote, p, printed) for p in same}
-        if said and None not in real and said not in real:
+        moved_from = {year + 1 for year in real if year and _role(quote, same[0]) == "change"}
+        if said and None not in real and said not in real | moved_from:
             yield f"{a.digits} is not the number of {said}"
         yield from _role_problem(sentence, a, quote, same)
-        limits = {wording.limit_before(quote[: one.start]) for one in same}
+        ends = [end for pair in wording.range_ends(quote) for end in zip(pair, _ENDS, strict=True)]
+        limits = {
+            dict(ends).get(one.start) or wording.limit_before(quote[: one.start]) for one in same
+        }
         limit = wording.limit_before(sentence[: a.start])
+        up_to = [re.search(r"\bup to\W*$", quote[: one.start], re.IGNORECASE) for one in same]
+        if up_to and all(up_to) and not limit:
+            yield f"'up to' is missing before {a.digits}"
         if limit and limits in ({"most"}, {"least"}) and limit not in limits:
             yield f"{a.digits} is a limit in the other direction"
-        if not wording.MINUS.search(sentence) and all(
-            re.search(r"\b(?:negative|loss)\b[^.;,]{0,40}$", quote[: one.start]) for one in same
-        ):
+        negative = [_NEGATIVE.search(quote[: one.start]) for one in same]
+        if negative and all(negative) and not (a.negative or wording.MINUS.search(sentence)):
             yield f"{a.digits} is negative in the quote"
     yield from _exchanged(sentence, claimed, quote, printed, pairs)
     for one, other in (wording.EXPLICIT_LIMITS, wording.EXPLICIT_LIMITS[::-1]):
@@ -371,7 +410,7 @@ def _role(text: str, a: Amount) -> str:
     """The number is the size of a "change", or the "level" after it, or neither is clear."""
     front = re.sub(r"[-–(]?\s*(?:HUF|EUR|USD|[€$])?\s*[-–+(]*$", "", text[: a.start])  # noqa: RUF001
     change = rf"\b{wording.CHANGED}\b(?:(?!\bthan\b)[^.;,]){{0,60}}?\b(?:by|of)(?: \w+)?\s*$"
-    behind = rf"(?:/\w+)?\)?\s*(?:\([^)]*\)\s*)?{wording.CHANGED}\b(?!\s+(?:than|to)\s*{_NO_YEAR})"
+    behind = rf"(?:/\w+)?\s*(?:\([^)]*\)\s*)?{wording.CHANGED}\b(?!\s+(?:than|to)\s*{_NO_YEAR})"
     if re.search(change, front, re.I) or re.match(behind, text[a.end :], re.IGNORECASE):
         return "change"
     level = r"\b(?:to|at|reach\w*|amount\w* to|total\w*|was|were|is)\s*$"
@@ -442,7 +481,10 @@ def _around(text: str, a: Amount, others: Sequence[Amount]) -> set[str]:
 def _negation(sentence: str, quote: str) -> Iterator[str]:
     """ "Not expected" may not become "expected", even if there is another "not"."""
     one, other = wording.has_not(sentence), wording.has_not(quote)
-    if bool(one) != bool(other):
+    ended = one and re.search(r"\bno longer\b", sentence) and _ENDED.search(quote)
+    if (one and not other and not ended) or (
+        other and not one and wording.is_negated(quote, sentence)
+    ):
         yield f"{one or other!r} is only in one of quote and sentence"
     for text, opposite in ((quote, sentence), (sentence, quote)):
         negated, also = (
@@ -473,7 +515,9 @@ def _in_general(finding: Finding) -> Iterator[str]:
     ):
         yield "the quote is about another country"
     if (word := wording.SUM.search(sentence)) and not wording.SUM.search(around):
-        is_total = word[0].casefold() in ("in total", "altogether") and "total" in around.casefold()
+        is_row = len(tables.cells(quote)[1]) > 1 and "total" in finding.passage.text.casefold()
+        in_total = word[0].casefold() in ("in total", "altogether")
+        is_total = in_total and (is_row or "total" in around.casefold())
         if not is_total:
             yield f"{word[0]!r} is a calculation that the quote does not have"
     yield from _additions(finding)
@@ -495,6 +539,12 @@ def _segment(finding: Finding) -> Iterator[str]:
         about = re.search(rf"\b{segment}\b", f"{finding.quote} {passage.section}", re.IGNORECASE)
         if about and not said and not is_named:
             yield f"this is about {segment}"
+    division = re.search(r"\b(\w+) (?:business )?division\b", finding.passage.section)
+    group = rf"\b{passage.company}(?: group)?['’]s\b"  # noqa: RUF001
+    is_said = said or is_named or (division and division[1].casefold() in sentence)
+    is_plain = values and not stems(label) - _GENERAL
+    if division and is_plain and not is_said and re.search(group, sentence, re.IGNORECASE):
+        yield f"this is about {division[1]}"
 
 
 def _cause(finding: Finding) -> Iterator[str]:
@@ -508,9 +558,7 @@ def _cause(finding: Finding) -> Iterator[str]:
     company = stems(finding.passage.company)
     parts = [stems(sentence[: word.start()]) - company, stems(sentence[word.end() :]) - company]
     known = stems(f"{quote} {finding.passage.section}")
-    clauses = [
-        stems(clause) for clause in re.split(r"[;.]\s|,?\s+\b(?:while|whereas|alongside)\b", quote)
-    ]
+    clauses = [stems(clause) for clause in _CLAUSE.split(quote)]
     places = [max(range(len(clauses)), key=lambda n: len(clauses[n] & part)) for part in parts]
     effect, cause = (clauses[place] for place in places)
     is_apart = len(effect & parts[0]) > len(cause & parts[0]) and len(cause & parts[1]) > len(
@@ -534,6 +582,9 @@ def _additions(finding: Finding) -> Iterator[str]:
         said = re.search(rf"\b{word}\b", sentence, re.IGNORECASE)
         if said and not re.search(rf"\b(?:{word}|{digit})\b", around):
             yield f"{word!r} is not in the quote"
+    known_months = set(wording.MONTH.findall(f"{section} {finding.passage.text}"))
+    for month in set(wording.MONTH.findall(sentence)) - known_months:
+        yield f"{month} is not in the quote"
     known = stems(f"{around} {finding.passage.company}")
     clauses = re.split(
         r",\s+(?=(?:and|which|with|in line|as|while|but|because|so|making|including|contribut\w+"

@@ -155,7 +155,7 @@ CASH, PAID = row(BALANCE, "Cash"), row(BALANCE, "Dividends")
         ),
         (MORE, said(MORE, "bonds"), "The bonds stood at HUF 488,890 million at the end of 2025."),
         (MORE, said(MORE, "range"), "The rates are at least 5.1%."),
-        (MORE, said(MORE, "abolished"), "MOL no longer pays the tax, as it was abolished."),
+        (MORE, said(MORE, "abolished"), "MOL no longer pays the tax, which was abolished."),
         (MORE, said(MORE, "grants"), "MOL recognises grants as deferred income."),
         (MORE, said(MORE, "17%"), "MOL's EBITDA fell by 17% in 2025."),
         (MORE, said(MORE, "Joint"), "Joint control exists because activities require consent."),

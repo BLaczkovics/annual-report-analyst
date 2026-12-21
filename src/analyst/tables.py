@@ -30,6 +30,10 @@ _UNIT = re.compile(
 )
 
 
+_BALANCE = re.compile(r"\b(?P<day>1|31)\s+(?:January|December)\s+(?P<year>20\d\d)$")
+_MONTH = re.compile(r"January|March|June|September|December")
+
+
 class Column(NamedTuple):
     kind: Kind
     year: int
@@ -56,6 +60,8 @@ def cells(line: str) -> tuple[str, tuple[str, ...]]:
     found: list[str] = []
     while words and _CELL.fullmatch(words[-1]):
         found.append(words.pop())
+    if words and found and _MONTH.fullmatch(words[-1]):
+        words.append(found.pop())  # "Balance at 31 December 2025"
     return " ".join(words), tuple(reversed(found))
 
 
@@ -70,7 +76,8 @@ def number(cell: str) -> Decimal | None:
 def read(text: str, line: str, year: int) -> Row | None:
     """Find the row in a passage of the report for this year. None if it is no row of a table."""
     label, values = cells(line)
-    if not label or not values or re.search(r"[.!?;:]$|[.!?]\s+[A-Z]", label):
+    is_text = len(values) == 1 and re.search(r"[.!?;:]$|[.!?]\s+[A-Z]", label)
+    if not label or not values or is_text:
         return None
     lines = text.splitlines()
     wanted = " ".join(line.split())
@@ -84,8 +91,30 @@ def read(text: str, line: str, year: int) -> Row | None:
         blocks = _two_currencies(lines[: places[0]])
         if not blocks:
             columns = ()  # several companies or assets side by side
-    columns = columns or _shown_by_numbers(values, year)
+    if not columns:
+        columns = _shown_by_numbers(values, _year_of_movement(lines, places[0]) or year)
+        if (
+            len(columns) == 6 and columns[0].kind == "value"
+        ):  # this year, last year, percent, and the same again in USD
+            blocks = _two_currencies(lines[: places[0]]) or (
+                Unit("HUF", "billion"), Unit("USD", "million"),
+            )  # fmt: skip
     return Row(label, values, columns, title, above, blocks, places[0])
+
+
+def _year_of_movement(lines: list[str], place: int) -> int | None:
+    """The year between two balances: "at 1 January 2024", movements, "at 31 December 2024"."""
+    if own := _balance(lines[place]):
+        return int(own["year"])
+    for line in reversed(lines[:place]):
+        if found := _balance(line):
+            return int(found["year"]) + (found["day"] == "31")
+    return None
+
+
+def _balance(line: str) -> re.Match[str] | None:
+    label, values = cells(line)
+    return _BALANCE.search(label) if len(values) > 1 and len(label) < 70 else None
 
 
 def _two_currencies(lines: list[str]) -> tuple[Unit, ...]:
@@ -101,7 +130,7 @@ def _header(lines: list[str]) -> tuple[tuple[Column, ...], str, tuple[str, ...]]
     """The nearest line above that is made of years, with the name that stands before them."""
     for n in range(len(lines) - 1, -1, -1):
         found = list(_COLUMN.finditer(lines[n]))
-        if not any(one["year"] for one in found):
+        if not any(one["year"] for one in found) or _balance(lines[n]):
             continue
         name = _NOT_A_NAME.sub(" ", lines[n][: found[0].start()]).strip()
         between = "".join(lines[n][a.end() : b.start()] for a, b in pairwise(found))
@@ -134,6 +163,9 @@ def _shown_by_numbers(values: tuple[str, ...], year: int) -> tuple[Column, ...]:
     if len(found) > 3 and amounts[-1] and sum(amounts[:-1]) == amounts[-1]:
         # What the others are is not known, but the last one is their sum.
         return (*(Column("part", year) for _ in found[:-1]), Column("total", year))
+    if len(found) == 6:
+        first, second = (_shown_by_numbers(half, year) for half in (values[:3], values[3:]))
+        return first + second if first == second else ()
     if len(found) not in (3, 4) or None in found[:2] or not found[0] or not found[1]:
         return ()
     new, old = found[0], found[1]

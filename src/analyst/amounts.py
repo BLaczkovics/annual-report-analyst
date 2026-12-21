@@ -40,6 +40,9 @@ _ABOUT = re.compile(
 )
 
 
+_COMPARED = re.compile(r"\b(?:compared (?:to|with)|than(?: in)?|versus)\W*(?:FY)?\W*$")
+
+
 class Amount(NamedTuple):
     number: Decimal
     currency: str  # such as "HUF", or empty
@@ -78,11 +81,12 @@ def amounts(text: str) -> list[Amount]:
         if number is None or is_year or any(a < end and start < b for a, b in days):
             continue
         signs = (one["minus"] or "") + (one["sign"] or "")
+        is_count = re.match(r"\s*(?:barrels|tonnes|tons|cubic)", text[one.end() :])
         found.append(
             Amount(
                 number=number,
                 currency=currency_of(unit) if unit else "",
-                scale=scale_of(one["scale"]) if one["scale"] else None,
+                scale=scale_of(one["scale"]) if one["scale"] and not is_count else None,
                 percent=bool(one["percent"]),
                 negative=bool(one["open"] and one["close"]) or "-" in signs or "–" in signs,  # noqa: RUF001
                 start=start,
@@ -135,13 +139,21 @@ def year_of(text: str, amount: Amount, others: Sequence[Amount]) -> int | None:
     before = max((one.end for one in others if one.end <= amount.start), default=0)
     after = min((one.start for one in others if one.start >= amount.end), default=len(text))
     bracket = re.search(r"\(([^()]*)$", text[: amount.start])
-    if bracket and (year := YEAR.search(bracket[1])):  # "(31 December 2024: HUF 4 million)"
-        return int(year[0])
-    behind = re.sub(r"\([^)]*:[^)]*$", "", text[amount.end : after]).partition(";")[0]
+    if bracket and (inside := YEAR.findall(bracket[1])):  # "(31 December 2024: HUF 4 million)"
+        return int(inside[-1])
+    end = amount.end
+    if again := re.match(r"\s*\([^():]*\)", text[end:]):  # "HUF 5 bn (USD 2 mn) in 2025"
+        end += again.end()
+        after = min((one.start for one in others if one.start >= end), default=len(text))
+    behind = re.sub(r"\([^)]*:[^)]*$", "", text[end:after]).partition(";")[0]
     year = YEAR.search(behind)
     if year and not _NEXT_THOUGHT.search(behind[: year.start()]):
         return int(year[0])
     if is_start(text, amount):  # in "from 4 to 5 in 2025", the 4 has no year
         return None
-    in_front = YEAR.findall(text[before : amount.start])
-    return int(in_front[-1]) if in_front else None
+    in_front = [
+        int(year[0])
+        for year in YEAR.finditer(text, before, amount.start)
+        if not _COMPARED.search(text[: year.start()])
+    ]
+    return in_front[-1] if in_front else None
