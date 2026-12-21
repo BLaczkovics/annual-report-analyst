@@ -72,7 +72,7 @@ def run(turn: Turn) -> None:
             for step in turn.steps[shown:]:
                 st.markdown(step)
             shown = len(turn.steps)
-            status.update(label=f"Working: {node}")
+            status.update(label=f"Working: {node}", expanded=True)  # it closes without this
 
 
 def show_start(store: Store) -> None:
