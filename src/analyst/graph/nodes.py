@@ -22,6 +22,7 @@ from analyst.plans import (
     RatioStep,
     Refusal,
     formula_for,
+    in_words,
     inputs,
     plan_for,
     tasks,
@@ -278,7 +279,14 @@ class Nodes:
         assert task is not None and isinstance(task.step, RatioStep | ChangeStep | CalculationStep)
         step = task.step
         if isinstance(step, CalculationStep):
-            result = work_out(self._store, step, state["question"])
+            others = [
+                other
+                for other in state["plan"].steps
+                if isinstance(other, CalculationStep)
+                and (other.company, in_words(other.terms)) == (step.company, in_words(step.terms))
+                and other.years != step.years
+            ]
+            result = work_out(self._store, step, state["question"], others)
         elif isinstance(step, ChangeStep):
             result = explain_change(self._store, step.company, step.item, step.years)
         else:
@@ -394,7 +402,10 @@ class Nodes:
             if result.search and task in draft.readings:
                 reading = draft.readings[task]
                 if reading.stated == "no":  # only the words of the report, not of the model
-                    close = [shown(f) for f in reading.findings if quotes.is_quoted(f)]
+                    close: list[Finding] = []
+                    for one in filter(quotes.is_quoted, reading.findings):
+                        if not any(_same_quote(one, earlier) for earlier in close):
+                            close.append(shown(one))
                     only = reading.model_copy(update={"findings": close})
                     parts += about_text(result.search, only)
                     findings += close

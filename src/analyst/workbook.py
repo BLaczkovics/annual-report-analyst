@@ -9,7 +9,7 @@ from typing import Any
 import xlsxwriter
 
 from analyst.cite import behind
-from analyst.ratios import RATIOS, turns, words
+from analyst.ratios import RATIOS, counted, words
 from analyst.types import SCALE_NAMES, Answer, Calculation, Change, Fact, Finding, Item
 
 _WIDTHS = {"Line as printed": 44, "Sentence": 60, "Words of the report": 60, "Report": 24}
@@ -154,9 +154,10 @@ class _Writer:
     def _own_formula(self, calculation: Calculation, base: int) -> str:
         """The formula of a calculation that the question describes itself."""
         top, bottom = "", ""
-        for sign, fact in zip(calculation.signs, calculation.inputs, strict=True):
+        amounts = counted(calculation.inputs, calculation.signs)
+        for sign, fact, value in zip(calculation.signs, calculation.inputs, amounts, strict=True):
             cell = self._cells[fact.id] + (f"*{fact.scale}/{base}" if fact.scale != base else "")
-            if turns(fact):  # a payment that is printed as an outflow
+            if value != fact.value:  # a payment that is printed as an outflow
                 cell = f"ABS({cell})" if fact.value < 0 else f"(-{cell})"
             if sign in ("/", "/-"):
                 bottom += f"{'+' if sign == '/' else '-'}{cell}" if bottom else cell

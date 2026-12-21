@@ -7,7 +7,7 @@ from pathlib import Path
 
 import duckdb
 
-from analyst.types import Fact, Passage
+from analyst.types import Fact, Passage, is_turned
 
 _FACTS = """
     SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
@@ -62,15 +62,14 @@ _TOTALS = """
 """
 
 
-# Every line that is added in a sum, with the total of that sum
+# Every line of a sum with its sign, and the total of that sum
 _PARTS_OF = """
     SELECT DISTINCT r.company, t.statement, t.label, t.occurrence, f.statement, f.label,
-           f.occurrence
+           f.occurrence, c.sign, t.item, t.value, f.item, f.value
     FROM (SELECT fact_ids[1] AS total, unnest(fact_ids[2:]) AS id, unnest(signs[2:]) AS sign
           FROM checks WHERE passed AND len(signs) > 1) c
     JOIN facts t ON t.id = c.total JOIN facts f ON f.id = c.id AND f.statement = t.statement
     JOIN reports r ON r.id = t.report_id
-    WHERE c.sign = 1
 """
 
 
@@ -122,6 +121,10 @@ class Store:
         for company, statement, label, occurrence, item, printed in rows:
             values: dict[object, Decimal] = {(report, year): v for report, year, v in printed}
             same.setdefault((company, label), []).append((statement, occurrence, item, values))
+        balances: dict[str, list[str]] = {company: [] for company in self.companies}
+        for company, statement, label, *_ in rows:
+            if statement == "balance_sheet":
+                balances[company].append(label)
         for (company, label), found in same.items():
             found.sort(key=lambda one: one[2] is None)  # the one with a name in the app first
             kept: list[tuple[str, int, str | None, dict[object, Decimal]]] = []
@@ -137,6 +140,10 @@ class Store:
                 for one in kept
                 for item in one[2:3]
             ]
+            if kept[0][0] == "cash_flow" and any(
+                other.casefold().endswith(f" {label.casefold()}") for other in balances[company]
+            ):
+                names[0] = f"{label} (cash flow)"  # "Loans and borrowings" that were taken up
             for (statement, occurrence, item, values), name in zip(kept, names, strict=True):
                 self._names[company, statement, label, occurrence] = name
                 self._places.setdefault((company, name), []).append((statement, label, occurrence))
@@ -145,19 +152,34 @@ class Store:
             for (statement, occurrence), twin in copies:
                 self._names[company, statement, label, occurrence] = names[twin]
 
-    def _sums(self) -> dict[str, dict[str, frozenset[str]]]:
-        """For every total the lines that are in it, also those in the totals below it."""
-        direct: dict[str, dict[str, set[str]]] = {company: {} for company in self.companies}
-        for company, *total, statement, label, occurrence in self._connection.execute(
-            _PARTS_OF
-        ).fetchall():
-            whole = self._key(company, *total)
-            part = self._key(company, statement, label, occurrence)
-            direct[company].setdefault(whole, set()).add(part)
+    def _sums(self) -> dict[str, dict[str, dict[str, int]]]:
+        """For every total the lines that are in it, also those in the totals below it.
 
-        def below(company: str, key: str, above: frozenset[str]) -> frozenset[str]:
-            own = direct[company].get(key, set()) - above
-            return frozenset(own).union(*(below(company, one, above | {key}) for one in own))
+        With 1 if a higher amount of the line makes the total higher, -1 if it makes it lower, and
+        0 if that is not the same in every report.
+        """
+        direct: dict[str, dict[str, dict[str, int]]] = {company: {} for company in self.companies}
+        for row in self._connection.execute(_PARTS_OF).fetchall():
+            company, total, part = row[0], row[1:4], row[4:7]
+            sign, total_item, total_value, item, value = row[7:]
+            if is_turned(item, part[1], part[0], value):
+                sign = -sign
+            if is_turned(total_item, total[1], total[0], total_value):
+                sign = -sign
+            parts = direct[company].setdefault(self._key(company, *total), {})
+            key = self._key(company, *part)
+            parts[key] = sign if parts.get(key, sign) == sign else 0
+
+        def below(company: str, key: str, above: frozenset[str]) -> dict[str, int]:
+            found: dict[str, int] = {}
+            for one, sign in direct[company].get(key, {}).items():
+                if one in above:
+                    continue
+                inside = below(company, one, above | {key})
+                for part, own in [(one, 1), *inside.items()]:
+                    known = found.get(part, sign * own)
+                    found[part] = known if known == sign * own else 0
+            return found
 
         return {
             company: {key: below(company, key, frozenset({key})) for key in totals}

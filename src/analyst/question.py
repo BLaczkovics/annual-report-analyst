@@ -17,7 +17,17 @@ _RANGE = re.compile(
     re.IGNORECASE,
 )
 _LAST_YEARS = re.compile(
-    r"\b(?:both|(?:the|last|past|latest|these)\s+two|two\s+latest|each|every|either)\s+years?\b",
+    r"\b(?:both|either|(?:last|past|latest|the|these)\s+(two|three|2|3)|(two|three)\s+latest)"
+    r"\s+years?\b",
+    re.IGNORECASE,
+)
+_EVERY_YEAR = re.compile(r"\b(?:each|every)\s+year\b|\ball\s+(?:the\s+)?years\b", re.IGNORECASE)
+_PEOPLE = re.compile(
+    r"\bhead ?count\b|\bstaff (?:size|numbers?|count)\b"
+    r"|\b(?:number|size) of (?:the |its )?(?:staff|employees|people|workers|workforce)\b"
+    r"|\bhow (?:many|large|big)\b.*\b(?:staff|employees|people|workers|workforce)\b"
+    r"(?! (?:cost|exp))"
+    r"|\b(?:per|for (?:every|each)) (?:employee|worker|person|head)\b",
     re.IGNORECASE,
 )
 _OPEN = re.compile(r"\b(?:since|from|after)\s+(?:FY\s?)?(\d{4})", re.IGNORECASE)
@@ -47,10 +57,13 @@ _OF_IT = r"(?:annual|yearly|of|for|the|its|value|level|[\w-]+['’]s|20\d\d)"  #
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
 _OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
 _NOT_AN_AMOUNT = re.compile(
-    r"\b(?:why|explain\w*|reasons?|caus\w+|dr[io]ve\w*|because|how (?:did|does|do|is|has|have)"
+    r"\b(?:why|explain\w*|reasons?|caus\w+|dr[io]ve\w*|because"
+    r"|how (?:did|does|do|is|are|was|were|has|have)"
     r"|say\w*|said|describ\w*|comment\w*|discuss\w*|mention\w*|expect\w*|outlook|polic\w+|risks?"
     r"|strateg\w+|by \w+|per|split|break\w* ?down|broken|segments?|divisions?|consist\w*|includ\w+"
-    r"|made up)\b",
+    r"|made up|mak(?:e|es|ing) up|what(?:['’]s| is| are| was| were)? in|who|whose|which|where|when"  # noqa: RUF001
+    r"|will|next|future|propos\w+|plan(?:s|ned|ning)?|target\w*|aims?|goals?|guidance|forecast\w*"
+    r"|valued|valuation|measured|recogni[sz]ed)\b|\bfor\s*\?*\s*$",
     re.IGNORECASE,
 )
 _HOW_MUCH = re.compile(
@@ -96,9 +109,19 @@ def years(question: str, latest: int) -> Years:
         meant |= set(range(int(first), int(last) + 1))
     if (start := _OPEN.search(text)) and int(start[1]) == max(named, default=0):
         meant |= set(range(int(start[1]), latest + 1))
-    if not named and _LAST_YEARS.search(text):  # "both years"
-        meant = {latest - 1, latest}
+    if not named and (last := _LAST_YEARS.search(text)):  # "both years"
+        count = 3 if (last[1] or last[2] or "").casefold() in ("three", "3") else 2
+        meant = set(range(latest - count + 1, latest + 1))
     return Years(tuple(dict.fromkeys(named)), frozenset(meant))
+
+
+def means_every_year(question: str) -> bool:
+    return bool(_EVERY_YEAR.search(question))
+
+
+def asks_for_people(question: str) -> bool:
+    """Say whether it is about how many people a company has. A statement has only their costs."""
+    return bool(_PEOPLE.search(question))
 
 
 def names_a_period(question: str, period: str) -> bool:
@@ -157,6 +180,9 @@ def asks_to_calculate(question: str) -> bool:
 
 def share_or_multiple(question: str) -> Literal["percent", "times"] | None:
     """How the question wants the result of a division."""
+    question = re.sub(r"\bshare capital\b", "", question, flags=re.IGNORECASE)
+    if re.search(r"\bhow (?:many times|often)\b", question, re.IGNORECASE):
+        return "times"
     if _SHARE.search(question):
         return "percent"
     return "times" if _MULTIPLE.search(question) else None

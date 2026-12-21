@@ -194,8 +194,9 @@ def notes(figures: Sequence[Figure]) -> Iterator[str]:
             yield f"{ratio.label[0].upper()}{ratio.label[1:]} = {ratio.formula}."
         if isinstance(figure, Change) and figure.parts:
             yield _effects(figure)
-    if len(results) <= SHOWN:
-        yield from map(_worked_out, results)
+    for result in results:  # the lines of a calculation of the user stand nowhere else
+        if result.signs or len(results) <= SHOWN:
+            yield _worked_out(result)
     remarks: dict[str, dict[str, dict[str, None]]] = {}
     for fact in (fact for figure in figures for fact in inputs(figure)):
         if fact.item and fact.remark:
@@ -210,12 +211,14 @@ def _worked_out(result: Calculation) -> str:
     """The values that went into a result, each with its page."""
     many = len({(fact.company, fact.year) for fact in result.inputs}) > 1
     parts = []
-    for fact in result.inputs:
-        value = counted(fact) if result.signs or fact.item in PAYMENTS else fact.value
+    amounts = [abs(f.value) if f.item in PAYMENTS else f.value for f in result.inputs]
+    if result.signs:
+        amounts = counted(result.inputs, result.signs)
+    for fact, value in zip(result.inputs, amounts, strict=True):
         owner = f"{fact.company} {fact.year}, " if many else ""
         first = f", restated, first published as {fact.first_printed}" if fact.first_printed else ""
         where = f"PDF page {fact.page_pdf}{first}"
-        parts.append(f"{owner}{fact.label} {money(value, fact)} ({where})")
+        parts.append(f"{owner}{fact.line or fact.label} {money(value, fact)} ({where})")
     what = "" if result.signs else f"{result.label}, "
     return f"{result.company}, {what}{result.year}, worked out from: {'; '.join(parts)}."
 

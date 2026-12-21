@@ -78,19 +78,19 @@ def compute_ratio(store: Store, company: str, name: Ratio, years: Iterable[int])
     return result
 
 
-def work_out(store: Store, step: CalculationStep, question: str = "") -> StepResult:
-    """Add, subtract or divide the lines a question names. Shows what went in, with the pages."""
+def work_out(
+    store: Store,
+    step: CalculationStep,
+    question: str = "",
+    other_years: Sequence[CalculationStep] = (),
+) -> StepResult:
+    """Add, subtract or divide the lines a question names. Shows what went in, with the pages.
+
+    `other_years` is the same calculation for other years, to say if they cannot be compared.
+    """
     result, name = StepResult(), in_words(step.terms)
     cannot = f"{name} ({step.company}, {step.years[-1]}) cannot be calculated"
-    chosen: dict[Term, Fact] = {}
-    for company in dict.fromkeys(term.company for term in step.terms):
-        own = [term for term in step.terms if term.company == company]
-        found = _from_one_report(store, own)
-        if len(found) < len(own):  # years that no report has together
-            found = {}
-            for year in dict.fromkeys(term.year for term in own):
-                found |= _from_one_report(store, [term for term in own if term.year == year])
-        chosen |= found
+    chosen = _chosen(store, step.terms)
     if lost := [term for term in step.terms if term not in chosen]:
         names = ", ".join(f"{t.company}, {words(t.item)}, {t.year}" for t in dict.fromkeys(lost))
         result.errors.append(f"{cannot}: not in one report with the rest: {names}.")
@@ -103,7 +103,18 @@ def work_out(store: Store, step: CalculationStep, question: str = "") -> StepRes
         result.errors.append(f"{cannot}: the lines are not in one currency.")
         return result
     signs = tuple(term.sign for term in step.terms)
-    pairs = list(zip(signs, map(counted, facts), strict=True))
+    amounts = counted(facts, signs)
+    if unclear := [
+        fact.label
+        for fact, sign, value in zip(facts, signs, amounts, strict=True)
+        if value < 0 and not fact.item and (sign != "+" or "/" in signs)
+    ]:
+        result.errors.append(
+            f"{cannot}: this line is printed as a negative number, which can mean a gain or a"
+            f" loss: {'; '.join(unclear)}."
+        )
+        return result
+    pairs = list(zip(signs, amounts, strict=True))
 
     def side(plus: str, minus: str) -> Decimal:
         added = sum((one for sign, one in pairs if sign == plus), Decimal(0))
@@ -132,8 +143,36 @@ def work_out(store: Store, step: CalculationStep, question: str = "") -> StepRes
     if step.not_named:
         lines = "; ".join(step.not_named)
         result.notes.append(f"Your question does not name this line, so check it: {lines}.")
-    result.notes += _not_comparable(store, facts)
+    changed: dict[tuple[str, int, str], dict[str, None]] = {}
+    for fact in facts:
+        now = store.fact(fact.company, fact.key, fact.year)
+        if now and now.value != fact.value:
+            changed.setdefault((fact.company, fact.year, fact.report), {})[fact.label] = None
+    for (company, year, report), labels in changed.items():
+        result.notes.append(
+            f"{company} later changed these lines for {year}: {'; '.join(labels)}. The result is"
+            f" on the figures of the {report}."
+        )
+    if other_years and step.years < min(other.years for other in other_years):  # said once
+        rest = [fact for other in other_years for fact in _chosen(store, other.terms).values()]
+        result.notes += _not_comparable(store, [*facts, *rest])
+    elif not other_years:
+        result.notes += _not_comparable(store, facts)
     return result
+
+
+def _chosen(store: Store, terms: Sequence[Term]) -> dict[Term, Fact]:
+    """The figure for every line, for each company from one report if there is one."""
+    chosen: dict[Term, Fact] = {}
+    for company in dict.fromkeys(term.company for term in terms):
+        own = [term for term in terms if term.company == company]
+        found = _from_one_report(store, own)
+        if len(found) < len(own):  # years that no report has together
+            found = {}
+            for year in dict.fromkeys(term.year for term in own):
+                found |= _from_one_report(store, [term for term in own if term.year == year])
+        chosen |= found
+    return chosen
 
 
 def _from_one_report(store: Store, terms: Sequence[Term]) -> dict[Term, Fact]:

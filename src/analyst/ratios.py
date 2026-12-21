@@ -1,12 +1,11 @@
 """The ratios the app can calculate: what they mean, and how each one is worked out."""
 
-import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal, get_args
 
-from analyst.types import PAYMENTS, Fact, Item, Unit
+from analyst.types import PAYMENTS, Fact, Item, Sign, Unit
 
 Ratio = Literal[
     "operating_margin",
@@ -91,25 +90,23 @@ def amount(item: Item, value: Decimal) -> Decimal:
     return abs(value) if item in _AMOUNTS else value
 
 
-# Lines without a name in the app. A payment is printed as an outflow, and both companies print
-# their net finance cost as a loss.
-_PAID = re.compile(r"\b(?:paid|payments?|repayments?|acquisition|purchase)\b", re.IGNORECASE)
-_NET_COST = re.compile(
-    r"\bnet finance (?:costs?|expenses?)|finance expenses?, net\b", re.IGNORECASE
-)
+_FLOWS: tuple[Item, ...] = ("investing_cash_flow", "financing_cash_flow")
 
 
-def turns(fact: Fact) -> bool:
-    """Whether the amount a question means has the opposite sign of the printed value."""
-    if fact.item:
-        return amount(fact.item, fact.value) != fact.value
-    paid = fact.statement == "cash_flow" and _PAID.search(fact.label)
-    return bool(paid or _NET_COST.search(fact.label))
+def counted(facts: Sequence[Fact], signs: Sequence[Sign]) -> list[Decimal]:
+    """The amounts of the lines as a calculation of the user needs them.
 
-
-def counted(fact: Fact) -> Decimal:
-    """The amount of a line as a calculation of the user needs it."""
-    return -fact.value if turns(fact) else fact.value
+    What went into investing is printed as an outflow. As a part of a sum it keeps its sign, but
+    "after investing" and "the share that went into investing" mean the amount.
+    """
+    found = []
+    alone = "/" in signs and sum(sign in ("+", "-") for sign in signs) == 1
+    for fact, sign in zip(facts, signs, strict=True):
+        amounts = fact.item in _FLOWS and fact.value < 0 and (sign == "-" or alone)
+        printed_as_loss = fact.item in _AMOUNTS and fact.value < 0
+        turned = fact.is_turned or amounts or printed_as_loss
+        found.append(-fact.value if turned else fact.value)
+    return found
 
 
 def words(name: str) -> str:

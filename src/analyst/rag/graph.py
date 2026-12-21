@@ -167,7 +167,7 @@ def unless_failed(following: str) -> Callable[[SearchState], str]:
 
 def after_rewrite(state: SearchState) -> str:
     """Stop if there is no new query for the second pass."""
-    return "retrieve" if state["queries"][-1] and not state.get("failed") else END
+    return END if state.get("failed") or not state["queries"][-1] else "retrieve"
 
 
 def after_grade(state: SearchState) -> str:

@@ -98,21 +98,42 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
     period = read.names_a_period(question, draft.period)
     # "Is it rising?" needs two years, also if the question names none.
     direction = read.asks_for_a_direction(question) and not asked.meant and not period
-    meant = read.companies(question, reports.companies) or reports.companies
+    named = read.companies(question, reports.companies)
+    meant = named or reports.companies
     worked_out: list[Step] = []
+    planned: set[int] = set()
     if picked:
+        picked = calculations.for_people(question, picked, lines)
         latest = {name: max(years) for name, years in reports.by_company.items()}
-        found = calculations.steps(question, picked, direction, asked, reports.years, latest, lines)
-        worked_out = [*found]
+        worked_out = calculations.steps(
+            question, picked, direction, asked, period, reports.years, latest, lines
+        )
+        planned = {year for step in worked_out for year in step.years}
+    if read.means_every_year(question):
+        planned, period = set(reports.years), True
+    # What a report says about a later year is in its text.
+    is_amount = (
+        read.asks_for_an_amount(question)
+        and not read.parts_of_a_year(question)
+        and not any(year > max(reports.years) for year in asked.meant)
+    )
+
+    def figure(company: str, item: str, wanted: Iterable[int], change: bool) -> Iterator[Step]:
+        if years := _years_for(company, wanted, change, asked, period, reports):
+            yield calculations.line(company, item, years, change)
+
     for written in draft.steps:
         if isinstance(written, WrittenNarrative):
+            own = [written.company]
             item = calculations.known_line(written.company, written.topic, lines)
-            if item and read.asks_for_an_amount(question) and not read.parts_of_a_year(question):
-                if years := _years_for(
-                    written.company, written.years, direction, asked, period, reports
-                ):
-                    yield calculations.line(written.company, item, years, direction)
-            elif worked_out and picked and calculations.covers(picked, written.topic, meant, lines):
+            if item and is_amount:
+                yield from figure(written.company, item, written.years, direction)
+            elif (
+                worked_out
+                and picked
+                and is_amount
+                and calculations.covers(picked, written.topic, own, lines)
+            ):
                 yield from worked_out
             else:
                 searched = written.years if period else []
@@ -120,50 +141,58 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
         elif isinstance(written, WrittenOutside):
             # The reports may say something after all, such as a credit rating.
             if not read.asks_for_advice(question):
-                for company in read.companies(question, reports.companies):
+                for company in named:
                     yield _search(company, written.asks, asked, reports)
         elif read.parts_of_a_year(question):
             continue  # the statements hold full years only
-        elif isinstance(written, WrittenCalculation) and (
-            named := calculations.known_line(meant[0], written.asks, lines)
-        ):
-            for company in meant:
-                item = calculations.known_line(company, written.asks, lines) or named
-                if years := _years_for(company, [], direction, asked, False, reports):
-                    yield calculations.line(company, item, years, direction)
-        elif isinstance(written, WrittenCalculation) and (
-            not any(isinstance(step, CalculationStep | RatioStep) for step in worked_out)
-            and (figures := _named(question, written.asks, meant, lines))
-        ):
-            for company, item in figures:
-                if years := _years_for(company, [], direction, asked, False, reports):
-                    yield calculations.line(company, item, years, direction)
         elif isinstance(written, WrittenCalculation):
+            items = _items(question, written.asks, meant, lines, worked_out)
+            for company, item in items:
+                yield from figure(company, item, planned, direction)
+            if items:
+                continue
             yield from worked_out
-            lost = calculations.missing(picked, meant, lines) if picked else []
-            if lost or not worked_out:
+            if not worked_out or not picked:
                 for company in meant:
-                    yield _search(company, "; ".join(lost) or written.asks, asked, reports)
+                    yield _search(company, written.asks, asked, reports)
+                continue
+            for part in (lost := calculations.missing(picked, lines)):
+                for company in read.companies(part, meant) or meant:
+                    yield _search(company, part, asked, reports)
+            if not lost:
+                for company in calculations.without_a_line(picked, named):
+                    yield _search(company, written.asks, asked, reports)
         elif _is_another(written):
             searched = written.years if period else []
             yield _search(written.company, written.asks, asked, reports, searched)
         else:
             change = direction or isinstance(written, WrittenChange)
             printed = calculations.known_line(written.company, written.asks, lines)
-            years = _years_for(written.company, written.years, change, asked, period, reports)
-            if (
-                years and printed and printed not in {*get_args(Item), *RATIOS}
-            ):  # a name the model did not have
-                yield calculations.line(written.company, printed, years, change)
-            elif years:
+            if printed and printed not in {*get_args(Item), *RATIOS}:
+                yield from figure(written.company, printed, written.years, change)
+            elif years := _years_for(
+                written.company, written.years, change, asked, period, reports
+            ):
                 yield _figure(question, written, change, years)
 
 
-def _named(
-    question: str, asks: str, companies: Sequence[str], lines: Lines
+def _items(
+    question: str,
+    asks: str,
+    companies: Sequence[str],
+    lines: Lines,
+    worked_out: Sequence[Step],
 ) -> list[tuple[str, str]]:
-    """What is compared or averaged. The model took such a question for a calculation."""
-    if read.asks_to_calculate(question) and not names_no_line(question):
+    """The figures to give in place of a calculation, if the question needs none.
+
+    Either the step is one figure with a name, or figures are compared or averaged.
+    """
+    first = calculations.known_line(companies[0], asks, lines)
+    if first:
+        return [(who, calculations.known_line(who, asks, lines) or first) for who in companies]
+    if any(isinstance(step, CalculationStep | RatioStep) for step in worked_out) or (
+        read.asks_to_calculate(question) and not names_no_line(question)
+    ):
         return []
     return [(who, item) for who in companies for item in calculations.named_in(asks, who, lines)]
 
@@ -252,7 +281,7 @@ def _years_for(
         years = set(planned) & (wanted | before)
         if not years & wanted or asked.meant > set(asked.named):  # or a period, such as "since"
             years = wanted
-    elif period:
+    elif period and planned:
         years = set(planned)
     else:
         years = {max(reports.by_company[company])}

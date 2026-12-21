@@ -1,5 +1,6 @@
 """The things the parts of the app hand to each other."""
 
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
@@ -46,6 +47,24 @@ PAYMENTS: frozenset[Item] = frozenset(
     {"capital_expenditure", "interest_paid", "income_tax_paid", "dividends_paid"}
 )
 
+# Lines without a name in the app. A payment is printed as an outflow, both companies print their
+# net finance cost as a loss, and an income inside the costs is printed as what it takes off them.
+_PAID = re.compile(r"\b(?:paid|payments?|repayments?|acquisition|purchase)\b", re.IGNORECASE)
+_NET_COST = re.compile(
+    r"\bnet finance (?:costs?|expenses?)|finance expenses?, net\b", re.IGNORECASE
+)
+_TAKES_OFF = re.compile(r"^(?!.*comprehensive)[^/]*\b(?:income|received|capitalised)\b", re.I)
+
+
+def is_turned(item: Item | None, label: str, statement: str, value: Decimal) -> bool:
+    """Whether the amount that people mean has the opposite sign of the printed value."""
+    if item:
+        return item in PAYMENTS and value < 0
+    if statement == "cash_flow" and _PAID.search(label):
+        return True
+    return bool(_NET_COST.search(label) or (value < 0 and _TAKES_OFF.search(label)))
+
+
 SCALE_NAMES = {1: "", 10**3: " thousand", 10**6: " million", 10**9: " billion"}
 
 
@@ -91,6 +110,10 @@ class Fact(BaseModel):
     def key(self) -> str:
         """What the app looks the line up by."""
         return self.item or self.line or self.label
+
+    @property
+    def is_turned(self) -> bool:
+        return is_turned(self.item, self.label, self.statement, self.value)
 
     @property
     def link(self) -> str:
@@ -173,7 +196,7 @@ class Change(BaseModel):
     def _sizes(self) -> tuple[Decimal, Decimal] | None:
         """Both values as amounts that can grow or shrink, if the line has such a meaning."""
         old, new = self.old.value, self.new.value
-        if isinstance(self.new, Fact) and self.new.item in PAYMENTS:
+        if any(isinstance(end, Fact) and end.is_turned for end in (self.old, self.new)):
             return abs(old), abs(new)
         if self.unit != "money":
             return old, new

@@ -34,7 +34,7 @@ _USUAL = {
         "net financial result", "net finance expense", "net finance income", "net finance cost",
     ),
     "total liabilities": ("liabilities",),
-    "total debt": ("debt",),
+    "total debt": ("debt", "loans and borrowings", "borrowings"),
     "debt to equity": ("debt to equity ratio",),
     "liabilities to equity": ("liabilities to equity ratio",),
     "return on equity": ("ROE",),
