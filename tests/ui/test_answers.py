@@ -14,7 +14,7 @@ from analyst.llm import LLM, Unavailable
 from analyst.store import Store
 from analyst.tools import explain_change
 from analyst.ui.show import lines
-from analyst.ui.start import EXAMPLES
+from analyst.ui.start import EXAMPLES, RECORDED
 from tests.ui.test_app import open_page
 
 DATA = Settings().database
@@ -44,7 +44,7 @@ def test_first_page_says_what_can_be_asked(page: AppTest) -> None:
     text = words(page)
     assert "| MOL | 2023, 2024, 2025 | 2024, 2025 |" in text
     assert "| MVM | 2023, 2024, 2025 | 2024, 2025 |" in text
-    assert [button.label for button in page.button] == [question for _, question in EXAMPLES]
+    assert [button.label for button in page.button] == list(RECORDED), "replay: the recorded ones"
     assert len({kind for kind, _ in EXAMPLES}) == len(EXAMPLES) == 5
     assert "cannot" in text
 
@@ -79,7 +79,7 @@ def test_steps_of_the_search_are_shown_with_their_times(page: AppTest) -> None:
     assert lines[start].startswith("- "), "a step inside another one"
     assert 'MVM, search for "reason for revenue change", 2025' in lines[start + 4]
     assert "MVM, change of revenue, 2024, 2025" in "\n".join(lines)
-    assert steps.label.startswith("Done in ")
+    assert steps.label.startswith("Recorded answer, replayed in ")
 
 
 @pytest.mark.req("UI-2")
@@ -152,7 +152,7 @@ def test_answer_with_figures_can_be_downloaded(page: AppTest) -> None:
 def test_error_stays_with_its_question(page: AppTest) -> None:
     ask(page, "Something never recorded?")
     ask(page, ASSETS)
-    assert "never recorded" in page.error[0].value
+    assert page.error[0].value.startswith("This question has no recorded answer.")
     assert page.status[0].label == "Stopped"
     assert "HUF 8,193,438 million" in words(page)
 
@@ -307,7 +307,7 @@ def test_steps_appear_while_the_answer_is_written_and_nothing_old_twice(
         stop_after(patch, 3, None)  # plan began and ended, facts began
         ask(page, NET_DEBT)
     old, new = page.status
-    assert old.label.startswith("Done in")
+    assert old.label.startswith("Recorded answer")
     assert new.label == "Working: facts"
     assert [line.value.split("**")[1] for line in new.markdown] == ["plan"]
     assert [box.label for box in page.expander] == [
@@ -347,7 +347,7 @@ def test_question_that_was_cut_short_stays_with_its_steps(
     first, second = page.status
     assert first.label == "Stopped before the answer was ready"
     assert "net debt" in first.markdown[0].value
-    assert second.label.startswith("Done in")
+    assert second.label.startswith("Recorded answer")
 
 
 @pytest.mark.req("UI-2")

@@ -6,9 +6,15 @@ from dataclasses import dataclass, field
 
 from analyst.compose import plain
 from analyst.graph.build import Analyst
-from analyst.llm import LLMError
+from analyst.llm import LLMError, NotRecorded
 from analyst.types import Answer, SearchResult
 from analyst.ui.describe import describe, describe_search
+
+NO_RECORDING = (
+    "This question has no recorded answer. Without a model, the app can answer only the questions"
+    " on the first page, word for word. To ask anything else, start it with a model:"
+    " `docker compose up`."
+)
 
 
 @dataclass
@@ -20,6 +26,7 @@ class Turn:
     answer: Answer | None = None
     error: str = ""
     is_finished: bool = False  # not if the page went on to another question in between
+    recorded: bool = False  # answered from recordings, in replay mode
 
     @property
     def label(self) -> str:
@@ -27,6 +34,8 @@ class Turn:
             return "Stopped"
         if not self.is_finished:
             return "Stopped before the answer was ready"
+        if self.recorded:
+            return f"Recorded answer, replayed in {self.seconds:.1f} s"
         return f"Done in {self.seconds:.1f} s"
 
     def run(self, analyst: Analyst) -> Iterator[str]:
@@ -48,6 +57,9 @@ class Turn:
                 self.steps.append(
                     f"{indent}**{event.node}** ({event.seconds:.1f} s): {plain(text)}"
                 )
+        except NotRecorded as error:
+            logging.info("Not recorded: %s", error)
+            self.error, self.answer = NO_RECORDING, None
         except LLMError as error:
             self.error, self.answer = str(error), None
         except Exception as error:  # the question and its steps stay on the page

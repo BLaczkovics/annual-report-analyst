@@ -9,6 +9,45 @@ EXAMPLES = (
     ("A change and what is behind it", "Which lines made MOL's operating profit fall in 2025?"),
     ("The text of a report", "What does MOL say about its dependence on Russian crude? 2025"),
 )
+# What replay mode can answer: the examples and the 20 questions of the evaluation, word for word.
+RECORDED = (
+    *(question for _, question in EXAMPLES),
+    "MOL net debt end 2025?",
+    "When does MVM's debt fall due? Maturity table as at end 2025",
+    "MOL 2025 capex, sustaining vs growth",
+    "Cash and undrawn committed facilities at MVM, Dec 2025",
+    (
+        "Extra taxes MOL paid in 2025 because of government measures (windfall tax, Urals-Brent"
+        " levy, whatever they call it), and where they are in the P&L"
+    ),
+    "Net debt / EBITDA for MOL and MVM, both years, same definition for both please",
+    "Interest cover MOL 2025, EBITDA based",
+    "Operating cash flow before working capital, MOL vs MVM, 2024 and 2025",
+    "How much of MVM's revenue is regulated and how much is market based? 2025",
+    "Compare the share of floating-rate debt at MOL and MVM at end 2025, after swaps",
+    (
+        "Did either auditor qualify the opinion on MOL or MVM for 2024 or 2025? Any emphasis of"
+        " matter?"
+    ),
+    (
+        "Why did MOL's downstream result come out the way it did in 2025? I care about margins "
+        "vs volumes vs outages"
+    ),
+    "what's going on with MVM working capital in 2025",
+    "Does the Hungarian state guarantee any of MVM's borrowings?",
+    (
+        "What drove MVM's EBITDA in 2025 versus 2024? Split by segment if you can, and tell me "
+        "what management says versus what the numbers show."
+    ),
+    (
+        "How does the state compensate MVM for selling energy to households at regulated "
+        "prices, and how much was booked in 2024 and 2025?"
+    ),
+    "Is MOL's reported EBITDA for 2025 the same thing as its clean CCS EBITDA? Show me the bridge",
+    "Where are MOL's bonds trading now vs the Hungarian sovereign?",
+    "What does MVM pay for its long-term Russian gas and what is the price formula?",
+    "How close is MVM to its financial covenants, and what are the exact levels?",
+)
 CANNOT = (
     "I cannot answer questions about other companies or years, about quarters, forecasts, share"
     " prices or credit ratings, and I give no advice on investments. I look up and calculate"

@@ -10,7 +10,7 @@ from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from analyst.ui.show import show_answer, show_passages
-from analyst.ui.start import CANNOT, EXAMPLES, coverage
+from analyst.ui.start import CANNOT, EXAMPLES, RECORDED, coverage
 from analyst.ui.turn import Turn
 
 
@@ -75,14 +75,27 @@ def run(turn: Turn) -> None:
             status.update(label=f"Working: {node}", expanded=True)  # it closes without this
 
 
-def show_start(store: Store) -> None:
+def ask_button(question: str) -> None:
+    st.button(question, on_click=st.session_state.update, args=({"asked": question},))
+
+
+def show_start(store: Store, replay: bool) -> None:
     st.markdown("I answer questions about these annual reports:")
     st.markdown(coverage(store.reports, store.figure_years))
     st.markdown("Every figure comes with its page and the sums that confirm it. For example:")
+    examples = len(EXAMPLES)
     for kind, example in EXAMPLES:
         what, button = st.columns([1, 3], vertical_alignment="center")
         what.markdown(f"**{kind}**")
-        button.button(example, on_click=st.session_state.update, args=({"asked": example},))
+        with button:
+            ask_button(example)
+    if replay:
+        st.markdown(
+            f"Without a model, I can also answer the {len(RECORDED) - examples} questions of the"
+            " evaluation, from recorded answers. Other questions need a model."
+        )
+        for question in RECORDED[examples:]:
+            ask_button(question)
     st.markdown(CANNOT)
 
 
@@ -91,7 +104,10 @@ st.title("Annual Report Analyst")
 llm, reranker, store, analyst = connect()
 PAGES = llm.settings.database.parent / "pages"
 if llm.settings.mode == "replay":
-    st.info("Replay mode: answers are recorded, no model is running.")
+    st.info(
+        "Replay mode: answers are recorded, no model is running. Only the questions on the first"
+        " page can be answered. No published result comes from this mode."
+    )
 else:
     show_models(llm)
     try:
@@ -107,10 +123,10 @@ for number, turn in enumerate(history):
 question = st.chat_input(EXAMPLES[0][1]) or st.session_state.pop("asked", None)
 if question:
     start.empty()
-    turn = Turn(question)
+    turn = Turn(question, recorded=llm.settings.mode == "replay")
     history.append(turn)  # before it is answered: a question in between ends this run
     run(turn)
     st.rerun()  # draws the finished turn as it will stay
 elif not history:
     with start.container():
-        show_start(store)
+        show_start(store, replay=llm.settings.mode == "replay")

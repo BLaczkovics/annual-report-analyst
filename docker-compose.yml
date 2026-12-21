@@ -30,6 +30,16 @@ services:
     depends_on:
       ollama: {condition: service_healthy}
 
+  # docker compose up replay: no model and no download; answers from tests/recordings (PK-7)
+  replay:
+    image: annual-report-analyst-app
+    build: {context: ., target: app}
+    profiles: [replay]
+    init: true
+    environment: {LLM_MODE: replay}
+    ports: ["127.0.0.1:${REPLAY_PORT:-8502}:8501"]
+    volumes: ["./tests/recordings:/app/tests/recordings:ro"]
+
   ollama:
     <<: *ollama
     environment:
