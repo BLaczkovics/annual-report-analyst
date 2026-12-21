@@ -8,7 +8,7 @@ import re
 from analyst import support
 from analyst.quotes import is_cut, is_quoted
 from analyst.types import Finding, Reading
-from analyst.wording import direction, stems
+from analyst.wording import MOVE, direction, stems
 
 _YEAR = re.compile(r"\b20\d\d\b")
 _NUMBER = re.compile(r"\d(?:[\d.,]*\d)?")
@@ -59,6 +59,19 @@ def says_the_same(one: str, other: str, quote: str = "") -> bool:
         own, own_too = ((stems(x) - stems(y)) & known for x, y in ((one, other), (other, one)))
         return bool(a and b) and (a <= b or b <= a) and not (own and own_too)
     return 2 * len(first & second) >= len(first | second)
+
+
+def adds_nothing(later: str, earlier: str, quote: str) -> bool:
+    """Say whether the later sentence gives only a part of what the earlier one says."""
+    if says_the_same(later, earlier, quote):
+        return True
+    numbers, others = (set(_NUMBER.findall(text)) for text in (later, earlier))  # years as well
+    ways, other_ways = (
+        {"up" if one["up"] else "down" for one in MOVE.finditer(text)} for text in (later, earlier)
+    )
+    is_part = numbers <= others and ways <= other_ways
+    has_amount = bool(_NUMBER.search(_YEAR.sub("", later)))
+    return has_amount and is_part and stems(later) & stems(quote) <= stems(earlier)
 
 
 def _proper_names(text: str) -> set[str]:

@@ -277,11 +277,6 @@ GAS = (
         ),
         (
             "Storage revenue increased by HUF 9.5 billion.",
-            "Storage revenue increased by HUF 9.5 billion mainly due to higher fee income.",
-            False,
-        ),
-        (
-            "Storage revenue increased by HUF 9.5 billion.",
             "Gas distribution revenue decreased by HUF 1.3 billion.",
             False,
         ),

@@ -134,7 +134,7 @@ def _once(findings: Sequence[Finding]) -> list[Finding]:
     for finding in findings:
         if not any(
             _same_quote(finding, earlier)
-            and verify.says_the_same(finding.sentence, earlier.sentence, finding.quote)
+            and verify.adds_nothing(finding.sentence, earlier.sentence, finding.quote)
             for earlier in kept
         ):
             kept.append(finding)
