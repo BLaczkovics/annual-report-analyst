@@ -15,8 +15,10 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from statistics import median
+from typing import Literal, get_args
 
 import yaml
+from pydantic import Field
 
 from evaluation.questions import Figure, Question, Strict, load, number_of, result_of
 
@@ -179,6 +181,21 @@ class Points(Strict):
     reason: str
 
 
+Cause = Literal[
+    "search", "dropped", "writing", "rejected", "plan", "definition", "by design", "not read"
+]
+
+
+class Failure(Strict):
+    """What an answer lacks and why, as explained in failures.yaml."""
+
+    system: str
+    question: int
+    causes: list[Cause] = Field(min_length=1)
+    what: str
+    untrue: str = ""  # a statement the reports contradict or do not hold
+
+
 @dataclass(frozen=True)
 class Score:
     system: str
@@ -289,11 +306,40 @@ def report(scores: Sequence[Score]) -> Iterator[str]:
         yield f"Questions whose score changes between runs, {system}: {numbers_}"
 
 
+def why(failures: Sequence[Failure]) -> Iterator[str]:
+    """How many questions each cause touches, the false statements, and every failure."""
+    yield "\n**Causes**, by the number of questions they touch\n"
+    yield "| | Agent | Baseline |\n|---|--:|--:|"
+    for cause in get_args(Cause):
+        counts = [
+            sum(cause in one.causes for one in failures if one.system == system)
+            for system in SYSTEMS
+        ]
+        yield f"| {cause} | {counts[0]} | {counts[1]} |"
+    wrong = [sum(bool(f.untrue) for f in failures if f.system == system) for system in SYSTEMS]
+    yield f"\nQuestions with a false statement: agent {wrong[0]}, baseline {wrong[1]}\n"
+    yield "| No. | System | Causes | What is missing | What is false |\n|--:|---|---|---|---|"
+    for one in failures:
+        causes = ", ".join(one.causes)
+        yield f"| {one.question} | {one.system} | {causes} | {one.what} | {one.untrue} |"
+
+
+def unexplained(scores: Iterable[Score], failures: Iterable[Failure]) -> set[tuple[str, int]]:
+    """Answers that are not fully right and have no cause."""
+    known = {(one.system, one.question) for one in failures}
+    return {(s.system, s.question.number) for s in scores if not s.is_right} - known
+
+
+def read_failures() -> list[Failure]:
+    data = yaml.safe_load((RESULTS / "failures.yaml").read_text("utf-8"))
+    return [Failure.model_validate(entry) for entry in data["failures"]]
+
+
 def main() -> int:
     lines = (RESULTS / "answers.jsonl").read_text("utf-8").splitlines()
     points = yaml.safe_load((RESULTS / "points.yaml").read_text("utf-8"))["points"]
     scores = score(map(json.loads, lines), [Points.model_validate(entry) for entry in points])
-    print("\n".join(report(scores)))
+    print("\n".join([*report(scores), *why(read_failures())]))
     return 0
 
 

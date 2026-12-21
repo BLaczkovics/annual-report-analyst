@@ -1,9 +1,25 @@
 """Figures and pages are scored by code. These are answers known to be right or wrong."""
 
+import json
+
 import pytest
 
 from evaluation.questions import Question, load
-from evaluation.score import Points, changed, citations, find, numbers, report, score, spread
+from evaluation.score import (
+    RESULTS,
+    Failure,
+    Points,
+    changed,
+    citations,
+    find,
+    numbers,
+    read_failures,
+    report,
+    score,
+    spread,
+    unexplained,
+    why,
+)
 
 QUESTIONS = {question.number: question for question in load()}
 PAGE = "(MOL annual report 2025, PDF page 254)"
@@ -162,3 +178,26 @@ def test_answer_nobody_has_read_is_not_called_right() -> None:
 
 def test_spread() -> None:
     assert (spread([3, 3, 3]), spread([2, 5, 4])) == ("3", "2 to 5")
+
+
+@pytest.mark.req("EV-8")
+def test_every_stored_answer_that_is_not_right_has_a_cause() -> None:
+    lines = (RESULTS / "answers.jsonl").read_text("utf-8").splitlines()
+    scores = score(map(json.loads, lines), [])
+    assert len(scores) == 120
+    failures = read_failures()
+    assert unexplained(scores, failures) == set()
+    assert len({(one.system, one.question) for one in failures}) == len(failures), "one entry each"
+
+
+def test_causes_and_false_statements_are_counted() -> None:
+    failures = [
+        Failure(system="agent", question=1, causes=["search", "writing"], what="No table."),
+        Failure(system="baseline", question=1, causes=["search"], what="-", untrue="Says 5, is 6."),
+    ]
+    text = "\n".join(why(failures))
+    assert "| search | 1 | 1 |" in text
+    assert "| writing | 1 | 0 |" in text
+    assert "false statement: agent 0, baseline 1" in text
+    assert unexplained(score([entry(1, RIGHT)], [read(1, 1)]), []) == {("agent", 1)}
+    assert unexplained(score([entry(1, RIGHT)], [read(1, 2)]), []) == set()

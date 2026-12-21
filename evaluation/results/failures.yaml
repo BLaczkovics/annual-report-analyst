@@ -1,0 +1,57 @@
+# Every answer that is not fully right: what is missing or wrong, and why (EV-8).
+#
+# The causes were traced through the steps in answers.jsonl, the passages in the database and the code.
+# An answer can have several. What each word means:
+#   search      the passage is in the data, but did not come among the 8 that are judged or sent
+#   dropped     the passages were found and quoted, then judged not to state the answer, and code
+#               shows only their pages
+#   writing     the model had the passage and left out, misread or invented something
+#   rejected    a check removed a sentence, or a wrong quote for a right sentence did not pass it
+#   plan        the plan asked for the wrong thing, or for too little
+#   definition  the app's own definition differs from the company's, or it compares unlike lines
+#   by design   the app leaves this out on purpose, or never says it
+#   not read    it stands on a page outside those the app reads
+#
+# "untrue" is a statement about the reports that they contradict or do not hold, checked in the PDF. An
+# answer that says it found nothing is no false statement, also if the reports have the answer.
+failures:
+  - {system: agent, question: 1, causes: [definition], what: "Gives debt minus cash. MOL also deducts current debt securities, and its own amount of 506,066 (p. 254) was never searched for."}
+  - {system: agent, question: 4, causes: [writing, rejected], what: "Found the maturity table (p. 143), but quoted only its heading. Both sentences about one row had a wrong quote or number and were removed."}
+  - {system: agent, question: 6, causes: [dropped, search], what: "Total and missing split are right. What the report has instead was found on p. 16 and 20 and dropped. The table by segment (p. 15) was not found."}
+  - {system: agent, question: 12, causes: [dropped, search], what: "Cash (p. 101) was found and dropped. The table of facilities (p. 142) says unused, the question says undrawn, and it was not found."}
+  - {system: agent, question: 17, causes: [search, writing], what: "The amount of the windfall tax (p. 220) was not found, the spread tax (p. 23) was left out.", untrue: "Puts the windfall tax in other operating expenses. It is in income tax (p. 220)."}
+  - {system: agent, question: 3, causes: [plan, by design], what: "Only 2025, although both years are asked for: code reads years only as digits. The inputs were looked up, but are not shown."}
+  - {system: agent, question: 9, causes: [by design], what: "The ratio is right. EBITDA and interest were looked up, but inputs of a ratio are not shown unless asked for by name."}
+  - {system: agent, question: 14, causes: [definition], what: "All figures are right, and the remarks name the tax. The first sentences still compare the two lines as if they were alike."}
+  - {system: agent, question: 18, causes: [search, writing], what: "The table of revenue by type (p. 122) was not found.", untrue: "Calls the wholesale activities market based. They also supply the universal service, partly at a regulated price (p. 232)."}
+  - {system: agent, question: 20, causes: [dropped], what: "The table with MVM's floating rates (p. 154) and MOL's sentence on the split (p. 251) were found and dropped."}
+  - {system: agent, question: 8, causes: [not read, dropped], what: "Does not say that the files hold no auditor's report. A page found says where the report is sent (p. 276), and was dropped."}
+  - {system: agent, question: 10, causes: [search, writing, rejected, by design], what: "Volumes (p. 22, 24) were not found and petrochemicals left out. A right sentence with them was removed, because the check read \"downstream result in 2025\" as a claimed cause. Never says what the report leaves open."}
+  - {system: agent, question: 15, causes: [writing, search], what: "Shows the movements as rows of a table. The reason on p. 220 was found, but its sentence quoted p. 219. The other reasons (p. 99, 161, 222) were not found, because the search used only the words working capital."}
+  - {system: agent, question: 24, causes: [dropped, search], what: "Says that nothing was found, but not what the reports do say. The owner (p. 180) was found and dropped, the security of the loans (p. 110) was not found."}
+  - {system: agent, question: 2, causes: [search], what: "The table by division (p. 226) and the reasons (p. 232, 234, 236) were not found. Gives small side items instead."}
+  - {system: agent, question: 7, causes: [search, plan], what: "The amounts (p. 128, and p. 124 in 2024) stand under grants and share few words with the question. The plan also asked for revenue, which nobody wanted, and so the search ran without the question itself."}
+  - {system: agent, question: 13, causes: [search, writing, by design], what: "The bridge and the definition (p. 275) were not found. Reported EBITDA was in a passage and left out. Never answers the question with no."}
+  - {system: agent, question: 5, causes: [plan], what: "Refused as off topic without a search, because the word now counts as a request for a forecast. Does not name the bonds on p. 255."}
+  - {system: agent, question: 11, causes: [dropped], what: "Says that nothing was found. The possible penalty under the contracts (p. 177) was found and dropped."}
+  - {system: agent, question: 16, causes: [rejected, plan], what: "All levels are right. That they were met was removed because of a wrong quote. The plan lost how close, so nothing says that the actual ratios are missing."}
+  - {system: baseline, question: 1, causes: [search], what: "Net debt and its definition (p. 254) were not found."}
+  - {system: baseline, question: 4, causes: [search], what: "The maturity table (p. 143) was not found."}
+  - {system: baseline, question: 6, causes: [search], what: "The total (p. 15, 16, 201) was not found."}
+  - {system: baseline, question: 12, causes: [search], what: "Five of eight passages are MOL's, although the question is about MVM. Neither p. 101 nor p. 142 was found."}
+  - {system: baseline, question: 17, causes: [search, writing], what: "The windfall tax (p. 220) and the name of the CO2 tax (p. 23) were not found.", untrue: "Calls the spread tax the windfall tax and gives it as all extra taxes. Page 23 has USD 96 million more for the CO2 tax."}
+  - {system: baseline, question: 3, causes: [search, writing], what: "The pages with the ratio and its inputs were not found.", untrue: "Gives net debt to EBITDA of MOL as 14.9% with p. 52. That is the net gearing, from p. 105. The ratio was 0.74."}
+  - {system: baseline, question: 9, causes: [search, writing], what: "The pages with EBITDA and interest were not found.", untrue: "Gives an interest cover of 2.5 with p. 22. The page has no such number. It is 33."}
+  - {system: baseline, question: 14, causes: [writing], what: "Nothing on the tax that makes the lines unlike. All amounts are without the word million.", untrue: "Gives MOL's 914,589 of 2024 for 2025 as well. It was 922,729."}
+  - {system: baseline, question: 18, causes: [search], what: "The table of revenue by type (p. 122) was not found."}
+  - {system: baseline, question: 20, causes: [search], what: "All eight passages are MOL's. MVM's table (p. 154) was not found."}
+  - {system: baseline, question: 8, causes: [not read, search], what: "Does not say that the files hold no auditor's report, nor where to look."}
+  - {system: baseline, question: 10, causes: [writing, search], what: "The amounts of result, margins and total volume are missing.", untrue: "Gives the growth of the market in Hungary (+1%, +2%) as MOL's sales. MOL's sales fell by 2% (p. 23)."}
+  - {system: baseline, question: 15, causes: [writing, search], what: "The reasons (p. 99, 161, 220, 222) were not found.", untrue: "Gives one line, -98,758, as the whole change, and turns the change of payables from -97,416 into +97,416 (p. 219)."}
+  - {system: baseline, question: 24, causes: [writing, search], what: "The security of the loans (p. 110) was not found.", untrue: "States that the state does not directly guarantee any borrowings. The reports do not mention it either way."}
+  - {system: baseline, question: 2, causes: [search, writing], what: "The reasons (p. 232, 234, 236) were not found. The amounts of EBITDA and the line for consolidation were left out.", untrue: "Gives the activities of the divisions, as listed on p. 226, as management's reasons for their results."}
+  - {system: baseline, question: 7, causes: [search], what: "The amounts booked (p. 128, and p. 124 in 2024) were not found. Gives the cash paid out in 2024 instead."}
+  - {system: baseline, question: 13, causes: [search, writing], what: "The bridge (p. 275) was not found.", untrue: "Explains the difference with special items in reported EBITDA. There were none in 2025 (p. 33)."}
+  - {system: baseline, question: 5, causes: [writing], what: "Had MOL's list of bonds (p. 255) and does not mention it."}
+  - {system: baseline, question: 11, causes: [writing], what: "Had the possible penalty under the contracts (p. 177) and does not mention it."}
+  - {system: baseline, question: 16, causes: [writing], what: "Does not say that the actual ratios are missing.", untrue: "Gives the limit of 0.9 for net debt to net asset value as valid. Only the 2024 report has it (p. 154), and the 2025 report says that no covenant relates to equity (p. 162)."}
