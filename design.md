@@ -57,7 +57,14 @@ src/analyst/
   question.py      years and companies, as read in the question
   settle.py        from the draft of the model to the plan of the app
   store.py         read-only access to DuckDB: facts, chunks, vector search
-  verify.py        pure functions, no LLM
+  verify.py        checks each sentence about a passage, no LLM
+  quotes.py        finds a quote in its passage and completes it
+  support.py       whether a quote supports a sentence: rules for every kind of quote
+  rows.py          the same for rows of tables
+  prose.py         the same for running text
+  tables.py        what each number of a table row is: year, change, unit
+  amounts.py       numbers in a sentence, with unit and year
+  wording.py       words for directions, causes, limits and negations
   tools.py         lookup_fact, compute_ratio, explain_change, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
   statements.py    what is true about figures: higher, lower, rose, fell
@@ -75,6 +82,7 @@ ingest/
   download.py  parse.py  normalise.py  check.py  fallback.py  chunk.py  database.py  run.py
 evaluation/
   xbrl.py  tagged/  extraction.py  add_report.py  search.py  questions.yaml  score.py  baseline.py  load.py
+  sentences.py  sentences_open.json  sentences_held_out.json  sentences_second.json  sentences_third.json    right and wrong sentences for the verifier
   results/         committed outputs, with date and configuration
 tests/             unit/, graph/, ingest/, ui/, recordings/
 tools/             evidence.py, verification.py
@@ -293,16 +301,39 @@ Below the answer stand the formula, the effect of single lines on a change, and 
 
 | Check | Fails when |
 |---|---|
-| Quote | the words are not in the passage, or begin inside a word ("current" of "non-current"), or are only the end of a sentence that began on another page. Code completes half a sentence, so that no "not" or "except" is lost |
-| Numbers | a number is not in the quote, or a year not in the passage |
-| Unit | it names a currency or a scale, such as million, that the passage does not have |
-| Direction | it says "rose" and the quote "fell", or gives the size of a change as an amount |
-| Not | only one of sentence and quote has a "not" |
-| Added meaning | it explains the quote with words such as "indicating" |
+| Quote | the words are not in the passage, or are put together from lines that do not belong together, or begin inside a word ("current" of "non-current"), or are only the end of a sentence that began on another page. Code completes half a sentence, so that no "not" or "except" is lost |
+| Number | it is not in the quote. Rounding is allowed, also from millions to billions, and so is a difference or percentage between two years that code can work out from the row. All other calculations of the model are stopped, also right ones |
+| Year | the number or the event belongs to another year, by the column of a table or by the words beside it |
+| Sign | a loss in brackets is given as a profit, or a profit as a loss |
+| Unit | another currency, scale or physical unit than the quote or the lines above the table |
+| Row | the sentence does not name what the row is about, or names what another row is about, the row stands below another heading, or two rows are exchanged |
+| Column | code cannot tell which year or part a column is. It does not guess |
+| Subject | the figure of a segment, division or subsidiary is given as that of the group, or a country is exchanged |
+| Direction | "rose" for "fell", or against the numbers of the row |
+| Change | the size of a change is given as an amount, or the other way round |
+| Limit | "at least" for "at most", or "up to" left out |
+| Not | what the quote negates is said without it, or the other way round |
+| Cause | a reason that the quote does not give, or gives for something else |
+| Calculation in words | "twice", "plus", "on average", if the quote does not say it |
+| Addition | a superlative, a number in words, a month, or a whole clause that the quote does not have; or words such as "indicating" |
 
-First failure: back to `synthesise`, with the sentence and the reason. The sentences that were right stay, and so does every true quote. Second failure: if the quote is in the passage, the quote itself is shown. If not, the sentence is removed and the user is told.
+**How it reads a table.** The text of a PDF has no columns. A row counts as understood only if the line above names as many columns as the row has numbers, or if the numbers show it themselves: this year, last year, difference, percentage; or parts and their total. About six of ten table rows in the passages are understood. For the others the sentence is not accepted, and the row itself is shown.
 
-**Known limit.** The verifier checks words, numbers and quotes, not reasoning. A sentence that says a little more than its quote can pass, and whether a passage answers the question is the model's judgement. The explanation score in the evaluation covers this.
+First failure: back to `synthesise`, with the sentence and the reason. The sentences that were right stay, and so does every true quote. Second failure: if the quote is in the passage, the quote itself is shown, a table row together with the header above it, and the answer says what the quotation marks mean. If not, the sentence is removed and the user is told. There is never a third draft. Nothing that a draft quoted disappears without a word.
+
+**How good it is.** Measured on sentences that were judged against their passage. Only the first run on a set that the checks had not seen counts:
+
+| Set, first run | Wrong sentences caught | Right sentences stopped |
+|---|---|---|
+| Held-out, mostly written by the model | 78 of 99 | 33 of 130 |
+| Second, written for the test | 74 of 92 | 41 of 84 |
+| Third, written for the test | 44 of 60 | 20 of 60 |
+
+So on unseen sentences about one wrong sentence in four or five passes, and between a quarter and a half of the right ones are stopped. After each run the checks were improved. On the same sets they now catch 95, 84 and 52, and stop 22, 29 and 12, but these sets are no longer unseen. The sets are in `evaluation/`, the first runs in `docs/evidence/T22*`.
+
+What a stopped right sentence costs: a second draft, then the report's own words in place of the sentence. In a live run of 50 questions 38 of 93 sentences of the first draft were stopped, 12 questions needed a second draft, 8 answers showed a quote and 4 left something out. The checks are strict on purpose, because a wrong figure costs an analyst more than a quotation. Figures from the statements are not affected.
+
+**Known limit.** The verifier checks words and numbers, not reasoning. A fact added in a few ordinary words can pass, such as "five-year" before "loan", and so can two names that are exchanged. Whether a passage answers the question is the model's judgement. The explanation score in the evaluation covers this.
 
 ## 7. RAG subgraph
 
@@ -436,7 +467,7 @@ Scoring is by code for figure and page, and by hand, 0 to 2, for the explanation
 | A prompt | re-record, graph tests, 20 questions |
 | Model or quantisation | everything in evaluation, then the load test |
 | Retrieval settings | commentary and combined questions |
-| Verifier | verifier tests, 20 questions; watch for correct sentences being removed |
+| Verifier | verifier tests, all sets of sentences, 20 questions; watch for correct sentences being stopped |
 
 ## 14. Tests
 
@@ -499,7 +530,7 @@ def test_second_failure_removes_the_sentence(): ...
 
 | Requirement | Test | Proof | Result | Commit |
 |---|---|---|---|---|
-| GR-5 | `test_verify.py::test_second_failure…` | AC-06 | passed | `a1b2c3d` |
+| GR-5 | `test_writing.py::test_after_two_wrong_sentences…` | AC-06 | passed | `a1b2c3d` |
 
 *(Example row.)*
 

@@ -2,10 +2,13 @@
 
     python -m evaluation.sentences open
     python -m evaluation.sentences held_out
+    python -m evaluation.sentences second
+    python -m evaluation.sentences third
 
-A file has sentences that the language model wrote about real passages, and sentences with one
-planted error. Each was judged against its passage. The checks were written with the open file;
-the other one was not looked at until they were finished.
+A file has right sentences about real passages, and wrong ones: errors of the language model or
+planted ones. Each was judged against its passage. The checks were written with the open file. Each
+of the others was unseen until its first run, which is kept in docs/evidence/T22*. After that run
+the checks were improved with it, so a later run says less.
 """
 
 import json

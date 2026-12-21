@@ -38,7 +38,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | calculate | the ratio or the change, or which figure stands in the way |
 | research | what was searched for, how many passages answer the question, and their pages |
 | synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
-| verify | whether every quote is in its passage, and every number in its quote. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
+| verify | whether every quote is in its passage, and whether the quote supports the sentence: number, year, sign, unit, direction, cause. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 
 Then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. If your question takes something for granted that is not so, the answer says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* If the app has only a similar figure, or you ask for an average, it says that it has no figure for exactly this.
 
@@ -55,7 +55,7 @@ Ask for something that is in the commentary or the notes, for example *What lega
 - "I found no passage in MOL's reports that answers what you ask", with the closest pages
 - "I found nothing about this"
 
-A number from a table can stand without its unit, because the unit is printed above the table and not in the passage.
+A row of a table in quotation marks stands there because the app could not say for sure what each number is, or because the sentence about it was wrong twice. The lines printed above the table come with it. A number can still be without its unit if the table began on an earlier page.
 
 Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. For the other 10, it said "nothing found" only 3 times and otherwise named pages that come close.
 
