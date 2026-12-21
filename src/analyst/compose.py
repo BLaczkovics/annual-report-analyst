@@ -5,7 +5,7 @@ from collections.abc import Iterator, Sequence
 
 from analyst import question as read
 from analyst.cite import notes, say
-from analyst.claims import all_names, is_named, premise
+from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.statements import is_hidden, moved, name, replies
 from analyst.types import Change, Choice, Figure, Finding, Reading, SearchResult
 
@@ -23,7 +23,7 @@ def about_figures(
 ) -> Iterator[str]:
     """Paragraphs: what answers the question, then every figure with its source."""
     lead, is_sure = _lead(question, figures, choice)
-    similar = [figure for figure in figures if _is_only_similar(question, figure, figures)]
+    similar = [figure for figure in figures if is_similar(question, figure, figures)]
     other = [f for f in figures if f in similar or _is_flagged(question, f, choice)]
     if len(other) == len(figures):
         if figures and (similar or not is_sure):
@@ -71,24 +71,6 @@ def _not_so(question: str, figures: Sequence[Figure]) -> list[str]:
     return [text for found in wrong for text, _ in found]
 
 
-def _is_only_similar(question: str, figure: Figure, figures: Sequence[Figure]) -> bool:
-    """One side of the ratio that is asked for, or EBITDA in place of EBIT."""
-    has_ebit = any(name(f).startswith("operating") for f in figures)
-    return bool(_ratio(question, figure, figures)) or (
-        read.means_ebit(question) and "EBITDA" in name(figure) and not has_ebit
-    )
-
-
-def _ratio(question: str, figure: Figure, figures: Sequence[Figure]) -> str:
-    """The ratio that is asked for, if this figure is only one side of it."""
-    found = read.ratio_with(question, all_names(figure))
-    if not found or is_named(question.replace(found[0], ""), figure):
-        return ""
-    ratio, other_side = found
-    known = {text.casefold() for f in figures for text in [f.company, *all_names(f)]}
-    return "" if other_side.casefold() in known | {"loss"} else ratio
-
-
 def _is_flagged(question: str, figure: Figure, choice: Choice | None) -> bool:
     """The model says that it is something else. It says so too often, also of what is named."""
     flagged = choice is not None and name(figure) in choice.other
@@ -97,7 +79,7 @@ def _is_flagged(question: str, figure: Figure, choice: Choice | None) -> bool:
 
 def _not_this(question: str, figures: Sequence[Figure], choice: Choice | None) -> str:
     """Name what is asked for, in the words of the question."""
-    ratios = [found for figure in figures if (found := _ratio(question, figure, figures))]
+    ratios = [found for figure in figures if (found := ratio_with(question, figure, figures))]
     quantity = ratios[0] if ratios else choice.quantity.strip(" .?") if choice else ""
     if read.contains(question, quantity) and len(quantity.split()) <= LONGEST_NAME:
         return NOT_THIS.format(quantity=plain(quantity))

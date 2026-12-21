@@ -32,8 +32,8 @@ _YES_OR_NO = re.compile(
     re.IGNORECASE,
 )
 _OPEN_ANSWER = re.compile(r"\b(?:or|which|how|what|why|who|when|where)\b", re.IGNORECASE)
-_AVERAGE = r"\b(?:average|mean|median|cagr)\b"
-_NOT_OF_IT = r"(?:and|or|with|by|for|that|cost|headcount)"  # "average headcount and equity"
+_AVERAGE = r"\b(?:average|(?:the|a)\s+mean|median|cagr)"
+_OF_IT = r"(?:annual|yearly|of|for|the|its|value|level|[\w-]+['’]s|20\d\d)"  # noqa: RUF001
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
 _OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
 _FIRST_WORDS = frozenset(
@@ -117,22 +117,10 @@ def is_yes_or_no(question: str) -> bool:
 def asks_for_an_average(question: str, names: Iterable[str]) -> bool:
     """Say whether it is an average of this line, which the app does not work out."""
     line = rf"(?:{'|'.join(map(re.escape, names))})"
-    before = rf"{_AVERAGE}\s+(?:(?!{_NOT_OF_IT}\b)[\w'’-]+\s+){{0,5}}{line}\b"  # noqa: RUF001
+    before = rf"{_AVERAGE}\s+(?:{_OF_IT}\s+)*{line}\b"
     years = r"(?:(?:in|for|from|over)\s+)?(?:20\d\d(?:\s*(?:-|–|to|and)\s*20\d\d)?[\s,]*)?"  # noqa: RUF001
     after = rf"{line}[\s,]*{years}average\b(?!\s+(?!(?:of|for|over|in)\b)\w)"
     return bool(re.search(rf"{before}|{after}", question, re.IGNORECASE))
-
-
-def ratio_with(question: str, names: Iterable[str]) -> tuple[str, str] | None:
-    """A ratio of which the line is only one side, as in "FFO / net debt", with the other side."""
-    side = rf"(?:{'|'.join(map(re.escape, names))})"
-    found = re.search(
-        rf"\b(?P<top>[\w-]+)\s*/\s*{side}\b|\b{side}\s*/\s*(?P<bottom>[\w-]+)"
-        rf"|\b(?P<short>(?-i:[A-Z]{{2,}}))\s+to\s+{side}\b",
-        question,
-        re.IGNORECASE,
-    )
-    return (found[0], found["top"] or found["bottom"] or found["short"]) if found else None
 
 
 def means_ebit(question: str) -> bool:

@@ -37,11 +37,10 @@ _COMPARES = re.compile(
 _LIMIT = re.compile(
     r"(?P<than>\b(?:above|below|over|under|exceeds?|at least|at most"
     r"|(?:more|less|higher|lower|greater|smaller)\s+than)\s+(?:a\s+|the\s+)?)?(?<![\w.,-])(?P<number>-?\d+(?:\.\d+)?)"
-    r"\s*(?P<unit>%|percent\b|x\b|times\b)?(?!\w|[.,]\d)",
+    r"\s*(?P<unit>%|percent\b|x\b|times\b)?(?!\w|[.,]\d|\s*(?:years|months|quarters|companies)\b)",
     re.IGNORECASE,
 )
 _SIZE_OF_A_CHANGE = re.compile(r"\bby\s+(?:\w+\s+){0,3}$", re.IGNORECASE)
-_PAID = re.compile(r"\b(?:outflow|spen[dt]\w*|paid|pay)\b", re.IGNORECASE)
 _SINGULAR = ("net profit to owners",)
 MOST_LINES = 5  # nobody asks for a comparison of everything with everything
 
@@ -137,14 +136,11 @@ def _between_companies(levels: Sequence[Level], question: str) -> Iterator[tuple
         if a.company == b.company or (a.year, name(a)) != (b.year, name(b)):
             continue
         high, low, word = _order(a, b)
-        reply: Reply = ""
-        if word != SAME and (word != LARGER or _PAID.search(question)):
-            asked = claims.asks_about_order(question, [high.company], [low.company])
-            named = claims.is_named(question, high)
-            reply = _reply(asked, True) if named or len({*map(name, levels)}) == 1 else ""
+        # Of two outflows, "higher" could mean both, so code gives no yes or no.
+        asked = claims.asks_about_companies(question, high, low) if word == HIGHER else None
         what = _called(high, word)
         text = f"{high.company}'s {what} {are(what)} {word} {low.company}'s in {high.year}."
-        yield text, reply
+        yield text, _reply(asked, True)
 
 
 def _within_a_company(levels: Sequence[Level], question: str) -> Iterator[tuple[str, Reply]]:
@@ -179,9 +175,9 @@ def _is_per_share(level: Level) -> bool:
 
 def _sides(level: Level, high: str, low: str, word: str, question: str) -> tuple[str, Reply]:
     """Two lines of one company, or the two sides of a ratio."""
-    asked = claims.asks_about_order(question, claims.names(high), claims.names(low))
-    reply = _reply(asked, True) if word == HIGHER else ""
-    return f"{level.company}'s {high} {are(high)} {word} its {low} in {level.year}.", reply
+    asked = claims.asks_about_lines(question, level, high, low) if word == HIGHER else None
+    text = f"{level.company}'s {high} {are(high)} {word} its {low} in {level.year}."
+    return text, _reply(asked, True)
 
 
 def _alone(level: Level, question: str) -> Iterator[tuple[str, Reply]]:
@@ -195,8 +191,10 @@ def _alone(level: Level, question: str) -> Iterator[tuple[str, Reply]]:
             word = "above" if value > Decimal(limit) else "below"
             if round(value, decimals) == Decimal(limit):  # as it is printed below
                 word = "about"
-            asked = claims.asks_about_limit(question, limit)
-            reply = _reply(asked, word) if word != "about" else ""
+            holds = claims.asks_about_limit(question, level, limit)
+            reply: Reply = ""
+            if holds and word != "about":
+                reply = "Yes" if holds(word) else "No"
             yield f"{company}'s {what} {are(what)} {word} {limit}{sign} in {year}.", reply
         if not limits and _compares(question) and level.unit == "times":
             ratio = next(ratio for key, ratio in RATIOS.items() if words(key) == level.label)
@@ -205,7 +203,7 @@ def _alone(level: Level, question: str) -> Iterator[tuple[str, Reply]]:
             yield _sides(level, high, low, SAME if level.value == 1 else HIGHER, question)
     elif what in _SIGNED and (level.value < 0 or (level.value and _ABOUT_A_SIGN.search(question))):
         sign = "positive" if level.value > 0 else "negative"
-        reply = _reply(claims.asks_about_sign(question), sign)
+        reply = _reply(claims.asks_about_sign(question, level), sign)
         yield f"{company}'s {what} {are(what)} {sign} in {year}.", reply
 
 

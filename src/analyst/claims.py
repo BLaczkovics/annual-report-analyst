@@ -1,27 +1,34 @@
 """What a question says about a figure, and whether it is so.
 
-"Why did it fall?" takes for granted that it fell, and "is it above 3?" can be answered with yes
-or no. Code reads both from the words around the name of the line. Where it is not sure, it says
-nothing: a correction of something that nobody said is worse than none.
+"Did it fall?" can be answered with yes or no, and "why did it fall?" takes for granted that it
+fell. Code recognises such questions by their whole form. A list of words was not enough: "Did it
+fall more than theirs?" and "why did it fall short of the plan?" have the same words and ask for
+something else. For every other form code says nothing, and the answer has only the figures.
 """
 
 import re
-from collections.abc import Sequence
-from typing import Literal
+from collections.abc import Callable, Iterable, Sequence
+from typing import Literal, get_args
 
-from analyst.question import is_yes_or_no
+from analyst.question import means_ebit
 from analyst.ratios import RATIOS, words
-from analyst.types import Calculation, Change, Figure
+from analyst.types import Calculation, Change, Fact, Figure, Item
 
 Direction = Literal["rose", "fell"]
+Level = Fact | Calculation
 
-# Other names for a line that analysts use. Those of the ratios are in their definitions.
+# Other names for a line that analysts use. Those of the ratios are in their definitions as well.
 _USUAL = {
     "revenue": ("sales", "turnover"),
     "operating profit": ("EBIT", "profit from operation", "profit from operations"),
+    "profit before tax": ("pre-tax profit", "pretax profit", "profit before taxes"),
     "net profit": ("net income", "bottom line", "profit for the year"),
+    "earnings per share": ("EPS",),
     "capital expenditure": ("capex",),
+    "dividends paid": ("dividends",),
+    "property plant equipment": ("PP&E", "property, plant and equipment"),
     "operating cash flow": ("cash flow from operations", "cash from operations"),
+    "free cash flow": ("FCF",),
     "inventories": ("stocks",),
     "net finance result": (
         "net financial result", "net finance expense", "net finance income", "net finance cost",
@@ -30,31 +37,45 @@ _USUAL = {
     "total debt": ("debt",),
     "debt to equity": ("debt to equity ratio",),
     "liabilities to equity": ("liabilities to equity ratio",),
+    "return on equity": ("ROE",),
+    "effective tax rate": ("tax rate",),
+    "EBITDA to interest paid": ("interest coverage",),
 }  # fmt: skip
+_NOT_LINES = ("FFO", "CFO", "RCF", "FOCF")  # known quantities that the app does not have
 
-_RISE = r"(?:ris(?:e|en|ing)|rose|grow(?:n|ing|th)?|grew|increas\w*|jump\w*|surg\w*|climb\w*)"
-_FALL = r"(?:fall(?:en|ing)?|fell|drop\w*|shr[iau]nk\w*|decreas\w*|declin\w*|reduc\w*|plung\w*)"
-_GO = r"(?:go|goes|going|went|gone)"
-_MOVES: dict[Direction, str] = {
-    "rose": rf"(?:{_RISE}|{_GO}\s+up)",
-    "fell": rf"(?:{_FALL}|{_GO}\s+down)",
+# Parts of a question. After a verb comes nothing but a period, so nothing can change its meaning.
+_RISE = (
+    r"(?:rise|risen|rising|rose|grow|grown|growing|grew|increas(?:e|ed|ing)|(?:go|gone|going) up)"
+)
+_FALL = (
+    r"(?:fall|fallen|falling|fell|drop(?:ped|ping)?|shrink|shrunk|shrinking|decreas(?:e|ed|ing)"
+    r"|declin(?:e|ed|ing)|(?:go|gone|going) down)"
+)
+_MOVES: dict[Direction, tuple[str, str]] = {  # as a verb and as a noun
+    "rose": (_RISE, r"(?:rise|increase|growth|jump|surge)"),
+    "fell": (_FALL, r"(?:fall|drop|decrease|decline|reduction)"),
 }
-# Words that may stand between a line and its verb, as in "revenue in 2025 and why did it"
-_BETWEEN = (
-    r"(?:\s+(?:in|for|at|from|to|between|during|over|and(?=\s+20)|20\d\d|FY\s?\d\d|last|year|has"
-    r"|have|had|so|so much|sharply|slightly|strongly|significantly))*\s+"
+_HOW = r"(?:\s+(?:so|so much|sharply|slightly|strongly|significantly|steeply))?"
+_ASKS = r"(?:did|does|do|has|have|is|are|was|were)"
+_YEARS = (
+    r"(?:\s+(?:(?:at|by|in|for|from|between|during|over)\s+)?(?:the\s+)?"
+    r"(?:(?:year[\s-]end|end)\s+(?:of\s+)?)?(?P<{0}a>20\d\d)(?:\s+(?:to|and|until|-)\s+(?P<{0}b>20\d\d))?)?"
 )
-_NOT_CLAIMED = re.compile(
-    r"\b(?:not|never|stop\w*|without|fail\w*|lack|which|whose|who|when|whether|or|loss(?:es)?"
-    r"|deficit|outflow)\b|n['’]t\b",  # noqa: RUF001
-    re.IGNORECASE,
+_BEFORE = (
+    r"(?:(?:(?:it was\s+)?(?:in|for)\s+)?(?:(?P<than>20\d\d)"
+    r"|(?:the\s+)?(?:last|prior|previous)\s+year"
+    r"|the\s+year\s+before)|a\s+year\s+(?:ago|before|earlier))"
 )
-_WHY = re.compile(r"\b(?:why|explain\w*|reasons?|because|due to|(?:caused?|drove|behind))\b", re.I)
-# A verb, unless the question is about "the revenue growth"
-_VERB = re.compile(r"^(?!.*\bgrowth\b).*\b(?:did|does|do|has|have)\b", re.IGNORECASE | re.DOTALL)
-_MORE = r"(?:higher|larger|greater|bigger|more|above|over|exceeds?)"
-_LESS = r"(?:lower|smaller|less|fewer|below|under)"
-_SEVERAL = re.compile(r"\b(?:and(?!\s+20\d\d)|both|all|each|every|either)\b", re.IGNORECASE)
+_WHY = (
+    r"(?:what\s+(?:caused|drove|explains|explained|is behind|was behind|led to|(?:is|are|was|were)"
+    r"\s+the\s+(?:reasons?|causes?)\s+(?:for|of|behind))|(?:(?:can|could)\s+you\s+)?(?:please\s+)?explain"
+    r"|why)"
+)
+_MORE = r"(?:higher|larger|greater|bigger|more)"
+_LESS = r"(?:lower|smaller|less)"
+_TAIL = r"(?:\s*[,?.;].*|\s+(?:and|although|though|despite|even though)\s.*)?"
+_AT_LEAST = r"(?:at least|no\s+(?:less|lower|smaller)\s+than)"
+_AT_MOST = r"(?:at most|no\s+(?:more|higher|larger|greater)\s+than)"
 
 
 def names(line: str) -> list[str]:
@@ -72,120 +93,205 @@ def all_names(figure: Figure) -> list[str]:
     return [*names(words(level.item) if level.item else level.label), level.label]
 
 
-def any_of(figure_names: Sequence[str]) -> str:
-    """A pattern for any of these names. "Debt" is not found in "net debt"."""
-    texts = []
-    for text in sorted(set(figure_names), key=len, reverse=True):
-        first = text.split()[0].casefold()
-        longer = {"debt": r"(?<!\bnet )", "liabilities": r"(?<!current )"}.get(first, "")
-        texts.append(longer + re.escape(text).replace(r"\ /\ ", r"\s*/\s*"))
-    return rf"(?<!\w)(?:{'|'.join(texts)})"
-
-
-def _line(change: Change) -> str:
-    """The line itself, and not a side of a ratio, as in "net debt to EBITDA"."""
-    return rf"(?<!/)(?<!/ )(?<!\bto ){any_of(all_names(change))}(?!\w)"
-
-
 def premise(question: str, change: Change) -> Direction | None:
     """The direction that the question takes for granted, as in "why did it fall"."""
-    why = bool(_WHY.search(question))
-    if _NOT_CLAIMED.search(question) or change.direction is None:  # a loss can "increase"
-        return None
-    if is_yes_or_no(question) and not why:  # "Did it fall?" asks
-        return None
-    line = _line(change)
-    owner = r"(?:the\s+|its\s+|their\s+|[\w-]+['’]s\s+)?"  # noqa: RUF001
-    says = why or _VERB.search(question)  # "What was the revenue growth?" only names a figure
-    found = [
-        direction
-        for direction, moves in _MOVES.items()
-        if _has(rf"\b{moves}\s+(?:in|of)\s+{owner}{line}", question)
-        or (says and _has(rf"{line}{_BETWEEN}{moves}", question))
-    ]
-    if not found and (since := _since(question, line, change)):
-        return since
-    return found[0] if len(found) == 1 else None
+    line = _of(change.company, all_names(change))
+    for direction, (verb, noun) in _MOVES.items():
+        if (
+            _fits(
+                rf"(?:why|(?:by\s+)?how\s+much)\s+{_ASKS}\s+{line}{_period('x')}(?:\s+been)?\s+{verb}"
+                rf"{_HOW}{_period()}{_TAIL}",
+                question,
+                change,
+            )
+            or _fits(
+                rf"{_WHY}\s+the\s+{noun}\s+(?:in|of)\s+{line}{_period()}{_TAIL}", question, change
+            )
+            or _fits(rf"{_WHY}\s+{line}\s+{noun}{_period()}{_TAIL}", question, change)
+            or _fits(
+                rf"(?:is|was)\s+the\s+{noun}\s+(?:in|of)\s+{line}{_period()}"
+                r"\s+(?:due to|caused by|because of|explained by)\s.*",
+                question,
+                change,
+            )
+        ):
+            return direction
+    return _compared(rf"why\s+(?:is|are|was|were)\s+{line}", _TAIL, question, change)
 
 
 def asks_whether(question: str, change: Change) -> Direction | None:
-    """The direction in "did it fall?", if yes or no can be the whole answer."""
-    if not _is_simple(question) or change.direction is None or _WHY.search(question):
-        return None
-    if _has(r"\bby\s+(?:[a-z]+\s+){0,4}(?:[A-Z]{3}\s*)?\d", question):  # by more than 10%
-        return None
-    line = _line(change)
-    for direction, moves in _MOVES.items():
-        if _has(rf"{line}{_BETWEEN}{moves}", question):
+    """The direction in "did it fall?"."""
+    line = _of(change.company, all_names(change))
+    for direction, (verb, noun) in _MOVES.items():
+        asked = rf"{_ASKS}\s+{line}{_period('x')}(?:\s+been)?\s+{verb}{_period()}"
+        there = rf"(?:is|was)\s+there\s+an?\s+{noun}\s+(?:in|of)\s+{line}{_period()}"
+        if _fits(asked, question, change) or _fits(there, question, change):
             return direction
-    return _since(question, line, change)
+    return _compared(rf"(?:is|are|was|were)\s+{line}", "", question, change)
 
 
-def _since(question: str, line: str, change: Change) -> Direction | None:
-    """ "Lower in 2025 than in 2024", or the other way round."""
-    found = re.search(
-        rf"{line}(?P<before>.*?)\b(?:(?P<more>{_MORE})|{_LESS})\b(?P<between>.*?)\bthan\b"
-        r"\s+(?:it was\s+)?(?:in\s+)?(?P<after>20\d\d|(?:the|a|last|prior|previous)\s+[\w ]*year)",
-        question,
+def _compared(start: str, tail: str, question: str, change: Change) -> Direction | None:
+    """ "Is it up?", "was it lower in 2025 than in 2024?", or the other way round."""
+    for direction, word in (("rose", "up"), ("fell", "down")):
+        if _fits(rf"{start}{_period('x')}\s+{word}{_period()}{tail}", question, change):
+            return "rose" if direction == "rose" else "fell"
+    found = re.fullmatch(
+        rf"{start}{_period('x')}\s+(?:(?P<more>{_MORE})|{_LESS}){_period()}\s+than\s+{_BEFORE}{tail}",
+        _plain(question),
         re.IGNORECASE,
     )
-    if not found:
+    if not found or found["xb"] or found["b"]:
         return None
-    after = found["after"]
-    earlier = not after.isdigit() or int(after) == change.old.year
-    if not earlier and int(after) != change.new.year:
-        return None
-    return "rose" if bool(found["more"]) == earlier else "fell"
+    first, other = found["xa"] or found["a"], found["than"]
+    old, new = str(change.old.year), str(change.new.year)
+    if (first or new, other or old) == (new, old):
+        return "rose" if found["more"] else "fell"
+    if (first, other) == (old, new):
+        return "fell" if found["more"] else "rose"
+    return None
 
 
-def asks_about_limit(question: str, limit: str) -> str:
-    """ "above" or "below", if the question asks whether something is above or below this number."""
-    if not _is_simple(question):
-        return ""
-    number = rf"\s+(?:a\s+|the\s+)?{re.escape(limit)}(?![\d.]*\d)"
-    if _has(rf"\b(?:{_MORE}|at least)(?:\s+than)?{number}", question):
-        return "above"
-    return "below" if _has(rf"\b(?:{_LESS}|at most)(?:\s+than)?{number}", question) else ""
-
-
-def asks_about_order(question: str, one: Sequence[str], other: Sequence[str]) -> bool | None:
-    """Whether the question asks if the first is higher than the second. None if it does not."""
-    if not _is_simple(question):
-        return None
-    more, less = _has(rf"\b{_MORE}\b", question), _has(rf"\b{_LESS}\b", question)
-    middle = re.search(r"\bthan\b", question, re.IGNORECASE) or re.search(
-        r"\b(?:exceeds?|above|below)\b", question, re.IGNORECASE
+def asks_about_limit(question: str, ratio: Level, limit: str) -> Callable[[str], bool] | None:
+    """What would have to be true for a yes, if the question asks about this limit."""
+    line = _of(ratio.company, all_names(ratio))
+    start = (
+        rf"(?:(?:is|are|was|were|does|did)\s+{line}{_period('x')}(?:\s+still)?"
+        rf"|(?:does|did|has)\s+{_owner(ratio.company)}\s+have\s+an?\s+{_any_of(all_names(ratio))})"
     )
-    if more == less or not middle:
-        return None
-    sides = question[: middle.start()], question[middle.end() :]
-    where = [[_has(_name(names_), side) for side in sides] for names_ in (one, other)]
-    if where == [[True, False], [False, True]]:
-        return more
-    return less if where == [[False, True], [True, False]] else None
+    number = rf"\s+(?:a\s+|the\s+)?{re.escape(limit)}\s*(?:%|percent|x|times)?{_period()}"
+    for compared, holds in (
+        (r"(?:above|over|exceed|more than|higher than|greater than)", ("above",)),
+        (r"(?:below|under|less than|lower than|smaller than)", ("below",)),
+        (_AT_LEAST, ("above", "about")),
+        (_AT_MOST, ("below", "about")),
+    ):
+        if _fits_level(rf"{start}\s+{compared}{number}", question, ratio):
+            return lambda word, holds=holds: word in holds  # type: ignore[misc]
+    return None
 
 
-def asks_about_sign(question: str) -> str:
+def asks_about_companies(question: str, one: Level, other: Level) -> bool | None:
+    """Whether the first company has more, if the question asks which way round it is."""
+    lines = _any_of(all_names(one) + all_names(other))
+    for first, second in ((one, other), (other, one)):
+        owned, owner = _of(first.company, all_names(first)), _owner(first.company)
+        rival = rf"(?:that of\s+)?{_owner(second.company)}(?:\s+{lines})?{_period()}"
+        for word, more in ((_MORE, True), (_LESS, False)):
+            forms = [
+                rf"(?:is|are|was|were)\s+{owned}{_period('x')}\s+{word}\s+than\s+{rival}",
+                rf"(?:did|does|do)\s+{owner}\s+(?:have|pay)\s+(?:an?\s+)?{word}\s+{lines}"
+                rf"\s+than\s+{rival}",
+            ]
+            if more:
+                forms.append(rf"(?:did|does|do)\s+{owned}\s+exceed\s+{rival}")
+            if any(_fits_level(form, question, one) for form in forms):
+                return more == (first is one)
+    return None
+
+
+def asks_about_lines(question: str, level: Level, one: str, other: str) -> bool | None:
+    """Whether the first line of a company is higher than the second one, if that is asked."""
+    for first, second in ((one, other), (other, one)):
+        line = _of(level.company, names(first))
+        rival = rf"(?:its\s+|their\s+|the\s+)?{_any_of(names(second))}{_period()}"
+        for word, short, more in (
+            (_MORE, r"(?:above|over|exceed)", True),
+            (_LESS, r"(?:below|under)", False),
+        ):
+            forms = (
+                rf"(?:is|are|was|were|does|do|did)\s+{line}{_period('x')}"
+                rf"\s+(?:{word}\s+than|{short})\s+{rival}",
+                rf"(?:does|did|do)\s+{_owner(level.company)}\s+have\s+{word}"
+                rf"\s+{_any_of(names(first))}\s+than\s+{rival}",
+            )
+            if any(_fits_level(form, question, level) for form in forms):
+                return more == (first == one)
+    return None
+
+
+def asks_about_sign(question: str, level: Level) -> str:
     """ "positive" or "negative" """
-    if not _is_simple(question):
-        return ""
-    positive = _has(r"\b(?:positive|profitable|above zero|make a profit)\b", question)
-    negative = _has(r"\b(?:negative|loss|below zero)\b", question)
-    return "" if positive == negative else "positive" if positive else "negative"
+    line = _of(level.company, all_names(level))
+    for sign, more in (("positive", "above"), ("negative", "below")):
+        asked = rf"(?:is|was|are|were)\s+{line}{_period('x')}\s+(?:{sign}|{more} zero){_period()}"
+        if _fits_level(asked, question, level):
+            return sign
+    if isinstance(level, Fact) and level.item == "net_profit":
+        owner = _owner(level.company)
+        for sign, made in (("positive", "profit"), ("negative", "loss")):
+            asked = (
+                rf"(?:did|does|is|has)\s+{owner}\s+mak(?:e|ing)\s+a\s+(?:net\s+)?{made}{_period()}"
+            )
+            if _fits_level(asked, question, level):
+                return sign
+        if _fits_level(rf"(?:is|was)\s+{owner}\s+profitable{_period()}", question, level):
+            return "positive"
+    return ""
 
 
-def _is_simple(question: str) -> bool:
-    """One question to be answered with yes or no, about one thing, without a "not"."""
-    negated = _has(r"\b(?:not|never|without)\b|n['’]t\b", question)  # noqa: RUF001
-    return is_yes_or_no(question) and not negated and not _SEVERAL.search(question)
+def _period(name: str = "") -> str:
+    return _YEARS.format(name)
 
 
-def _name(figure_names: Sequence[str]) -> str:
-    return rf"{any_of(figure_names)}(?:['’]?s)?(?!\w)"  # noqa: RUF001
+def _fits(form: str, question: str, change: Change) -> bool:
+    """The whole question has this form, and its years are those of the change."""
+    found = re.fullmatch(form, _plain(question), re.IGNORECASE)
+    if not found:
+        return False
+    old, new = str(change.old.year), str(change.new.year)
+    given = [
+        (found[f"{name}a"], found[f"{name}b"])
+        for name in ("x", "")
+        if f"{name}a" in found.groupdict() and found[f"{name}a"]
+    ]
+    before = str(change.new.year - 1)  # "in 2025" means against the year before
+    return all((a, b) == (old, new) if b else (a, old) == (new, before) for a, b in given)
 
 
-def _has(text: str, question: str) -> bool:
-    return bool(re.search(text, question, re.IGNORECASE))
+def _fits_level(form: str, question: str, level: Level) -> bool:
+    found = re.fullmatch(form, _plain(question), re.IGNORECASE)
+    years = [year for key, year in found.groupdict().items() if year] if found else []
+    return bool(found) and set(years) <= {str(level.year)}
+
+
+def _plain(question: str) -> str:
+    """Without the marks at the end, also in "Is it higher? 2025"."""
+    text = re.sub(r"\?\s*(?=(?:in\s+)?20\d\d\W*$)", " ", question.replace("’", "'"))  # noqa: RUF001
+    return " ".join(text.split()).rstrip(" ?.!")
+
+
+def _owner(company: str) -> str:
+    return rf"(?:the\s+)?{re.escape(company)}(?:\s+group)?(?:'?s)?"
+
+
+def _of(company: str, line: Iterable[str]) -> str:
+    """The line of a company, or of nobody in particular."""
+    owner, any_name = _owner(company), _any_of(line)
+    return rf"(?:(?:{owner}|the|its|their)\s+)?{any_name}(?:\s+(?:of|at)\s+{owner})?"
+
+
+def _any_of(line: Iterable[str]) -> str:
+    texts = sorted({text.replace("’", "'") for text in line}, key=len, reverse=True)  # noqa: RUF001
+    return rf"(?:{'|'.join(map(_spelled, texts))})"
+
+
+def _spelled(name: str) -> str:
+    """A name with spaces or hyphens, and "net debt/EBITDA" with or without spaces."""
+    text = re.sub(r"\\ /\\ ", r"\\s*/\\s*", re.escape(name))
+    return text.replace(r"\ ", r"[\s-]+").replace(r"\-", r"[\s-]?")
+
+
+def _found(line: Sequence[str], text: str) -> list[re.Match[str]]:
+    """Every place where a line is named. "Debt" is not named in "net debt"."""
+    whole = rf"(?<![\w&])(?<!\bnet )(?<!current ){_any_of(line)}(?:'?s)?(?!\w)"
+    longer = rf"(?<![\w&]){_any_of([name for name in line if ' ' in name] or line)}(?:'?s)?(?!\w)"
+    text = text.replace("’", "'")  # noqa: RUF001
+    found = {
+        match.span(): match
+        for pattern in (whole, longer)
+        for match in re.finditer(pattern, text, re.IGNORECASE)
+    }
+    return list(found.values())
 
 
 def last_ratio(text: str) -> str:
@@ -193,27 +299,54 @@ def last_ratio(text: str) -> str:
     found = [
         (match.end(), len(match[0]), words(key))
         for key in RATIOS
-        for match in re.finditer(_name(names(words(key))), text, re.IGNORECASE)
+        for match in _found(names(words(key)), text)
     ]
     return max(found)[2] if found else ""
 
 
-# In these, the name of a line is only a part of what is asked for.
+# With these, the name of a line is only a part of what is asked for.
 _PART_BEFORE = re.compile(
-    r"(?:\b(?:share|part|proportion|percentage|percent|cost|%)\s+of\s+(?:the\s+|its\s+|[\w-]+['’]s\s+)?"  # noqa: RUF001
-    r"|\bper\s+|\bto\s+)$",
+    r"\b(?:(?:share|part|proportion|percentage|percent|cost|%)\s+of\s+(?:the\s+|its\s+|[\w-]+'s\s+)?"
+    r"|per\s+|to\s+)$",
     re.IGNORECASE,
 )
 _PART_AFTER = re.compile(
-    r"\s+(?:per|to|by|conversion|cycle|flow|margin|turnover|coverage|yield|ratio)\b",
-    re.IGNORECASE,
+    r"\s+(?:per|to|by|conversion|cycle|flow|margin|turnover|coverage|yield|ratio)\b", re.IGNORECASE
 )
 
 
 def is_named(question: str, figure: Figure) -> bool:
     """Say whether the question asks for this line itself, and not for a part or a multiple."""
+    text = question.replace("’", "'")  # noqa: RUF001
     return any(
-        not _PART_BEFORE.search(question[: found.start()])
-        and not _PART_AFTER.match(question[found.end() :])
-        for found in re.finditer(_name(all_names(figure)), question, re.IGNORECASE)
+        not _PART_BEFORE.search(text[: found.start()])
+        and not _PART_AFTER.match(text[found.end() :])
+        for found in _found(all_names(figure), text)
     )
+
+
+def is_similar(question: str, figure: Figure, figures: Sequence[Figure]) -> bool:
+    """Not what is asked for: one side of a ratio, or EBITDA in place of EBIT."""
+    has_ebit = any("operating" in all_names(other)[0] for other in figures)
+    ebitda = means_ebit(question) and "EBITDA" in all_names(figure)[0] and not has_ebit
+    return ebitda or bool(ratio_with(question, figure, figures))
+
+
+def ratio_with(question: str, figure: Figure, figures: Sequence[Figure]) -> str:
+    """The ratio that is asked for, such as "FFO / net debt", if this is only one side of it.
+
+    "Sales/revenues" is not one: only names of other quantities count as the other side.
+    """
+    found_names = {name for other in figures for name in all_names(other)}
+    lines = [*map(words, get_args(Item)), *map(words, RATIOS)]
+    others = [name for line in lines for name in names(line) if name not in found_names]
+    side, other = _any_of(all_names(figure)), _any_of([*others, *_NOT_LINES])
+    short = _any_of(_NOT_LINES)
+    found = re.search(
+        rf"(?<!\w)(?:{other}\s*/\s*{side}|{side}\s*/\s*{other}|{short}\s+to\s+{side})(?!\w)",
+        question,
+        re.IGNORECASE,
+    )
+    if not found or is_named(question.replace(found[0], ""), figure):
+        return ""
+    return found[0]

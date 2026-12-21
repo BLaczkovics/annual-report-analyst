@@ -35,6 +35,7 @@ _MARKS = str.maketrans(
 
 
 _END = re.compile(r"[.!?]\s+(?=[A-Z\"])|\n(?=[•-])")  # of a sentence
+_ROW = re.compile(r"\s\(?-?\d[\d.,]*\)?%?\s+\(?-?\d[\d.,]*\)?%?\s*$")  # ends in two numbers
 LONGEST = 600  # letters of a quote
 
 
@@ -88,12 +89,15 @@ def whole_sentence(text: str, quote: str) -> str:
     if span is None:
         return quote
     start, end = span
-    if text[start].islower():
-        ends = [found.end() for found in _END.finditer(text, 0, start)]
-        start = ends[-1] if ends else 0
-    if text[end - 1] not in ".!?" and re.match(r"\s+[a-z]", text[end:]):
+    line = text[text.rfind("\n", 0, end) + 1 :].partition("\n")[0]
+    if _ROW.search(line):  # of a table: the next row says something else
+        end = text.index(line, text.rfind("\n", 0, end) + 1) + len(line)
+    elif text[end - 1] not in ".!?":
         rest = _END.search(text, end)
         end = rest.start() + 1 if rest else len(text)
+    if text[start].islower() and not text[:start].endswith("\n"):
+        ends = [found.end() for found in _END.finditer(text, 0, start)]
+        start = ends[-1] if ends else 0
     longer = " ".join(text[start:end].split())
     return longer if (start, end) != span and len(longer) <= LONGEST else quote
 
@@ -105,7 +109,7 @@ def _span(text: str, quote: str) -> tuple[int, int] | None:
     at = letters.find(wanted) if wanted else -1
     while at >= 0:
         start, end = places[at], places[at + len(wanted) - 1] + 1
-        cut = re.search(r"\d[.,]?$", text[:start]) and text[start].isdigit()
+        cut = re.search(r"\d[.,]?\Z", text[:start]) and text[start].isdigit()
         if not cut and not (text[end - 1].isdigit() and re.match(r"[.,]?\d", text[end:])):
             return start, end + (text[end : end + 1] == ".")
         at = letters.find(wanted, at + 1)
@@ -179,10 +183,13 @@ def same_words(one: str, other: str) -> bool:
     return a in b or b in a
 
 
-def same_numbers(one: str, other: str) -> bool:
-    """Say whether the numbers of one sentence are all in the other."""
-    a, b = _numbers(one), _numbers(other)
-    return a <= b or b <= a
+def says_the_same(one: str, other: str) -> bool:
+    """Say whether two sentences from the same quote repeat each other."""
+    a, b = (_numbers(_YEAR.sub("", text)) for text in (one, other))
+    if a or b:
+        return bool(a and b) and (a <= b or b <= a)
+    first, second = ({*re.findall(r"\w+", text.casefold())} for text in (one, other))
+    return 2 * len(first & second) >= len(first | second)
 
 
 def _numbers(text: str) -> set[str]:

@@ -129,7 +129,7 @@ def _once(findings: Sequence[Finding]) -> list[Finding]:
     for finding in findings:
         if not any(
             _same_quote(finding, earlier)
-            and verify.same_numbers(finding.sentence, earlier.sentence)
+            and verify.says_the_same(finding.sentence, earlier.sentence)
             for earlier in kept
         ):
             kept.append(finding)
@@ -143,22 +143,30 @@ def _same_quote(one: Finding, other: Finding) -> bool:
 def _mended(first: Reading, second: Reading) -> Reading:
     """What was right in the first draft stays, and the second one adds what is right now.
 
-    A true quote of the first draft is never lost: if its sentence is still wrong, the quote
-    itself is shown.
+    A true quote of the first draft is never lost without a word: if its sentence is still wrong,
+    the quote itself is shown.
     """
-    wrong = verify.problems(first)
-    right = [finding for finding in first.findings if finding.sentence not in wrong]
-    still_wrong = verify.problems(second)
+    wrong, still_wrong = verify.problems(first), verify.problems(second)
     better = [f for f in second.findings if f.sentence not in still_wrong]
-    kept = _once([*right, *(better if second.stated != "no" else [])])
+    if second.stated == "no":
+        better = []
+    kept: list[Finding] = []
+    invented = 0
     for finding in first.findings:
-        is_true = finding.sentence in wrong and verify.is_quoted(finding)
-        if is_true and not any(_same_quote(finding, other) for other in kept):
+        corrected = [other for other in better if _same_quote(finding, other)]
+        if finding.sentence not in wrong or (verify.is_quoted(finding) and not corrected):
             kept.append(finding)
-    if not kept:
+        elif corrected:
+            kept.append(corrected[0])
+        else:
+            invented += 1
+    kept = _once(kept)
+    if not kept and not better:
         return second
-    left_out = len(kept) < len(first.findings)
-    return first.model_copy(update={"findings": kept[:MOST_FINDINGS], "left_out": left_out})
+    both = _once([*kept, *better])[:MOST_FINDINGS]
+    stated = "partly" if second.stated == "partly" else first.stated
+    left_out = invented > len(both) - len(kept)
+    return Reading(stated=stated, not_stated=first.not_stated, findings=both, left_out=left_out)
 
 
 def _finding(passages: Sequence[Passage], number: int, quote: str, sentence: str) -> Finding:
@@ -312,8 +320,11 @@ class Nodes:
             )
             for one in found["findings"]
         ]
+        # The right ones first, so that a wrong one cannot take the place of its repetition.
+        right = [finding for finding in findings if not verify.problem(finding)]
+        wrong = [finding for finding in findings if finding not in right]
         return Reading(
-            stated=found["stated"], not_stated=found["not_stated"], findings=_once(findings)
+            stated=found["stated"], not_stated=found["not_stated"], findings=_once(right + wrong)
         ), reply.calls
 
     def verify(self, state: State) -> tuple[State, tuple[Call, ...]]:
