@@ -114,7 +114,7 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
         planned, period = set(reports.years), True
     # What a report says about a later year is in its text.
     is_amount = (
-        read.asks_for_an_amount(question)
+        read.asks_how_much(question)
         and not read.parts_of_a_year(question)
         and not any(year > max(reports.years) for year in asked.meant)
     )
@@ -150,17 +150,18 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
             items = _items(question, written.asks, meant, lines, worked_out)
             for company, item in items:
                 yield from figure(company, item, planned, direction)
-            if items:
-                continue
-            yield from worked_out
-            if not worked_out or not picked:
+            if not items:
+                yield from worked_out
+            if not (items or worked_out):
                 for company in meant:
                     yield _search(company, written.asks, asked, reports)
+                continue
+            if not picked:
                 continue
             for part in (lost := calculations.missing(picked, lines)):
                 for company in read.companies(part, meant) or meant:
                     yield _search(company, part, asked, reports)
-            if not lost:
+            if not lost and not items:
                 for company in calculations.without_a_line(picked, named):
                     yield _search(company, written.asks, asked, reports)
         elif _is_another(written):
