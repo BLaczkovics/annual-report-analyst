@@ -3,7 +3,7 @@
 import pytest
 
 from evaluation.questions import Question, load
-from evaluation.score import citations, find, numbers
+from evaluation.score import Points, changed, citations, find, numbers, report, score, spread
 
 QUESTIONS = {question.number: question for question in load()}
 PAGE = "(MOL annual report 2025, PDF page 254)"
@@ -97,3 +97,49 @@ def test_the_expected_answer_gets_every_point(question: Question) -> None:
     assert all(found.needed.values()), found
     printed = {f.any_of or f.id for f in question.figures if f.needed and f.places}
     assert all(found.pages[name] for name in printed)
+
+
+def entry(run: int, answer: str, system: str = "agent", loaded: bool = False) -> dict[str, object]:
+    times = {"seconds": 2.0 * run, "loaded_again": loaded}
+    return {"system": system, "run": run, "question": 1, "answer": answer} | times
+
+
+def read(run: int, points: int, system: str = "agent") -> Points:
+    return Points(system=system, run=run, question=1, points=points, reason="as the rubric says")
+
+
+RIGHT = f"Net debt was HUF 506,066 million {PAGE}."
+
+
+@pytest.mark.req("EV-8")
+def test_result_is_a_range_and_changed_questions_are_named() -> None:
+    answers = [entry(1, RIGHT), entry(2, "Not found."), entry(3, RIGHT)]
+    answers += [entry(run, "Not found.", "baseline") for run in (1, 2, 3)]
+    points = [read(1, 2), read(2, 0), read(3, 2), *(read(run, 0, "baseline") for run in (1, 2, 3))]
+    scores = score(answers, points)
+    assert [one.is_right for one in scores] == [True, False, True, False, False, False]
+    assert changed(scores, "agent") == [1]
+    assert changed(scores, "baseline") == []
+    text = "\n".join(report(scores))
+    assert "| Figures | 1 | 0 to 1 | 0 |" in text
+    assert "| Points for the explanation | 2 | 0 to 2 | 0 |" in text
+    assert "| 1 | 1 | 1 1 2 / 0 0 0 / 1 1 2 | 0 0 0 / 0 0 0 / 0 0 0 |" in text
+    assert "| agent | 4.0 | 6.0 |" in text
+    assert "no points yet" not in text
+
+
+@pytest.mark.req("EV-8")
+def test_run_in_which_a_model_was_loaded_again_does_not_count() -> None:
+    with pytest.raises(ValueError, match="loaded again"):
+        score([entry(1, RIGHT, loaded=True)], [])
+
+
+@pytest.mark.req("EV-7")
+def test_answer_nobody_has_read_is_not_called_right() -> None:
+    scores = score([entry(1, RIGHT)], [])
+    assert not scores[0].is_right
+    assert "1 of 1 explanations have no points yet" in "\n".join(report(scores))
+
+
+def test_spread() -> None:
+    assert (spread([3, 3, 3]), spread([2, 5, 4])) == ("3", "2 to 5")

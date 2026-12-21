@@ -7,12 +7,21 @@ points for the explanations. Both systems are read in the same way, from the tex
 alone. What the app knows beside its text does not count, because a reader does not see it.
 """
 
+import json
 import re
-from collections.abc import Iterator, Sequence
+import sys
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from statistics import median
 
-from evaluation.questions import Figure, Question, number_of, result_of
+import yaml
+
+from evaluation.questions import Figure, Question, Strict, load, number_of, result_of
+
+RESULTS = Path(__file__).with_name("results")
+SYSTEMS = ("agent", "baseline")
 
 SCALES = {
     "thousand": 10**3,
@@ -153,3 +162,135 @@ def find(question: Question, answer: str) -> Found:
                 needed[name] = True
                 pages[name] = pages[name] or is_cited
     return Found(needed, pages)
+
+
+class Points(Strict):
+    """What a reader gave for one explanation, and why."""
+
+    system: str
+    run: int
+    question: int
+    points: int
+    reason: str
+
+
+@dataclass(frozen=True)
+class Score:
+    system: str
+    run: int
+    question: Question
+    found: Found
+    points: int | None  # None until somebody has read the answer
+    seconds: float
+
+    @property
+    def marks(self) -> tuple[int, int, int | None]:
+        return self.found.right, self.found.right_pages, self.points
+
+    @property
+    def is_right(self) -> bool:
+        """Every figure with a page that proves it, and the full points."""
+        needed = len(self.found.needed)
+        return self.marks == (needed, needed, 2)
+
+
+def score(answers: Iterable[dict[str, object]], points: Iterable[Points]) -> list[Score]:
+    """Score every answer. A run in which a model was loaded again does not count."""
+    questions = {question.number: question for question in load()}
+    given = {(p.system, p.run, p.question): p.points for p in points}
+    scores = []
+    for entry in answers:
+        system, run, number = (
+            str(entry["system"]),
+            int(str(entry["run"])),
+            int(str(entry["question"])),
+        )
+        if entry["loaded_again"]:
+            raise ValueError(f"{system}, run {run}, question {number}: a model was loaded again")
+        question = questions[number]
+        found = find(question, str(entry["answer"]))
+        read = given.get((system, run, number))
+        scores.append(Score(system, run, question, found, read, float(str(entry["seconds"]))))
+    return scores
+
+
+def spread(values: Sequence[int]) -> str:
+    """The result of the runs as a range: "12" or "11 to 13"."""
+    low, high = min(values), max(values)
+    return str(low) if low == high else f"{low} to {high}"
+
+
+def changed(scores: Sequence[Score], system: str) -> list[int]:
+    """The questions whose score is not the same in every run."""
+    marks: dict[int, set[tuple[int, int, int | None]]] = {}
+    for one in scores:
+        if one.system == system:
+            marks.setdefault(one.question.number, set()).add(one.marks)
+    return [number for number, found in marks.items() if len(found) > 1]
+
+
+def _row(name: str, most: int, scores: Sequence[Score], count: Callable[[Score], int]) -> str:
+    cells = [name, str(most)]
+    for system in SYSTEMS:
+        runs: dict[int, int] = {}
+        for one in scores:
+            if one.system == system:
+                runs[one.run] = runs.get(one.run, 0) + count(one)
+        cells.append(spread([*runs.values()]) if runs else "")
+    return f"| {' | '.join(cells)} |"
+
+
+def _rows(scores: Sequence[Score]) -> Iterator[str]:
+    questions = {one.question.number: one for one in scores}.values()
+    figures = sum(len(one.found.needed) for one in questions)
+    yield "| | Possible | Agent | Baseline |\n|---|--:|--:|--:|"
+    yield _row("Figures", figures, scores, lambda one: one.found.right)
+    yield _row(
+        "Figures with a page that proves them", figures, scores, lambda s: s.found.right_pages
+    )
+    yield _row("Points for the explanation", 2 * len(questions), scores, lambda s: s.points or 0)
+    yield _row("Answers right in all three", len(questions), scores, lambda one: one.is_right)
+
+
+def report(scores: Sequence[Score]) -> Iterator[str]:
+    """Both systems side by side: all questions, each kind, the times, and every question."""
+    unread = sum(one.points is None for one in scores)
+    if unread:
+        yield f"{unread} of {len(scores)} explanations have no points yet and count as 0 here.\n"
+    yield "Counts for one run. A range means that the three runs differ.\n"
+    yield from _rows(scores)
+    for kind in dict.fromkeys(one.question.kind for one in scores):
+        of_kind = [one for one in scores if one.question.kind == kind]
+        yield f"\n**{kind[0].upper()}{kind[1:]}**\n"
+        yield from _rows(of_kind)
+    yield "\n**Seconds for an answer**\n\n| | Median | Longest |\n|---|--:|--:|"
+    for system in SYSTEMS:
+        times = [one.seconds for one in scores if one.system == system]
+        if times:
+            yield f"| {system} | {median(times):.1f} | {max(times):.1f} |"
+    yield "\n**Every question**: figures, pages, points in each run\n"
+    yield "| No. | Figures needed | Agent | Baseline |\n|--:|--:|---|---|"
+    for number in dict.fromkeys(one.question.number for one in scores):
+        cells = []
+        for system in SYSTEMS:
+            runs = [s for s in scores if (s.system, s.question.number) == (system, number)]
+            marks = [" ".join("?" if m is None else str(m) for m in one.marks) for one in runs]
+            cells.append(" / ".join(marks))
+        needed = next(len(s.found.needed) for s in scores if s.question.number == number)
+        yield f"| {number} | {needed} | {' | '.join(cells)} |"
+    yield ""
+    for system in SYSTEMS:
+        numbers_ = ", ".join(map(str, changed(scores, system))) or "none"
+        yield f"Questions whose score changes between runs, {system}: {numbers_}"
+
+
+def main() -> int:
+    lines = (RESULTS / "answers.jsonl").read_text("utf-8").splitlines()
+    points = yaml.safe_load((RESULTS / "points.yaml").read_text("utf-8"))["points"]
+    scores = score(map(json.loads, lines), [Points.model_validate(entry) for entry in points])
+    print("\n".join(report(scores)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
