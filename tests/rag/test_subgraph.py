@@ -23,10 +23,18 @@ class Writer(LLM):
     """Returns the given queries and judgements in turn, and keeps the prompts.
 
     A judgement is the numbers of the passages that answer. All others get "same subject".
+    The queries it adds to the first pass are the question again, unless they are given.
     """
 
-    def __init__(self, fitting: list[list[int]], queries: list[list[str]] | None = None) -> None:
+    def __init__(
+        self,
+        fitting: list[list[int]],
+        queries: list[list[str]] | None = None,
+        first: Sequence[str] = (),
+    ) -> None:
         super().__init__(OFFLINE)
+        self.first = list(first)
+        self.first_prompts: list[str] = []
         self.fitting, self.queries = iter(fitting), iter(queries or [])
         self.prompts: list[str] = []
 
@@ -35,6 +43,10 @@ class Writer(LLM):
 
     def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
         assert schema
+        if is_first(prompt):
+            self.first_prompts.append(prompt)
+            asked = prompt.split("Question: ")[1].splitlines()[0]
+            return Reply(schema.model_validate({"queries": self.first or [asked]}), ())  # type: ignore[attr-defined]
         self.prompts.append(prompt)
         fields = schema.model_json_schema()["properties"]  # type: ignore[attr-defined]
         answer: dict[str, Any]
@@ -46,6 +58,10 @@ class Writer(LLM):
             answer = {name: "answers" if name in chosen else "same subject" for name in fields}
         call = Call("", "", 0, 0, 1, 0, 0, replayed=True)
         return Reply(schema.model_validate(answer), (call,))  # type: ignore[attr-defined]
+
+
+def is_first(prompt: str) -> bool:
+    return prompt.startswith("You write queries") and "found nothing" not in prompt
 
 
 class ByLength(Reranker):
@@ -107,7 +123,7 @@ def test_each_node_gets_what_it_needs() -> None:
     assert prompt.startswith(f"Question: {QUESTION}\nTo look for: Druzhba\n")
     assert prompt.endswith(f"The question was: {QUESTION}")
     assert "annual reports of MOL" in prompt
-    assert len(result.passages) == KEPT == 8, "what fits into the context of the model"
+    assert len(result.passages) == KEPT == 12, "what fits into the context of the model"
     for number, passage in enumerate(result.passages, start=1):
         assert f"[{number}] {passage.report}, {passage.section}\n{passage.text}" in prompt
         assert any(passage.section in text and passage.text in text for text in by_question) or any(
@@ -118,6 +134,32 @@ def test_each_node_gets_what_it_needs() -> None:
 @pytest.mark.req("RAG-2")
 def test_first_pass_searches_for_the_question_and_for_the_topic() -> None:
     assert search(Writer([[1]])).queries == [[QUESTION, TOPIC]]
+
+
+@pytest.mark.req("RAG-2")
+def test_first_pass_also_searches_with_the_words_a_report_would_use() -> None:
+    """ "What MOL pays its bosses" stands in the note on key management remuneration."""
+    writer, reranker = Writer([[1]], first=["crude oil supply diversification"]), ByLength()
+    result, _ = Searcher(writer, reranker, STORE).search(QUESTION, TOPIC, "MOL", [2025])
+    assert result.queries == [[QUESTION, TOPIC, "crude oil supply diversification"]]
+    assert len(reranker.given) == 3
+    (prompt,) = writer.first_prompts
+    assert f"Question: {QUESTION}" in prompt
+    assert "MOL" in prompt
+
+
+@pytest.mark.req("RAG-2", "GR-7")
+def test_first_pass_goes_on_without_the_words_of_the_model() -> None:
+    class NoQueries(Writer):
+        def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
+            if is_first(prompt):
+                raise InvalidAnswer("no valid Queries", (CALL,))
+            return super().complete(prompt, schema)
+
+    result, calls = Searcher(NoQueries([[1]]), ByLength(), STORE).search(
+        QUESTION, TOPIC, "MOL", [2025]
+    )
+    assert (result.failed, len(result.found), len(calls)) == ("", 1, 2)
 
 
 @pytest.mark.req("RAG-1")
@@ -190,7 +232,7 @@ def test_what_fails_on_the_way_does_not_lose_the_rest(works: int, error: LLMErro
 
     class Fails(Writer):
         def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
-            if len(self.prompts) == works:
+            if len(self.prompts) == works and not is_first(prompt):
                 raise error
             return super().complete(prompt, schema)
 
