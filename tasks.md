@@ -283,6 +283,7 @@ flowchart LR
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
 - **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12
+- **Status:** done
 
 ### T24 User guide
 - **Goal:** a stranger can operate every feature.

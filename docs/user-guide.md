@@ -86,7 +86,7 @@ Sentences below the answer tell you what the figure alone does not:
 
 What the list does not have, such as gross margin or interest cover on EBIT, is searched for in the text and not replaced by something similar.
 
-**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, `tests/graph/test_graph.py`, `tests/ui/`, `tests/unit/test_workbook.py`, and [a figure](evidence/AC-01/page.png) and [a ratio](evidence/AC-02/page.png) asked in a real browser.
+**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, `tests/graph/test_graph.py`, `tests/ui/`, `tests/unit/test_workbook.py`, and three questions asked in a real browser: [a figure](evidence/AC-01/page.png), [a ratio](evidence/AC-02-page/page.png) and [a change with its reason](evidence/T23/page.png).
 
 ## Check the code
 
