@@ -231,3 +231,50 @@ def test_every_stored_answer_has_points_and_a_reason() -> None:
     lines = map(json.loads, (RESULTS / "answers.jsonl").read_text("utf-8").splitlines())
     assert given == {(e["system"], e["run"], e["question"]) for e in lines}
     assert len(points) == len(given)
+
+
+@pytest.mark.req("EV-7")
+@pytest.mark.parametrize(
+    ("number", "answer", "figures", "pages"),
+    [
+        # the sign stands before the currency
+        (15, "Payables +HUF 97,416 million (MVM annual report 2025, PDF page 219).", 0, 0),
+        # a figure that is no amount of money needs its own currency, and no scale word
+        (16, "EBITDA grew 4.5 billion.", 0, 0),
+        (16, "There are 3 loans.\n3. Levels are given on PDF page 111.", 1, 0),
+        (16, "1. First\n2. Second\n3. Third", 0, 0),
+        (10, "EUR 7.6 per barrel and HUF 173 per ton.", 0, 0),
+        (10, "Crude processing was 14.6 million tons.", 1, 0),
+        # ordinary ways to write an amount
+        (1, "Net debt was HUF 506.1bn.", 1, 0),
+        (1, "MOL annual report 2025, PDF page 254, 506,066 million HUF.", 1, 1),
+        (4, "Within a month HUF 63,219 million, later HUF 0.586 trillion.", 2, 0),
+        (16, "at most 20 per cent", 1, 0),
+        # the pages that the note of question 13 allows
+        (13, "EBITDA was HUF 1,077,782 million (MOL annual report 2025, PDF page 33).", 1, 1),
+        (13, "EBITDA was HUF 1,077,782 million (MOL annual report 2025, PDF page 197).", 1, 1),
+    ],
+)
+def test_forms_the_review_tried(number: int, answer: str, figures: int, pages: int) -> None:
+    found = find(QUESTIONS[number], answer)
+    assert (found.right, found.right_pages) == (figures, pages)
+
+
+@pytest.mark.parametrize(
+    "pages",
+    ["pages 250-252, 254", "pages 250 & 254", "p254", "pages 199,254,255", "PDF page 254, 12"],
+)
+def test_forms_of_pages(pages: str) -> None:
+    assert ("mol-2025", 254) in citations(f"MOL annual report 2025, {pages}")
+    assert ("mol-2025", 254) in citations(f"MOL 2025 annual report, {pages}")
+
+
+@pytest.mark.req("EV-4")
+@pytest.mark.parametrize(("number", "is_right"), [(5, True), (1, False)])
+def test_saying_that_the_reports_do_not_state_it_is_right_if_they_do_not(
+    number: int, is_right: bool
+) -> None:
+    """The rule in the header of questions.yaml. Such an answer has 1 point by its rubric."""
+    answer = entry(1, RIGHT) | {"question": number}
+    points = read(1, 1).model_copy(update={"question": number})
+    assert score([answer], [points])[0].is_right is is_right
