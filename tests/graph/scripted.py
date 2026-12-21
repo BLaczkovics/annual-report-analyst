@@ -47,5 +47,5 @@ class Scripted(LLM):
         )
 
 
-def written(*steps: Mapping[str, object]) -> Draft:
-    return Draft.model_validate({"period": "2025", "other_companies": [], "steps": steps})
+def written(*steps: Mapping[str, object], period: str = "2025") -> Draft:
+    return Draft.model_validate({"period": period, "other_companies": [], "steps": steps})
