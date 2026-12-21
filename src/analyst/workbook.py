@@ -92,6 +92,8 @@ class _Writer:
         row = 0
 
         done: dict[Calculation, str] = {}  # a ratio can be the end of two changes
+        ends = [end for r in results for end in ((r.old, r.new) if isinstance(r, Change) else (r,))]
+        firsts = [end.original for end in ends if isinstance(end, Calculation) and end.original]
 
         def write(
             result: Calculation | Change, what: str, formula: str, value: Decimal, unit: str
@@ -114,9 +116,10 @@ class _Writer:
             if isinstance(figure, Fact):
                 return self._cells[figure.id]
             if figure not in done:
-                now, first = figure.model_copy(update={"original": None}), figure.original
-                for one, remark in ((now, ""), (first, ", on the figures first published")):
+                now = figure.model_copy(update={"original": None})
+                for one in (now, figure.original):
                     if one and one not in done:
+                        remark = ", on the figures first published" if one in firsts else ""
                         what, formula = f"{one.label}{remark}", self._formula(one)
                         done[one] = write(one, what, formula, one.value, _unit_of(one))
                 done[figure] = done[now]

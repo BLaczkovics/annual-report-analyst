@@ -134,17 +134,23 @@ def _moved(row: _Row, period: str) -> str:
     """A change with its sign, and the values it is between if other ones stand in the row."""
     change = row.changes[period]
     if change.unit == "percent":
-        text = f"{rounded(change.growth * 100, 1, '+')} percentage points"
+        text = f"{_signed(change.growth * 100, 1)} percentage points"
     elif change.unit == "times":
-        text = rounded(change.growth, 2, "+")
+        text = _signed(change.growth, 2)
     else:
-        text = rounded(change.growth / inputs(change.new)[0].scale, 0, "+")
+        text = _signed(change.growth / inputs(change.new)[0].scale, 0)
     if change.share is not None:
-        text += f" ({rounded(change.share * 100, 1, '+')}%)"
+        text += f" ({_signed(change.share * 100, 1)}%)"
     for word, end in (("from", change.old), ("to", change.new)):
         if end.value != row.latest(end.year).value:
             text += f", {word} {end.printed if isinstance(end, Fact) else end.amount}"
     return text
+
+
+def _signed(value: Decimal, places: int) -> str:
+    """Without a sign if nothing is left after rounding: it would say "rose" of a fall."""
+    text = rounded(value, places, "+")
+    return text if text.strip("+-0.") else text.lstrip("+-")
 
 
 def _places(row: _Row) -> str:

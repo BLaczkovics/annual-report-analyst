@@ -101,6 +101,11 @@ def moved(change: Change) -> str:
     return _moved(change, "")[0]
 
 
+def is_movement(statement: str) -> bool:
+    """Whether a statement says how one figure moved, and compares it with no other one."""
+    return re.search(r" from \d{4} to \d{4}\.$", statement) is not None
+
+
 def is_hidden(change: Change) -> bool:
     """Both values look the same as they are printed, such as 3.9% and 3.9%."""
     old, new = change.old, change.new

@@ -8,7 +8,7 @@ from analyst import tables
 from analyst.cite import notes, say, table
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.quotes import first_line, printed_lines
-from analyst.statements import is_hidden, moved, name, replies
+from analyst.statements import is_hidden, is_movement, moved, name, replies
 from analyst.types import Change, Choice, Figure, Finding, Reading, SearchResult
 
 NO_AVERAGE = "I do not work out averages. These are the figures of the single years:"
@@ -17,7 +17,7 @@ NOT_EXACTLY = "I have no figure for exactly what you ask. The closest I have:"
 ALSO = "Also looked up, although you may mean something else:"
 NOT_SO = "That is not so:"
 MOST_SENTENCES = 4  # more figures than that are a table
-MOST_SAID = 2  # statements above a table
+MOST_SAID = 2  # movements named above a table
 LONGEST_NAME = 8  # words; more than that is the whole question
 _SPECIAL = re.compile(r"([\\`*_$~<>\[\]#|])")
 
@@ -37,9 +37,7 @@ def about_figures(
             lead = ""  # a statement about something else is no answer
         other = []
     main = [figure for figure in [*figures, *added] if figure not in other]
-    # A few of many movements say less than the table does.
-    is_list = is_table and not is_sure and len(choice.statements if choice else ()) > MOST_SAID
-    if lead and not is_list:
+    if lead:
         yield lead
     if not similar and any(read.asks_for_an_average(question, all_names(f)) for f in figures):
         yield NO_AVERAGE
@@ -67,8 +65,10 @@ def _lead(
     found = {reply for reply in possible.values() if reply}
     if len(found) == 1 and (reason := [text for text in chosen if possible[text]]):
         return f"{found.pop()}. {' '.join(reason)}", True
-    if is_table:
-        return " ".join(chosen), False
+    if is_table:  # a few of many movements say less than the table does
+        movements = [text for text in chosen if is_movement(text)]
+        dropped = movements if len(movements) > MOST_SAID else []
+        return " ".join(text for text in chosen if text not in dropped), False
     # The sentence with the figure says it as well, unless it only says "changed by".
     shown = {moved(f) for f in figures if isinstance(f, Change) and (f.direction or is_hidden(f))}
     return " ".join(sentence for sentence in chosen if sentence not in shown), False
