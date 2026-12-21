@@ -35,6 +35,20 @@ def commands(text: str) -> list[str]:
     return list(dict.fromkeys(found + inline))
 
 
+def unnamed(text: str, root: Path = ROOT) -> list[str]:
+    """Programs that can be started, and that no command of the guide starts."""
+    started = " ".join(commands(text)).replace("--rm ingest", "ingest.run").split()
+    found = []
+    for folder in ("src", "ingest", "evaluation", "tools"):
+        for path in sorted((root / folder).rglob("*.py")):
+            if '__name__ == "__main__"' in path.read_text(encoding="utf-8"):
+                place = path.relative_to(root / "src" if folder == "src" else root)
+                name = ".".join(place.with_suffix("").parts).removesuffix(".__main__")
+                if name not in started:
+                    found.append(name)
+    return found
+
+
 def problems(text: str, root: Path = ROOT, folder: str = "docs") -> list[str]:
     found = [*_missing_parts(text), *broken_links(text, root / folder)]
     for name in dict.fromkeys(_CODE.findall(_BLOCK.sub("", text))):
@@ -150,7 +164,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Check the user guide.")
     parser.add_argument("--list", action="store_true", help="list the commands")
     text = (ROOT / GUIDE).read_text(encoding="utf-8")
-    found = commands(text) if (is_list := parser.parse_args().list) else problems(text)
+    if is_list := parser.parse_args().list:
+        found = commands(text)
+    else:
+        found = problems(text) + [f"not in the guide: {name}" for name in unnamed(text)]
     print("\n".join(found) or f"{GUIDE}: nothing wrong, {len(commands(text))} commands")
     return 0 if is_list or not found else 1
 

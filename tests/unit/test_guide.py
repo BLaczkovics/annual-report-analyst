@@ -2,7 +2,7 @@
 
 import pytest
 
-from tools.guide import GUIDE, broken_links, commands, problems
+from tools.guide import GUIDE, broken_links, commands, problems, unnamed
 from tools.repo import ROOT
 
 GOOD = """# Guide
@@ -45,6 +45,17 @@ def test_guide_has_no_dead_link_or_command() -> None:
 def test_other_documents_have_no_dead_links(name: str) -> None:
     path = ROOT / name
     assert list(broken_links(path.read_text(encoding="utf-8"), path.parent)) == []
+
+
+@pytest.mark.req("DOC-2")
+def test_every_program_is_in_the_guide() -> None:
+    assert unnamed((ROOT / GUIDE).read_text(encoding="utf-8")) == []
+
+
+def test_program_that_is_only_mentioned_counts_as_missing() -> None:
+    text = "```bash\nmake check\n```\nThe module tools.trace prints the steps."
+    assert "tools.trace" in unnamed(text)
+    assert "tools.trace" not in unnamed(text.replace("make check", "uv run python -m tools.trace"))
 
 
 def test_right_guide_has_no_problem() -> None:
