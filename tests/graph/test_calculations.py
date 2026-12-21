@@ -12,6 +12,7 @@ from analyst.graph.state import State
 from analyst.store import Store
 from analyst.types import Calculation
 from analyst.workbook import workbook
+from evaluation.plans import write
 from tests.graph.scripted import Scripted, written
 
 STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
@@ -378,3 +379,53 @@ def test_line_in_the_words_of_the_question_beats_a_similar_one(
 ) -> None:
     formula = result([line(f"MOL: {picked}")], [line("MOL: Inventories")])
     assert only(ask(question, formula)).label == f"{label} - inventories"
+
+
+@pytest.mark.req("TL-6", "GR-1")
+@pytest.mark.parametrize(
+    ("question", "asks", "formula", "steps"),
+    [
+        # What the model wrote for questions the app answered well before it could calculate
+        (
+            "Is MVM's debt higher than its equity in 2025?",
+            "is debt higher than equity",
+            result([line("MVM: Total equity and liabilities")], [line("MVM: Equity")]),
+            ["fact MVM equity 2025", "ratio MVM total_debt 2025"],
+        ),
+        (
+            "Which of the two had the higher operating margin in 2025?",
+            "higher operating margin",
+            result(
+                [line("MOL: Profit from operation"), line("MVM: Operating profit")],
+                [line("MOL: Total operating expenses"), line("MVM: Operating expenses")],
+                [line("MOL: Net sales"), line("MVM: Sales revenue")],
+            ),
+            ["ratio MOL operating_margin 2025", "ratio MVM operating_margin 2025"],
+        ),
+        (
+            "MOL ffo / net debt 2025",
+            "ffo / net debt",
+            result([line("MOL: free cash flow")], by=[line("MOL: net debt")]),
+            ["ratio MOL net_debt 2025"],
+        ),
+        (
+            "average equity of MVM for 2024 and 2025",
+            "average equity",
+            result([line("MVM: Equity"), line("MVM: Equity", 2024)]),
+            ["fact MVM equity 2024 2025"],
+        ),
+        (
+            "What are MOL's current and non-current provisions?",
+            "current and non-current provisions",
+            result([line("MOL: Current provisions"), line("MOL: Non-current provisions")]),
+            ["fact MOL Current provisions 2025", "fact MOL Non-current provisions 2025"],
+        ),
+    ],
+)
+def test_question_that_asks_for_no_calculation_gets_none(
+    question: str, asks: str, formula: Written, steps: list[str]
+) -> None:
+    llm = Scripted(
+        written({"asks": asks, "kind": "calculation"}), formulas=[{"results": [formula]}]
+    )
+    assert write(Analyst(llm, STORE).answer(question)["plan"].steps) == steps
