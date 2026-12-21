@@ -16,16 +16,22 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 1100, "height": 1000})
     page.goto("http://localhost:8501")
     page.get_by_text("Models are loaded on the GPU").wait_for(timeout=300_000)
-    page.wait_for_timeout(1000)
-    page.screenshot(path=PICTURE.with_name("start.png"))
+    if PICTURE.resolve().parent == Path(__file__).parent:
+        page.wait_for_timeout(1000)
+        page.screenshot(path=PICTURE.with_name("start.png"))
     box = page.get_by_test_id("stChatInputTextArea")
     box.fill(QUESTION)
     box.press("Enter")
     page.get_by_text("Done in").wait_for(timeout=120_000)
     page.get_by_text("Done in").click()  # show the steps
+    if (passages := page.get_by_text("Passages for")).count():
+        passages.first.click()
     source = page.get_by_test_id("stExpander").last
     source.locator("summary").click()
-    page.get_by_text("Status:").first.wait_for()
+    page.get_by_text("Status:").or_(page.get_by_text("Section:")).first.wait_for()
+    with page.expect_download() as download:
+        page.get_by_text("Download as a spreadsheet").click()
+    download.value.save_as(PICTURE.with_name("answer.xlsx"))
     page.wait_for_timeout(1000)
     height = page.evaluate(
         "Math.max(...[...document.querySelectorAll('*')].map(part => part.scrollHeight))"
