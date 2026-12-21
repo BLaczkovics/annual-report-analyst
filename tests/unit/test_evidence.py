@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.evidence import parse, record
+from tools.evidence import hardware, parse, record
 from tools.repo import ROOT
 
 
@@ -62,3 +62,14 @@ def test_folders_of_the_person_who_ran_it_are_not_stored(tmp_path: Path) -> None
     record("AC-03", [sys.executable, "-c", code], [], {}, tmp_path)
     assert (tmp_path / "AC-03" / "output.txt").read_text() == "./src ~/other\n"
     assert str(Path.home()) not in (tmp_path / "AC-03" / "run.json").read_text()
+
+
+@pytest.mark.req("PR-2")
+def test_hardware_is_unknown_where_linux_does_not_say_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On macOS, the command ran and then nothing was stored."""
+
+    def missing(self: Path, *args: object, **kwargs: object) -> str:
+        raise FileNotFoundError(self)
+
+    monkeypatch.setattr(Path, "read_text", missing)
+    assert hardware()["memory"] == "unknown"

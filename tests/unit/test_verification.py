@@ -170,3 +170,11 @@ def test_every_requirement_of_this_project_is_read() -> None:
     found = read_requirements(text)
     assert len(found) == text.count("\n- **") - text.count("\n- **Not") == len(set(found))
     assert found["GR-5"].section == "Main graph"
+
+
+@pytest.mark.req("DOC-2")
+def test_page_without_any_test_run_says_what_to_do(project: Project) -> None:
+    """In a fresh copy of the repository it stopped with a missing file."""
+    (project.root / ".build" / "tests.json").unlink(missing_ok=True)
+    _, problems = collect(project.root)
+    assert any("make test" in problem for problem in problems)
