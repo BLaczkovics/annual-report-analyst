@@ -188,6 +188,12 @@ def is_about_receiving(question: str) -> bool:
     return bool(re.search(r"\b(?:receiv\w+|got|get|gets|income|inflows?)\b", question, re.I))
 
 
+def adds_years_up(question: str) -> bool:
+    return bool(
+        re.search(r"\b(?:together|combined|over|altogether|cumulat\w+|add\w*)\b", question, re.I)
+    )
+
+
 def asks_for_a_difference(question: str) -> bool:
     """Say whether something has to be taken away, so that a plain sum cannot be the answer."""
     return bool(_DIFFERENCE.search(question))

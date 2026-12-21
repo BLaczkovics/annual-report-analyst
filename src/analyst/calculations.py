@@ -213,6 +213,8 @@ def steps(
     for written in formula.results:
         picked = _picked(question, written, lines)
         terms = [term for one in picked for term in one.terms]
+        if not read.adds_years_up(question):
+            picked, terms = _one_year(picked, terms)
         periods = _periods(terms, direction, asked, period, figure_years, latest)
         if not is_whole:  # the others stand in for what is missing
             terms = [term for one in picked if one.is_named for term in one.terms]
@@ -283,6 +285,22 @@ def _words(text: str) -> set[str]:
     """The words as they stand there, with "non-current" as one and without "total"."""
     found = re.findall(r"non-\w+|[^\W\d_]+", re.sub(r"['’]s\b", "", text).casefold())  # noqa: RUF001
     return {word for word in found if word != "total"}
+
+
+def _one_year(picked: list[_Picked], terms: list[Term]) -> tuple[list[_Picked], list[Term]]:
+    """If the model took the same lines for each year, those of the last one.
+
+    "Total provisions in 2024 and 2025" are two sums. The program repeats them for every year.
+    """
+    by_year: dict[int, set[tuple[str, str, Sign]]] = {}
+    for term in terms:
+        by_year.setdefault(term.year, set()).add((term.company, term.item, term.sign))
+    first, *others = by_year.values() or [set()]
+    if not others or any(other != first for other in others):
+        return picked, terms
+    last = max(by_year)
+    kept = [one for one in picked if one.terms[0].year == last]
+    return kept, [term for one in kept for term in one.terms]
 
 
 def _has_the_operation(question: str, terms: Sequence[Term]) -> bool:
