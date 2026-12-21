@@ -158,3 +158,16 @@ def test_app_does_not_ask_the_internet_for_its_own_address() -> None:
     """Streamlit does this at every start and prints the answer, unless it is told an address."""
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "STREAMLIT_BROWSER_SERVER_ADDRESS=localhost" in dockerfile
+
+
+@pytest.mark.req("PK-7")
+def test_replay_mode_starts_with_one_command() -> None:
+    """docker compose up replay: no setting in front, which PowerShell would not take."""
+    services = compose("docker-compose.yml")["services"]
+    replay = services["replay"]
+    assert replay["image"] == services["app"]["image"]
+    assert replay["environment"]["LLM_MODE"] == "replay"
+    assert replay["profiles"] == ["replay"]
+    assert "depends_on" not in replay, "no model, no Ollama"
+    assert replay["ports"] == ["127.0.0.1:${REPLAY_PORT:-8502}:8501"]
+    assert "./tests/recordings:/app/tests/recordings:ro" in replay["volumes"]

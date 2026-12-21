@@ -9,6 +9,7 @@ from streamlit.testing.v1 import AppTest
 from analyst.cite import cell
 from analyst.llm import LLM, ModelState, Unavailable
 from analyst.rag.rerank import Reranker
+from analyst.ui.start import EXAMPLES, RECORDED
 
 APP = Path(__file__).parents[2] / "src" / "analyst" / "ui" / "app.py"
 
@@ -128,10 +129,26 @@ def test_input_that_is_no_question_gets_a_note_and_no_figure(
     assert "HUF" not in text
 
 
-def test_question_without_a_recording_is_an_error_on_the_page(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.req("PK-7")
+def test_question_without_a_recording_is_refused_clearly(monkeypatch: pytest.MonkeyPatch) -> None:
     page = open_page(monkeypatch, "replay")
     page.chat_input[0].set_value("Something never recorded?").run(timeout=20)
     assert not page.exception
-    assert "never recorded" in page.error[0].value
+    (error,) = [box.value for box in page.error]
+    assert error.startswith("This question has no recorded answer.")
+    assert "the questions on the first page" in error
+    assert ".json" not in error and "LLM_MODE" not in error, "no file names for a visitor"
+
+
+@pytest.mark.req("PK-7")
+def test_recorded_questions_are_offered_on_the_first_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    offered = [button.label for button in page.button]
+    assert offered == list(RECORDED)
+
+
+@pytest.mark.req("PK-7")
+def test_recorded_answer_is_called_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    page.chat_input[0].set_value(EXAMPLES[0][1]).run(timeout=20)
+    assert page.status[0].label.startswith("Recorded answer")
