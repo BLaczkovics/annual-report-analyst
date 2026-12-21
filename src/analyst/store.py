@@ -45,15 +45,16 @@ _SEARCH = """
 
 
 _LINES = """
-    SELECT r.company, f.statement, f.label, f.occurrence, any_value(f.item) AS item,
+    SELECT r.company, f.statement, f.label, f.occurrence, max(f.item) AS item,
            list((r.fiscal_year, f.year, f.value) ORDER BY r.fiscal_year, f.year) AS printed
     FROM facts f JOIN reports r ON r.id = f.report_id
-    GROUP BY ALL ORDER BY r.company, f.statement, max(r.fiscal_year) DESC, min(f.row_no)
+    GROUP BY ALL ORDER BY r.company, f.statement, max(r.fiscal_year) DESC, min(f.row_no),
+             f.label, f.occurrence
 """
 
 # The total a line belongs to, by the shortest sum of its statement
 _TOTALS = """
-    SELECT f.label, f.occurrence, arg_min(t.label, len(c.fact_ids))
+    SELECT f.label, f.occurrence, arg_min(t.label, [len(c.fact_ids), t.row_no])
     FROM facts f JOIN reports r ON r.id = f.report_id
     JOIN checks c ON c.passed AND len(c.signs) > 1 AND list_contains(c.fact_ids[2:], f.id)
     JOIN facts t ON t.id = c.fact_ids[1] AND t.statement = f.statement
