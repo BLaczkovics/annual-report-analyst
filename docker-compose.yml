@@ -64,7 +64,7 @@ services:
     init: true
     environment:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
-    volumes: ["./data:/app/data", "./evaluation:/app/evaluation", "ingest-cache:/home/analyst/.cache"]
+    volumes: ["./data:/app/data", "./evaluation:/app/evaluation", "./tools:/app/tools:ro", "ingest-cache:/home/analyst/.cache"]
 
 volumes:
   models:
