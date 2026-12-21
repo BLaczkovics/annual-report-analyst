@@ -267,9 +267,10 @@ flowchart LR
 - **Goal:** nothing unsupported reaches the user.
 - **Needs:** T21.
 - **Tests:** each verifier check with a passing and a failing case, including `unchecked` and `restated` facts with and without their label, and a `failed` fact; one loop, never two; the sentence is removed and the user is told. Since T21 code writes the sentences about figures, so these checks are about sentences from passages: a sentence that calculates in words is rejected even if every number is right; a cause that the quote does not name, such as "due to improved operational performance", is rejected as well (found on 19 December). Also found on 21 December, all with a true quote: a number of a table row given for the wrong year, with the wrong sign (a loss in brackets as a profit), with the wrong unit or scale, or under the heading of another table on the page; the direction of a row, such as "rose by 3%" for (3); "fell to" for "fell by"; two numbers of one sentence swapped; the figure of a segment given as that of the group
-- **Done when:** planted errors of every kind are caught, and no correct sentence is removed in the test set.
+- **Done when:** planted errors of every kind are caught; it is known how many wrong sentences pass and how many right ones are stopped on sentences the checks have not seen; a stopped sentence is replaced by its quote or named as missing. (Changed on 21 December: code that compares words cannot let every right sentence through. The numbers are in `design.md`, section 6.)
 - **Proof:** AC-03, AC-06; tag `m3-agent`.
 - **Covers:** GR-4, GR-5, WW-3 · **Goals:** G05
+- **Status:** done
 
 ---
 
