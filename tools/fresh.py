@@ -2,10 +2,10 @@
 
     python -m tools.fresh replay BRANCH
 
-Clones a branch of this repository into a new folder, as it is committed and pushed, builds without Docker's cache, starts it with the command that
-the user guide gives, waits until the page is up, and clicks the first example on the page. Prints
-each command and what came of it. At the end the containers and the folder are removed. The image
-stays, under the same name as the one the guide builds.
+Clones a branch of this repository, as it is committed and pushed, into a new folder, builds
+without Docker's cache, starts it with the command that the user guide gives, waits until the page
+is up, and clicks the first example on the page. Prints each command and what came of it. At the
+end the containers and the folder are removed. The image stays, under the name the guide builds.
 """
 
 import os
@@ -70,7 +70,8 @@ def main(arguments: Sequence[str]) -> int:
     with tempfile.TemporaryDirectory() as parent:
         folder = str(Path(parent) / "annual-report-analyst")
         began = time.perf_counter()
-        shown(["git", "clone", "--quiet", "--depth", "1", "--branch", branch, ROOT.as_uri(), folder], ".")
+        source = ROOT.as_uri()
+        shown(["git", "clone", "--quiet", "--depth", "1", "--branch", branch, source, folder], ".")
         try:
             shown(["docker", "compose", "build", "--no-cache", "--quiet", service], folder)
             shown(start, folder)
