@@ -68,7 +68,7 @@ class _Picked:
 
 
 def known_line(company: str, topic: str, lines: Lines) -> str | None:
-    """The line of the statements a search is about, under any of its usual names.
+    """The line of the statements or the ratio a search is about, under any of its usual names.
 
     Only if the topic is the name and nothing else: "revenue by country" is not in a statement.
     """
@@ -76,6 +76,9 @@ def known_line(company: str, topic: str, lines: Lines) -> str | None:
     for printed, key in lines.keys.get(company, {}).items():
         if wanted in {_bare(name, company) for name in (printed, *names(words(key)))}:
             return key
+    for ratio in RATIOS:
+        if wanted in {_bare(name, company) for name in names(words(ratio))}:
+            return ratio
     return None
 
 
@@ -233,5 +236,7 @@ def _calculation(
 
 
 def line(company: str, item: str, years: Sequence[int], change: bool) -> Step:
+    if item in RATIOS:
+        return RatioStep(company=company, name=item, years=[*years], change=change)
     kind = ChangeStep if change else FactStep
     return kind(company=company, item=item, years=[*years])

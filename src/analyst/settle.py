@@ -107,7 +107,9 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
         if isinstance(written, WrittenNarrative):
             item = calculations.known_line(written.company, written.topic, lines)
             if item and read.asks_for_an_amount(question) and not read.parts_of_a_year(question):
-                if years := _years_for(written, direction, asked, period, reports):
+                if years := _years_for(
+                    written.company, written.years, direction, asked, period, reports
+                ):
                     yield calculations.line(written.company, item, years, direction)
             elif worked_out and picked and calculations.covers(picked, written.topic, meant, lines):
                 yield from worked_out
@@ -121,6 +123,13 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
                     yield _search(company, written.asks, asked, reports)
         elif read.parts_of_a_year(question):
             continue  # the statements hold full years only
+        elif isinstance(written, WrittenCalculation) and (
+            named := calculations.known_line(meant[0], written.asks, lines)
+        ):
+            for company in meant:
+                item = calculations.known_line(company, written.asks, lines) or named
+                if years := _years_for(company, [], direction, asked, False, reports):
+                    yield calculations.line(company, item, years, direction)
         elif isinstance(written, WrittenCalculation):
             yield from worked_out
             lost = calculations.missing(picked, meant, lines) if picked else []
@@ -133,8 +142,10 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
         else:
             change = direction or isinstance(written, WrittenChange)
             printed = calculations.known_line(written.company, written.asks, lines)
-            years = _years_for(written, change, asked, period, reports)
-            if years and printed and printed not in get_args(Item):  # a name the model did not have
+            years = _years_for(written.company, written.years, change, asked, period, reports)
+            if (
+                years and printed and printed not in {*get_args(Item), *RATIOS}
+            ):  # a name the model did not have
                 yield calculations.line(written.company, printed, years, change)
             elif years:
                 yield _figure(question, written, change, years)
@@ -206,7 +217,8 @@ def _figure(
 
 
 def _years_for(
-    written: WrittenFigure | WrittenChange | WrittenNarrative,
+    company: str,
+    planned: Iterable[int],
     change: bool,
     asked: read.Years,
     period: bool,
@@ -220,13 +232,13 @@ def _years_for(
         if change and len(asked.meant) == 1:
             return _since_the_year_before(wanted)
         before = {min(wanted) - 1} if len(asked.meant) == 1 else set()  # to compare with
-        years = set(written.years) & (wanted | before)
+        years = set(planned) & (wanted | before)
         if not years & wanted or asked.meant > set(asked.named):  # or a period, such as "since"
             years = wanted
     elif period:
-        years = set(written.years)
+        years = set(planned)
     else:
-        years = {max(reports.by_company[written.company])}
+        years = {max(reports.by_company[company])}
     return _since_the_year_before(years) if change else sorted(years)
 
 

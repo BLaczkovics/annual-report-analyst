@@ -349,7 +349,7 @@ def test_name_of_a_ratio_is_that_ratio_for_each_company(kind: str) -> None:
     steps = [searched("leverage", name) for name in ("MOL", "MVM")]
     if kind == "calculation":
         steps = [{"asks": "leverage", "kind": "calculation"}]
-    question = "How do MOL and MVM compare on leverage for 2025?"
+    question = "What is the leverage of MOL and MVM in 2025?"
     state = Analyst(Scripted(written(*steps)), STORE).answer(question)
     assert kinds(state) == ["ratio", "ratio"]
     assert "net debt to EBITDA" in state["answer"].text

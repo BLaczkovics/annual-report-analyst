@@ -32,6 +32,8 @@ class Scripted(LLM):
                 raise InvalidAnswer("no valid Draft after two attempts", (call, call))
             return Reply(self.plan, (call,))
         self.prompts.append(prompt)
+        if schema.__name__ == "Queries":
+            return Reply(schema.model_validate({"queries": ["words of a report"]}), (call,))
         if schema.__name__ == "Formula":
             nothing: dict[str, object] = {"calculation": "", "results": [], "missing": []}
             return Reply(schema.model_validate(nothing | dict(next(self.formulas, {}))), (call,))
