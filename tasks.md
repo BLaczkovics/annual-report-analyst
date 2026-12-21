@@ -310,6 +310,7 @@ flowchart LR
 - **Known from T25:** the most frequent causes and all failures are in `evaluation/results/failures.yaml`. The baseline has a fault to correct before the next run: the pages of the statements are cut one statement at a time, so six passages hold nothing but a page header. New answers need new points by hand.
 - **Done (21 December):** known lines are looked up before the text is searched, the search also uses the words of a report, useful quotes are shown, the baseline has no header-only passages. Added with approval: calculations with any lines (TL-6), because a user asked for "total current and non-current other assets" and got no answer.
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
+- **Not met (21 December):** the evaluation was run again and the first result is kept, but the most frequent cause is not fixed. A passage that was not found still touches 8 questions of the app instead of 10. Tables are still missed. The answers got slower (21 s instead of 12.6) and have 5 false statements instead of 3. See `docs/evaluation.md`.
 - **Proof:** before and after table; tag `m4-evaluation`.
 - **Covers:** WW-1 · **Goals:** G15
 

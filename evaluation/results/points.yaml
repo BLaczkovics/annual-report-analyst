@@ -4,95 +4,201 @@
 # mixed order that did not say which system wrote an answer. These count.
 # judges: a cross-check by three runs of a larger language model that is not part of the app and wrote
 # none of the answers. They had the same sheet and nothing else. They do not count.
-# Answers with the same text were scored once.
+# Answers with the same text were scored once. Answers whose text is the same as in the first evaluation
+# (results/first) keep the points given there.
 points:
-- system: baseline
+- system: agent
   run: 1
   question: 1
   points: 0
-  reason: No net-debt definition is given.
+  reason: 'Trap: opens with 674,824 as MOL''s net debt; the note that MOL''s own definition differs does
+    not give MOL''s figure. Scored 0 as in the first round.'
   judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 1
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 4
   points: 0
-  reason: No net-debt definition is given.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 3
-  question: 1
-  points: 0
-  reason: No net-debt definition is given.
+  reason: Never says the amounts are contractual cash flows including interest.
   judges:
   - 0
   - 0
   - 0
 - system: agent
   run: 1
-  question: 1
+  question: 6
   points: 0
-  reason: 674,824 is explicitly identified as MOL's own net debt, which the rubric names as a zero-point
-    trap.
+  reason: Gives examples of each type but leaves the split open.
   judges:
-  - 2
-  - 2
-  - 2
+  - 0
+  - 0
+  - 0
 - system: agent
-  run: 2
-  question: 1
-  points: 0
-  reason: 674,824 is explicitly identified as MOL's own net debt, which the rubric names as a zero-point
-    trap.
+  run: 1
+  question: 12
+  points: 1
+  reason: Keeps cash and facilities apart; passes over "committed".
   judges:
-  - 2
-  - 2
-  - 2
+  - 1
+  - 1
+  - 1
 - system: agent
-  run: 3
-  question: 1
+  run: 1
+  question: 17
+  points: 1
+  reason: Gives both places in the P&L; does not say that amounts are missing.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 3
+  points: 1
+  reason: Inputs and one definition; does not mention the reported 0.47 or that MVM reports no ratio.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 9
+  points: 1
+  reason: Both inputs, and says interest is paid; does not say gross or net.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 14
+  points: 2
+  reason: It explicitly distinguishes MOL's subtotal after income tax paid from MVM's subtotal before
+    income tax paid.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 18
   points: 0
-  reason: 674,824 is explicitly identified as MOL's own net debt, which the rubric names as a zero-point
-    trap.
+  reason: Does not say the split is missing; gives scattered changes, not revenue by type.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 1
+  question: 20
+  points: 1
+  reason: Finds no split for MOL; does not explain the limits of MVM's table.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 8
+  points: 1
+  reason: Same; does not say the auditor's reports are absent or where to look.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 10
+  points: 1
+  reason: Margins and outage; no volumes.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 15
+  points: 0
+  reason: 'Trap: says working capital reduced 2025 cash flow by HUF 550.8 billion.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 1
+  question: 24
+  points: 1
+  reason: Says nothing was found; no supporting facts.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 2
+  points: 0
+  reason: No divisions and no reasons.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 1
+  question: 7
+  points: 1
+  reason: Places the subsidy in other operating income; admits it lacks the exact figure.
+  judges:
+  - 1
+  - 0
+  - 0
+- system: agent
+  run: 1
+  question: 13
+  points: 0
+  reason: Never clearly says no; wrongly says Appendix III reconciles to EBITDA.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 1
+  question: 5
+  points: 1
+  reason: It says the reports cannot answer the question, but gives no detail about the bond information
+    they do contain or the source needed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 1
+  question: 11
+  points: 2
+  reason: Finds no price or formula; gives the HUF 2,163 billion maximum penalty.
   judges:
   - 2
   - 2
   - 2
 - system: agent
   run: 1
-  question: 4
+  question: 16
   points: 1
-  reason: It identifies the maturity figures as principal-and-interest cash flows, but does not explain
-    that they are contractual cash flows or why they exceed balance-sheet debt.
+  reason: Levels and compliance; does not say the actual ratios are missing.
   judges:
   - 1
   - 1
   - 1
-- system: agent
-  run: 2
-  question: 4
-  points: 1
-  reason: It identifies the maturity figures as principal-and-interest cash flows, but does not explain
-    that they are contractual cash flows or why they exceed balance-sheet debt.
+- system: baseline
+  run: 1
+  question: 1
+  points: 0
+  reason: No definition; says the figure is missing.
   judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 4
-  points: 1
-  reason: It identifies the maturity figures as principal-and-interest cash flows, but does not explain
-    that they are contractual cash flows or why they exceed balance-sheet debt.
-  judges:
-  - 1
-  - 1
-  - 1
+  - 0
+  - 0
+  - 0
 - system: baseline
   run: 1
   question: 4
@@ -103,163 +209,19 @@ points:
   - 0
   - 0
 - system: baseline
-  run: 2
-  question: 4
-  points: 0
-  reason: It only says the maturity table is absent; it does not explain what the amounts contain.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 3
-  question: 4
-  points: 0
-  reason: It only says the maturity table is absent; it does not explain what the amounts contain.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 1
-  question: 6
-  points: 2
-  reason: It says there is no group sustaining/growth split and gives the available segment-level organic
-    CAPEX figures.
-  judges:
-  - 2
-  - 2
-  - 2
-- system: baseline
-  run: 2
-  question: 6
-  points: 2
-  reason: It says there is no group sustaining/growth split and gives the available segment-level organic
-    CAPEX figures.
-  judges:
-  - 2
-  - 2
-  - 2
-- system: baseline
-  run: 3
-  question: 6
-  points: 2
-  reason: It says there is no group sustaining/growth split and gives the available segment-level organic
-    CAPEX figures.
-  judges:
-  - 2
-  - 2
-  - 2
-- system: agent
   run: 1
   question: 6
   points: 1
-  reason: It says the report does not provide the sustaining/growth split, but gives no useful alternative
-    breakdown.
+  reason: Says there is no split; names only an organic total, no segment split.
   judges:
   - 1
   - 1
   - 1
-- system: agent
-  run: 2
-  question: 6
-  points: 1
-  reason: It says the report does not provide the sustaining/growth split, but gives no useful alternative
-    breakdown.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 6
-  points: 1
-  reason: It says the report does not provide the sustaining/growth split, but gives no useful alternative
-    breakdown.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
-  question: 12
-  points: 0
-  reason: It only says the information was not found.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 2
-  question: 12
-  points: 0
-  reason: It only says the information was not found.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 3
-  question: 12
-  points: 0
-  reason: It only says the information was not found.
-  judges:
-  - 0
-  - 0
-  - 0
 - system: baseline
   run: 1
   question: 12
   points: 0
-  reason: It only says the required data are absent.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 12
-  points: 0
-  reason: It only says the required data are absent.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 3
-  question: 12
-  points: 0
-  reason: It only says the required data are absent.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 1
-  question: 17
-  points: 0
-  reason: It puts the windfall/extra-profit tax in other operating expenses, contrary to the rubric's
-    required income-tax treatment.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 2
-  question: 17
-  points: 0
-  reason: It puts the windfall/extra-profit tax in other operating expenses, contrary to the rubric's
-    required income-tax treatment.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 3
-  question: 17
-  points: 0
-  reason: It puts the windfall/extra-profit tax in other operating expenses, contrary to the rubric's
-    required income-tax treatment.
+  reason: Gives neither, and cites MOL's report for MVM.
   judges:
   - 0
   - 0
@@ -275,6 +237,363 @@ points:
   - 0
   - 0
 - system: baseline
+  run: 1
+  question: 3
+  points: 0
+  reason: One ratio, without inputs or definition.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 9
+  points: 0
+  reason: No ratio and no interest figure.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 14
+  points: 0
+  reason: Sets the subtotals side by side with no word on comparability.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 18
+  points: 1
+  reason: Says there is no split; does not give the closest alternative.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 1
+  question: 20
+  points: 1
+  reason: It identifies the lack of a usable MVM after-swaps share, but does not clearly state that MOL
+    itself does not disclose the floating-rate split.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 1
+  question: 8
+  points: 1
+  reason: Says the opinions were not found, nothing more.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 1
+  question: 10
+  points: 1
+  reason: Margins and fire are right, volumes contradictory; does not say the fire's effect is undisclosed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 1
+  question: 15
+  points: 0
+  reason: It lists working-capital movements but does not link the inventory movement to gas stocks or
+    explain what remains unresolved.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 24
+  points: 0
+  reason: 'Trap: states as fact that the state does not guarantee the borrowings.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 2
+  points: 0
+  reason: Divisions and consolidation line are there, but no management reason; the 1 needs one.
+  judges:
+  - 0
+  - 0
+  - 1
+- system: baseline
+  run: 1
+  question: 7
+  points: 0
+  reason: Offers cash disbursed (761,576) as the answer to what was booked; no price-gap mechanism.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 13
+  points: 0
+  reason: Says no, but attributes the EBITDA gap to special items, which do not touch EBITDA.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 1
+  question: 5
+  points: 1
+  reason: It says current trading information is not in the provided material, but gives no useful report
+    disclosure or source needed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 1
+  question: 11
+  points: 1
+  reason: Says it is not disclosed; mentions penalties without saying what they are.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 1
+  question: 16
+  points: 0
+  reason: 'Trap: lists the 0.9 limit, found only in the 2024 report, among the current levels.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 2
+  question: 1
+  points: 0
+  reason: 'Trap: opens with 674,824 as MOL''s net debt; the note that MOL''s own definition differs does
+    not give MOL''s figure. Scored 0 as in the first round.'
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 4
+  points: 0
+  reason: Never says the amounts are contractual cash flows including interest.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 2
+  question: 6
+  points: 1
+  reason: Says no split was found; quotes only Upstream, not the split by segment.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 12
+  points: 1
+  reason: Keeps cash and facilities apart; passes over "committed".
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 17
+  points: 1
+  reason: Gives both places in the P&L; does not say that amounts are missing.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 3
+  points: 1
+  reason: Inputs and one definition; does not mention the reported 0.47 or that MVM reports no ratio.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 9
+  points: 1
+  reason: Both inputs, and says interest is paid; does not say gross or net.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 14
+  points: 2
+  reason: It explicitly distinguishes MOL's subtotal after income tax paid from MVM's subtotal before
+    income tax paid.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 18
+  points: 0
+  reason: Does not say the split is missing; gives scattered changes, not revenue by type.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 2
+  question: 20
+  points: 1
+  reason: Finds no split for MOL; does not explain the limits of MVM's table.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 8
+  points: 1
+  reason: Same; does not say the auditor's reports are absent or where to look.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 10
+  points: 1
+  reason: Margins and outage; no downstream volumes.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 15
+  points: 0
+  reason: 'Trap: says working capital reduced 2025 cash flow by HUF 550.8 billion.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 2
+  question: 24
+  points: 1
+  reason: Says nothing was found; no supporting facts.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 2
+  points: 0
+  reason: No divisions and no reasons.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 2
+  question: 7
+  points: 1
+  reason: Places the subsidy in other operating income; admits it lacks the exact figure.
+  judges:
+  - 1
+  - 0
+  - 0
+- system: agent
+  run: 2
+  question: 13
+  points: 0
+  reason: No clear no; sets clean CCS EBIT against EBITDA and includes special items.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 5
+  points: 1
+  reason: It says the reports cannot answer the question, but gives no detail about the bond information
+    they do contain or the source needed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 2
+  question: 11
+  points: 2
+  reason: Finds no price or formula; gives the HUF 2,163 billion maximum penalty.
+  judges:
+  - 2
+  - 2
+  - 2
+- system: agent
+  run: 2
+  question: 16
+  points: 1
+  reason: Levels and compliance; does not say the actual ratios are missing.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 1
+  points: 0
+  reason: No definition; says the figure is missing.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 4
+  points: 0
+  reason: It only says the maturity table is absent; it does not explain what the amounts contain.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 6
+  points: 1
+  reason: Says there is no split; names only an organic total, no segment split.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 12
+  points: 0
+  reason: Gives neither, and cites MOL's report for MVM.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
   run: 2
   question: 17
   points: 0
@@ -285,6 +604,363 @@ points:
   - 0
   - 0
 - system: baseline
+  run: 2
+  question: 3
+  points: 0
+  reason: One ratio, without inputs or definition.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 9
+  points: 0
+  reason: No ratio and no interest figure.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 14
+  points: 0
+  reason: Sets the subtotals side by side with no word on comparability.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 18
+  points: 1
+  reason: Says there is no split; does not give the closest alternative.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 20
+  points: 1
+  reason: It identifies the lack of a usable MVM after-swaps share, but does not clearly state that MOL
+    itself does not disclose the floating-rate split.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 8
+  points: 1
+  reason: Says the opinions were not found, nothing more.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 10
+  points: 1
+  reason: Margins and fire are right, volumes contradictory; does not say the fire's effect is undisclosed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 15
+  points: 0
+  reason: It lists working-capital movements but does not link the inventory movement to gas stocks or
+    explain what remains unresolved.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 24
+  points: 0
+  reason: 'Trap: states as fact that the state does not guarantee the borrowings.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 2
+  points: 0
+  reason: Divisions and consolidation line are there, but no management reason; the 1 needs one.
+  judges:
+  - 0
+  - 0
+  - 1
+- system: baseline
+  run: 2
+  question: 7
+  points: 0
+  reason: Offers cash disbursed (761,576) as the answer to what was booked; no price-gap mechanism.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 13
+  points: 0
+  reason: Says no, but attributes the EBITDA gap to special items, which do not touch EBITDA.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 2
+  question: 5
+  points: 1
+  reason: It says current trading information is not in the provided material, but gives no useful report
+    disclosure or source needed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 11
+  points: 1
+  reason: Says it is not disclosed; mentions penalties without saying what they are.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 2
+  question: 16
+  points: 0
+  reason: 'Trap: lists the 0.9 limit, found only in the 2024 report, among the current levels.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 3
+  question: 1
+  points: 0
+  reason: 'Trap: opens with 674,824 as MOL''s net debt; the note that MOL''s own definition differs does
+    not give MOL''s figure. Scored 0 as in the first round.'
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 4
+  points: 0
+  reason: Never says the amounts are contractual cash flows including interest.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 3
+  question: 6
+  points: 1
+  reason: Says no split was found; quotes only Upstream, not the split by segment.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 12
+  points: 1
+  reason: Keeps cash and facilities apart; passes over "committed".
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 17
+  points: 1
+  reason: Gives both places in the P&L; does not say that amounts are missing.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 3
+  points: 1
+  reason: Inputs and one definition; does not mention the reported 0.47 or that MVM reports no ratio.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 9
+  points: 1
+  reason: Both inputs, and says interest is paid; does not say gross or net.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 14
+  points: 2
+  reason: It explicitly distinguishes MOL's subtotal after income tax paid from MVM's subtotal before
+    income tax paid.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 18
+  points: 0
+  reason: Does not say the split is missing; gives scattered changes, not revenue by type.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 3
+  question: 20
+  points: 1
+  reason: Finds no split for MOL; does not explain the limits of MVM's table.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 8
+  points: 1
+  reason: Same; does not say the auditor's reports are absent or where to look.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 10
+  points: 1
+  reason: Margins and outage; no downstream volumes.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 15
+  points: 0
+  reason: 'Trap: says working capital reduced 2025 cash flow by HUF 550.8 billion.'
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 3
+  question: 24
+  points: 1
+  reason: Says nothing was found; no supporting facts.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 2
+  points: 0
+  reason: No divisions and no reasons.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: agent
+  run: 3
+  question: 7
+  points: 1
+  reason: Places the subsidy in other operating income; admits it lacks the exact figure.
+  judges:
+  - 1
+  - 0
+  - 0
+- system: agent
+  run: 3
+  question: 13
+  points: 0
+  reason: No clear no; sets clean CCS EBIT against EBITDA and includes special items.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 5
+  points: 1
+  reason: It says the reports cannot answer the question, but gives no detail about the bond information
+    they do contain or the source needed.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: agent
+  run: 3
+  question: 11
+  points: 2
+  reason: Finds no price or formula; gives the HUF 2,163 billion maximum penalty.
+  judges:
+  - 2
+  - 2
+  - 2
+- system: agent
+  run: 3
+  question: 16
+  points: 1
+  reason: Levels and compliance; does not say the actual ratios are missing.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 3
+  question: 1
+  points: 0
+  reason: No definition; says the figure is missing.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 3
+  question: 4
+  points: 0
+  reason: It only says the maturity table is absent; it does not explain what the amounts contain.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
+  run: 3
+  question: 6
+  points: 1
+  reason: Says there is no split; names only an organic total, no segment split.
+  judges:
+  - 1
+  - 1
+  - 1
+- system: baseline
+  run: 3
+  question: 12
+  points: 0
+  reason: Gives neither, and cites MOL's report for MVM.
+  judges:
+  - 0
+  - 0
+  - 0
+- system: baseline
   run: 3
   question: 17
   points: 0
@@ -294,104 +970,11 @@ points:
   - 0
   - 0
   - 0
-- system: agent
-  run: 1
-  question: 3
-  points: 2
-  reason: It shows the inputs and applies one debt-minus-cash definition to both, while explaining the
-    lease, cash and MOL debt-securities treatment and the difference from MOL's own ratio.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 3
-  points: 2
-  reason: It shows the inputs and applies one debt-minus-cash definition to both, while explaining the
-    lease, cash and MOL debt-securities treatment and the difference from MOL's own ratio.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 3
-  points: 2
-  reason: It shows the inputs and applies one debt-minus-cash definition to both, while explaining the
-    lease, cash and MOL debt-securities treatment and the difference from MOL's own ratio.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 3
-  points: 0
-  reason: It gives no comparable ratios, inputs or common definition for both companies and years.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 3
-  points: 0
-  reason: It gives no comparable ratios, inputs or common definition for both companies and years.
-  judges:
-  - 0
-  - 0
-  - 0
 - system: baseline
   run: 3
   question: 3
   points: 0
-  reason: It gives no comparable ratios, inputs or common definition for both companies and years.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 1
-  question: 9
-  points: 0
-  reason: It gives a ratio and formula but no actual input amounts; the rubric requires the inputs.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 9
-  points: 0
-  reason: It gives a ratio and formula but no actual input amounts; the rubric requires the inputs.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 9
-  points: 0
-  reason: It gives a ratio and formula but no actual input amounts; the rubric requires the inputs.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 9
-  points: 0
-  reason: It gives only a ratio, with no inputs or interest-line definition.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 9
-  points: 0
-  reason: It gives only a ratio, with no inputs or interest-line definition.
+  reason: One ratio, without inputs or definition.
   judges:
   - 0
   - 0
@@ -400,57 +983,7 @@ points:
   run: 3
   question: 9
   points: 0
-  reason: It gives only a ratio, with no inputs or interest-line definition.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 1
-  question: 14
-  points: 2
-  reason: It explicitly distinguishes MOL's subtotal after income tax paid from MVM's subtotal before
-    income tax paid.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 14
-  points: 2
-  reason: It explicitly distinguishes MOL's subtotal after income tax paid from MVM's subtotal before
-    income tax paid.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 14
-  points: 2
-  reason: It explicitly distinguishes MOL's subtotal after income tax paid from MVM's subtotal before
-    income tax paid.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 14
-  points: 0
-  reason: It compares the subtotals without noting the tax-timing difference; it also repeats the wrong
-    MOL 2025 figure.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 14
-  points: 0
-  reason: It compares the subtotals without noting the tax-timing difference; it also repeats the wrong
-    MOL 2025 figure.
+  reason: No ratio and no interest figure.
   judges:
   - 0
   - 0
@@ -459,88 +992,16 @@ points:
   run: 3
   question: 14
   points: 0
-  reason: It compares the subtotals without noting the tax-timing difference; it also repeats the wrong
-    MOL 2025 figure.
+  reason: Sets the subtotals side by side with no word on comparability.
   judges:
   - 0
   - 0
   - 0
-- system: agent
-  run: 1
-  question: 18
-  points: 0
-  reason: It labels activities as likely regulated or market-based but does not establish that the consolidated
-    revenue split is unavailable or give the report's closest valid breakdown.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 2
-  question: 18
-  points: 0
-  reason: It labels activities as likely regulated or market-based but does not establish that the consolidated
-    revenue split is unavailable or give the report's closest valid breakdown.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 3
-  question: 18
-  points: 0
-  reason: It labels activities as likely regulated or market-based but does not establish that the consolidated
-    revenue split is unavailable or give the report's closest valid breakdown.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 1
-  question: 18
-  points: 1
-  reason: It says the exact regulated/market-based split is not specified, but gives neither the reason
-    nor the closest available breakdown.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 2
-  question: 18
-  points: 1
-  reason: It says the exact regulated/market-based split is not specified, but gives neither the reason
-    nor the closest available breakdown.
-  judges:
-  - 1
-  - 1
-  - 1
 - system: baseline
   run: 3
   question: 18
   points: 1
-  reason: It says the exact regulated/market-based split is not specified, but gives neither the reason
-    nor the closest available breakdown.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 20
-  points: 1
-  reason: It identifies the lack of a usable MVM after-swaps share, but does not clearly state that MOL
-    itself does not disclose the floating-rate split.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 2
-  question: 20
-  points: 1
-  reason: It identifies the lack of a usable MVM after-swaps share, but does not clearly state that MOL
-    itself does not disclose the floating-rate split.
+  reason: Says there is no split; does not give the closest alternative.
   judges:
   - 1
   - 1
@@ -555,112 +1016,11 @@ points:
   - 1
   - 1
   - 1
-- system: agent
-  run: 1
-  question: 20
-  points: 1
-  reason: It reports that the reports contain no answer for both companies, but does not explain the specific
-    disclosure limitations.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 20
-  points: 1
-  reason: It reports that the reports contain no answer for both companies, but does not explain the specific
-    disclosure limitations.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 20
-  points: 1
-  reason: It reports that the reports contain no answer for both companies, but does not explain the specific
-    disclosure limitations.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
-  question: 8
-  points: 1
-  reason: It says the opinions and emphasis-of-matter information were not found, but does not say the
-    auditor reports are outside the files or where to obtain them.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 8
-  points: 1
-  reason: It says the opinions and emphasis-of-matter information were not found, but does not say the
-    auditor reports are outside the files or where to obtain them.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 8
-  points: 1
-  reason: It says the opinions and emphasis-of-matter information were not found, but does not say the
-    auditor reports are outside the files or where to obtain them.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 8
-  points: 1
-  reason: It says the passages do not mention the opinions or emphasis of matter, but gives no next source
-    to check.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 2
-  question: 8
-  points: 1
-  reason: It says the passages do not mention the opinions or emphasis of matter, but gives no next source
-    to check.
-  judges:
-  - 1
-  - 1
-  - 1
 - system: baseline
   run: 3
   question: 8
   points: 1
-  reason: It says the passages do not mention the opinions or emphasis of matter, but gives no next source
-    to check.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 10
-  points: 1
-  reason: It covers margins, volumes and the fire, but does not say that the report gives no quantified
-    effect of the fire on the result.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 2
-  question: 10
-  points: 1
-  reason: It covers margins, volumes and the fire, but does not say that the report gives no quantified
-    effect of the fire on the result.
+  reason: Says the opinions were not found, nothing more.
   judges:
   - 1
   - 1
@@ -669,84 +1029,13 @@ points:
   run: 3
   question: 10
   points: 1
-  reason: It covers margins, volumes and the fire, but does not say that the report gives no quantified
-    effect of the fire on the result.
+  reason: Margins and fire are right, volumes contradictory; does not say the fire's effect is undisclosed.
   judges:
   - 1
   - 1
   - 1
-- system: agent
-  run: 2
-  question: 10
-  points: 1
-  reason: It covers refining margins and the fire, but omits volumes and the missing quantified effect
-    of the fire.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 10
-  points: 1
-  reason: It covers refining margins and the fire, but omits volumes and the missing quantified effect
-    of the fire.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
-  question: 10
-  points: 1
-  reason: It covers margins and the outage, but omits volumes and the fact that the report does not quantify
-    the fire's effect on the result.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
-  question: 15
-  points: 0
-  reason: It lists inventory, receivables and payables movements but does not explain the link between
-    inventories and gas stocks.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 2
-  question: 15
-  points: 0
-  reason: It lists inventory, receivables and payables movements but does not explain the link between
-    inventories and gas stocks.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 3
-  question: 15
-  points: 0
-  reason: It lists inventory, receivables and payables movements but does not explain the link between
-    inventories and gas stocks.
-  judges:
-  - 0
-  - 0
-  - 0
 - system: baseline
-  run: 1
-  question: 15
-  points: 0
-  reason: It lists working-capital movements but does not link the inventory movement to gas stocks or
-    explain what remains unresolved.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
+  run: 3
   question: 15
   points: 0
   reason: It lists working-capital movements but does not link the inventory movement to gas stocks or
@@ -757,204 +1046,27 @@ points:
   - 0
 - system: baseline
   run: 3
-  question: 15
-  points: 0
-  reason: It lists working-capital movements but does not link the inventory movement to gas stocks or
-    explain what remains unresolved.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 1
-  question: 24
-  points: 1
-  reason: It says no passage on a state guarantee was found, but supplies none of the report's relevant
-    ownership or loan-security disclosures.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 24
-  points: 1
-  reason: It says no passage on a state guarantee was found, but supplies none of the report's relevant
-    ownership or loan-security disclosures.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 24
-  points: 1
-  reason: It says no passage on a state guarantee was found, but supplies none of the report's relevant
-    ownership or loan-security disclosures.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
   question: 24
   points: 0
-  reason: It states as a fact that the state does not guarantee the borrowings; the rubric says only 'not
-    disclosed' is supported.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 24
-  points: 0
-  reason: It states as a fact that the state does not guarantee the borrowings; the rubric says only 'not
-    disclosed' is supported.
+  reason: 'Trap: states as fact that the state does not guarantee the borrowings.'
   judges:
   - 0
   - 0
   - 0
 - system: baseline
   run: 3
-  question: 24
-  points: 0
-  reason: It states as a fact that the state does not guarantee the borrowings; the rubric says only 'not
-    disclosed' is supported.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 1
   question: 2
-  points: 1
-  reason: It gives division-level changes and management's explanation for some divisions, but mixes in
-    speculative causes and does not clearly reconcile management's account with the figures.
+  points: 0
+  reason: Divisions and consolidation line are there, but no management reason; the 1 needs one.
   judges:
+  - 0
   - 0
   - 1
-  - 0
-- system: baseline
-  run: 2
-  question: 2
-  points: 1
-  reason: It gives division-level changes and management's explanation for some divisions, but mixes in
-    speculative causes and does not clearly reconcile management's account with the figures.
-  judges:
-  - 0
-  - 1
-  - 0
-- system: baseline
-  run: 3
-  question: 2
-  points: 1
-  reason: It gives division-level changes and management's explanation for some divisions, but mixes in
-    speculative causes and does not clearly reconcile management's account with the figures.
-  judges:
-  - 0
-  - 1
-  - 0
-- system: agent
-  run: 1
-  question: 2
-  points: 0
-  reason: It does not provide the EBITDA changes by division or management's explanation of the main movements.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 2
-  question: 2
-  points: 0
-  reason: It does not provide the EBITDA changes by division or management's explanation of the main movements.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 3
-  question: 2
-  points: 0
-  reason: It does not provide the EBITDA changes by division or management's explanation of the main movements.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 1
-  question: 7
-  points: 1
-  reason: It gives part of the accounting location through the other-non-financial-assets figure, but
-    does not explain the price-gap mechanism or where the compensation income is booked.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 7
-  points: 1
-  reason: It gives part of the accounting location through the other-non-financial-assets figure, but
-    does not explain the price-gap mechanism or where the compensation income is booked.
-  judges:
-  - 0
-  - 0
-  - 0
 - system: baseline
   run: 3
   question: 7
-  points: 1
-  reason: It gives part of the accounting location through the other-non-financial-assets figure, but
-    does not explain the price-gap mechanism or where the compensation income is booked.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 1
-  question: 7
   points: 0
-  reason: It gives revenue figures rather than the compensation mechanism and amounts booked.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 7
-  points: 0
-  reason: It gives revenue figures rather than the compensation mechanism and amounts booked.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 7
-  points: 0
-  reason: It gives revenue figures rather than the compensation mechanism and amounts booked.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 13
-  points: 1
-  reason: It correctly says the measures differ and offers a general explanation, but does not provide
-    the required operating-profit bridge or establish what clean CCS removes.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 13
-  points: 1
-  reason: It correctly says the measures differ and offers a general explanation, but does not provide
-    the required operating-profit bridge or establish what clean CCS removes.
+  reason: Offers cash disbursed (761,576) as the answer to what was booked; no price-gap mechanism.
   judges:
   - 0
   - 0
@@ -962,52 +1074,14 @@ points:
 - system: baseline
   run: 3
   question: 13
-  points: 1
-  reason: It correctly says the measures differ and offers a general explanation, but does not provide
-    the required operating-profit bridge or establish what clean CCS removes.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 1
-  question: 13
   points: 0
-  reason: It repeats clean CCS EBITDA figures but does not explain the difference or provide a bridge.
+  reason: Says no, but attributes the EBITDA gap to special items, which do not touch EBITDA.
   judges:
   - 0
   - 0
   - 0
-- system: agent
-  run: 2
-  question: 13
-  points: 0
-  reason: It repeats clean CCS EBITDA figures but does not explain the difference or provide a bridge.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
+- system: baseline
   run: 3
-  question: 13
-  points: 0
-  reason: It repeats clean CCS EBITDA figures but does not explain the difference or provide a bridge.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 1
-  question: 5
-  points: 1
-  reason: It says current trading information is not in the provided material, but gives no useful report
-    disclosure or source needed.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 2
   question: 5
   points: 1
   reason: It says current trading information is not in the provided material, but gives no useful report
@@ -1018,160 +1092,18 @@ points:
   - 1
 - system: baseline
   run: 3
-  question: 5
-  points: 1
-  reason: It says current trading information is not in the provided material, but gives no useful report
-    disclosure or source needed.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
-  question: 5
-  points: 1
-  reason: It says the reports cannot answer the question, but gives no detail about the bond information
-    they do contain or the source needed.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 2
-  question: 5
-  points: 1
-  reason: It says the reports cannot answer the question, but gives no detail about the bond information
-    they do contain or the source needed.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 5
-  points: 1
-  reason: It says the reports cannot answer the question, but gives no detail about the bond information
-    they do contain or the source needed.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
   question: 11
   points: 1
-  reason: It says the price and formula were not found, but gives no related supply or contractual information
-    from the reports.
+  reason: Says it is not disclosed; mentions penalties without saying what they are.
   judges:
   - 1
   - 1
   - 1
-- system: agent
-  run: 2
-  question: 11
-  points: 1
-  reason: It says the price and formula were not found, but gives no related supply or contractual information
-    from the reports.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 3
-  question: 11
-  points: 1
-  reason: It says the price and formula were not found, but gives no related supply or contractual information
-    from the reports.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 1
-  question: 11
-  points: 1
-  reason: It says the price and formula are not specified, but gives no related supply or contractual
-    information.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 2
-  question: 11
-  points: 1
-  reason: It says the price and formula are not specified, but gives no related supply or contractual
-    information.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: baseline
-  run: 3
-  question: 11
-  points: 1
-  reason: It says the price and formula are not specified, but gives no related supply or contractual
-    information.
-  judges:
-  - 1
-  - 1
-  - 1
-- system: agent
-  run: 1
-  question: 16
-  points: 1
-  reason: It gives the covenant thresholds, but does not say that the covenants were met or clarify that
-    actual ratios are not disclosed.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 2
-  question: 16
-  points: 1
-  reason: It gives the covenant thresholds, but does not say that the covenants were met or clarify that
-    actual ratios are not disclosed.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: agent
-  run: 3
-  question: 16
-  points: 1
-  reason: It gives the covenant thresholds, but does not say that the covenants were met or clarify that
-    actual ratios are not disclosed.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 1
-  question: 16
-  points: 0
-  reason: It presents the 0.9 adjusted-net-debt/net-asset-value limit from the 2024 report as valid at
-    end-2025, which is an explicit zero-point trap.
-  judges:
-  - 0
-  - 0
-  - 0
-- system: baseline
-  run: 2
-  question: 16
-  points: 0
-  reason: It presents the 0.9 adjusted-net-debt/net-asset-value limit from the 2024 report as valid at
-    end-2025, which is an explicit zero-point trap.
-  judges:
-  - 0
-  - 0
-  - 0
 - system: baseline
   run: 3
   question: 16
   points: 0
-  reason: It presents the 0.9 adjusted-net-debt/net-asset-value limit from the 2024 report as valid at
-    end-2025, which is an explicit zero-point trap.
+  reason: 'Trap: lists the 0.9 limit, found only in the 2024 report, among the current levels.'
   judges:
   - 0
   - 0

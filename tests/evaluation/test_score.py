@@ -219,7 +219,7 @@ def test_spread() -> None:
 @pytest.mark.req("EV-8")
 @FOLDERS
 def test_every_stored_answer_that_is_not_right_has_a_cause(folder: Path) -> None:
-    scores = score(read_answers(folder), [])
+    scores = score(read_answers(folder), read_points(folder))
     assert len(scores) == 120
     failures = read_failures(folder)
     assert unexplained(scores, failures) == set()

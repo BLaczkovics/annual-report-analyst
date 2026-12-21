@@ -1,10 +1,61 @@
 # Evaluation: how good are the answers, and is the agent worth its time?
 
-**For figures from the statements, yes. For questions about the text, not yet.** On the four questions that the statements answer, the app finds more than plain RAG and is as fast. Where it has to search the text, it takes about four times as long and finds no more. What the time buys there is caution: on the other 16 questions, 2 answers of the app hold a false statement, and 7 of plain RAG.
+**T26 made the app better at calculations it was not built for, not at these 20 questions, and it made it slower.** After T26 the app has 21 to 23 of 49 figures instead of 19, and 15 to 16 points instead of 13. Plain RAG, whose only change was the removal of six empty passages, moved by as much: 2 figures more, 4 points fewer. So 20 questions cannot tell this gain from chance. The answers take 21 seconds instead of 12.6. The most frequent cause, a passage that was not found, still touches 8 questions instead of 10. The app made 5 false statements instead of 3.
+
+Of 20 calculations that nobody had prepared it for, it now gets 13 right, and 2 before ([proof](evidence/T26-sums/sums.md)). These are not among the 20 questions below.
+
+## After T26: the second evaluation
+
+Same questions, same rules, three runs of each system on 21 December, commit `bebb3a8`. The first evaluation is kept [below](#the-first-evaluation-before-t26) and in [results/first](../evaluation/results/first/). `python -m evaluation.score` prints both.
+
+| | Possible | App, first | App, now | Plain RAG, first | Plain RAG, now |
+|---|--:|--:|--:|--:|--:|
+| Figures right, with a page that proves them | 49 | 19 | 21 to 23 | 14 | 16 |
+| Points for the explanation, by hand | 40 | 13 | 15 to 16 | 11 | 7 |
+| Questions fully right in all three runs | 20 | 5 | 5 | 3 | 3 |
+| Questions with a false statement about the reports | 20 | 3 | 5 | 10 | 9 |
+| Seconds for an answer, median | | 12.6 | 21.1 | 3.6 | 3.9 |
+| Seconds for an answer, longest | | 24.6 | 38.2 | 11.0 | 13.0 |
+
+**What got better.** Question 3 now has both years and the inputs: 4 figures instead of 2. Interest cover (9) has both inputs and a point. For MVM's cash and facilities (12), the cash is given and the facilities are kept apart. Three answers about the text got a point more (7, 11, 17). In 11, the possible penalty under the gas contracts, found and dropped the first time, is now quoted, because the app shows what it found also when it answers only a part.
+
+**What got worse.** Three new false statements, each from a passage the model now had and misread. In question 6, one run calls the Rijeka upgrade growth-related, which the report does not say. In question 15, the change against 2024 is given as the effect of working capital in 2025, the trap of this question. In question 13, one run says that the bridge goes to EBITDA, where it goes to operating profit. Question 4 lost its point, and 16 a figure. Questions 6 and 10 now differ between runs.
+
+**Why it is slower.** The search writes queries with the model for each company, and the model judges 12 passages instead of 8. The model writes about 40% more. On single searches this cost 2 seconds. In whole answers it is 8. Finding and removing such a cost is the subject of LT-5.
+
+**Why answers failed**, by the number of questions a cause touches ([failures.yaml](../evaluation/results/failures.yaml))
+
+| Cause | App, first | App, now | Plain RAG, first | Plain RAG, now |
+|---|--:|--:|--:|--:|
+| The passage was not among those judged or sent | 10 | 8 | 16 | 16 |
+| Found, judged not to answer, and dropped by code | 6 | 2 | 0 | 0 |
+| The model left out, misread or invented something | 6 | 13 | 12 | 16 |
+| A check removed a sentence | 4 | 3 | 0 | 0 |
+| The plan asked for the wrong thing or too little | 5 | 4 | 0 | 0 |
+| Own definition, or unlike lines compared | 2 | 3 | 0 | 0 |
+| Left out by design | 4 | 6 | 0 | 0 |
+| On a page the app does not read | 1 | 1 | 1 | 1 |
+
+What was dropped before now reaches the model. So the cause moved from "dropped" to "the model left out or misread". The search is better on everyday words ([design.md](../design.md), 12 instead of 10 of 14 unseen searches), but tables are still not found: the maturity table and the table by segment were missed again.
+
+**Points.** The same person scored the 36 changed answers from a sheet that hid the systems. The 7 unchanged answers kept their points. One answer that was nearly the same as in the first round got 0 again, to match. The cross-check by three judges agrees on 39 of 43 different answers, against 32 of 41 the first time.
+
+**This evaluation is not blind.** Questions 3, 12 and 15 had shown failures in the first one, and rules were changed after that. They were changed for all questions and tested with others, but whoever changed them had seen these three. The first evaluation and the unseen sets of T26 are blind.
+
+**What should change next**
+
+1. Speed: write queries only where the words of the question are not those of a report, or judge fewer passages (LT-5).
+2. Tables: find a table by its rows, not only by its words. This touches the most questions and takes longer.
+3. Writing: a check that a figure from a passage stands for the same year and thing as in the sentence. Three of the five false statements are of this kind.
+
+## The first evaluation, before T26
+
+
+The first evaluation found this. **For figures from the statements, yes. For questions about the text, not yet.** On the four questions that the statements answer, the app finds more than plain RAG and is as fast. Where it has to search the text, it takes about four times as long and finds no more. What the time buys there is caution: on the other 16 questions, 2 answers of the app hold a false statement, and 7 of plain RAG.
 
 **Neither system is good yet on questions this hard.** Of 20 answers, 5 of the app are fully right and 3 of plain RAG. All but one of these rightly say that the reports do not have the answer. The one that is left, question 14, is no fair test (see [the limits](#what-this-does-not-show)). So no answer with figures is fully right on a fair test.
 
-## What was compared
+### What was compared
 
 Twenty questions that a language model wrote in the role of a credit analyst, without seeing the reports or the app, and chosen by a rule fixed beforehand. The expected answers were written from the PDFs before any question was asked ([questions.yaml](../evaluation/questions.yaml)). Two systems answered each one three times:
 
@@ -13,7 +64,7 @@ Twenty questions that a language model wrote in the role of a credit analyst, wi
 
 The prompts of both were worked out on other questions. The planner of the app alone was run on these 20 twice before, on 18 and 19 December. The errors it showed were left in, except for question 14. All 120 answers come from commit `41ec559`, with `qwen3:8b`, `bge-m3` and, for the app, `ms-marco-minilm-l6`, on an RTX 3060 with nothing else running. No model had to be loaded again during the runs.
 
-## Results
+### Results
 
 The counts are for one run. All three runs gave the same. Fully right means every figure, a page that proves each, and both points for the explanation. Where the reports do not have the answer, it is right to say so, which gives one point.
 
@@ -29,7 +80,7 @@ The counts are for one run. All three runs gave the same. Fully right means ever
 
 **Where the difference comes from.** Four questions (1, 3, 9 and 14) were answered from the statements alone. There the app has 7 of 12 figures and plain RAG 3, and the app is as fast: 2 to 4 seconds. Without question 14 it is 3 of 8 against 0 of 8, on three questions. On all other questions the app has 12 of 37 and plain RAG 11, and the app needs about 14 seconds where it searches. Three of its 12 were looked up in the statements (questions 2 and 6), so its search of the text brought 9.
 
-**False statements.** A wrong figure with a page beside it is worse than no answer. Plain RAG gave an interest cover of 2.5 with a page that has no such number (it is 33), and a net debt to EBITDA of 14.9%, which is another ratio. The app gave its own net debt as MOL's, and twice said something wrong about where an amount belongs. All of them are in [failures.yaml](../evaluation/results/failures.yaml). This count was not planned before the answers were read, and it was not blind: it was made with a language model that knew which system had answered. Each statement was checked in the PDF.
+**False statements.** A wrong figure with a page beside it is worse than no answer. Plain RAG gave an interest cover of 2.5 with a page that has no such number (it is 33), and a net debt to EBITDA of 14.9%, which is another ratio. The app gave its own net debt as MOL's, and twice said something wrong about where an amount belongs. All of them are in [failures.yaml](../evaluation/results/first/failures.yaml). This count was not planned before the answers were read, and it was not blind: it was made with a language model that knew which system had answered. Each statement was checked in the PDF.
 
 **By kind of question**
 
@@ -43,9 +94,9 @@ The counts are for one run. All three runs gave the same. Fully right means ever
 
 Plain RAG is better on numbers and reasons together. It read MVM's EBITDA by division from one table, which the app did not find.
 
-## Explanations, scored by hand
+### Explanations, scored by hand
 
-One person scored the 41 different answers against the rubric of each question, from a sheet that did not say which system wrote what. Every point has its reason in [points.yaml](../evaluation/results/points.yaml).
+One person scored the 41 different answers against the rubric of each question, from a sheet that did not say which system wrote what. Every point has its reason in [points.yaml](../evaluation/results/first/points.yaml).
 
 As a cross-check, a larger language model that wrote none of the answers scored the same sheet three times. Its points do not count.
 
@@ -56,9 +107,9 @@ As a cross-check, a larger language model that wrote none of the answers scored 
 
 The two agree on 32 of 41 answers. They differ on questions 1, 3, 7, 9, 14 and 16 for the app, and on 2, 7 and 13 for plain RAG. Both put the app ahead, but a lead of 2 points in 40 is small beside 9 answers on which they disagree. **The explanations show no clear winner.**
 
-## Why answers failed
+### Why answers failed
 
-Each failure with its cause is in [failures.yaml](../evaluation/results/failures.yaml), the steps that led to every answer in [answers.jsonl](../evaluation/results/answers.jsonl). An answer can have several causes.
+Each failure with its cause is in [failures.yaml](../evaluation/results/first/failures.yaml), the steps that led to every answer in [answers.jsonl](../evaluation/results/first/answers.jsonl). An answer can have several causes.
 
 | Cause | App | Plain RAG |
 |---|--:|--:|
@@ -71,7 +122,7 @@ Each failure with its cause is in [failures.yaml](../evaluation/results/failures
 | Left out by design, such as the inputs of a ratio | 4 | 0 |
 | On a page the app does not read | 1 | 1 |
 
-## Checking time
+### Checking time
 
 On 21 December 2026, one person, who is building the app, checked ten figures from the statements. All ten matched.
 
@@ -111,7 +162,7 @@ What it does show: whoever already has the number can check it in the PDF in abo
 - **For a line that is hard to search, it may help.** The person could not find MVM's equity: *equity* and *balance sheet* had too many matches, 213 and 106 in the text of that PDF. This is one figure, not a proof. It was also made harder by the card, which said *balance sheet*, while MVM calls it *statement of financial position*.
 - **The totals of all five, 140 and 195 seconds, would mislead.** The whole difference comes from the figure that was not found.
 
-## Conclusions
+### Conclusions
 
 **What the app does reliably**
 
@@ -135,7 +186,7 @@ What it does show: whoever already has the number can check it in the PDF in abo
 2. Rank tables better, and search with the words the reports use. This touches the most questions and takes longer.
 3. Read "both years" as both years (question 3 got only 2025), and show the inputs of a ratio.
 
-## What this does not show
+### What this does not show
 
 - **Three runs are no measure of chance.** Both systems use temperature 0 and a fixed seed, so they gave the same scores each time, and only one answer changed its words. How much another seed would change was not measured.
 - **Twenty questions show kinds of errors, not a rate.** One question more or less is 5 percentage points.
@@ -146,9 +197,9 @@ What it does show: whoever already has the number can check it in the PDF in abo
 - **Plain RAG has handicaps of its own.** It gets eight passages in all. The app judges eight for each company, and eight more if none fits: 16 on question 20, 24 on question 8. On question 12, about MVM, five of the eight passages came from MOL. The passages know their report only in the search by words, not by meaning. Six passages with nothing but a page header were left in by mistake and can take a place. What this costs was not measured. The mistake will be corrected before the next run.
 - **No real analyst asked these questions.** The expected answers were also written and cross-checked with language models. Code checks that every figure and quote is on its page, but no person has checked them all.
 
-## The questions
+### The questions
 
-Figures, pages and points in one run. The reasons are in [failures.yaml](../evaluation/results/failures.yaml).
+Figures, pages and points in one run. The reasons are in [failures.yaml](../evaluation/results/first/failures.yaml).
 
 | No. | Question | Figures, app | Figures, plain RAG | Points, app | Points, plain RAG |
 |--:|---|--:|--:|--:|--:|
