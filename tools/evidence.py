@@ -23,9 +23,17 @@ from tools.repo import ROOT, commit
 SETTINGS = ("ANALYST_", "LLM_", "OLLAMA_")
 
 
+def _system(name: str) -> str:
+    """What Linux says about the machine. Other systems do not have these files."""
+    try:
+        return Path("/proc", name).read_text()
+    except OSError:
+        return ""
+
+
 def hardware() -> dict[str, str]:
-    cpu = re.search(r"model name\s*:\s*(.+)", Path("/proc/cpuinfo").read_text())
-    memory = re.search(r"MemTotal:\s*(\d+) kB", Path("/proc/meminfo").read_text())
+    cpu = re.search(r"model name\s*:\s*(.+)", _system("cpuinfo"))
+    memory = re.search(r"MemTotal:\s*(\d+) kB", _system("meminfo"))
     found = {
         "cpu": cpu.group(1) if cpu else platform.processor(),
         "memory": f"{int(memory.group(1)) / 1024**2:.1f} GiB" if memory else "unknown",

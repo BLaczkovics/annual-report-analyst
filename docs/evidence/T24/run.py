@@ -4,7 +4,7 @@
 
 Needs an NVIDIA GPU, downloaded models and reports, and nothing else on the ports 8501 and 11434.
 Everything a command prints is in .build/guide/. Takes about 20 minutes and starts the app again
-at the end. What the commands change in tests/recordings/ is counted and put back.
+at the end. What the commands change in the recordings and the data is counted and put back.
 """
 
 import os
@@ -17,18 +17,19 @@ import urllib.request
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from pathlib import Path
 
 from tools.guide import GUIDE, commands
 from tools.repo import ROOT
 
 LOGS = ROOT / ".build/guide"
-RECORDINGS = ROOT / "tests/recordings"
+CHANGED = ("tests/recordings", "data/analyst.duckdb", "data/pages")
 EXAMPLE = ROOT / "docs/evidence/AC-00"
 IN_DOCKER = "docker compose run --rm evaluate"
 FINAL = "uv run python -m tools.verification --final"
 
-# It writes the database, which the others read.
-FIRST = ["docker compose run --rm ingest"]
+# They write the database, which the others read.
+FIRST = ["docker compose run --rm ingest", "docker compose run --rm ingest --all"]
 # Three rows at the same time: one keeps the processor busy, one the GPU, one is light.
 ROWS = [
     [
@@ -45,6 +46,8 @@ ROWS = [
         f"{IN_DOCKER} evaluation.plans evaluation",
         "docker compose stop app",
         f"{IN_DOCKER} evaluation.passages models qwen3:8b",
+        f"{IN_DOCKER} evaluation.passages rerankers models/ms-marco-minilm-l6",
+        "docker compose exec ollama ollama pull qwen3:1.7b",
         f"{IN_DOCKER} evaluation.models qwen3:8b",
     ],
     [
@@ -66,11 +69,13 @@ STARTS = [
     "cp docker/gpu.env .env",
     "docker compose up",
     "docker compose up --build",
+    "LLM_SEED=8 docker compose up",
     "LLM_MODE=replay docker compose up --no-deps app",
 ]
 # With an Ollama on this machine, here a container that publishes its port.
 WITH_OLLAMA = [
     "OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app",
+    'LLM_MODE=record uv run python -m tools.trace "What were MOL\'s total assets in 2025?"',
     "LLM_MODE=record uv run pytest -k real_model",
 ]
 LAST = ["uv run python -m tools.evidence AC-00 --req EV-1 -- uv run python -m evaluation.questions"]
@@ -102,7 +107,7 @@ def run(command: str) -> tuple[str, int, float]:
 
 
 def use_page(process: subprocess.Popen[bytes], output: int) -> int:
-    """Wait for the page, ask the model something as the app does, then press Ctrl+C."""
+    """Wait for the page, ask a question on it, then press Ctrl+C."""
     try:
         for _ in range(300):
             if process.poll() is not None:
@@ -114,7 +119,7 @@ def use_page(process: subprocess.Popen[bytes], output: int) -> int:
                 time.sleep(1)
         else:
             return 1
-        with (ROOT / "docs/evidence/T07/ask.py").open("rb") as question:
+        with (ROOT / "docs/evidence/T24/ask.py").open("rb") as question:
             ask = ["docker", "compose", "exec", "-T", "app", "python", "-"]
             return subprocess.run(
                 ask, cwd=ROOT, stdin=question, stdout=output, stderr=output, timeout=300
@@ -140,16 +145,20 @@ def ollama() -> Iterator[None]:
         subprocess.run(["docker", "stop", "host-ollama"], **quiet)  # type: ignore[call-overload]
 
 
-def put_back(before: dict[str, bytes]) -> str:
-    after = {path.name: path.read_bytes() for path in RECORDINGS.iterdir()}
-    for name in after.keys() - before.keys():
-        (RECORDINGS / name).unlink()
-    for name, content in before.items():
-        if after.get(name) != content:
-            (RECORDINGS / name).write_bytes(content)
-    same = sum(after.get(name) == content for name, content in before.items())
-    new = len(after.keys() - before.keys())
-    return f"After recording again, {same} of {len(before)} files were the same, {new} were new."
+def files() -> dict[Path, bytes]:
+    found = (path for name in CHANGED for path in (ROOT / name, *(ROOT / name).glob("*")))
+    return {path: path.read_bytes() for path in found if path.is_file()}
+
+
+def put_back(before: dict[Path, bytes]) -> str:
+    after = files()
+    for path in after.keys() - before.keys():
+        path.unlink()
+    changed = [path for path, content in before.items() if after.get(path) != content]
+    for path in changed:
+        path.write_bytes(before[path])
+    names = ", ".join(sorted(str(path.relative_to(ROOT)) for path in changed)) or "none"
+    return f"{len(before)} files. New: {len(after.keys() - before.keys())}. Different: {names}."
 
 
 def main() -> int:
@@ -161,12 +170,15 @@ def main() -> int:
     shutil.rmtree(LOGS, ignore_errors=True)
     LOGS.mkdir(parents=True)
 
-    results = [run(command) for command in FIRST]
+    before = files()
+    try:
+        results = [run(command) for command in FIRST]
+    finally:
+        read_again = put_back(before)
     with ThreadPoolExecutor() as pool:
         for row in pool.map(lambda row: [run(command) for command in row], ROWS):
             results += row
     results += [run(command) for command in STARTS]
-    before = {path.name: path.read_bytes() for path in RECORDINGS.iterdir()}
     try:
         with ollama():
             results += [run(command) for command in WITH_OLLAMA]
@@ -184,7 +196,8 @@ def main() -> int:
         last = next((line.strip() for line in reversed(log.splitlines()) if line.strip()), "")
         shown = last.replace("|", "\\|")[:140]
         print(f"| `{command}` | {code} | {seconds:.0f} | {shown} |")
-    print(f"\n{recorded}")
+    print(f"\nData and recordings after reading all reports again: {read_again}")
+    print(f"\nAfter recording again: {recorded}")
     return bool(wrong)
 
 

@@ -91,8 +91,9 @@ def _is_ignored(root: Path, name: str) -> bool:
 
 
 def _wrong(words: list[str], root: Path) -> str | None:
-    settings = (root / "docker-compose.yml").read_text(encoding="utf-8")
-    settings += (root / "src/analyst/config.py").read_text(encoding="utf-8")
+    # Compose passes on only what stands in its file, and the program knows nothing of the others.
+    reader = "docker-compose.yml" if "docker" in words else "src/analyst/config.py"
+    settings = (root / reader).read_text(encoding="utf-8")
     given = []
     while setting := _SETTING.match(words[0]):
         if setting[1] not in settings:
@@ -108,16 +109,18 @@ def _wrong(words: list[str], root: Path) -> str | None:
         case ["uv", "sync", "--group", group]:
             groups = tomllib.loads((root / "pyproject.toml").read_text())["dependency-groups"]
             return None if group in groups else f"no such group: {group}"
-        case ["uv", "run", *rest]:
+        case ["uv", "run", *rest] if rest:
             rest = rest[1:] if rest[0] == "--no-sync" else rest
-            if rest[:2] == ["python", "-m"]:
-                if "LLM_MODE=replay" not in given and _needs_model(rest[2], root):
+            if rest[:2] == ["python", "-m"] and rest[2:]:
+                if not any(word.startswith("LLM_MODE=") for word in given) and _needs_model(
+                    rest[2], root
+                ):
                     return "needs the model, and Compose opens no port to it. Run it in Docker"
                 return _wrong_module(rest[2], rest[3:], root)
             if rest[:2] == ["pytest", "-k"]:
                 tests = (path.read_text("utf-8") for path in (root / "tests").rglob("test_*.py"))
                 return None if any(rest[2] in text for text in tests) else "no such test"
-        case ["docker", "compose", *rest]:
+        case ["docker", "compose", *rest] if rest:
             return _wrong_service(rest, root)
     return "not a command this check knows"
 
@@ -133,7 +136,9 @@ def _wrong_service(words: list[str], root: Path) -> str | None:
         if named[0] == "ingest":
             return _wrong_module("ingest.run", after, root)
         return _wrong_module(after[0], after[1:], root) if after else "names no module"
-    if action not in ("up", "down", "stop"):
+    if action == "exec":
+        named = named[:1] or [""]  # the rest is a command inside the container
+    elif action not in ("up", "down", "stop"):
         return f"not an action this check knows: {action}"
     return next((f"no such service: {name}" for name in named if name not in services), None)
 

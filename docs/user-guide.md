@@ -10,7 +10,14 @@ What you can do, how, what you should see, and where the proof is.
 
 **Change it:** [see the steps in the command line](#see-the-steps-of-an-answer-without-the-page) · [set the model](#set-the-model)
 
-Commands run in the folder of the repository. Those that begin with `docker` need only Docker. If they use the model, the app has to be running, as described under [Start it](#start-it). The first one builds an image of 2.4 GB. After a change of the code, add `--build` behind `run`. Those that begin with `uv` or `make` need [uv](https://docs.astral.sh/uv/getting-started/installation/) and no model.
+Commands run in the folder of the repository.
+
+| A command begins with | It needs |
+|---|---|
+| `docker` | only Docker. The first one with `run` builds an image of 2.4 GB. After a change of the code, add `--build` behind `run`. Where the guide says *uses the model*, `docker compose up` has to be running in another window |
+| `uv` or `make` | [uv](https://docs.astral.sh/uv/getting-started/installation/), and no model |
+
+On Windows, use WSL or Git Bash: PowerShell does not know a setting in front of a command, such as `LLM_MODE=replay`. On Linux, the containers write as user 1000. If `id -u` gives another number, give everyone write access to `data/` and `evaluation/tagged/` before you build data.
 
 ## Start it
 
@@ -21,9 +28,9 @@ Commands run in the folder of the repository. Those that begin with `docker` nee
 | You have | Command |
 |---|---|
 | any machine | `docker compose up` |
-| an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too |
-| Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app` |
-| no wish to download models | `LLM_MODE=replay docker compose up --no-deps app` |
+| an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too. Linux needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for it. If the start fails, delete `.env` to go back to the CPU |
+| Ollama on this machine already, with both models | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model |
+| no wish to download models | `LLM_MODE=replay docker compose up --no-deps app`. It answers from recordings: the five examples on the first page, and other questions the tests use. Any other question stops with *no recording* |
 
 Then open <http://localhost:8501>. If the port is taken, put `APP_PORT=8502` before the command. `docker compose down` stops everything and keeps the models.
 
@@ -35,7 +42,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ## Ask for a figure
 
-**What it does.** Looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025. It can compare companies and years.
+**What it does.** Looks up 32 lines of the balance sheets, income statements and cash flow statements of MOL and MVM for 2023 to 2025. Only earnings per share is missing for MVM, which does not publish it. It can compare companies and years.
 
 **How to operate it.** Click one of the five examples on the empty page, or type a question, such as *What were MOL's total assets in 2025?* The empty page also lists the companies and years, and what the app cannot answer.
 
@@ -47,10 +54,12 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 |---|---|
 | name no year | takes the latest |
 | take something for granted that is not so | says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* |
-| ask for something it has only in a similar form, or for an average | says that it has no figure for exactly this, and gives the closest |
+| ask for something it has only in a similar form | says that it has no figure for exactly this, and gives the closest |
+| ask for an average | says that it does not work out averages, and gives the figures of the single years |
 | ask for a figure that a company changed in its next report | gives the newer value, and says what was published first |
-| name a company or a year without a report | names what is missing |
-| ask for a quarter, or leave open which company you mean | says so and gives no figure |
+| name a company or a year it has no figures for | names what is missing, or asks you to name the company |
+| ask for a quarter | says so and gives no figure |
+| name no company | gives the figure for both, or asks you to name one |
 
 **Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), and [a figure asked in a real browser](evidence/AC-01/page.png).
 
@@ -65,7 +74,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | a ratio | *MVM net debt 2025* | the result, its formula, and the pages of all inputs |
 | a change | *How did MOL's operating profit change in 2025?* | the change, in percent too, and the five lines with the largest effect. The source below the answer lists all of them |
 | a change of a ratio | *Did MOL's net debt go up or down in 2025?* | the same, with the lines behind it where the ratio is an amount |
-| a longer period | *MOL trade payables since 2023* | every year, then from end to end |
+| a longer period | *How did MOL's trade payables change since 2023?* | every year, then from end to end. If the company changed a figure in between, the last one is left out, with the reason |
 
 The ratios it knows: operating margin, net margin, current ratio, quick ratio, debt to equity, liabilities to equity, return on equity, operating cash flow to operating profit, effective tax rate, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest paid, free cash flow, total debt, equity ratio, working capital, and net finance result. The formulas are in `src/analyst/ratios.py`. Companies define some of them differently, so read the formula in the answer before you compare it with a figure from elsewhere.
 
@@ -83,7 +92,7 @@ What the list does not have, such as gross margin or interest cover on EBIT, is 
 
 **What it does.** Finds passages in the commentary and the notes, lets a model judge each of them, and says what they state, with a quote and the page. Every sentence is compared with its quote before you see it.
 
-**How to operate it.** Ask for something that is in the text, for example *What legal disputes does MOL report in 2024?* You can ask for a figure and its reason in one question.
+**How to operate it.** Ask for something that is in the text, for example *What legal disputes does MOL report in 2024?* You can ask for a figure and its reason in one question. The text comes from the reports for 2024 and 2025. If you ask about the text for 2023, the app searches one of these and does not say that there is no report for 2023.
 
 **What you should see.** One of these:
 
@@ -128,7 +137,7 @@ For each passage there are two scores and a verdict. *Answers* is kept, *same su
 
 **How to operate it.** Open a box below the answer. Click the link to open the publisher's PDF at that page, in a new tab.
 
-**What you should see.** For a figure: the line as printed, its [status](#build-the-data-or-add-a-report), the sums it was checked with, and a picture of the table with the figure marked. For a ratio, this for every input. For a quote: the words of the report and the section they are from. Some PDF viewers ignore the page in the link and open the first one; the number is in the text of the link.
+**What you should see.** For a figure: the line as printed, its [status](#build-the-data-or-add-a-report), the sums it was checked with, and a picture of the table with the figure marked. For a ratio, this for every input. For a quote: the words of the report and the section they are from. Some PDF viewers ignore the page in the link and open the first one; the number is in the text of the link, or for a quote in the title of the box.
 
 **Proof.** [A ratio with its three pages](evidence/AC-02-page/page.png), `tests/ui/test_answers.py`, and `tests/unit/test_pictures.py`.
 
@@ -157,7 +166,7 @@ For each passage there are two scores and a verdict. *Answers* is kept, *same su
 | Status | Meaning |
 |---|---|
 | `validated` | at least one sum covers it, and all of them are right |
-| `restated` | the same, but the next report gives another value for that year |
+| `restated` | the same, but two reports give different values for that year. Both figures have this status, and the app uses the newer one |
 | `unchecked` | no sum covers it, such as earnings per share |
 | `failed` | a sum is wrong, the label may belong to another line, or two statements differ and the parsers do not agree on the figure |
 
@@ -171,10 +180,10 @@ docker compose run --rm ingest
 
 | You want | Do this |
 |---|---|
-| see that adding a report gives the same as reading all at once | `docker compose run --rm evaluate evaluation.add_report`, which takes about 8 minutes and changes nothing |
-| add a report | add an entry to `ingest/manifest.yaml`: link, checksum, size, and the pages of statements, commentary and notes; then run the command |
+| see that adding a report gives the same as reading all at once | `docker compose run --rm evaluate evaluation.add_report`. It uses the model for the search, takes about 7 minutes and changes nothing |
+| add a report | add an entry to `ingest/manifest.yaml`: copy one, and change the name, link, checksum and size of the PDF and of its official data (`esef`), the number of pages, and the pages of statements, commentary and notes. Then run the command |
 | add a company | also write `ingest/companies/<company>.yaml`: how its statements add up, and which line is which item, and what a line has in it that other companies show elsewhere (`remarks`). The app takes companies and years from the data |
-| read everything again, after a change of the program | add `--all` |
+| download the reports in a fresh copy of the repository, or read everything again after a change of the program | `docker compose run --rm ingest --all`. Without `--all`, reports that are in the database already are not even downloaded |
 | see every sum that was right | add `--rules` |
 | use the new data in the app | `docker compose up --build` |
 
@@ -182,13 +191,13 @@ docker compose run --rm ingest
 
 All four reports take about 4 minutes with a GPU for the embeddings, one new report about a minute. Of 1,160 figures, 1,132 pass, 28 are unchecked and none fails. Four tables had to be read again.
 
-**Proof.** `tests/ingest/test_run.py`, `tests/ingest/test_check.py`, `tests/ingest/test_fallback.py`, [the fourth report added to three](evidence/AC-09/adding.md), and [every sum and every second reading](evidence/AC-08/reading.md). [With one parser alone](evidence/T12/checks.md), 8 figures failed and 8 were missing.
+**Proof.** `tests/ingest/test_run.py`, `tests/ingest/test_check.py`, `tests/ingest/test_fallback.py`, [the fourth report added to three](evidence/AC-09/adding.md), and [the number of sums in each statement and every second reading](evidence/AC-08/reading.md). [With one parser alone](evidence/T12/checks.md), 8 figures failed and 8 were missing.
 
 ## Read the statements of the reports
 
 **What it does.** Reads the pages named in `ingest/manifest.yaml`, and turns every figure into a record with label, year, value, unit, page and position. Nothing is stored yet, the result is printed.
 
-**How to operate it.** The PDFs must be in `data/raw/`. [Building the data](#build-the-data-or-add-a-report) downloads them if a report has to be read.
+**How to operate it.** The PDFs must be in `data/raw/`. In a fresh copy of the repository, `docker compose run --rm ingest --all` downloads them.
 
 ```bash
 docker compose run --rm evaluate ingest.parse
@@ -200,7 +209,7 @@ To see into how many passages the text is cut:
 docker compose run --rm evaluate ingest.chunk
 ```
 
-To check whether the downloaded files are the ones the manifest names:
+To check whether the downloaded files are the ones the manifest names. The four `-esef.zip` files are listed as missing until you [compare with the official data](#compare-the-figures-with-the-official-data):
 
 ```bash
 uv run python -m ingest.manifest data/raw
@@ -208,7 +217,7 @@ uv run python -m ingest.manifest data/raw
 
 For the first command, add the id of a report, such as `mol-2025`, to read only that one, and `--sample 20` for 20 random figures to compare with the PDF.
 
-**What you should see.** One line for each statement with the number of figures and problems, and each problem with its page. All four reports take about 90 seconds and give 1,152 figures. Four statements have problems: there the table was misread, and the program says so instead of guessing. The next section repairs them.
+**What you should see.** One line for each statement with the number of figures and problems, and each problem with its page. All four reports take about 90 seconds and give 1,152 figures. Four statements have problems: there the table was misread, and the program says so instead of guessing. [Building the data](#build-the-data-or-add-a-report) repairs them.
 
 **Proof.** `tests/ingest/test_parse.py`, and [the output for all four reports](evidence/T11/facts.txt).
 
@@ -222,7 +231,7 @@ For the first command, add the id of a report, such as `mol-2025`, to read only 
 make check
 ```
 
-To look into the image of the app instead:
+To look into the image of the app instead, which has to be there already and needs Docker:
 
 ```bash
 uv run python -m tools.image
@@ -242,7 +251,7 @@ uv run python -m tools.image
 docker compose run --rm evaluate evaluation.extraction
 ```
 
-Add `--first-reading` to see what the first parser alone would have given; this reads the PDFs again and takes about two minutes. The tagged figures are in `evaluation/tagged/`. For a new report, `docker compose run --rm evaluate evaluation.xbrl` downloads its package and reads it.
+Add `--first-reading` to see what the first parser alone would have given; this reads the PDFs again and takes about two minutes. The tagged figures are in `evaluation/tagged/`. For a new report, `docker compose run --rm evaluate evaluation.xbrl` downloads its package and reads it. This works only for a report that is in the manifest.
 
 **What you should see.** A line for each statement and company with the figures found, right, wrong, with the wrong sign or scale, and missing, then every figure that is not right. Of 1,160 figures, all are right. With the first parser alone, 1 is wrong and 14 are missing.
 
@@ -280,7 +289,7 @@ uv run python -m evaluation.questions
 
 **What it does.** Plans the 20 questions and compares each plan with the expected ones. Nothing is looked up, so it shows only whether the system takes the right steps.
 
-**How to operate it.** `building` instead of `evaluation` takes the questions the planner was built with:
+**How to operate it.** Uses the model. `building` instead of `evaluation` takes the questions the planner was built with:
 
 ```bash
 docker compose run --rm evaluate evaluation.plans evaluation
@@ -296,7 +305,7 @@ With recorded answers it needs no model: `LLM_MODE=replay uv run python -m evalu
 
 **What it does.** Runs ten searches whose right pages were written down beforehand. This is a test of the search alone. The next section tests what the app makes of it.
 
-**How to operate it.**
+**How to operate it.** Uses the model.
 
 ```bash
 docker compose run --rm evaluate evaluation.search
@@ -314,10 +323,16 @@ docker compose run --rm evaluate evaluation.search
 docker compose run --rm evaluate analyst.rag "Does MOL hold any cryptocurrencies?" MOL 2025
 ```
 
-**How to operate it.** Stop the app first with `docker compose stop app`; Ollama keeps running. Then:
+**How to operate it.** Uses the model. Stop the app first with `docker compose stop app`; Ollama keeps running. Then:
 
 ```bash
 docker compose run --rm evaluate evaluation.passages models qwen3:8b
+```
+
+To compare rerankers on the same passages, name their folders. One is in the image:
+
+```bash
+docker compose run --rm evaluate evaluation.passages rerankers models/ms-marco-minilm-l6
 ```
 
 Start the app again with `docker compose up`. It has to be stopped because an open page loads its own model again every five seconds, which pushes the model being tested out of the graphics memory. The times would then be far too long.
@@ -336,7 +351,7 @@ Start the app again with `docker compose up`. It has to be stopped because an op
 uv run python -m evaluation.sentences third
 ```
 
-**What you should see.** The four counts, a table for each kind of error, then every sentence that was judged wrongly. The checks were improved after the first run of each set, so only the first runs show how the verifier does on new sentences. In the last one, it caught 44 of 60 wrong sentences, and stopped 20 of 60 right ones. A stopped sentence is replaced by the quote itself.
+**What you should see.** The four counts, a table for each kind of error, with how many of it were caught. The checks were improved after the first run of each set, so only the first runs show how the verifier does on new sentences. In the last one, it caught 44 of 60 wrong sentences, and stopped 20 of 60 right ones. A stopped sentence is replaced by the quote itself.
 
 **Proof.** The first runs, on sentences the verifier had never seen: [one](evidence/T22/held-out-first-run.md), [two](evidence/T22-second/second-first-run.md), [three](evidence/T22-third/third-first-run.md).
 
@@ -344,7 +359,12 @@ uv run python -m evaluation.sentences third
 
 **What it does.** Gives every model the same 11 planning and 6 writing tasks three times, and counts the right ones. The tasks and the rule for choosing are in `evaluation/model_test.yaml`.
 
-**How to operate it.** The models must be downloaded. `qwen3:8b` is, once the app has started:
+**How to operate it.** This uses the model. `qwen3:8b` is there once the app has started. Download any other one first, and add its name at the end of the second command:
+
+```bash
+docker compose exec ollama ollama pull qwen3:1.7b
+```
+
 
 ```bash
 docker compose run --rm evaluate evaluation.models qwen3:8b
@@ -364,7 +384,7 @@ docker compose run --rm evaluate evaluation.models qwen3:8b
 make page
 ```
 
-To see whether anything is missing, and what is still open:
+To see whether anything is missing, and what is still open, after `make check` or `make page`:
 
 ```bash
 uv run python -m tools.verification --final
@@ -376,7 +396,7 @@ To check this guide: whether each section has its parts, and whether every link,
 uv run python -m tools.guide
 ```
 
-To run a command and keep its output as proof, with a name for the folder and the requirement it proves:
+To run a command and keep its output as proof, with a name for the folder and the requirement it proves. This is only an example, so delete the new folder `AC-00` afterwards. After real proof, run `make page`:
 
 ```bash
 uv run python -m tools.evidence AC-00 --req EV-1 -- uv run python -m evaluation.questions
@@ -390,7 +410,7 @@ uv run python -m tools.evidence AC-00 --req EV-1 -- uv run python -m evaluation.
 
 **What it does.** Prints what each node does for a question, and the answer.
 
-**How to operate it.** Any number of questions, each in quotes:
+**How to operate it.** Uses the model. Any number of questions, each in quotes:
 
 ```bash
 docker compose run --rm evaluate tools.trace "What was OMV's revenue in 2024?" "cash MOL"
@@ -413,16 +433,25 @@ docker compose run --rm evaluate tools.trace "What was OMV's revenue in 2024?" "
 | `LLM_MAX_TOKENS` | `1024` | longest answer in tokens |
 | `LLM_SEED` | `7` | fixed seed |
 | `LLM_TIMEOUT` | `300` | seconds to wait for an answer |
+| `EMBEDDING_MODEL` | `bge-m3:latest` | model for the search. The stored passages belong to this one, so another one needs new data |
+| `ANALYST_DATABASE` | `data/analyst.duckdb` | the figures and passages |
+| `RERANKER_PATH` | `models/ms-marco-minilm-l6` | folder of the reranker |
 | `LLM_RECORDINGS` | `tests/recordings` | folder of the stored responses |
 
-**How to operate it.** Set a variable before the command, for example `LLM_MODE=replay`.
+**How to operate it.** Set a variable before the command, for example `LLM_SEED=8 docker compose up`. In Docker, the last three are fixed, and `OLLAMA_BASE_URL` is the Ollama of Compose. A model other than the default has to be downloaded first, as under [Compare models](#compare-models).
 
 **What you should see.** In replay mode, a request that was never recorded, or that has changed since, stops with a message that names the prompt. It is never answered from an old recording.
 
-**Record again.** Tests that use the real model replay by default. After a change of prompt, the tests that fail have to be recorded again. This needs an Ollama on this machine with both models, because the one in Docker cannot be reached from outside, and the reranker (`make reranker`, 23 MB). Then commit the new files in `tests/recordings/`:
+**Record again.** Tests that use the real model replay by default. After a change of prompt, the tests that fail have to be recorded again. This needs an Ollama on this machine with both models, because the one in Docker cannot be reached from outside, and the reranker (`make reranker`, 23 MB). The message of a test names the prompt without a recording. Record the whole question it belongs to, and then the two tests of the client:
+
+```bash
+LLM_MODE=record uv run python -m tools.trace "What were MOL's total assets in 2025?"
+```
 
 ```bash
 LLM_MODE=record uv run pytest -k real_model
 ```
+
+Then commit the new files in `tests/recordings/`.
 
 **Proof.** `tests/unit/test_llm.py`, and [a run against the real model](evidence/T06/live.txt).
