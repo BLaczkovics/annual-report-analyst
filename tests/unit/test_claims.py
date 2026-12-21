@@ -287,3 +287,88 @@ def test_statement_is_not_shown_beside_a_similar_figure() -> None:
     figures = [ratio("MOL", "net_debt_to_ebitda")]
     choice = Choice(statements=statements(figures, question))
     assert "below 1" not in "\n".join(about_figures(question, figures, [], choice))
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Did MVM's net finance cost rise in 2025?",
+        "Did MVM's net finance expense fall in 2025?",
+        "Was MVM's net finance expense lower in 2025 than in 2024?",
+        "Is MVM's net finance cost up over 2024?",
+    ],
+)
+def test_a_cost_is_not_answered_with_the_direction_of_a_result(question: str) -> None:
+    """The result fell because the cost rose. "Yes" to "did the cost fall?" was the opposite."""
+    assert word(question, change("MVM", "net_finance_result")) == ""
+
+
+def test_a_cost_is_not_compared_or_denied_as_a_result() -> None:
+    pair = fact("MVM", "net_finance_result"), fact("MOL", "net_finance_result")
+    assert word("Was MVM's net finance cost higher than MOL's in 2025?", *pair) == ""
+    assert word("Is MVM's net finance cost positive?", pair[0]) == ""
+    asked = "Why did MVM's net finance cost rise in 2025?"
+    assert "not so" not in lead(asked, change("MVM", "net_finance_result"))
+    assert is_named(asked, change("MVM", "net_finance_result"))
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    ("question", "figure"),
+    [
+        ("Did MVM's operating cash flow fall in 2024 and 2025?", "operating_cash_flow"),
+        ("Did MVM's cash fall during 2024 and 2025?", "cash"),
+        ("Was there a fall in MOL's revenue in 2024 and 2025?", "revenue"),
+        ("Is MOL's net debt up over 2024?", "net_debt"),
+        ("Is MOL's revenue down over 2025?", "revenue"),
+    ],
+)
+def test_no_word_if_the_years_can_be_read_in_two_ways(question: str, figure: Item | Ratio) -> None:
+    """It rose in 2024 and fell in 2025, so "in 2024 and 2025" is not "from 2024 to 2025"."""
+    company = "MVM" if "MVM" in question else "MOL"
+    assert word(question, change(company, figure), change(company, figure, 2023)) == ""
+
+
+def test_between_two_years_is_one_change() -> None:
+    asked = "Did MOL's revenue fall between 2024 and 2025?"
+    assert word(asked, change("MOL", "revenue")) == "Yes"
+
+
+@pytest.mark.req("UI-1")
+@pytest.mark.parametrize(
+    ("question", "company", "line"),
+    [
+        ("Why did MVM's free cash flow rise in 2025, compared with 2023?", "MVM", "free_cash_flow"),
+        ("Why did MOL's equity rise in 2025, against 2023?", "MOL", "equity"),
+        ("Why did MOL's equity grow in 2025, as a share of total assets?", "MOL", "equity"),
+        ("Why did MOL's receivables grow, in days of sales?", "MOL", "receivables"),
+        ("Why did MOL's EBITDA rise in 2025, on a clean CCS basis?", "MOL", "ebitda"),
+        ("Why did MOL's revenue rise in 2025, in dollar terms?", "MOL", "revenue"),
+        ("Why did MOL's revenue rise, or did it fall?", "MOL", "revenue"),
+        ("How much did MOL's revenue rise, or fall, in 2025?", "MOL", "revenue"),
+        ("How much did MOL's revenue grow, if at all?", "MOL", "revenue"),
+        ("What drove the increase in MOL's net profit in 2025, if any?", "MOL", "net_profit"),
+        ("Why did MOL's revenue rise in 2025? I thought it fell.", "MOL", "revenue"),
+        ("Why did MOL's revenue rise and equity fall in 2025?", "MOL", "revenue"),
+        ("Why did MOL's revenue rise despite the fall in 2025?", "MOL", "revenue"),
+    ],
+)
+def test_nothing_is_corrected_if_the_question_goes_on(
+    question: str, company: str, line: Item | Ratio
+) -> None:
+    """What follows can name another year or quantity, or take the claim back."""
+    assert "not so" not in lead(question, change(company, line))
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What happened to revenue at MOL?",
+        "What contributed to revenue at MOL?",
+        "MOL revenue by year",
+    ],
+)
+def test_line_after_an_ordinary_to_or_by_is_named(question: str) -> None:
+    assert is_named(question, fact("MOL", "revenue"))
+    assert not is_named("MOL's debt to equity", fact("MOL", "equity"))

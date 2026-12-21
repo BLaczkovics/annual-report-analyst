@@ -3,7 +3,7 @@
 import pytest
 
 from analyst.types import Finding, Passage, Reading
-from analyst.verify import is_quoted, problem, problems, whole_sentence
+from analyst.verify import is_quoted, problem, problems, says_the_same, whole_sentence
 
 TEXT = (
     "Nuclear energy The amount of EBITDA from nuclear energy was HUF 7.4 billion down on the"
@@ -119,6 +119,79 @@ def test_row_of_a_table_is_a_whole_quote(row: str) -> None:
     """Rows below were added, and with them numbers that belong to something else."""
     assert is_quoted(finding(row, "x", TABLE))
     assert whole_sentence(TABLE, row) == row
+
+
+CHANGES = (
+    "Million HUF 2025 2024 Change\nNet sales revenue 247,746 225,068 +22,678 +10\n"
+    "EBITDA 26,955 34,802 -7,847 -23\nImpairment - 317\nLoans n.a. 12\n"
+    "Employees 4,512\nStations 1,020\nMVM sold one plant."
+)
+
+
+@pytest.mark.req("GR-4")
+@pytest.mark.parametrize("row", CHANGES.splitlines()[1:7])
+def test_row_with_signs_dashes_or_one_number_is_whole(row: str) -> None:
+    """The EBITDA of the next row passed the check as the revenue."""
+    assert whole_sentence(CHANGES, row) == row
+
+
+@pytest.mark.req("GR-4")
+@pytest.mark.parametrize("gap", ["-", "-\n", ""])
+def test_quote_does_not_begin_inside_a_word(gap: str) -> None:
+    """ "Non-current liabilities" was quoted as "Current liabilities"."""
+    text = f"Non{gap}current liabilities are up by HUF 162.7 billion."
+    quote = "Current liabilities are up by HUF 162.7 billion."
+    assert not is_quoted(finding(quote, "x", text))
+    assert is_quoted(finding(quote, "x", f"{text} {quote}"))
+
+
+@pytest.mark.req("GR-4")
+@pytest.mark.parametrize(
+    ("text", "quote"),
+    [
+        (
+            "MOL spent more. In 2023 HUF 43,177 million was used up for several projects.",
+            "HUF 43,177 million was used up for several projects.",
+        ),
+        (
+            "It is so. If this is unjustified, the Mining Authority will impose the royalty.",
+            "Mining Authority will impose the royalty.",
+        ),
+        (
+            "It is so. If the lower production is unjustified in the opinion of the state, the\n"
+            "Mining Authority will impose the royalty.",
+            "Mining Authority will impose the royalty.",
+        ),
+    ],
+)
+def test_beginning_of_a_sentence_is_not_lost(text: str, quote: str) -> None:
+    begun = " ".join(text.split()).partition(". ")[2]
+    assert whole_sentence(text, quote) == begun
+
+
+def test_heading_is_not_added_to_a_sentence() -> None:
+    text = "Total 5 6\nLiquidity\nMOL has enough cash.\nMVM has more."
+    assert whole_sentence(text, "MOL has enough cash.") == "MOL has enough cash."
+    assert whole_sentence(text, "MVM has more.") == "MVM has more."
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [
+        (
+            "Demand and sales in Slovakia decreased.",
+            "Demand and sales in Croatia decreased.",
+            False,
+        ),
+        ("Demand and sales increased.", "Demand and sales decreased.", False),
+        ("Sales in Slovakia rose by 5%.", "Sales in Croatia rose by 5%.", False),
+        ("MOL's sales rose by 5%.", "Sales rose by 5%.", True),
+        ("MOL sold the plant.", "The plant was sold by MOL.", True),
+    ],
+)
+def test_only_a_repetition_is_left_out(one: str, other: str, same: bool) -> None:
+    assert says_the_same(one, other) == same
+    assert says_the_same(other, one) == same
 
 
 def test_exception_after_a_comma_is_not_lost() -> None:

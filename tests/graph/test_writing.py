@@ -183,6 +183,18 @@ def test_true_quote_comes_before_additions_of_the_second_draft() -> None:
     assert "- MOL opened 12 shops." in answer
 
 
+def test_right_sentence_is_not_cut_off_without_a_word() -> None:
+    quotes = ("Volumes grew by 4% to 210.", "Rijeka runs again.", "Storage was sold.")
+    first = reading(
+        (quotes[0], "Volumes reached 210."),
+        (quotes[0], "Volumes grew by 7%."),
+        (quotes[1], quotes[1]),
+    )
+    llm = Scripted(written(CASH, STATIONS), readings=[first, reading((quotes[2], quotes[2]))])
+    _, text = run(llm, texts=(" ".join(quotes),))
+    assert "- Storage was sold." in text
+
+
 def test_second_draft_can_say_that_it_is_only_a_part() -> None:
     right = (WRONG[0], "MOL's sales of fuel rose by 4%.")
     llm = Scripted(
