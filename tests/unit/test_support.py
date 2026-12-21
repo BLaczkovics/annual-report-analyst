@@ -38,6 +38,45 @@ Diesel (kt) 11,617 11,181"""
 RISK = """Total Oil Gas Other
 Past due 87,989 44,306 43,683 97,031 44,873 52,158"""
 
+COSTS = """1.1. Income Statement
+HUF million
+2025 2024 Change Change %
+Staff costs 335,856 307,447 +28,409 +9
+Net sales revenue 3,814,054 4,533,736 -719,682 -16
+Current provisions 51,555 55,663 -4,108 -7
+Non-current provisions 61,555 65,663 -4,108 -6"""
+
+MOVES = """Land Plant Other Total
+Balance at 1 January 2024 100 200 50 350
+Depreciation 6 16 16 38
+Balance at 31 December 2024 94 184 34 312
+Depreciation 7 17 17 41
+Balance at 31 December 2025 87 167 17 271"""
+
+STAKES = """Associates 31.12.2025 31.12.2024
+Duna Zrt. 25.00% 6,360 25.00% 7,019
+Income tax effect 72 311
+Hungarian retail network 7,972 7,972
+Slovak retail network 8,076 8,594"""
+
+FINANCE = """2025 2024
+Interest received 300,000 400,000
+Total 361,931 422,534
+Interest paid 200,000 300,000
+Total 261,931 322,534"""
+
+MORE = (
+    "The hedge was - HUF 62,811 million at the end of 2025. The bonds (as at 31 December 2025:"
+    " HUF 488,890 million and as at 31 December 2024: HUF 585,126 million) reduce the risk."
+    " The rates are in a range of 5.1% and 22.5% in all countries. The group supplies nearly"
+    " 1.7 million customers. Chinese makers exported 7.1 million cars. Costs are up to 35% lower."
+    " The group must settle its liability by surrendering allowances. The tax was abolished from"
+    " 2025. The Group does not reduce the carrying amount of the asset by the grants, but"
+    " recognises them as deferred income. EBITDA reached HUF 73.8 bn after a 17% decrease from"
+    " 2024. Joint control exists as the relevant activities require unanimous consent."
+    " Other income grew by HUF 29.8 billion because of a compensation."
+)
+
 TEXT = (
     "Electricity costs fell by HUF 84.6 billion due to the lower prices, while gas costs dropped"
     " by HUF 607.0 billion because of lower volumes. System expenses decreased by HUF 32.6 billion."
@@ -101,6 +140,25 @@ CASH, PAID = row(BALANCE, "Cash"), row(BALANCE, "Dividends")
         (TEXT, said(TEXT, "Imports"), "Imports covered about 24% of consumption in 2025."),
         (TEXT, said(TEXT, "Imports"), "Imports made up 25.4% of consumption a year earlier."),
         (TEXT, said(TEXT, "negative"), "The new segment had an EBITDA loss of HUF 20.3 billion."),
+        (COSTS, row(COSTS, "Net"), "MVM's net sales revenue was HUF 3.8 trillion in 2025."),
+        (COSTS, row(COSTS, "Staff"), "Staff costs rose by HUF 28.4 billion."),
+        (MOVES, row(MOVES, "Dep"), "The depreciation was 38 in total in 2024."),
+        (MOVES, row(MOVES, "Dep", 1), "The depreciation was 41 in total in 2025."),
+        (MOVES, row(MOVES, "Bal", 2), "The balance was 271 at the end of 2025."),
+        (STAKES, row(STAKES, "Income"), "The income tax effect on the loss was 311 in 2024."),
+        ("Outlook\n" + RETAIL, RETAIL, "Consumer Services' EBITDA was HUF 324.2 billion in 2025."),
+        (
+            SEGMENTS,
+            WASTE,
+            "Circular Economy Services lost HUF 29.0 billion (USD 85 million) in 2025,"
+            " and HUF 33.4 billion (USD 88 million) in 2024.",
+        ),
+        (MORE, said(MORE, "bonds"), "The bonds stood at HUF 488,890 million at the end of 2025."),
+        (MORE, said(MORE, "range"), "The rates are at least 5.1%."),
+        (MORE, said(MORE, "abolished"), "MOL no longer pays the tax, as it was abolished."),
+        (MORE, said(MORE, "grants"), "MOL recognises grants as deferred income."),
+        (MORE, said(MORE, "17%"), "MOL's EBITDA fell by 17% in 2025."),
+        (MORE, said(MORE, "Joint"), "Joint control exists because activities require consent."),
     ],
 )
 def test_right_sentence_is_not_stopped(text: str, quote: str, sentence: str) -> None:
@@ -180,6 +238,36 @@ def test_right_sentence_is_not_stopped(text: str, quote: str, sentence: str) -> 
             "is not in the quote",
         ),
         (TEXT, said(TEXT, "Meroco"), "MOL owns 25% of Meroco in Croatia.", "another country"),
+        # as in the sentences that were held out
+        (COSTS, row(COSTS, "Staff"), "MVM spent HUF 28,409 million on staff.", "is a change"),
+        (COSTS, row(COSTS, "Cur"), "Current provisions fell to HUF 4,108 million.", "is a change"),
+        (COSTS, row(COSTS, "Cur"), "Non-current provisions were HUF 51,555 million.", "is about"),
+        (COSTS, row(COSTS, "Non"), "Current provisions were HUF 61,555 million.", "is about"),
+        (COSTS, row(COSTS, "Staff"), "Staff costs were HUF 335,856 in 2025.", "scale"),
+        (MOVES, row(MOVES, "Dep"), "The depreciation was 38 in 2025.", "is the number of 2024"),
+        (STAKES, row(STAKES, "Duna"), "Duna Zrt. was worth 6,360 in 2024.", "which column"),
+        (
+            STAKES,
+            "Hungarian retail network 7,972 7,972\nSlovak retail network 8,076 8,594",
+            "The Hungarian retail network had 8,076, and the Slovak retail network 7,972.",
+            "is not the number of",
+        ),
+        (FINANCE, row(FINANCE, "Total", 1), "Total interest paid was 361,931.", "not in the quote"),
+        (FINANCE, row(FINANCE, "Total"), "The interest paid was 361,931 in total.", "total of"),
+        (MORE, said(MORE, "hedge"), "The hedge had a value of HUF 62,811 million.", "negative"),
+        (
+            MORE,
+            said(MORE, "bonds"),
+            "The bonds were HUF 585,126 million in 2025.",
+            "number of 2025",
+        ),
+        (MORE, said(MORE, "range"), "The rates are no lower than 22.5%.", "other direction"),
+        (MORE, said(MORE, "range"), "The rates do not exceed 5.1%.", "other direction"),
+        (MORE, said(MORE, "nearly"), "It supplies more than 1.7 million customers.", "direction"),
+        (MORE, said(MORE, "up to"), "Costs are 35% lower.", "'up to' is missing"),
+        (MORE, said(MORE, "Chinese"), "European makers exported 7.1 million cars.", "country"),
+        (MORE, said(MORE, "settle"), "MOL settles its liability in September.", "September"),
+        (MORE, said(MORE, "Other"), "MOL received HUF 29.8 billion as compensation.", "a change"),
     ],
 )
 def test_planted_error_is_caught(text: str, quote: str, sentence: str, reason: str) -> None:
@@ -205,3 +293,13 @@ def test_row_that_is_shown_instead_can_be_read() -> None:
         '"1.3. Assets | HUF million | 31.12.2025 31.12.2024 Change Change % |'
         ' Cash and cash equivalents 271,030 297,501 -26,471 -9"'
     )
+
+
+@pytest.mark.req("GR-4")
+def test_ebitda_of_a_division_is_not_that_of_the_group() -> None:
+    text = "2025 2024 Change Change %\nEBITDA 104,404 143,397 -38,993 -27"
+    section, quote = "2.5. International business division", "EBITDA 104,404 143,397 -38,993 -27"
+    wrong = finding(text, quote, "MVM's EBITDA was 104,404 in 2025.", section, "MVM")
+    right = finding(text, quote, "The International EBITDA was 104,404 in 2025.", section, "MVM")
+    assert "International" in str(problem(wrong))
+    assert problem(right) is None
