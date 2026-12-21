@@ -612,3 +612,24 @@ def test_two_years_are_two_sums_unless_they_are_to_be_added() -> None:
     assert "HUF 834,398 million" in each["answer"].text
     both = ask("What were MOL's provisions of 2024 and 2025 taken together?", result(PROVISIONS))
     assert only(both).amount == "HUF 1,659,252 million"
+
+
+@pytest.mark.req("GR-1")
+def test_open_question_about_a_line_still_searches_the_text() -> None:
+    steps = [
+        figure("inventories", "inventories", company="MOL"),
+        search("inventories"),
+    ]
+    state = ask("what's happening with MOL inventories in 2025", steps=steps)
+    assert write(state["plan"].steps) == ["fact MOL inventories 2025", "narrative MOL 2025"]
+
+
+@pytest.mark.req("GR-1", "TL-6")
+def test_part_that_is_no_line_is_searched_for_beside_a_figure() -> None:
+    state = ask(
+        "Inventories and pledged goods at MOL, 2025",
+        result([line("MOL: Inventories")]),
+        steps=[CALCULATION | {"asks": "inventories and pledged goods"}],
+        missing=["pledged goods"],
+    )
+    assert write(state["plan"].steps) == ["fact MOL inventories 2025", "narrative MOL 2025"]
