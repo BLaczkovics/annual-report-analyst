@@ -127,7 +127,7 @@ What it does show: whoever already has the number can check it in the PDF in abo
 
 **Is the agent worth its time?** For figures and ratios that come from the three statements, yes: more of them right, and no slower. For everything that has to be searched in the text, figures included, only for a reader to whom a wrong statement costs more than a missing one. That is true of the main user, a credit analyst. But 14 seconds for an answer that is often incomplete is not good enough.
 
-**Does it save a person time?** Not shown. For single figures from the statements, a person with the PDF was about as fast in both rounds. What the app adds there is the page and the marked line with every figure, not speed.
+**Does it save a person time?** Not shown. For single figures from the statements, one person was about as fast with the PDF alone, in the round that can be compared. What the app adds there is the page and the marked line with every figure, not speed.
 
 **What should change next**
 
