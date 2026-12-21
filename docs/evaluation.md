@@ -85,7 +85,7 @@ On 21 December 2026, one person, who is building the app, checked ten figures fr
 
 The 12 seconds between them prove nothing either. The first answer of the app took 11 seconds, because a model had to be loaded. In the PDF, one search showed nothing at first, and the line name on the task sheet was not the one MOL prints. Each of these could be as large as the difference. One figure was confirmed in a table by segment, not in the statement.
 
-What it does show: whoever already has the number can check it in the PDF in about 28 seconds, and the app has no proven advantage there. Finding a figure one does not know, in notes or text for example, was not timed.
+What it does show: whoever already has the number can check it in the PDF in about 28 seconds, and the app has no proven advantage there. How long it takes to find an unknown figure in the PDF was not timed, and neither were figures from the notes or the text.
 
 ## Conclusions
 
