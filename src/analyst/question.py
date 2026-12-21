@@ -32,7 +32,8 @@ _ADVICE = re.compile(
 )
 _DIRECTION = re.compile(
     r"\b(?:(?<!add )(?<!adds )(?<!added )up|(?<!break )down|ris(?:e|en|ing)|rose"
-    r"|fall(?:en|ing)?|fell|grow(?:n|ing|th)?|grew"
+    r"|fall(?:en|ing)?|fell|grow(?:n|ing|th)?|grew|drop(?:s|ped|ping)?|jump(?:s|ed)?"
+    r"|shr[iau]nk(?:ing)?"
     r"|trend|(?:improv|increas|decreas|declin|deteriorat|worsen)\w*)\b",
     re.IGNORECASE,
 )

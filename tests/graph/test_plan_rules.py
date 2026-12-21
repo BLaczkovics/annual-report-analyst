@@ -412,3 +412,9 @@ def test_two_years_that_are_named_do_not_bring_the_one_between() -> None:
     between = draft("figure MOL equity 2023 2025", "between 2023 and 2025")
     plan, _ = planned("What was MOL's equity between 2023 and 2025?", between)
     assert plan == ["fact MOL equity 2023 2024 2025"]
+
+
+@pytest.mark.parametrize("word", ["drop", "dropped", "jump", "shrink"])
+def test_other_words_for_a_direction_need_two_years(word: str) -> None:
+    plan, _ = planned(f"Did MOL's revenue {word}?", draft("figure MOL revenue 2025"))
+    assert plan == ["change MOL revenue 2024 2025"]

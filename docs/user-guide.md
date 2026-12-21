@@ -122,8 +122,8 @@ Read the pages before you rely on them. In a test with 20 new questions, the sea
 |---|---|
 | plan | which figures, ratios, changes and searches are needed, or why the question cannot be answered |
 | facts | the figures found, or what is missing |
-| calculate | the ratio or the change, or which figure stands in the way |
-| research | what was searched for, how many passages answer the question, and their pages. Its own four steps stand above it: rewrite (the words searched for), retrieve (the closest passages), rerank (the best eight), grade (which of them answer) |
+| calculate | the ratio, the change or the sum, or which figure stands in the way |
+| research | what was searched for, how many passages answer the question, and their pages. Its own four steps stand above it: rewrite (the words searched for), retrieve (the closest passages), rerank (the best twelve), grade (which of them answer) |
 | synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
 | verify | whether every quote is in its passage, and whether the quote supports the sentence: number, year, sign, unit, direction, cause. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 

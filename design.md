@@ -56,6 +56,7 @@ src/analyst/
   plans.py         kinds of step, the schema for the model, the order of the tasks
   question.py      years and companies, as read in the question
   settle.py        from the draft of the model to the plan of the app
+  calculations.py  whether lines the model picked fit the question, and the steps for them
   store.py         read-only access to DuckDB: facts, chunks, vector search
   verify.py        checks each sentence about a passage, no LLM
   quotes.py        finds a quote in its passage and completes it
@@ -65,7 +66,7 @@ src/analyst/
   tables.py        what each number of a table row is: year, change, unit
   amounts.py       numbers in a sentence, with unit and year
   wording.py       words for directions, causes, limits and negations
-  tools.py         lookup_fact, compute_ratio, explain_change, search_reports
+  tools.py         lookup_fact, compute_ratio, explain_change, work_out, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
   statements.py    what is true about figures: higher, lower, rose, fell
   claims.py        what a question claims about a figure
@@ -197,6 +198,15 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 - A ratio in money, such as net debt or EBITDA, is split into the effects of its inputs. For any other ratio the change is given in percentage points or as a plain difference.
 - A payment is printed as a negative number. Its change is that of the amount paid, or "+38,958" would stand for a fall in capital expenditure.
 
+**Any other calculation (TL-6, added in T26).** The 32 lines and 19 ratios the planner knows do not cover a question such as "MOL's current and non-current other assets together". `work_out` adds, subtracts and divides any of the about 145 lines of each company, also of both companies or of two years.
+
+- **The model picks lines, nothing else.** In a second call it gets the printed names of all lines, without values, and writes which ones are added, taken away or divided by. The schema lists only lines that exist. The call is made only if the plan needs it.
+- **Code decides whether the lines fit.** A wrong sum looks as sure as a right one. So there is no result if the question has no word for two or more of the lines, if a total stands beside its own part, or if a line is added and taken away again. If one line is not named in the question, the answer says which.
+- **A part that is not a line** (a segment, lease liabilities, the number of employees) stops the calculation. The other figures are given, and the text is searched for the part. Numbers from the text have no check, so they are never calculated with.
+- **Signs.** A payment counts as the amount paid, however the report prints it. Both companies print their net finance cost as a loss, so its sign is turned as well.
+- **One name for each line.** If a label stands in two places, such as MVM's derivative financial assets, its place is added. A line that two statements repeat counts once.
+- **Shown:** the formula, and every line with its value and page. The spreadsheet has it as a formula.
+
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
 
 **Passages.** Commentary (122 pages) and notes (492 pages) are cut into 1,790 passages of at most 1,400 characters, about 350 tokens.
@@ -234,14 +244,15 @@ class State(TypedDict):
     answer: Answer | None
 ```
 
-**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, lines and ratios, so an unknown one cannot be produced. If the question names companies that have a report, only these are allowed. The app knows four kinds of step:
+**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, lines and ratios, so an unknown one cannot be produced. If the question names companies that have a report, only these are allowed. The app knows five kinds of step:
 
 ```
 fact(company, item, years)     ratio(company, name, years)
 change(company, item, years)   narrative(company, years, topic)
+calculation(terms, years)      each term: company, line, year, and + - or /
 ```
 
-`change` is a kind of its own, because it has to say which line changed. It runs in `calculate`, so it needs no node.
+`change` is a kind of its own, because it has to say which line changed. It runs in `calculate`, so it needs no node. The same holds for `calculation`.
 
 The model writes less than that, because an 8B model is unreliable at choices that code can make:
 
@@ -250,6 +261,8 @@ The model writes less than that, because an 8B model is unreliable at choices th
 | `asks`: the words of the question each step answers, before the step itself | nothing; quoting first keeps it from planning everything that is related |
 | `figure` with the name of a line or a ratio | whether it is looked up or calculated |
 | `change` with the name of a line or a ratio | both are calculated by the same tool |
+| `calculation`, for a line without a name on its list or for a result of several lines | which lines, in a second call (TL-6), and whether they fit |
+| a search for something that is a line, such as "turnover" | the line is looked up instead, if the question asks for the amount and not for a reason or a part |
 | the closest name on its list, although `asks` says something else, such as "gross margin" | four such cases become a search, and EBIT is the operating profit |
 | the years of a step, and `period`, the words that name them | see below |
 | `other_companies`, and `outside` for what no annual report holds | whether these words are in the question; the answer names them as missing |
@@ -257,7 +270,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 **The question outranks the model.** Which years and companies a question names is written there, so code reads it (`question.py`, `settle.py`). The schema lists only companies and years that exist, so a model that is asked for 2019 would take another year without saying so. The rules:
 
 - Years in the question win, in any usual spelling: 2024, FY24, 2024/25, "since 2023", "from 2023 to 2025". Figures of other years are dropped, except the year before, to compare with.
-- A period such as "since 2023" takes all its years, also if the model stops earlier.
+- A period such as "since 2023" takes all its years, also if the model stops earlier. "Both years" and "the last two years" are the latest two. "2023 and 2025" are two years, "between 2023 and 2025" three.
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
 - A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
@@ -295,7 +308,7 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 
 - First it says whether the passages state what is asked: yes, partly or no. The order matters: after writing three sentences it said "yes" nearly always.
 - Then it copies up to three sentences or table rows, and says each in one sentence of its own. If they are written again, what is new is added to what was right.
-- With "no", nothing is repeated. The answer names the closest pages and says that they do not state it.
+- With "no", the answer says that no passage states it, and gives the closest quotes in the words of the report. Until T26 it named only their pages. In the first evaluation, that threw away useful quotes in 6 of 20 questions.
 
 If the model cannot be used, the answer still has every figure and the pages that were found.
 
@@ -350,14 +363,14 @@ flowchart LR
 
 | Node | What it does |
 |---|---|
-| `rewrite` | first pass: the question as it was asked, and the topic from the plan, without a model call. Second pass: the language model gets the first queries, is told that they failed, and writes up to three others. A query with the same words is not searched again |
+| `rewrite` | first pass: the question as it was asked, the topic from the plan, and up to three queries of the language model in the words a report would use. Second pass: the model gets the first queries, is told that they failed, and writes up to three others. A query with the same words is not searched again |
 | `retrieve` | filter by company and year in SQL, rank by meaning (exact cosine) and by words (BM25), join both by reciprocal rank fusion, top 20 |
-| `rerank` | cross-encoder on the 20 pairs of each query and year. The lists take turns until 8 passages are kept, so that no year is left out |
-| `grade` | one LLM call for all 6, returning relevant or not for each |
+| `rerank` | cross-encoder on the 20 pairs of each query and year. The lists take turns until 12 passages are kept, so that no year is left out |
+| `grade` | one LLM call for all 12, with one of three verdicts for each |
 
 **Two rankings.** Vectors find a passage that says the same in other words, but blur fixed terms such as "margin call". In the test of T14, meaning alone found a fitting passage for 7 of 10 questions, both rankings together for all 10. The settings are the usual ones from the literature. The words are counted in memory for each search, so no index, extension or service is needed.
 
-**Judging.** One call for all eight passages. One call for each was more exact, but took longer and lost a third of the fitting ones. With "relevant or not" the model called something relevant for every question, also where the reports have no answer. Three verdicts, and the question repeated after the passages, changed that: "same subject" gives it a place for what only looks right. A cut-off on the reranker's score cannot do this: for a question about cryptocurrencies, which neither report mentions, the best passage has a score of 0.95.
+**Judging.** One call for all twelve passages. One call for each was more exact, but took longer and lost a third of the fitting ones. With "relevant or not" the model called something relevant for every question, also where the reports have no answer. Three verdicts, and the question repeated after the passages, changed that: "same subject" gives it a place for what only looks right. A cut-off on the reranker's score cannot do this: for a question about cryptocurrencies, which neither report mentions, the best passage has a score of 0.95.
 
 **Several topics.** Topics of one question in the same reports become one search when the tasks are made. Each search costs at least one model call, and 10 of the 46 plans for the building questions have more than one.
 
