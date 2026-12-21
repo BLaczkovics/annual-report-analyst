@@ -6,6 +6,7 @@
 
 EV-10:
   check: >-
-    One person checked ten figures against the reports, five with the app (128 s) and five with the
-    PDF alone (141 s). All matched. The two times cannot be compared, see docs/evaluation.md.
+    One person, two rounds of ten figures, half with the app and half with the PDF alone. First
+    round 128 s and 141 s, not comparable. Second round with the same job for both: median 28.3 s
+    and 27.0 s, 5 and 4 of 5 right, no clear difference. See docs/evaluation.md.
   done: 2026-12-21

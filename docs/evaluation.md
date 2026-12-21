@@ -95,7 +95,21 @@ What it does show: whoever already has the number can check it in the PDF in abo
 - **When a way is called quicker.** Only if it wins all five pairs and has no more errors than the other. Otherwise the result is *no clear difference*.
 - **What it cannot show.** It is still one person who is building the app. The lines are ones the app has stored by name, which is its best case. The person has seen some of these pages before.
 
-The result will stand here once the round is done.
+**Result of the second round: no clear difference.** The app was quicker in three pairs, the PDF in two. The same person did it on 21 December 2026, with the number 8 for the draw.
+
+| Line | With the app | In the PDF alone |
+|---|--:|--:|
+| Non-current assets | 33.0 s (MOL) | 27.0 s (MVM) |
+| Operating profit | 26.9 s (MVM) | 27.1 s (MOL) |
+| Finance income | 28.3 s (MOL) | 26.9 s (MVM) |
+| Income tax paid | 23.0 s (MVM) | 23.6 s (MOL) |
+| Equity | 28.7 s (MOL) | not found, counts as 90 s (MVM) |
+| Median | 28.3 s | 27.0 s |
+| Right figures and pages | 5 of 5 | 4 of 5 |
+
+- **For a line that is easy to search, the app saves no time.** In the first four pairs, the two ways took 111 and 105 seconds in all. The app answers in about 2 seconds. The rest is reading, typing and checking, which both ways need.
+- **For a line that is hard to search, it may help.** The person could not find MVM's equity: *equity* and *balance sheet* had too many matches, 213 and 106 in the text of that PDF. This is one figure, not a proof. It was also made harder by the card, which said *balance sheet*, while MVM calls it *statement of financial position*.
+- **The totals of all five, 140 and 195 seconds, would mislead.** The whole difference comes from the figure that was not found.
 
 ## Conclusions
 
@@ -112,6 +126,8 @@ The result will stand here once the round is done.
 - **Explain.** It has 13 of 40 points.
 
 **Is the agent worth its time?** For figures and ratios that come from the three statements, yes: more of them right, and no slower. For everything that has to be searched in the text, figures included, only for a reader to whom a wrong statement costs more than a missing one. That is true of the main user, a credit analyst. But 14 seconds for an answer that is often incomplete is not good enough.
+
+**Does it save a person time?** Not shown. For single figures from the statements, a person with the PDF was about as fast in both rounds. What the app adds there is the page and the marked line with every figure, not speed.
 
 **What should change next**
 

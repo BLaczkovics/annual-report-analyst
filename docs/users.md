@@ -59,6 +59,8 @@ Writing references instead of numbers is therefore **not our invention**. What w
 | We measure how long a person needs to check a figure, with the product and with the PDF alone | 3, 4 | EV-10, T25 |
 | What changed in the risk section since last year | 5 | `improvements.md`, takes longer |
 
+**What the timing showed:** for single figures from the statements, one person was about as fast with the PDF alone ([evaluation](evaluation.md#checking-time)). So saving time on such figures is not proven.
+
 Already planned, and supported by what we found: the spreadsheet (UI-6), both values of a restated figure, the parts behind a change (TL-5), and the sums shown under each figure. Those sums also catch what finding 6 describes: a missing line no longer adds up.
 
 ## What would prove us wrong

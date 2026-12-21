@@ -301,6 +301,7 @@ flowchart LR
 - **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, the checking time is measured (EV-10), and conclusions are written.
 - **Proof:** AC-11.
 - **Covers:** EV-6, EV-7, EV-8, EV-9, EV-10 · **Goals:** G02, G15
+- **Status:** done
 
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.

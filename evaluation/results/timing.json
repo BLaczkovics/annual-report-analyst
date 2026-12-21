@@ -1,0 +1,107 @@
+{
+  "number": 8,
+  "cards": [
+    {
+      "way": "pdf",
+      "company": "MVM",
+      "item": "non_current_assets"
+    },
+    {
+      "way": "app",
+      "company": "MOL",
+      "item": "non_current_assets"
+    },
+    {
+      "way": "app",
+      "company": "MVM",
+      "item": "operating_profit"
+    },
+    {
+      "way": "pdf",
+      "company": "MOL",
+      "item": "operating_profit"
+    },
+    {
+      "way": "pdf",
+      "company": "MVM",
+      "item": "finance_income"
+    },
+    {
+      "way": "app",
+      "company": "MOL",
+      "item": "finance_income"
+    },
+    {
+      "way": "app",
+      "company": "MVM",
+      "item": "income_tax_paid"
+    },
+    {
+      "way": "pdf",
+      "company": "MOL",
+      "item": "income_tax_paid"
+    },
+    {
+      "way": "pdf",
+      "company": "MVM",
+      "item": "equity"
+    },
+    {
+      "way": "app",
+      "company": "MOL",
+      "item": "equity"
+    }
+  ],
+  "answers": [
+    {
+      "seconds": 27.0,
+      "value": "3,822,929",
+      "page": "4"
+    },
+    {
+      "seconds": 33.0,
+      "value": "5,624,298",
+      "page": "199"
+    },
+    {
+      "seconds": 26.9,
+      "value": "474,369",
+      "page": "10"
+    },
+    {
+      "seconds": 27.1,
+      "value": "436,488",
+      "page": "197"
+    },
+    {
+      "seconds": 26.9,
+      "value": "261,224",
+      "page": "6"
+    },
+    {
+      "seconds": 28.3,
+      "value": "127,245",
+      "page": "197"
+    },
+    {
+      "seconds": 23.0,
+      "value": "-190,006",
+      "page": "12"
+    },
+    {
+      "seconds": 23.6,
+      "value": "200,025",
+      "page": "201"
+    },
+    {
+      "seconds": 90.0,
+      "value": "",
+      "page": ""
+    },
+    {
+      "seconds": 28.7,
+      "value": "4,562,393",
+      "page": "199"
+    }
+  ]
+}
