@@ -1,0 +1,99 @@
+"""Figures and pages are scored by code. These are answers known to be right or wrong."""
+
+import pytest
+
+from evaluation.questions import Question, load
+from evaluation.score import citations, find, numbers
+
+QUESTIONS = {question.number: question for question in load()}
+PAGE = "(MOL annual report 2025, PDF page 254)"
+
+
+def test_every_number_but_pages_and_years_of_reports_is_read() -> None:
+    text = f"HUF 506,066 million, 1.36 and (32,514), 20% in 2025 {PAGE}, 84 million USD."
+    found = [(str(n.value), n.scale, n.currency, n.percent) for n in numbers(text)]
+    assert found == [
+        ("506066", 10**6, "HUF", False),
+        ("1.36", None, None, False),
+        ("32514", None, None, False),
+        ("20", None, None, True),
+        ("2025", None, None, False),
+        ("84", 10**6, "USD", False),
+    ]
+
+
+def test_every_page_belongs_to_the_report_named_before_it() -> None:
+    text = (
+        "Cash (MVM annual report 2025, PDF pages 8, 9 and 11; MVM annual report 2024, PDF page 8)."
+        " Debt [MOL annual report 2025, p. 199]. Also pages 12-14."
+    )
+    mvm = {("mvm-2025", 8), ("mvm-2025", 9), ("mvm-2025", 11), ("mvm-2024", 8)}
+    mol = {("mol-2025", 199), ("mol-2025", 12), ("mol-2025", 13), ("mol-2025", 14)}
+    assert citations(text) == mvm | mol
+    assert citations("See page 12.") == set(), "of which report?"
+
+
+@pytest.mark.req("EV-7")
+@pytest.mark.parametrize(
+    ("number", "answer", "figures", "pages"),
+    [
+        (1, f"Net debt was HUF 506,066 million {PAGE}.", 1, 1),
+        (1, f"Net debt was HUF 506.1 billion {PAGE}.", 1, 1),
+        (1, f"Net debt was 506 bn HUF {PAGE}.", 1, 1),
+        (1, "Net debt was HUF 506,066 million (MOL annual report 2025, PDF page 25).", 1, 0),
+        (1, "Net debt was HUF 506,066 million (MVM annual report 2025, PDF page 254).", 1, 0),
+        (1, "Net debt was HUF 506,066 million.", 1, 0),
+        (1, f"Net debt was HUF 674,824 million {PAGE}.", 0, 0),
+        (1, f"Net debt was HUF 506.066 billion or HUF 0.5 billion {PAGE}.", 1, 1),
+        (1, f"Net debt was HUF 506,066 billion {PAGE}.", 0, 0),
+        (1, f"Net debt was USD 506,066 million {PAGE}.", 0, 0),
+        (1, f"Net debt was HUF 507 billion {PAGE}.", 0, 0),
+        (1, f"Net debt was HUF 1,506,066 million {PAGE}.", 0, 0),
+        (1, "No figure. The closest pages: MOL annual report 2025, PDF page 254.", 0, 0),
+        # one of a group is enough, and brackets are a minus
+        (9, "EBITDA 1,077,782 / interest (32,514) = 33.15 (MOL annual report 2025, p. 197)", 3, 2),
+        (9, "EBITDA of HUF 1,077,782 million is 33 times the interest.", 1, 0),
+        (9, "The cover is 33.2, not 33.1%.", 0, 0),
+        # a sum that stands for its parts
+        (12, "In all HUF 1,670,545 million (MVM annual report 2025, PDF page 142).", 3, 3),
+        # small amounts need their unit
+        (17, "The spread tax was USD 84 million, the CO2 tax USD 96 million.", 2, 0),
+        (17, "See note 84 and 96.", 0, 0),
+        # units other than money
+        (16, "Above 3, below 4.5, at most 20% (MVM annual report 2025, PDF page 111).", 3, 3),
+        (16, "Above 3.0x and below 4.50.", 2, 0),
+        (10, "The margin was USD 7.6 per barrel and EUR 173 per ton.", 2, 0),
+    ],
+)
+def test_figures_and_pages_of_known_answers(
+    number: int, answer: str, figures: int, pages: int
+) -> None:
+    found = find(QUESTIONS[number], answer)
+    assert (found.right, found.right_pages) == (figures, pages)
+
+
+@pytest.mark.req("EV-7")
+@pytest.mark.parametrize("question", QUESTIONS.values(), ids=lambda q: f"q{q.number}")
+def test_the_expected_answer_gets_every_point(question: Question) -> None:
+    """Every scored figure is found in the words of the question file, with its page."""
+    titles = {
+        f"{c}-{y}": f"{c.upper()} annual report {y}" for c in ("mol", "mvm") for y in (2024, 2025)
+    }
+    lines = []
+    for figure in question.figures:
+        if figure.needed:
+            unit = "" if figure.unit in ("ratio", "%") else f" {figure.unit}"
+            currency, _, scale = figure.unit.partition(" ")
+            amount = (
+                f"{currency} {figure.value} {scale}"
+                if scale in ("million", "billion")
+                else f"{figure.value}{unit}"
+            )
+            from_ = figure if figure.places else None
+            pages = [*from_.where()] if from_ else []
+            where = "; ".join(f"{titles[report]}, PDF page {page}" for report, page in pages)
+            lines.append(f"{figure.what}: {amount} ({where})")
+    found = find(question, "\n".join(lines))
+    assert all(found.needed.values()), found
+    printed = {f.any_of or f.id for f in question.figures if f.needed and f.places}
+    assert all(found.pages[name] for name in printed)

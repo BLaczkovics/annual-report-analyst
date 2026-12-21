@@ -6,7 +6,7 @@ What you can do, how, what you should see, and where the proof is.
 
 **Add data:** [build the data, or add a report](#build-the-data-or-add-a-report) · [read the statements only](#read-the-statements-of-the-reports)
 
-**Test it:** [the code](#check-the-code) · [the figures](#compare-the-figures-with-the-official-data) · [the calculations](#check-the-calculations) · [the 20 questions](#read-the-20-test-questions) · [plans](#compare-plans) · [the search](#test-the-search) · [the search module](#test-the-search-module) · [the verifier](#test-the-verifier) · [models](#compare-models) · [what is proven](#see-what-is-proven)
+**Test it:** [the code](#check-the-code) · [the figures](#compare-the-figures-with-the-official-data) · [the calculations](#check-the-calculations) · [the 20 questions](#read-the-20-test-questions) · [the answers](#test-the-answers) · [plans](#compare-plans) · [the search](#test-the-search) · [the search module](#test-the-search-module) · [the verifier](#test-the-verifier) · [models](#compare-models) · [what is proven](#see-what-is-proven)
 
 **Change it:** [see the steps in the command line](#see-the-steps-of-an-answer-without-the-page) · [set the model](#set-the-model)
 
@@ -284,6 +284,32 @@ uv run python -m evaluation.questions
 **What you should see.** A table with 20 rows. The rubric for explanations, the traps and the quotes are in `evaluation/questions.yaml`. Where the questions come from is in `evaluation/analyst_questions.md`.
 
 **Proof.** [The list](evidence/T17/questions.md) and `tests/evaluation/test_questions.py`.
+
+## Test the answers
+
+**What it does.** Puts the 20 questions to the app and to a plain RAG system, three times each. The plain one has the same reports and models, but only one search and one call of the model. The figures and pages of all answers are scored by code. The explanations have points given by reading, which are in `evaluation/results/points.yaml` with the reason for each.
+
+**How to operate it.** To score the stored answers again, which needs no model:
+
+```bash
+uv run python -m evaluation.score
+```
+
+To get new answers, which uses the model, stop the app first with `docker compose stop app`, because an open page loads its own model every five seconds. New answers replace the stored ones, and their explanations have to be read again.
+
+```bash
+docker compose run --rm evaluate evaluation.answers
+```
+
+To put a question of your own to the plain system:
+
+```bash
+docker compose run --rm evaluate evaluation.baseline "What were MOL's total assets in 2025?"
+```
+
+**What you should see.** While it runs, one line for each answer with its time, about 25 minutes in all on an RTX 3060. The scoring prints both systems side by side: figures, pages, points and times, then each question with its three runs.
+
+**Proof.** `tests/evaluation/test_score.py`, `tests/evaluation/test_baseline.py`, and the stored answers in `evaluation/results/`.
 
 ## Compare plans
 

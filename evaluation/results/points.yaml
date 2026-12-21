@@ -1,0 +1,6 @@
+# Points for the explanations, 0 to 2, given by reading each answer against the rubric of its
+# question in evaluation/questions.yaml. No language model of the project takes part.
+#
+# One entry for each answer: system, run, question, points, and the reason in one sentence.
+# A trap that an answer steps into gives 0. Answers with the same text get the same points.
+points: []
