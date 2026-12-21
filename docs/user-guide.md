@@ -32,7 +32,7 @@ On Windows, use WSL for the commands of `uv`, `make` and settings: PowerShell do
 | Ollama on this machine already, with the models `qwen3:8b` and `bge-m3` | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model. To build data, also write `--no-deps` behind `run`, or Compose starts its own Ollama and downloads the models |
 | no GPU and no wish to download models | `docker compose up replay`, then open <http://localhost:8502>. It answers from recordings, with no model: the five examples and the 20 questions of the evaluation, all on the first page, word for word. Every answer says *Recorded answer*. Any other question is refused, with a note that it needs a model |
 
-Then open <http://localhost:8501>, or 8502 in replay mode. If the port is taken, put `APP_PORT=8503`, or `REPLAY_PORT=8503` for replay, before the command. `docker compose down` stops everything and keeps the models.
+Then open <http://localhost:8501>, or 8502 in replay mode. If the port is taken, put `APP_PORT=8503`, or `REPLAY_PORT=8503` for replay, before the command. `docker compose down` stops everything and keeps the models. Replay mode is left out by that command: stop it with Ctrl+C, or with `docker compose --profile replay down`.
 
 On Linux, Ollama on the host has to accept connections from containers: start it with `OLLAMA_HOST=0.0.0.0`, and mind that other machines in the network can then reach it too.
 
