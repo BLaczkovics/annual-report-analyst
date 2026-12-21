@@ -99,6 +99,25 @@ def test_the_expected_answer_gets_every_point(question: Question) -> None:
     assert all(found.pages[name] for name in printed)
 
 
+@pytest.mark.req("EV-7")
+@pytest.mark.parametrize(
+    ("change", "is_right"),
+    [
+        ("Payables moved by -97,416", True),
+        ("Payables fell by 97,416", True),
+        ("Payables moved by (97,416)", True),
+        ("Payables rose by +97,416", False),
+        ("Inventories moved by +95,572", True),
+    ],
+)
+def test_plus_before_a_figure_that_is_printed_with_a_minus_is_wrong(
+    change: str, is_right: bool
+) -> None:
+    """Found on 21 December, when the answers were read: an answer turned the change around."""
+    found = find(QUESTIONS[15], f"{change} million (MVM annual report 2025, PDF page 219).")
+    assert (found.right, found.right_pages) == (is_right, is_right)
+
+
 def entry(run: int, answer: str, system: str = "agent", loaded: bool = False) -> dict[str, object]:
     times = {"seconds": 2.0 * run, "loaded_again": loaded}
     return {"system": system, "run": run, "question": 1, "answer": answer} | times
