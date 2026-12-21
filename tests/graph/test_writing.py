@@ -269,12 +269,23 @@ def test_step_line_claims_no_check_that_was_not_made() -> None:
 
 
 @pytest.mark.req("RAG-4", "GR-6")
-def test_passage_that_only_comes_close_is_named_but_not_repeated() -> None:
-    _, text = run(Scripted(written(STATIONS), readings=[reading(RIGHT, stated="no")]))
+def test_passage_that_only_comes_close_is_shown_in_its_own_words() -> None:
+    """In 6 of 20 evaluation questions the page number was all that was left of a useful quote."""
+    said = (RIGHT[0], "MOL ran 9,999 service stations.")  # the sentence of the model is not shown
+    _, text = run(Scripted(written(STATIONS), readings=[reading(said, INVENTED, stated="no")]))
     assert text == (
         "I found no passage in MOL's reports that answers what you ask about this: stations."
-        " The closest: MOL annual report 2025, PDF page 27."
+        " The closest passages say:\n\n"
+        '- "MOL ran 2,311 service stations." (MOL annual report 2025, PDF page 27)'
     )
+
+
+@pytest.mark.req("RAG-4", "GR-5")
+def test_close_passage_without_a_true_quote_is_only_named() -> None:
+    _, text = run(Scripted(written(STATIONS), readings=[reading(INVENTED, stated="no")]))
+    assert text.endswith("The closest: MOL annual report 2025, PDF page 27.")
+    assert "number one" not in text
+    assert REMOVED not in text
 
 
 @pytest.mark.req("GR-6")

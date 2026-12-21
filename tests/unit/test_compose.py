@@ -379,7 +379,7 @@ def test_text_is_given_with_its_page_and_marked_as_not_checked() -> None:
 
 @pytest.mark.req("RAG-4", "GR-6")
 def test_passage_that_only_comes_close_is_not_called_an_answer() -> None:
-    reading = Reading(stated="no", not_stated="", findings=[FINDING])
+    reading = Reading(stated="no", not_stated="", findings=[])
     assert list(about_text(SEARCH, reading)) == [
         "I found no passage in MOL's reports that answers what you ask about this: stations."
         " The closest: MOL annual report 2025, PDF page 27."

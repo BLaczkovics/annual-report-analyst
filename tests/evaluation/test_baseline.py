@@ -1,5 +1,6 @@
 """The baseline is plain, but it has everything the agent has."""
 
+import re
 from typing import Any
 
 import pytest
@@ -59,6 +60,15 @@ def test_every_page_with_a_statement_can_be_found(llm: Fake) -> None:
         for report, page in STORE.statement_pages()
     }
     assert expected <= pages
+
+
+@pytest.mark.req("EV-6")
+def test_no_passage_of_a_statement_is_only_the_header_of_its_page(llm: Fake) -> None:
+    """Six of 45 were, in the first run. They took the place of passages with figures."""
+    for passage in Baseline(llm, STORE)._statements:
+        figures = re.findall(r"\(?-?\d[\d,]*\d\)?$", passage.text, re.MULTILINE)
+        assert figures, passage.id
+        assert "Részvénytársaság" not in passage.text, passage.id
 
 
 @pytest.mark.req("EV-8")
