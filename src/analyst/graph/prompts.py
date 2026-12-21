@@ -171,6 +171,11 @@ Question: How much of Alfa's rent was for its shops in Spain?
 "Alfa: Rental fees", "year": {last}}}], "minus": [], "divided_by": []}}], "missing": ["rent for \
 shops in Spain"]}}
 
+Question: Alfa's software expenses were how many times its rent?
+{{"calculation": "software expenses divided by rent", "results": [{{"plus": [{{"line": "Alfa: \
+Software expenses", "year": {last}}}], "minus": [], "divided_by": [{{"line": "Alfa: Rental fees", \
+"year": {last}}}]}}], "missing": []}}
+
 Question: {question}"""
 
 

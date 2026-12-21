@@ -217,7 +217,8 @@ def steps(
         if not is_whole:  # the others stand in for what is missing
             terms = [term for one in picked if one.is_named for term in one.terms]
         strange = [*dict.fromkeys(one.name for one in picked if not one.is_named)]
-        single = len(terms) == 1 or not calculates or _cancels(terms)
+        fits = _has_the_operation(question, terms)
+        single = len(terms) == 1 or not (calculates and fits) or _cancels(terms)
         if not is_whole or (single and not strange):
             found += [
                 line(term.company, term.item, years or [term.year], False)
@@ -255,6 +256,8 @@ def _picked(question: str, written: WrittenResult, lines: Lines) -> list[_Picked
             )
             own_words = _names(name, key)
             is_named = bool((own_words - _WEAK or own_words) & asked)
+            if re.search(r"\breceived\b", name) and not read.is_about_receiving(question):
+                is_named = False  # "dividends" alone are those that were paid
             found.append(_Picked(name, terms, is_named))
     return found
 
@@ -280,6 +283,16 @@ def _words(text: str) -> set[str]:
     """The words as they stand there, with "non-current" as one and without "total"."""
     found = re.findall(r"non-\w+|[^\W\d_]+", re.sub(r"['’]s\b", "", text).casefold())  # noqa: RUF001
     return {word for word in found if word != "total"}
+
+
+def _has_the_operation(question: str, terms: Sequence[Term]) -> bool:
+    """For "how many times" and "how much more", the model once added the lines up."""
+    signs = {term.sign for term in terms}
+    if "/" in signs:
+        return True
+    if read.share_or_multiple(question):
+        return False
+    return "-" in signs or not read.asks_for_a_difference(question)
 
 
 def _cancels(terms: Sequence[Term]) -> bool:

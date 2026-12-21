@@ -79,6 +79,12 @@ _CALCULATES = re.compile(
     r"|%|[^\W\d]\s*[/+−]\s*[^\W\d]|\s-\s",  # noqa: RUF001
     re.IGNORECASE,
 )
+_DIFFERENCE = re.compile(
+    r"\b(?:minus|less|exceed\w*|subtract\w*|differen\w+|without|excluding|left|remain\w*"
+    r"|(?:how much|by how much|what amount)\b.*\b(?:more|less|higher|lower|bigger|larger|smaller"
+    r"|greater)|how much more)\b",
+    re.IGNORECASE,
+)
 _SHARE = re.compile(
     r"\b(?:share|percent\w*|per cent|proportion|fraction|part of)\b|%", re.IGNORECASE
 )
@@ -176,6 +182,15 @@ def asks_how_much(question: str) -> bool:
 def asks_to_calculate(question: str) -> bool:
     """Say whether it has a word for adding, subtracting or dividing. A comparison has none."""
     return bool(_CALCULATES.search(question)) and not re.search(_AVERAGE, question, re.IGNORECASE)
+
+
+def is_about_receiving(question: str) -> bool:
+    return bool(re.search(r"\b(?:receiv\w+|got|get|gets|income|inflows?)\b", question, re.I))
+
+
+def asks_for_a_difference(question: str) -> bool:
+    """Say whether something has to be taken away, so that a plain sum cannot be the answer."""
+    return bool(_DIFFERENCE.search(question))
 
 
 def share_or_multiple(question: str) -> Literal["percent", "times"] | None:
