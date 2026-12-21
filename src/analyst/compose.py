@@ -5,17 +5,19 @@ from collections.abc import Iterator, Sequence
 
 from analyst import question as read
 from analyst import tables
-from analyst.cite import notes, say
+from analyst.cite import notes, say, table
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.quotes import first_line, printed_lines
-from analyst.statements import is_hidden, moved, name, replies
-from analyst.types import Change, Choice, Figure, Finding, Reading, SearchResult
+from analyst.statements import is_hidden, is_movement, moved, name, replies
+from analyst.types import Calculation, Change, Choice, Figure, Finding, Reading, SearchResult
 
 NO_AVERAGE = "I do not work out averages. These are the figures of the single years:"
 NOT_THIS = "I have no figure for exactly this: {quantity}. The closest I have:"
 NOT_EXACTLY = "I have no figure for exactly what you ask. The closest I have:"
 ALSO = "Also looked up, although you may mean something else:"
 NOT_SO = "That is not so:"
+MOST_SENTENCES = 4  # more figures than that are a table
+MOST_SAID = 2  # movements named above a table
 LONGEST_NAME = 8  # words; more than that is the whole question
 _SPECIAL = re.compile(r"([\\`*_$~<>\[\]#|])")
 
@@ -24,29 +26,37 @@ def about_figures(
     question: str, figures: Sequence[Figure], added: Sequence[Figure], choice: Choice | None
 ) -> Iterator[str]:
     """Paragraphs: what answers the question, then every figure with its source."""
-    lead, is_sure = _lead(question, figures, choice)
     similar = [figure for figure in figures if is_similar(question, figure, figures)]
     other = [f for f in figures if f in similar or _is_flagged(question, f, choice)]
-    if len(other) == len(figures):
+    are_all_other = len(other) == len(figures)
+    is_table = len(figures) + len(added) - len(other) * (not are_all_other) > MOST_SENTENCES
+    lead, is_sure = _lead(question, figures, choice, is_table)
+    if are_all_other:
         if figures and (similar or not is_sure):
             yield _not_this(question, figures, choice)
             lead = ""  # a statement about something else is no answer
         other = []
+    main = [figure for figure in [*figures, *added] if figure not in other]
     if lead:
         yield lead
     if not similar and any(read.asks_for_an_average(question, all_names(f)) for f in figures):
         yield NO_AVERAGE
-    if main := [say(figure) for figure in [*figures, *added] if figure not in other]:
-        yield _list(main)
+    if main:
+        yield _written(main)
     if other:
-        yield f"{ALSO}\n\n{_list([say(figure) for figure in other])}"
+        yield f"{ALSO}\n\n{_written(other)}"
 
 
-def _list(sentences: Sequence[str]) -> str:
+def _written(figures: Sequence[Figure]) -> str:
+    if len(figures) > MOST_SENTENCES:
+        return table(figures)
+    sentences = [say(figure) for figure in figures]
     return sentences[0] if len(sentences) == 1 else "\n".join(f"- {text}" for text in sentences)
 
 
-def _lead(question: str, figures: Sequence[Figure], choice: Choice | None) -> tuple[str, bool]:
+def _lead(
+    question: str, figures: Sequence[Figure], choice: Choice | None, is_table: bool
+) -> tuple[str, bool]:
     """What answers the question, and whether code worked it out from the question itself."""
     if wrong := _not_so(question, figures):
         return f"{NOT_SO} {' '.join(wrong)}", True
@@ -55,6 +65,10 @@ def _lead(question: str, figures: Sequence[Figure], choice: Choice | None) -> tu
     found = {reply for reply in possible.values() if reply}
     if len(found) == 1 and (reason := [text for text in chosen if possible[text]]):
         return f"{found.pop()}. {' '.join(reason)}", True
+    if is_table:  # a few of many movements say less than the table does
+        movements = [text for text in chosen if is_movement(text)]
+        dropped = movements if len(movements) > MOST_SAID else []
+        return " ".join(text for text in chosen if text not in dropped), False
     # The sentence with the figure says it as well, unless it only says "changed by".
     shown = {moved(f) for f in figures if isinstance(f, Change) and (f.direction or is_hidden(f))}
     return " ".join(sentence for sentence in chosen if sentence not in shown), False
@@ -75,6 +89,8 @@ def _not_so(question: str, figures: Sequence[Figure]) -> list[str]:
 
 def _is_flagged(question: str, figure: Figure, choice: Choice | None) -> bool:
     """The model says that it is something else. It says so too often, also of what is named."""
+    if isinstance(figure, Calculation) and figure.signs:  # worked out for this very question
+        return False
     flagged = choice is not None and name(figure) in choice.other
     return flagged and not is_named(question, figure)
 
@@ -91,17 +107,21 @@ def _not_this(question: str, figures: Sequence[Figure], choice: Choice | None) -
 def about_text(search: SearchResult, reading: Reading) -> Iterator[str]:
     """Paragraphs: what the passages say, and what they do not."""
     topic = plain(search.topic)
+    lines = [
+        f"- {plain(f.sentence)} ({f.passage.report}, PDF page {f.passage.page_pdf})"
+        for f in reading.findings
+    ]
     if reading.stated == "no":
-        yield (
+        nothing = (
             f"I found no passage in {search.company}'s reports that answers what you ask about"
-            f" this: {topic}. The closest: {_where(search)}."
+            f" this: {topic}."
         )
+        if lines:  # the reader can judge better than the model whether they help
+            yield f"{nothing} The closest passages say:\n\n" + "\n".join(lines)
+        else:
+            yield f"{nothing} The closest: {_where(search)}."
         return
-    if reading.findings:
-        lines = [
-            f"- {plain(f.sentence)} ({f.passage.report}, PDF page {f.passage.page_pdf})"
-            for f in reading.findings
-        ]
+    if lines:
         yield (
             f"From the text of {search.company}'s reports, where no sum checks the numbers:\n\n"
             + "\n".join(lines)

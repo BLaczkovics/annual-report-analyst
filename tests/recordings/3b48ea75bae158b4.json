@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: Does the Hungarian state guarantee any of MVM's borrowings?\nTo look for: state guarantees on borrowings\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 15. Loans and borrowings > loans liabilities\nlong-term liabilities (net of upfront loan costs) at the end of the reporting period is\nEUR 250 million (HUF 96.35 billion).\n− On 25 March 2021 the Group signed a loan agreement with a consortium consisting of three\nHungarian banks with OTP Bank Nyrt. as the agent, for a total amount of HUF 100 billion.\nThe term of the loan is 10 years; this non-current funding will assist the MVM Group in\nimplementing its business strategy. The loan outstanding at the end of the period totals\nHUF 53.8 billion (net of upfront loan costs), its current portion amounts to HUF 10 billion.\n\n[2] MVM annual report 2025, 15. Loans and borrowings\n15. Loans and borrowings\nNon-current loans and borrowings\nNon-current bank Non-current bond\n(in HUF million)\nloans liabilities\n01.01.2024 832,125 501,092\nIncrease 1,019,675 271,325\nIncrease due to acquisition/loss of control 55,734 -\nRepayment - 920,382 -\nReclassification into current loans - 673,982 -\nFX revaluation 4,155 70,686\n31.12.2024 317,325 843,103\nIncrease 1,085,428 54,923\nIncrease due to acquisition/loss of control 225 -\nRepayment - 574,115 -\nReclassification into current loans - 359,245 -\nFX revaluation - 3,543 - 109,484\n31.12.2025 466,075 788,542\nNon-current loans and bond liabilities of the Group outstanding at end of reporting period:\nHUF 1,254,617 million, influenced by the following main factors:\n- Non-current liabilities resulting from issue of bonds following three auctions in 2025:\n= As part of its Hungarian bond programme with a total issue amount of\nHUF 100 billion, MVM Zrt. issued on 12 September 2025 a bond with a total nominal\nvalue of HUF 25.05 billion, maturing on 12 September 2027, and offering a fixed\nannual interest rate of 6.50%, on 3 October 2025 a bond with a total nominal value\nof HUF 14 billion, maturing on 3 October 2028, and offering a fixed annual interest\nrate of 6.75%, and on 7 November 2025 a bond with a total nominal value of\n\n[3] MVM annual report 2025, 3. Significant accounting policies > s) Employee benefits\nfulfil the obligations from the reporting year and prior-period services of the employees. The\ndiscount rate is calculated based on the risk- free HUF interest rate (ÁKK Government Debt\nManagement Agency HUF yield curve) as of the reporting date. The calculation is performed\nannually by an actuary using the projected unit credit method.\nThe MVM Group determines the net interest on the net benefit liability as the product of the\nnet benefit liability and the discount rate, both as determined at the start of the annual reporting\nperiod, taking account of any changes in the net defined benefit liability during the period as a\nresult of contribution and benefit payments. The net interest is recognised in the finance costs\nline item.\nActuarial gains and losses from defined benefit plans are recognised in other comprehensive\nincome, while actuarial gains and losses from other long-term employment benefit plans are\nrecognised as employee costs in profit or loss in the staff costs line item.\nIn case of a plan amendment or a curtailment, the change in the benefit related to past service\nand the gain or loss on the curtailment is recognised immediately in profit or loss. Gains and\nlosses arising upon settlement of employment benefit plans are recognised upon settlement.\nUpon reduction or settlement of the defined benefit plan, previously recognised accumulated\n\n[4] MVM annual report 2025, 34. Off-balance sheet liabilities\n34. Off-balance sheet liabilities\nGuarantees\nThe MVM Group is exposed to the risk that the following guarantees be called from it on 31\nDecember 2025.\nDescription Amount Currency\nBank guarantees given 104.26 CNY million\nBank guarantees given 1.44 CZK million\nBank guarantees given 47.74 EUR million\nBank guarantees given 84,045.56 HUF million\nBank guarantees given 0.37 RON million\nThese guarantees were provided by banks on behalf of the member companies of the MVM\nGroup as a security of certain contractual liabilities of the Group.\nThe table shows the performance, completion, warranty and availability (non-payment)\nguarantees by currency. The breakdown by type of bank guarantee is dominated by the value\nof completion and warranty guarantees.\nSo far the Group has met its contractual liabilities, therefore no such guarantees were called\nin 2025, nor is it expected in the future either.\nLitigations\nThe members of the Group have been involved in several litigations during their normal course\nof business. The value of the expected compensation claims for lawsuits or lawsuit threats, in\nwhich members of the Group are or may be involved in the future as defendants, is\nHUF 15,103 million, for which a provision of HUF 5,183 million has been recorded.\nOther off-balance sheet liabilities\nIf the Group were to breach the full feed-in obligation under the gas procurement contracts for\n\n[5] MVM annual report 2025, 36. Subsequent events and other supplementary information > Information on impacts of Middle East conflict on the MVM Group\nstructure of the region and the Shah Deniz project (with a British operator and Iranian and\nRussian co ‑ shareholders), and its imp ortance for Europe’s energy supply, it is indirectly subject\nto political pressure and could face increased vulnerability in the case of regional escalation.\nThe outbreak of the conflict in the Middle East and the sharp rise in energy prices as a result\nare not expected to have a negative impact on the Group’s normal business operations. The\nGroup’s financing remains stable.\nThe management of MVM Zrt. and its subsidiaries are constantly monitoring the impacts on\nthe Group of the changed business and economic circumstances, and regularly consult with\nthe competent government bodies on behalf of the Sole Shareholder, the Hungarian State,\nregarding the necessary measures to ensure that the MVM Group is able to fulfil its tasks and\ncontractual obligations even under the changed circumstances.\nThe MVM Group has a significant unused credit line, which ensures the Group’s liquidity. The\nGroup prepares liquidity plans on a continuous basis and takes steps to expand its financing\ncapacity where necessary.\nGiven the critical role of the MVM Group in the Hungarian energy supply and economy, the\nmanagement of the MVM Group expects the Sole Shareholder will continue to pay particular\n\n[6] MVM annual report 2025, 3. Significant accounting policies > d) Financial instruments\n(a) Loans and other borrowings\nLoans and borrowings are recognised initially at fair value less transaction costs. If identified\nborrowing costs incur before the disbursement of the loan or, in the case of revolving loans,\nthe costs related to the drawing of the whole facility and there is no open drawdown of the\nfacility as of the given reporting date, borrowing costs are transferred to other non-financial\nassets when incurred/upon periodic repayment. In subsequent periods these are recognised\n\n[7] MVM annual report 2025, 7. Non-current loans and receivables\n7. Non-current loans and receivables\n(in HUF million) 2025 2024\nLoans granted to employees 1,836 1,575\nLong-term debt securities 1,231 1,231\nOther non-current receivables 5,752 4,835\nTotal 8,819 7,641\nA significant item within the HUF 1,178 million increase in non-current loans and receivables\nis the HUF 453 million increase in environmental expenses related to the remediation of the\nÓbuda Gas Plant recognised under other non -current receivables, resulting from the\n\n[8] MVM annual report 2025, 8. Income taxes > Assets Liabilities Net Assets Liabilities Net\nCurrent loans and borrowings 4 - 22 - 18 115 - 6 109\nDerivative financial liabilities 7,028 - 1,541 5,487 2,163 - 2,379 - 216\nTrade payables and other non- derivative financial liabilities 3,222 - 797 2,425 2,996 - 2,626 370\nOther current non-financial liabilities 188 - 68,636 - 68,448 395 - 74,124 - 73,729\nTax allowances 277 - 277 - - -\nTax loss carried forward 946 - 946 1,907 - 1,907\nTax assets/Tax liabilities before offsetting 478,428 - 732,983 - 254,555 461,112 - 721,508 - 260,396\nSet off tax - 439,864 439,864 - - 435,164 435,164 -\nNet tax asset/tax liability 38,564 - 293,119 - 254,555 25,948 - 286,344 - 260,396\nReimbursement receivables - 599 599 - - -\nBalance sheet value of tax asset/liability 38,564 - 292,520 - 253,956 25,948 - 286,344 - 260,396\nAs under the joint arrangement, the State Oil Fund of the Republic of Azerbaijan (SOFAZ) will\npay the income tax of the parties to the joint arrangement, on their behalf and in their place, to\nthe state budget, the deferred tax liability arising on temporary differences in Azerbaijan and\nthe corresponding reimbursement claim are presented by the Company on a net basis in the\nstatement of financial position.\nThe main item within recognised deferred tax liabilities derives from the revaluation of nuclear\ntechnology assets. The decrease in deferred tax liabilities related to tangible assets resulted\n\n[9] MVM annual report 2025, 14. Share capital and reserves\n14. Share capital and reserves\nShare capital\nShare capital of MVM Zrt. consists of 106,172,431 ordinary shares, which were fully paid to the\nCompany. The face value of shares is HUF 8,000 each.\nAll of the shares of the Company is owned by the Hungarian State, it exercises its ownership rights\nand obligations as a sole shareholder since 1 December 2022 by the Ministry of Energy, previously\nby NVTNM and the Ministry for Technology and Industry.\nIn 2024 and in 2025 the share capital did not change.\n\n[10] MVM annual report 2025, 19. Other current non-financial liabilities\nThe balance of deposits received in respect of the fair value of open exchange commodity\ntransactions was influenced by the prevailing exchange open positions and prevailing market\nprices.\nGrants\nIn 2025, advances for grants amounted to HUF 40,307 million (2024: HUF 61,397 million), deferrals\nrelated to grants and network development contributions totalled HUF 233,171 million\n(2024: HUF 166,254 million), while deferrals related to other assets was HUF 60,386 million\n(2024: HUF 50,499 million).\nHUF 897,738 million of government and EU grants were disbursed in 2025, the most significant\nitems of which are:\n- The Group is entitled to compensation for protecting utility payments under Government\nDecree 289/2022 (VIII.5.) “on the protection of utility payments ensuring the universal\nelectricity and natural gas service under unchanged conditions during the state of\n\n[11] MVM annual report 2025, 36. Subsequent events and other supplementary information > Information on impacts of Middle East conflict on the MVM Group\nmanagement of the MVM Group expects the Sole Shareholder will continue to pay particular\nattention to ensuring the operational and management stability of the MVM Group under the\nchanged conditions.\nIn-kind contribution to MVM Zrt. of 100% of the interests in ROTAQUA Kft. owned by the\nHungarian State\nThe Sole Shareholder of MVM Zrt. decided to increase the capital of MVM Zrt. by means of a\nnon-cash contribution in Founder Resolution No. 17/2026 in the amount of HUF 14,050 million.\nThe entire amount of the share capital increase was made available to MVM Zrt. exclusively\nin the form of a non-cash contribution. The non-cash contribution was made by supplying MVM\nZrt. with 100% of the interests of ROTAQUA Kft., owned by the Hungarian State.\n\n[12] MVM annual report 2025, 15. Loans and borrowings > Loan Borrower Collateral\nLoan covenants\nIn 2024 and 2025 the Group complied with all loan covenants. Based on the loan agreements, the\nratio of adjusted EBITDA to interest expenses must exceed 3, the ratio of net debt to EBITDA must\nbe less than 4.5 and the rate of loans to subsidiaries may not exceed 20% of the group-level\ninterest-bearing liabilities.\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: Does the Hungarian state guarantee any of MVM's borrowings?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:33:22.444992663Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"unrelated\", \"passage_4\": \"unrelated\", \"passage_5\": \"same subject\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"same subject\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4049952562,
+    "load_duration": 1325414,
+    "prompt_eval_count": 3425,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1699495000,
+    "eval_count": 124,
+    "eval_duration": 2324933000
+  }
+}

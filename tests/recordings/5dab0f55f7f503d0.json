@@ -50,19 +50,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T11:41:16.742380985Z",
+    "created_at": "2026-12-21T19:28:29.608873377Z",
     "message": {
       "role": "assistant",
       "content": "{\"quantity\": \"How did MVM's revenue change in 2025, and what does management give as the reason?\", \"figure_1\": \"asked for\", \"statements\": [1]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1107992732,
-    "load_duration": 893159,
+    "total_duration": 1210612894,
+    "load_duration": 791748,
     "prompt_eval_count": 278,
     "prompt_eval_cached_count": 3,
-    "prompt_eval_duration": 184579000,
+    "prompt_eval_duration": 183525000,
     "eval_count": 44,
-    "eval_duration": 748148000
+    "eval_duration": 763246000
   }
 }

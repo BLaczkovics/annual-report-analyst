@@ -1,0 +1,86 @@
+Skip to main content
+Annual Report Analyst
+
+Models are loaded on the GPU.
+
+face
+
+What was MVM's net debt to EBITDA in 2025?
+
+smart_toy
+keyboard_arrow_down
+
+Done in 2.5 s
+
+plan (1.6 s): MVM, net debt to ebitda, 2025
+
+facts (0.0 s): MVM, cash, 2025 → Cash and cash equivalents 2025: HUF 271,030 million
+
+facts (0.0 s): MVM, depreciation, 2025 → Depreciation/Amortisation 2025: HUF 297,601 million
+
+facts (0.0 s): MVM, long term debt, 2025 → Non-current loans and borrowings 2025: HUF 1,254,617 million
+
+facts (0.0 s): MVM, operating profit, 2025 → Operating profit 2025: HUF 474,369 million
+
+facts (0.0 s): MVM, short term debt, 2025 → Current loans and borrowings 2025: HUF 307,301 million
+
+calculate (0.1 s): MVM, net debt to ebitda, 2025 → net debt to EBITDA 2025: 1.67
+
+synthesise (0.8 s): chose the figures alone
+
+verify (0.0 s): nothing to check
+
+MVM's net debt to EBITDA in 2025 was 1.67 (net debt to EBITDA 2025, MVM annual report 2025, PDF pages 8, 9 and 10).
+
+Net debt to EBITDA = (long term debt + short term debt - cash) / (operating profit + depreciation).
+How MVM draws these lines: long term debt and short term debt (without lease liabilities); cash (without restricted cash, which has its own line); depreciation (without impairment, which has its own line and lowers EBITDA).
+
+Download as a spreadsheet
+
+keyboard_arrow_down
+
+net debt to EBITDA, MVM, 2025: 1.67
+
+Formula: (long term debt + short term debt - cash) / (operating profit + depreciation)
+
+net debt to EBITDA, 2025: 1.67
+
+Non-current loans and borrowings, 2025: HUF 1,254,617 million
+Source: MVM annual report 2025, PDF page 9, printed page 5
+Status: validated, read with pdfplumber
+
+right: Non-current liabilities = Non-current loans and borrowings + Non-current derivative financial liabilities + Non-current provisions + Deferred tax liabilities + Liabilities related to long-term employee benefits + Other non-current financial liabilities
+
+Current loans and borrowings, 2025: HUF 307,301 million
+Source: MVM annual report 2025, PDF page 9, printed page 5
+Status: validated, read with pdfplumber
+
+right: Current liabilities = Current loans and borrowings + Current derivative financial liabilities + Trade payables and other non-derivative financial liabilities + Current provisions + Liabilities related to short-term employee benefits + Liabilities held for sale + Current tax liabilities + Other current non-financial liabilities
+
+Cash and cash equivalents, 2025: HUF 271,030 million
+Source: MVM annual report 2025, PDF page 8, printed page 4
+Status: validated, read with pdfplumber
+
+right: Current assets = Inventories + Derivative financial assets + Trade receivables and other non-derivative financial assets + Other non-financial assets + Current tax assets + Non-current assets held for sale + Restricted cash + Cash and cash equivalents
+
+Operating profit, 2025: HUF 474,369 million
+Source: MVM annual report 2025, PDF page 10, printed page 6
+Status: validated, read with docling
+
+right: Operating profit = Sales revenue + Other operating income − Operating expenses
+right: Profit before tax = Operating profit + Net finance costs + Share of profit/loss of associates and joint ventures
+
+Depreciation/Amortisation, 2025: HUF 297,601 million
+Source: MVM annual report 2025, PDF page 10, printed page 6
+Status: validated, read with docling
+
+right: Operating expenses = Material-type expenses + Staff costs + Depreciation/Amortisation + Recognition and release of provisions + Recognition and reversal of impairment + Payment to Central Nuclear Financial Fund (hereinafter referred to as: CNFF) + Other operating expenses + Own performance capitalised
+right: Depreciation/ Amortisation = Depreciation/Amortisation (comprehensive income)
+
+MVM annual report 2025, PDF page 8
+
+MVM annual report 2025, PDF page 9
+
+MVM annual report 2025, PDF page 10
+
+everything expected is on the page

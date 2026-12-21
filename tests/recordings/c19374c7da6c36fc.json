@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: Does the Hungarian state guarantee any of MVM's borrowings?\nTo look for: state guarantees on borrowings\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 16. Other non-current financial liabilities\n16. Other non-current financial liabilities\n(in HUF million)\n2025 2024\nLong-term finance lease (see Note III.33.) 21,875 20,095\nLiabilities due to financial support 1,010 674\nOther non-current liabilities 9,881 560\nTotal 32,766 21 329\nLiabilities due to financial support substantially include contractual commitments undertaken free\nof charge towards foundations by the Group in the context of its corporate social responsibility.\nThe reason behind the increase in other non-current liabilities is that in the reporting year MVMI\nInformatika Zrt. acquired the right of use of the SAP S/4HANA licences necessary for its operations\nunder a deferred payment scheme from SAP Hungary Kft. and as a result, it recognises non-current\nliabilities in an amount of HUF 9,208 million.\n\n[2] MVM annual report 2025, 3. Significant accounting policies > w) Grants received\nw) Grants received\nA government grant can be recognised only if there is reasonable assurance that the MVM\nGroup will comply with the conditions attaching to it and will receive the grant. According to\nIAS 20, receipt of a grant does not of itself provide conclusive evidence that the conditions\nattaching to the grant will be fulfilled.\nThe MVM Group does not reduces the carrying amount of the asset by the grants received in\nrelation to the asset, but recognises the amount of grant as deferred income and accounts for\nit in other operating income in proportion to the depreciation of the asset.\nThe MVM Group accounts for grants that become receivable as compensation for costs and\nexpenses against operating income. If the grant affects more than one year, only the part\nattributable to the reporting year is recognised as other income when the conditions are\nfulfilled, and the part related to subsequent years is recognised as deferred income.\nAmounts received from the Hungarian State provided to the MVM Group by the state as the\nowner are not considered government grants. These transactions are considered equity\ntransactions.\n\n[3] MVM annual report 2025, 10. Other non-financial assets\nSubsidy for protecting utility payments and other subsidies not listed separately\nThis row presents the difference between the amount of support from the utility protection fund\nactually paid in the reporting year and the amount of the compensation for the reporting year\ncalculated on the basis of actual closing data, which, in accordance with legislation in force, is\nsettled financially by adjusting the payments relating to the following year’s claim. Another\nsignificant item is the receivable due as compensation for system security service not yet paid.\nReceivables related to stock exchange transactions\nThe balance of deposits paid in relation to the fair value of open commodity contracts was\ninfluenced by the prevailing exchange open positions and prevailing market prices.\nSpare parts and accessories\nThe majority of spare parts and accessories are necessary for the Group's generation of electricity,\nand serve the activity of the enterprises in the short term.\nMiscellaneous receivables\nA significant item within the increase in miscellaneous receivables is the change in trade creditors\nwith debts.\n\n[4] MVM annual report 2025, 15. Loans and borrowings > current loans\nNon-current bank loans\nNominal Nominal Balance Balance\naverage average Year of\nOf which Of which\nType of loan Currency interest interest maturity Of which Of which\n31.12.2025 non- 31.12.2024 non-\nrate rate (31.12.2025) current current\ncurrent current\n(31.12.2025) (31.12.2024)\nLoans with floating\nand fixed interest HUF 6.07% 6.55% 2026-2040 274,118 242,224 31,894 288,375 261,087 27,288\nrates\nLoans with floating\nand fixed interest EUR 2.79% 4.27% 2026-2040 441,741 223,806 217,935 135,009 56,201 78,808\nrates\nBorrowings from\nCZK - - - 45 45 42 37 5\nlocal governments\nTotal 715,904 466,075 249,829 423,426 317,325 106,101\nIssued bonds\n\n[5] MVM annual report 2025, 19. Other current non-financial liabilities\n19. Other current non-financial liabilities\n(in HUF million) 31.12.2025 31.12.2024*\nAdvances for grants and deferral thereof 333,864 278,150\nLiabilities related to contracts with customers 266,533 232,497\nLiabilities to the state budget 97,681 95,111\nVAT 75,785 78,366\nOther taxes and contributions related to employees 11,904 8,073\nPIT 5,597 3,848\nEnergy tax 2,781 2,665\nWater use fee 1,422 1,485\nOther tax liability 192 674\nAccrual of capacity auction gain/loss* 6,636 7,583\nLiabilities from FIT settlement 5,113 8,334\nLiabilities to the Customs and Finance Guard 3,122 472\nWindfall tax* 2,342 3,120\nLiabilities related to stock exchange transactions* 1,930 74,122\nOther 6,370 4,270\nTotal 723,591 703,659\n* Comparative data has been adjusted due to a presentation change, see Note II. 8. a). In addition, the amounts of the 2024 windfall tax\nand the accrual of capacity auction gain/loss have been corrected.\nThe change in other current non-financial liabilities compared to the previous period was driven\nprimarily by increases in advances for grants and deferral thereof, liabilities related to contracts\nwith customers, and liabilities to the Customs and Finance Guard. This was offset by decreases in\nliabilities related to stock exchange transactions, liabilities from FIT settlement and VAT liabilities.\nThe balance of deposits received in respect of the fair value of open exchange commodity\n\n[6] MVM annual report 2025, 3.3. Climate policy environment\nindustrial, residential, public, transport, service and agricultural sectors. The obligation covers energy trading and\nuniversal service licensees, natural gas trading and universal service licensees, as well as entities selling transport fuel\nto final customers. Effective from 2024, under the European Commission proposal, the annual energy savings obligation\nof Member States, and thus the EEO obligation of the MVM Group will be increased significantly under the amendment\nto the Fit for 55 package.\nOn 29 April 2025, the National Assembly adopted the amendment bill to Act LVII of 2015 on Energy Efficiency, and with\nthe promulgation on 20 June 2025, it aligned the Act’s implementing decree 122/2015 (V.26.) as well. The purpose of\ntransforming the Energy Efficiency Obligation (EEO) system is to support the achievement of national energy efficiency\n\n[7] MVM annual report 2025, 3.2. Regulatory environment\nwere modified in several respects.\nUnder the amendment to Government Decree 289/2022 (VIII.5.) on the protection of utility payments, and with the\nquarterly reallocations, the Government ensured the financing for this and the maintenance of the special gas reserve\nin 2025 as well. The Government determined the volume of natural gas that may be acquired by the natural gas supplier,\nthe schedule for its delivery, and regulated the use, receipt, extraction from storage and withdrawal of this volume of\ngas. The HUSA was designated to ensure the stockpiling for the protection of utility payments until 1 April 2027 (one\n\n[8] MVM annual report 2025, 28. Financial instruments > Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2024:\nFinancial liabilities by maturity (principal and interest cash flows) as of 31 December 2024:\nNon-derivative financial liabilities Derivative financial liabilities\nFinancial liabilities Trade payables Transactions not subject to Transactions subject to Total\nCurrent and\n(in HUF million) Other non- and other non- hedge accounting hedge accounting financial\nnon-current\ncurrent financial derivative liabilities\nloans and\nliabilities financial Inflow Outflow Inflow Outflow\nborrowings\nliabilities\nCarrying amount 21,329 1,421,253 604,386 65,704 38,238 2,150,910\nContractual cash flows 21,512 1,727,048 604,706 539,594 606,604 45,113 83,872 2,459,035\n0-1 month - 147,509 510,741 513,619 515,137 826 3,590 662,532\n1-12 months - 169,767 93,965 25,786 75,298 38,109 72,202 347,337\n1-2 years 21,437 86,120 - 189 12,547 5,660 7,530 121,785\n2-5 years 74 728,089 - - 3,086 518 550 731,281\nOver 5 years 1 595,563 - - 536 - - 596,100\n\n[9] MVM annual report 2025, 18. Provisions > obligations* obligations\nfund cannot exceed 10% of the total CAPEX. All monies allocated to the fund are considered costs\nrecoverable as OPEX. The Contracting Parties are obliged to contribute to the abandonment fund\nafter exploiting 70% of the hydrocarbons, which is currently estimated to be between 2030 and\n2043.\nThe reporting-year amount of the field abandonment provision changed due to changes in\nestimates of expected cash outflows – recorded in asset value – (+ HUF 7,415 million), the\nunwinding of the recorded discount (+ HUF 2,586 million) and remeasurement\n(- HUF 5,872 million).\nProvision for mine closure and environmental protection liabilities related to Mátra power plant\nIn 2023 the MVM Group revised its liabilities and ordered new studies to support its mine closure\nand environmental protection liabilities related to the Mátra power plant, according to which work\nwill be completed by 2033. (There is no legal obligation to dismantle the plant. Most of the power\nplant site will remain in use after the lignite operations are terminated, since the new production\nunit(s) will use the existing roads, structures and buildings, and preservation work is ongoing.)\nIn 2025 HUF 1,744 million provision was recognised (mainly due to changes in the timing of the\nrecultivation work), while HUF 3,215 million provision was used and HUF 2,428 million interest\n\n[10] MVM annual report 2025, 15. Loans and borrowings > loans liabilities\nHUF 14.7 billion, maturing on 7 May 2027, and offering a fixed annual interest rate\nof 6.50%, targeting institutional investors. The funds raised from the bond issue are\nused by the Group for general corporate financing purposes to further strengthen its\nstable liquidity position.\n= In addition to the above, the carrying amount of the bonds was affected by the\nunwinding of discount and the FX exchange rate differences.\n− After drawdowns in the reporting year, the non-current and current debt outstanding at the\nend of the period (net of upfront loan costs) of the multi-purpose credit line agreement with\nK&H Bank is EUR 65 million (HUF 25.1 billion).\n− Foreign currency investment loans (current and non-current) with the European Investment\nBank (EIB) amount to EUR 227.5 million (HUF 87.7 billion), maturing in 2036, 2037 and\n2040, and are designed to finance the reinforcement and expansion of the transmission\nnetwork owned by MAVIR ZRt. In the reporting period EUR 90 million was drawn and\nEUR 7.2 million was repaid.\n− Most significant items from investment loans drawn in HUF (total amount of current and\nnon-current liabilities, net of upfront loan costs, is HUF 141.2 billion):\n- Loans concluded with EIB for a term of 15 years each (maturing in 2027-2040)\n(HUF 91.3 billion) were drawn under the investment credit facility agreements for\n\n[11] MVM annual report 2025, 28. Financial instruments > Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:\nFinancial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:\nNon-derivative financial liabilities Derivative financial liabilities\nFinancial liabilities Trade payables Transactions not subject to Transactions subject to Total\nCurrent and\n(in HUF million) Other non- and other non- hedge accounting hedge accounting financial\nnon-current\ncurrent financial derivative liabilities\nloans and\nliabilities financial Inflow Outflow Inflow Outflow\nborrowings\nliabilities\nCarrying amount 32,766 1,561,918 462,189 89,427 83,184 2,229,484\nContractual cash flows 42,200 1,920,300 464,130 727,443 818,815 377,317 461,690 2,602,375\n0-1 month - 63,219 310,935 682,606 699,209 41,908 44,528 393,377\n1-12 months - 312,817 153,195 42,201 81,312 298,508 364,455 571,070\n1-2 years 42,088 433,719 - 2,636 6,766 36,901 50,618 493,654\n2-5 years 112 524,475 - - 31,528 - 2,089 558,204\nOver 5 years - 586,070 - - - - - 586,070\n\n[12] MVM annual report 2025, 18. Provisions > obligations* obligations\nChange against IAS 16 assets 7,415 - - - - 7,415\nRemeasurement -5,872 - - - -61 -5,933\nBalance at 31 December 2025 87,806 99,654 44,762 60,917 24,145 317,284\nOf which: current 125 6,313 17,193 60,917 21,255 105,803\nOf which: non-current 87,681 93,341 27,569 - 2,890 211,481\n* To enhance comparability, the provision for EEO liabilities was removed from the 2024 Other provisions figure (together with reclassification from other non-financial\nliabilities) to the CO allowance and EEO column.\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: Does the Hungarian state guarantee any of MVM's borrowings?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:33:28.92700755Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"same subject\", \"passage_4\": \"same subject\", \"passage_5\": \"same subject\", \"passage_6\": \"same subject\", \"passage_7\": \"same subject\", \"passage_8\": \"same subject\", \"passage_9\": \"same subject\", \"passage_10\": \"same subject\", \"passage_11\": \"same subject\", \"passage_12\": \"same subject\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4459387572,
+    "load_duration": 1563723,
+    "prompt_eval_count": 4110,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2070415000,
+    "eval_count": 124,
+    "eval_duration": 2358796000
+  }
+}

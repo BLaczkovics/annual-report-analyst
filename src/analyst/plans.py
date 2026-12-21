@@ -1,13 +1,14 @@
 """Plans: what the model may write, and what code makes of it. No model is involved here."""
 
+import re
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, create_model
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
-from analyst.ratios import RATIOS, Ratio
-from analyst.types import Item
+from analyst.ratios import RATIOS, Ratio, words
+from analyst.types import Item, Sign
 
 MAX_STEPS = 14
 MAX_YEARS = 5
@@ -20,7 +21,7 @@ class FactStep(BaseModel):
 
     kind: Literal["fact"] = "fact"
     company: str
-    item: Item
+    item: str  # an Item, or the label of a line that has no name in the app
     years: list[int] = Field(min_length=1)
 
 
@@ -39,7 +40,28 @@ class ChangeStep(BaseModel):
 
     kind: Literal["change"] = "change"
     company: str
-    item: Item
+    item: str
+    years: list[int] = Field(min_length=1)
+
+
+class Term(BaseModel):
+    """A line in a calculation that the question describes itself."""
+
+    model_config = ConfigDict(frozen=True)
+
+    company: str
+    item: str
+    year: int
+    sign: Sign
+
+
+class CalculationStep(BaseModel):
+    """Add, subtract or divide lines, also of several companies or years."""
+
+    kind: Literal["calculation"] = "calculation"
+    company: str  # all of them, such as "MOL and MVM"
+    terms: tuple[Term, ...]
+    not_named: tuple[str, ...] = ()  # lines that the question has no word for
     years: list[int] = Field(min_length=1)
 
 
@@ -52,7 +74,7 @@ class NarrativeStep(BaseModel):
     years: list[int] = Field(min_length=1)
 
 
-Step = FactStep | RatioStep | ChangeStep | NarrativeStep
+Step = FactStep | RatioStep | ChangeStep | CalculationStep | NarrativeStep
 
 
 class Written(BaseModel):
@@ -89,6 +111,12 @@ class WrittenNarrative(Written):
     years: list[int] = Field(min_length=1, max_length=MAX_YEARS)
 
 
+class WrittenCalculation(Written):
+    """Lines the app has no name for, or a result of lines. They are picked in a second call."""
+
+    kind: Literal["calculation"]
+
+
 class WrittenOutside(Written):
     """For what annual reports never hold."""
 
@@ -100,9 +128,30 @@ class Draft(BaseModel):
 
     period: str  # the words of the question that name years; empty if there are none
     other_companies: list[str]  # named in the question, but without a report
-    steps: list[WrittenFigure | WrittenChange | WrittenNarrative | WrittenOutside] = Field(
-        max_length=MAX_STEPS
-    )
+    steps: list[
+        WrittenFigure | WrittenChange | WrittenCalculation | WrittenNarrative | WrittenOutside
+    ] = Field(max_length=MAX_STEPS)
+
+
+class WrittenLine(BaseModel):
+    line: str  # "MOL: Net sales"
+    year: int
+
+
+class WrittenResult(BaseModel):
+    """(plus - minus) / divided_by"""
+
+    plus: list[WrittenLine] = Field(min_length=1, max_length=6)
+    minus: list[WrittenLine] = Field(max_length=4)
+    divided_by: list[WrittenLine] = Field(max_length=3)
+
+
+class Formula(BaseModel):
+    """Which lines the model picks for a calculation. It never sees a value."""
+
+    calculation: str  # what is asked for in words, so that the model thinks before it picks
+    results: list[WrittenResult] = Field(max_length=4)
+    missing: list[str] = Field(max_length=4)  # parts that no line gives
 
 
 class Plan(BaseModel):
@@ -141,6 +190,7 @@ def plan_for(
     step: Any = (
         limited(WrittenFigure, years)
         | limited(WrittenChange, years)
+        | WrittenCalculation
         | limited(WrittenNarrative, report_years)
         | WrittenOutside
     )
@@ -148,9 +198,45 @@ def plan_for(
     return create_model("Draft", __base__=Draft, steps=steps)
 
 
-def inputs(step: Step) -> set[tuple[str, Item, int]]:
+def formula_for(lines: Sequence[str], years: Sequence[int]) -> type[Formula]:
+    """A formula that can only name lines the statements have."""
+    name: Any = Literal[tuple(lines)]
+    year: Any = Literal[tuple(sorted(years, reverse=True))]
+    line: Any = create_model("Line", line=(name, ...), year=(year, ...))
+    result: Any = create_model(
+        "Result",
+        plus=(list[line], Field(min_length=1, max_length=6)),
+        minus=(list[line], Field(max_length=4)),
+        divided_by=(list[line], Field(max_length=3)),
+    )
+    results: Any = (list[result], Field(max_length=4))
+    return create_model("Formula", __base__=Formula, results=results)
+
+
+def in_words(terms: Sequence[Term]) -> str:
+    """The calculation as people write it. Companies and years only if there are several."""
+    companies, years = {t.company for t in terms}, {t.year for t in terms}
+
+    def named(term: Term) -> str:
+        owner = f"{term.company}'s " if len(companies) > 1 else ""
+        return f"{owner}{words(term.item)}{f' {term.year}' if len(years) > 1 else ''}"
+
+    def side(signs: Mapping[str, str]) -> str:
+        own = [(signs[t.sign], named(t)) for t in terms if t.sign in signs]
+        return "".join(f" {sign} {name}" if n else name for n, (sign, name) in enumerate(own))
+
+    sides = [side({"+": "+", "-": "-"}), side({"/": "+", "/-": "-"})]
+    if not sides[1]:
+        return sides[0]
+    return " / ".join(f"({text})" if re.search(" [+-] ", text) else text for text in sides)
+
+
+def inputs(step: Step) -> set[tuple[str, str, int]]:
     """The figures a step needs: company, line and year."""
+    items: tuple[str, ...]
     match step:
+        case CalculationStep():
+            return {(term.company, term.item, term.year) for term in step.terms}
         case RatioStep():
             items = RATIOS[step.name].inputs
         case FactStep() | ChangeStep():
@@ -182,13 +268,13 @@ def tasks(steps: Sequence[Step]) -> list[Task]:
     The figures a calculation needs are added here, each one once. Several topics in the same
     reports become one search, because each search costs two calls of the model.
     """
-    needed: defaultdict[tuple[str, Item], set[int]] = defaultdict(set)
+    needed: defaultdict[tuple[str, str], set[int]] = defaultdict(set)
     for step in steps:
         for company, item, year in sorted(inputs(step)):
             needed[company, item].add(year)
 
     result: list[Task] = []
-    lookup: dict[tuple[str, Item], str] = {}
+    lookup: dict[tuple[str, str], str] = {}
 
     def add(step: Step, needs: Iterable[str] = ()) -> str:
         result.append(Task(id=f"s{len(result) + 1}", step=step, needs=tuple(needs)))
@@ -197,7 +283,7 @@ def tasks(steps: Sequence[Step]) -> list[Task]:
     for (company, item), years in needed.items():
         lookup[company, item] = add(FactStep(company=company, item=item, years=sorted(years)))
     for step in steps:
-        if isinstance(step, RatioStep | ChangeStep):
+        if isinstance(step, RatioStep | ChangeStep | CalculationStep):
             names = {(company, item) for company, item, _ in inputs(step)}
             add(step, (identifier for name, identifier in lookup.items() if name in names))
     topics: defaultdict[tuple[str, tuple[int, ...]], dict[str, None]] = defaultdict(dict)

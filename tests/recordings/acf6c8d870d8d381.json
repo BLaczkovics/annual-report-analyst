@@ -1,0 +1,103 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MOL. Use only what the passages say.\n\npassage_1 (MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS):\n3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS\nIn 2025 MOL reached Clean CCS EBITDA of HUF 1,185.8 bn (USD 3,369 mn), marking an increase of 6% in HUF terms year-on-year and also\nabove the guidance of around USD 3 bn reflecting management expectations. Results were supported by refining margins rising by 1.6\nUSD/bbl on average, an increase in upstream production and a continued organic rise in the profitability of the Consumer Services business\nsegment, while the oil price environment and deterioration in the petrochemicals environment weighed on results, as well as the drop in\ncrude processing capacity utilization in the final months of the year as a result of a fire in the Danube refinery.\n\npassage_2 (MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT > KEY FINANCIAL DATA BY BUSINESS SEGMENTS):\nEBITDA Excluding Special Items FY 2025 FY 2024 Ch % FY 2025 FY 2024 Ch %\nGas Midstream 73.8 89.0 (17) 208 244 (15)\nConsumer Services 324.2 271.0 20 927 743 25\nCircular Economy Services (11.3) (20.3) (44) (34) (52) (34)\nCorporate and other (119.0) (68.0) 75 (339) (185) 83\nIntersegment transfers 16.8 (9.9) n.a. 45 (29) n.a.\nTotal Clean CCS-based EBITDA 1,185.8 1,121.7 6 3,369 3,073 10\nTotal EBITDA excluding special items cont.op. 1,077.8 1,091.3 (1) 3,048 2,992 2\nTOTAL EBITDA excluding special items discont.op. 0.0 (40.7) (100) 0 (111) (100)\nTotal EBITDA excluding Special Items 1,077.8 1,050.6 3 3,048 2,881 6\n\npassage_3 (MOL annual report 2025, 30. Appendices > c) Appendix III.: Clean CCS profit/(loss) from operation (Clean CCS EBIT)):\nc) Appendix III.: Clean CCS profit/(loss) from operation (Clean CCS EBIT)\nClean CCS-based profit/(loss) from operation and its calculation methodology is not regulated by IFRS. CCS stands for Current Cost of Supply.\nClean CCS EBIT is the most closely watched earnings measure in the oil and gas industry as it best captures the underlying performance of a\nrefining operation as it removes non-recurring special items, inventory holding gains and losses, commodity derivative transactions, CO2\nadjustments and impairment on raw materials, purchased finished products and own-produced inventory.\n\npassage_4 (MOL annual report 2025, 3.4 DOWNSTREAM):\n3.4 DOWNSTREAM\nSegment IFRS results (HUF bn) FY 2025 FY 2024 Ch %\nEBITDA 394.6 427.4 (8)\nEBITDA excl. spec. items 394.6 427.4 (8)\nClean CCS-based EBITDA 508.4 463.4 10\no/w Petrochemicals (78.3) (32.9) 138\nOperating profit/(loss) reported 177.1 247.0 (28)\nOperating profit/(loss) excl. spec. items 177.1 247.0 (28)\nClean CCS-based operating profit/(loss) 290.9 283.1 3\nCAPEX (organic) 243.4 316.0 (23)\nMOL Group without INA FY 2025 FY 2024 Ch %\nEBITDA excl. spec. items 390.9 440.6 (11)\nClean CCS-based EBITDA 473.2 451.5 5\no/w Petrochemicals clean CCS-based EBITDA (78.3) (32.9) 138\nOperating profit/(loss) excl. spec. items 206.8 287.8 (28)\nClean CCS-based operating profit/(loss) 289.1 298.7 (3)\nINA Group FY 2025 FY 2024 Ch %\nEBITDA excl. spec. items 3.7 (13.3) n.a.\nClean CCS-based EBITDA 35.2 11.9 196\nOperating profit/(loss) excl. spec. items (29.7) (40.7) (27)\nClean CCS-based operating profit/(loss) 1.8 (15.6) n.a.\nRefinery and petrochemicals margin FY 2025 FY 2024 Ch %\nBrent-based MOL Group refinery margin (USD/bbl) 7.6 6.1 25\nBrent-based Complex refinery margin (MOL+Slovnaft) (USD/bbl) 8.0 6.4 25\nMOL Group Variable petrochemicals margin (EUR/t) 173 200 (14)\nExternal refined product and petrochemical sales by country (kt) FY 2025 FY 2024 Ch %\nHungary 4,745 4,811 (1)\nSlovakia 1,953 1,939 1\nCroatia 2,568 2,558 0\nItaly 1,574 1,510 4\nOther markets 9,946 8,888 12\nTotal 20,785 19,705 5\n\npassage_5 (MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS > Key Financial Highlights):\nKey Financial Highlights\n► In the Upstream segment, EBITDA reached HUF 398.7 bn (USD 1,125 mn) in 2025, marking a 1% decrease compared to 2024\nin HUF terms as production volumes increased by 1% while the price of Brent fell by 14% and TTF natural gas quotations were\n2% higher on average in EUR terms.\n► In 2025, Downstream Clean CCS EBITDA of HUF 508.4 bn (USD 1,453 mn) translated to a 10% year-on-year growth in HUF\nterms, supported by higher refining margins in a volatile environment. The petrochemicals business continued to contribute\nnegatively to results, and so did the fire at one of the distillation units that led to up to 50% of the crude distillation capacity of\nthe Danube refinery was unutilized in the last two months of the year.\n► EBITDA of Consumer Services increased by 20% in HUF terms in 2025, reaching HUF 324.2 bn (USD 927 mn) as a result of\norganic growth driven by non-fuel sales and one-off effects.\n► Gas Midstream achieved HUF 73.8 bn (USD 208 mn) EBITDA in 2025, representing a decrease of 15% in HUF terms compared\nto 2024, as a result of a combination of robust demand for transmission activities, changes in regulated tariffs and\nmacroeconomic drivers.\n► Circular Economy Services reported EBITDA of HUF -11.3 bn (USD -34 mn) as the Deposit Refund Scheme was ramped up during\n\npassage_6 (MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT > KEY FINANCIAL DATA BY BUSINESS SEGMENTS):\nEBITDA FY 2025 FY 2024 Ch % FY 2025 FY 2024 Ch %\nTotal EBITDA from cont.op. 1,077.8 1,091.3 (1) 3,048 2,992 2\nTotal EBITDA from discont.op. 0.0 (40.7) (100) 0 (111) (100)\nTotal EBITDA 1,077.8 1,050.6 3 3,048 2,881 6\n\npassage_7 (MOL annual report 2025, 3.4 DOWNSTREAM > Change in regional motor fuel demand Market MOL Group sales):\nChange in regional motor fuel demand Market MOL Group sales\nFY 2025 vs. FY 2024 in % Gasoline Diesel Motor fuels Gasoline Diesel Motor fuels\nHungary 1 2 1 (2) (2) (2)\nSlovakia 3 (1) (0) 4 (5) (3)\nCroatia 3 2 3 (0) 1 1\nOther 4 (1) 0 12 8 9\nCEE 10 countries 4 (1) 0 5 3 3\nNotes and special items are listed in Appendix I and II.\nFigures are also available in the annual Data Library on the company’s website.\n3.4.1 FINANCIAL OVERVIEW OF 2025\nIn 2025, Downstream achieved a Clean CCS EBITDA of HUF 508.4 bn, which is 10% higher than the previous year’s performance (US D 1.453\nbn, 15% higher year-on-year). The good financial performance was attributed to favourable macro environment and higher refinery\nmargins compared to 2024. Due to the continuing downward trend in the industry, the petrochemical segment made a negative\ncontribution to the Clean CCS EBITDA with its low petrochemical margin despite the slight increase in sales volumes.\nExtra taxes in Hungary also made an impact on the results of Downstream. The revenue-based special tax previously introduced in 2023\nwas phased out as of January 1st, 2025. The CO2 tax levied on MOL and MPC remained at the rate of 36 EUR/tCO2 and hindered results\nfor the third consecutive year amounting to USD 96 mn. The extension of the Ural-Brent spread tax through 2025 coincided with the\n\nQuestion: Is MOL's reported EBITDA for 2025 the same thing as its clean CCS EBITDA? Show me the bridge\nAnswer only this part of it: EBITDA definitions and bridge\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about EBITDA definitions and bridge, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about EBITDA definitions and bridge but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MOL. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3",
+                "passage_4",
+                "passage_5",
+                "passage_6",
+                "passage_7"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:34:38.869937091Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"partly\",\n  \"not_stated\": \"how Clean CCS EBITDA relates to total EBITDA\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Total Clean CCS-based EBITDA 1,185.8 1,121.7 6 3,369 3,073 10\",\n      \"sentence\": \"MOL's Clean CCS EBITDA for 2025 is HUF 1,185.8 bn (USD 3,369 mn), which is part of its total EBITDA excluding special items.\"\n    },\n    {\n      \"passage\": \"passage_3\",\n      \"quote\": \"Clean CCS EBIT is the most closely watched earnings measure in the oil and gas industry as it best captures the underlying performance of a refining operation as it removes non-recurring special items, inventory holding gains and losses, commodity derivative transactions, CO2 adjustments and impairment on raw materials, purchased finished products and own-produced inventory.\",\n      \"sentence\": \"MOL defines Clean CCS EBIT as a measure that removes non-recurring special items, inventory gains and losses, and other adjustments, making it different from standard EBITDA.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Total EBITDA excluding special items cont.op. 1,077.8 1,091.3 (1) 3,048 2,992 2\",\n      \"sentence\": \"MOL's total EBITDA excluding special items is HUF 1,077.8 bn (USD 3,048 mn), which is different from its Clean CCS EBITDA of HUF 1,185.8 bn (USD 3,369 mn).\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 9407040633,
+    "load_duration": 802823,
+    "prompt_eval_count": 2842,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1433757000,
+    "eval_count": 414,
+    "eval_duration": 7675838000
+  }
+}

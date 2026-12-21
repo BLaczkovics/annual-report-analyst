@@ -215,19 +215,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:44:14.852312461Z",
+    "created_at": "2026-12-21T19:10:33.848695066Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"answerable\": true,\n  \"steps\": [\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MOL\",\n      \"item\": \"operating_profit\",\n      \"years\": [2025]\n    },\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MOL\",\n      \"item\": \"revenue\",\n      \"years\": [2025]\n    },\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MVM\",\n      \"item\": \"operating_profit\",\n      \"years\": [2025]\n    },\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MVM\",\n      \"item\": \"revenue\",\n      \"years\": [2025]\n    },\n    {\n      \"kind\": \"ratio\",\n      \"company\": \"MOL\",\n      \"name\": \"operating_margin\",\n      \"years\": [2025]\n    },\n    {\n      \"kind\": \"ratio\",\n      \"company\": \"MVM\",\n      \"name\": \"operating_margin\",\n      \"years\": [2025]\n    }\n  ]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 4429939422,
-    "load_duration": 693568,
+    "total_duration": 4523047591,
+    "load_duration": 774455,
     "prompt_eval_count": 205,
     "prompt_eval_cached_count": 175,
-    "prompt_eval_duration": 44153000,
+    "prompt_eval_duration": 48512000,
     "eval_count": 247,
-    "eval_duration": 4382312000
+    "eval_duration": 4470359000
   }
 }

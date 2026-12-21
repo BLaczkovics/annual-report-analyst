@@ -33,7 +33,7 @@ def problem(finding: Finding) -> str | None:
 
 def wrong(reading: Reading) -> list[tuple[Finding, str]]:
     """Return each finding whose sentence must not be shown, with the reason."""
-    if reading.stated == "no":  # nothing of it is shown
+    if reading.stated == "no":  # only its quotes are shown
         return []
     return [(finding, reason) for finding in reading.findings if (reason := problem(finding))]
 

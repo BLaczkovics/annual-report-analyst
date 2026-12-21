@@ -1,0 +1,100 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MVM. Use only what the passages say.\n\npassage_1 (MVM annual report 2025, 28. Financial instruments > Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:):\nFinancial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:\nNon-derivative financial liabilities Derivative financial liabilities\nFinancial liabilities Trade payables Transactions not subject to Transactions subject to Total\nCurrent and\n(in HUF million) Other non- and other non- hedge accounting hedge accounting financial\nnon-current\ncurrent financial derivative liabilities\nloans and\nliabilities financial Inflow Outflow Inflow Outflow\nborrowings\nliabilities\nCarrying amount 32,766 1,561,918 462,189 89,427 83,184 2,229,484\nContractual cash flows 42,200 1,920,300 464,130 727,443 818,815 377,317 461,690 2,602,375\n0-1 month - 63,219 310,935 682,606 699,209 41,908 44,528 393,377\n1-12 months - 312,817 153,195 42,201 81,312 298,508 364,455 571,070\n1-2 years 42,088 433,719 - 2,636 6,766 36,901 50,618 493,654\n2-5 years 112 524,475 - - 31,528 - 2,089 558,204\nOver 5 years - 586,070 - - - - - 586,070\n\npassage_2 (MVM annual report 2025, 15. Loans and borrowings > Amount issued Balance Balance):\nAmount issued Balance Balance\nDate of\nType Currency Coupon in original\nOf which Of which Of which Of which\nmaturity 31.12.2025 31.12.2024\ncurrency, mn\nnon-current current non-current current\nNKP bond I. HUF 3.25% 55,000 03.09.2031 54,424 54,424 - 54,323 54,323 -\nNKP bond II. HUF 6.25% 15,000 06.03.2026 14,972 - 14,972 - - -\nNKP bond III. HUF 6.50% 25,050 12.09.2027 24,888 24,888 - - - -\nNKP bond IV. HUF 6.75% 14,000 03.10.2028 13,896 13,896 - - - -\nNKP bond V. HUF 6.50% 14,700 07.05.2027 14,613 14,613 - - - -\nEUR bond EUR 0.88% 500 18.11.2027 191,831 191,831 - 203,654 203,654 -\nUSD bond I. USD 7.50% 750 09.06.2028 244,986 244,986 - 293,141 293,141 -\nUSD bond II. USD 6.50% 750 13.03.2031 243,904 243,904 - 291,985 291,985 -\nTotal 803,514 788,542 14,972 843,103 843,103 -\n\npassage_3 (MVM annual report 2025, 15. Loans and borrowings > loans liabilities):\nlong-term liabilities (net of upfront loan costs) at the end of the reporting period is\nEUR 250 million (HUF 96.35 billion).\n− On 25 March 2021 the Group signed a loan agreement with a consortium consisting of three\nHungarian banks with OTP Bank Nyrt. as the agent, for a total amount of HUF 100 billion.\nThe term of the loan is 10 years; this non-current funding will assist the MVM Group in\nimplementing its business strategy. The loan outstanding at the end of the period totals\nHUF 53.8 billion (net of upfront loan costs), its current portion amounts to HUF 10 billion.\n\npassage_4 (MVM annual report 2025, 15. Loans and borrowings > current loans):\nNon-current bank loans\nNominal Nominal Balance Balance\naverage average Year of\nOf which Of which\nType of loan Currency interest interest maturity Of which Of which\n31.12.2025 non- 31.12.2024 non-\nrate rate (31.12.2025) current current\ncurrent current\n(31.12.2025) (31.12.2024)\nLoans with floating\nand fixed interest HUF 6.07% 6.55% 2026-2040 274,118 242,224 31,894 288,375 261,087 27,288\nrates\nLoans with floating\nand fixed interest EUR 2.79% 4.27% 2026-2040 441,741 223,806 217,935 135,009 56,201 78,808\nrates\nBorrowings from\nCZK - - - 45 45 42 37 5\nlocal governments\nTotal 715,904 466,075 249,829 423,426 317,325 106,101\nIssued bonds\n\nQuestion: When does MVM's debt fall due? Maturity table as at end 2025\nAnswer only this part of it: debt maturity table\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about debt maturity table, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about debt maturity table but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MVM. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3",
+                "passage_4"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:29:27.377818355Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"stated\": \"yes\", \"not_stated\": \"\", \"findings\": [{\"passage\": \"passage_1\", \"quote\": \"Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:\", \"sentence\": \"MVM's debt maturity table shows financial liabilities by maturity as of 31 December 2025, including current and non-current liabilities with specific maturity periods.\"}, {\"passage\": \"passage_2\", \"quote\": \"Amount issued Balance Balance Date of Type Currency Coupon in original Of which Of which Of which Of which maturity 31.12.2025 31.12.2024 currency, mn non-current current non-current current\", \"sentence\": \"MVM's debt maturity table includes details of issued bonds with specific maturity dates, such as NKP bond I maturing on 03.09.2031 and EUR bond maturing on 18.11.2027.\"}, {\"passage\": \"passage_4\", \"quote\": \"Loans with floating and fixed interest HUF 6.07% 6.55% 2026-2040 274,118 242,224 31,894 288,375 261,087 27,288\", \"sentence\": \"MVM's debt maturity table includes loans with floating and fixed interest rates maturing from 2026 to 2040, with a balance of HUF 274,118 million as of 31 December 2025.\"}]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 8074007778,
+    "load_duration": 694305,
+    "prompt_eval_count": 1940,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 982559000,
+    "eval_count": 373,
+    "eval_duration": 6698894000
+  }
+}

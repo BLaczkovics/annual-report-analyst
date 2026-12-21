@@ -64,7 +64,7 @@ def test_schema_refuses_what_the_database_does_not_have(change: dict[str, object
 def test_model_cannot_leave_a_field_out() -> None:
     schema = plan_for(["MOL"], YEARS, [2025]).model_json_schema()
     objects = [schema, *schema["$defs"].values()]
-    assert len(objects) == 5
+    assert len(objects) == 6
     for entry in objects:
         assert set(entry["required"]) == set(entry["properties"])
 
@@ -185,7 +185,7 @@ def test_each_kind_of_step_goes_to_its_node(step: Step, node: str) -> None:
     (task,) = [task for task in tasks([step]) if task.step == step]
     state: State = {"tasks": [task], "results": {need: StepResult() for need in task.needs}}
     assert next_node(state) == node
-    assert set(NODE_FOR) == {"fact", "ratio", "change", "narrative"}
+    assert set(NODE_FOR) == {"fact", "ratio", "change", "calculation", "narrative"}
 
 
 @pytest.mark.req("GR-2", "GR-7")

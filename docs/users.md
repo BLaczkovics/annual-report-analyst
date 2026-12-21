@@ -18,7 +18,7 @@ Both ask the same kind of question: *what changed, what explains it, and where d
 |---|---|---|
 | Get the figures | find the line in the PDF, type it into a spreadsheet | ask for it, or download it as a spreadsheet (UI-6) |
 | Compare years | notice by hand that last year's figure was changed later | both values are shown, marked `restated` |
-| Calculate ratios | own formulas | calculated by code, formula and inputs shown |
+| Calculate ratios, sums and shares | own formulas | calculated by code, formula and inputs shown (TL-2, TL-6) |
 | Explain a change | read the commentary and match it with the figures | parts of the result sorted by effect (TL-5), next to the passages that give reasons |
 | Check | go back to the PDF for each figure | page, status and the sums it passed stand next to the figure |
 | Judge | the analyst | **still the analyst** |
@@ -58,6 +58,8 @@ Writing references instead of numbers is therefore **not our invention**. What w
 | The empty page says which companies and years it knows, shows one example for each kind of question, and says what it cannot answer | 1, 7 | UI-8, T23 |
 | We measure how long a person needs to check a figure, with the product and with the PDF alone | 3, 4 | EV-10, T25 |
 | What changed in the risk section since last year | 5 | `improvements.md`, takes longer |
+
+**What the timing showed:** for single figures from the statements, one person was about as fast with the PDF alone ([evaluation](evaluation.md#checking-time)). So saving time on such figures is not proven.
 
 Already planned, and supported by what we found: the spreadsheet (UI-6), both values of a restated figure, the parts behind a change (TL-5), and the sums shown under each figure. Those sums also catch what finding 6 describes: a missing line no longer adds up.
 

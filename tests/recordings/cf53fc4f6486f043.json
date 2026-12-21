@@ -1,0 +1,54 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You write queries for a search in the annual reports of MVM for 2025. The search finds passages by meaning and by exact words.\n\nQuestion: What does MVM say about its number of employees in 2025?\n\nWrite three queries. Each has three to eight words that would stand in the heading or the text of a passage that answers the question. People ask in everyday words, so use the terms of accounting standards and the name of the note, table or chapter where an annual report says this. Leave out the company and the year."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "queries": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Queries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "queries"
+      ],
+      "title": "Queries",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:11:50.55582204Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"queries\": [\"Employee Count and Structure\", \"Number of Full-Time Employees\", \"Staffing Levels and Workforce\"]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 686985441,
+    "load_duration": 697517,
+    "prompt_eval_count": 131,
+    "prompt_eval_cached_count": 4,
+    "prompt_eval_duration": 106935000,
+    "eval_count": 26,
+    "eval_duration": 456664000
+  }
+}

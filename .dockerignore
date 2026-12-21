@@ -6,4 +6,5 @@
 !ingest
 !evaluation
 !data/analyst.duckdb
+!data/pages
 **/__pycache__

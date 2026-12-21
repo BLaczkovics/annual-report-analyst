@@ -112,8 +112,9 @@ def test_plans_of_the_building_questions(model: LLM) -> None:
 
 @pytest.mark.req("GR-2")
 def test_last_run_of_the_evaluation_questions_is_kept(model: LLM) -> None:
-    """The first run missed 1, 3 and 14, see docs/evidence/T18/plans.md. Since then the line that
-    question 14 asks for has a name, so only the first run says how good the planner is."""
+    """The first run missed 1, 3 and 14, see docs/evidence/T18/plans.md. The line that 14 asks for
+    got a name later, and "both years" in 3 was fixed in T26 after its failure was known. So only
+    the first run says how good the planner is."""
     outcomes = run(Analyst(model, Store(DATABASE)), evaluation())
-    assert [o.case.number for o in outcomes if not o.complete] == [1, 3]
-    assert sum(o.right for o in outcomes) == 15
+    assert [o.case.number for o in outcomes if not o.complete] == [1]
+    assert sum(o.right for o in outcomes) == 17

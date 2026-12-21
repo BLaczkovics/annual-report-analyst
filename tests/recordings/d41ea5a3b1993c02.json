@@ -59,19 +59,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T09:29:15.715764278Z",
+    "created_at": "2026-12-21T19:05:35.275821629Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"the operating margin of each company in 2025\",\n  \"figure_1\": \"asked for\",\n  \"figure_2\": \"asked for\",\n  \"statements\": [1]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1010420158,
-    "load_duration": 634674,
+    "total_duration": 1209390335,
+    "load_duration": 890390,
     "prompt_eval_count": 268,
-    "prompt_eval_cached_count": 40,
-    "prompt_eval_duration": 147806000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 171032000,
     "eval_count": 50,
-    "eval_duration": 838587000
+    "eval_duration": 933504000
   }
 }

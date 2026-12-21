@@ -1,0 +1,98 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MVM. Use only what the passages say.\n\npassage_1 (MVM annual report 2025, 17. Employee benefits):\n17. Employee benefits\nLiabilities related to long-term employee benefits\n(in HUF million) 2025 2024\nNon-current portion of obligations related to defined benefit plans 28,115 24,846\nLiability due to retention bonus 145 -\nTotal 28,260 24,846\nMost members of the Group provide other long-term benefits to their employees under collective\nagreements. The scope and extent of benefits varies with member firms. The MVM Group provides\nthe following anniversary, long-service and other benefits to its employees:\n• Anniversary bonus;\n• Long-service/Career/Loyalty bonus;\n• Bonus for volunteer firefighters;\n• Other benefits.\n\npassage_2 (MVM annual report 2025, 23. Staff costs):\nStaff costs overall increased by HUF 51,310 million, driven partly by an increase in the average\nheadcount and partly by the MVM Group’s salary agreement. The salary increase rate at Group\nlevel was 9% on average from 1 February 2025 (8.25% on an annual basis), broken down as\nfollows: a uniform base salary increase of 5.4% and a differentiated base salary increase averaging\n3.6%.\nOther measures were also implemented under the salary agreement: 0.5% of the base salary\nincrease was set aside for interim base salary adjustments, primarily to support technical and\nexpert career paths or address other wage pressures during the year. In addition, the increase in\nstaff costs is explained by the wage adjustment effective from May 2024, where the carry-over\neffect generated additional costs across the two years. Amounts paid to pension and other welfare\nfunds based on defined contribution plans are recognised as other staff costs.\nThe expenses accounted for as employer’s contribution to voluntary funds amounted to\nHUF 14,330 million in 2025 (2024: HUF 12,394 million).\nAverage Group-level headcount\nAverage headcount (persons) Staff category * 2025 2024\nManual 6,328 6,390\nNon-manual 13,613 12,924\nTotal payroll staff 19,941 19,314\nNot on the payroll 52 11\nTotal 19,993 19,325\n\nQuestion: What does MVM say about its number of employees in 2025?\nAnswer only this part of it: number of employees\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about number of employees, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about number of employees but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MVM. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:12:02.48165876Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Average headcount (persons) Staff category * 2025 2024\",\n      \"sentence\": \"MVM stated that the average headcount for the Group in 2025 was 19,993 employees.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Total payroll staff 19,941 19,314\",\n      \"sentence\": \"MVM stated that the total payroll staff for the Group in 2025 was 19,941 employees.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Not on the payroll 52 11\",\n      \"sentence\": \"MVM stated that 52 employees were not on the payroll in 2025.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4679515476,
+    "load_duration": 773592,
+    "prompt_eval_count": 868,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 426941000,
+    "eval_count": 224,
+    "eval_duration": 3993372000
+  }
+}

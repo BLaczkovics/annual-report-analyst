@@ -11,7 +11,7 @@ import pytest
 from analyst.config import Settings
 from analyst.graph.nodes import Nodes
 from analyst.llm import LLM, Reply
-from analyst.plans import Draft
+from analyst.plans import Draft, FactStep
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
@@ -28,6 +28,9 @@ class Planner(LLM):
 
     def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
         assert schema
+        if schema.__name__ == "Formula":  # none of the lines fits
+            nothing = {"calculation": "", "results": [], "missing": []}
+            return Reply(schema.model_validate(nothing), ())  # type: ignore[attr-defined]
         return Reply(schema.model_validate(self.draft.model_dump()), ())  # type: ignore[attr-defined]
 
 
@@ -352,3 +355,66 @@ def test_six_years_are_no_problem() -> None:
     assert planned("Cash of MOL since 2020", written, store)[0] == [
         "fact MOL cash 2020 2021 2022 2023 2024 2025"
     ]
+
+
+@pytest.mark.req("GR-1")
+@pytest.mark.parametrize(
+    ("question", "steps", "plan"),
+    [
+        # the text was searched for something the statements have
+        ("What was MVM's turnover in 2025?", "narrative MVM revenue 2025", "fact MVM revenue 2025"),
+        ("How much was MVM's turnover?", "narrative MVM turnover 2025", "fact MVM revenue 2025"),
+        (
+            "How much cash did MVM actually hand over to the tax office in 2025?",
+            "narrative MVM income tax paid 2025",
+            "fact MVM income_tax_paid 2025",
+        ),
+        # but not if the text is what is asked for, or a part of the line
+        (
+            "What does MVM say about its revenue in 2025?",
+            "narrative MVM revenue 2025",
+            "narrative MVM 2025",
+        ),
+        (
+            "What was MVM's revenue by division in 2025?",
+            "narrative MVM revenue by division 2025",
+            "narrative MVM 2025",
+        ),
+        ("Why did MVM's revenue fall?", "narrative MVM revenue 2025", "narrative MVM 2025"),
+    ],
+)
+def test_a_line_of_the_statements_is_not_searched_for_in_the_text(
+    question: str, steps: str, plan: str
+) -> None:
+    assert planned(question, draft(steps))[0] == [plan]
+
+
+def test_line_without_a_name_in_the_app_is_looked_up_under_its_printed_name() -> None:
+    planner = Planner(draft("narrative MVM staff costs 2025"))
+    state, _ = nodes(planner, STORE).plan({"question": "What were MVM's staff costs in 2025?"})
+    (step,) = state["plan"].steps
+    assert isinstance(step, FactStep)
+    assert STORE.versions("MVM", step.item, 2025)[0].printed == "387,166"
+
+
+@pytest.mark.req("GR-1")
+@pytest.mark.parametrize("words", ["both years", "for the last two years", "in each year"])
+def test_two_years_in_words_are_both_years(words: str) -> None:
+    question = f"How high is the net debt of MOL, {words}?"
+    steps = draft("figure MOL net_debt 2024 2025")
+    assert planned(question, steps)[0] == ["ratio MOL net_debt 2024 2025"]
+
+
+def test_two_years_that_are_named_do_not_bring_the_one_between() -> None:
+    steps = draft("figure MOL equity 2023 2025", "2023 and 2025")
+    plan, _ = planned("What was MOL's equity in 2023 and 2025?", steps)
+    assert plan == ["fact MOL equity 2023 2025"]
+    between = draft("figure MOL equity 2023 2025", "between 2023 and 2025")
+    plan, _ = planned("What was MOL's equity between 2023 and 2025?", between)
+    assert plan == ["fact MOL equity 2023 2024 2025"]
+
+
+@pytest.mark.parametrize("word", ["drop", "dropped", "jump", "shrink"])
+def test_other_words_for_a_direction_need_two_years(word: str) -> None:
+    plan, _ = planned(f"Did MOL's revenue {word}?", draft("figure MOL revenue 2025"))
+    assert plan == ["change MOL revenue 2024 2025"]

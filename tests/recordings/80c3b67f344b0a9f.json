@@ -49,19 +49,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T09:29:04.103832687Z",
+    "created_at": "2026-12-21T19:04:06.916501215Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"equity and cash\",\n  \"figure_1\": \"asked for\",\n  \"figure_2\": \"asked for\"\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 767916395,
-    "load_duration": 660486,
+    "total_duration": 901272943,
+    "load_duration": 829385,
     "prompt_eval_count": 238,
-    "prompt_eval_cached_count": 40,
-    "prompt_eval_duration": 121409000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 145392000,
     "eval_count": 35,
-    "eval_duration": 622578000
+    "eval_duration": 654950000
   }
 }

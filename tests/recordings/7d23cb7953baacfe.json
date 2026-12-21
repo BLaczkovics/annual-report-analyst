@@ -1,0 +1,101 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MOL. Use only what the passages say.\n\npassage_1 (MOL annual report 2025, 3.6 MIDSTREAM):\ngrowing transmission volumes, while excess demand for cross-border capacity products was more balanced compared to prior year.\nOperating expenses were higher by 23% year-over-year in line with significantly higher gas consumption costs of the transmission system,\nwhile other OPEX elements (e.g. costs of maintenance activities) were pushed by macroeconomic factors. Strict cost control smoothened\nthe overall impact of the operational expenditures.\nThe total value of CAPEX and investments reached similar level year-over-year. In 2025 CAPEX spending covered mainly sustain-type\nprojects (e.g. pipeline rehabilitation, reconstruction of compressor units) and the completion of domestic production connection points,\nat the same time to support the green transition, FGSZ also completed renewable gases and energy efficiency projects.\n3.6.2 OPERATIONAL OVERVIEW OF 2025\nFGSZ (Földgázszállító Ltd.) is the sole operator of the nearly 6,000 km long high-pressure natural gas transmission system in Hungary, and\nas a natural monopoly it operates under regulated market conditions, in compliance with EU and national rules. The Company’s main\nactivity is the construction, operation, and allocation of natural gas transmission capacity, of which it offers yearly, quarterly, monthly,\n\npassage_2 (MOL annual report 2025, 3.3 UPSTREAM > Capital Expenditures):\nfor the year. Higher production volume was mainly driven by Kazakhstan’s new wells (put into production in 2024), Hungary’s newly drilled\nexploration and development wells that were put into the production in 2025 and Azerbaijan’s production increase that is most ly driven\nby higher entitlement share due to PSA mechanism. All of which, was slightly counterbalanced by the lower production in Croatia due\nnatural decline, and decreased production in Pakistan as a result of system constraint at transmission system operator side.\nGroup-level average unit direct production cost, excluding DD&A but including JVs and associates, increased by 11% and reached 6.9\nUSD/boe in 2025, mainly due to higher FX effect (stronger HUF and EUR compared to last year).\nUpstream organic CAPEX reached HUF 133.4 bn (including HUF 5.8 bn for Oil field services companies) in 2025, increasing by 18% year-on-\nyear. The higher amount is mainly driven by the start of Croatia’s offshore drilling campaign , higher spending in Hungary’s development\nprojects, and the inclusion of OFS in 2025 reporting, which was mainly spent for asset replacement and maintenance. More than 90% of\norganic CAPEX was spent in the CEE region and Azerbaijan, mostly for development projects.\nIn 2025, Upstream continued to be a key cash flow contributor of the MOL Group , with HUF 265.3 bn simplified free cash flow (defined as\n\npassage_3 (MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS > Key Financial Highlights):\n► Capital expenditures reached HUF 577.3 bn (USD 1,687 mn) in 2025, 1% lower than in 2024 as a result of less turnarounds in\nDownstream, partly compensated for lower spending on acquisitions and higher spending on key ongoing projects like the\nRijeka refinery upgrade.\n► Reflecting the high cash flow generation for the Group, net Debt/EBITDA , the Group’s key metrics for indebtedness, decreased\nto 0.49x by end-2025, well below the management guidance threshold of 1.0x.\nKey Operational Highlights\n► Oil and gas production increased to 94.7 mboepd in 2025, above the annual guidance of 92-94 mboepd thanks to continued\nexcellence in the operation of Hungarian assets and a ramp-up in Kazakhstan and KRI-based production. Partnerships were\nstruck with the oil&gas incumbents in Kazakhstan, Azerbaijan, and Turkey.\n► The Consumer Services network closed the year with 2,311 stations, down from 2,330 stations from 2024. The rollout of the\nnon- fuel brand “Fresh Corner” as a standalone retail concept started during the year.\n► In Downstream, the Rijeka refinery upgrade progressed to near completion by the end of the year and crude diversification\nprojects also progressed according to plan. An efficiency-enhancing project Tomorrow Downstream was launched with the\ngoal to reach USD 1.4 bn mid-cycle EBITDA beyond 2027.\n\npassage_4 (MOL annual report 2025, 3.4 DOWNSTREAM):\nOrganic CAPEX (in HUF bn) FY 2025 FY 2024 YoY Ch % Main projects FY 2025\nINA: Rijeka Refinery Upgrade Project\nMOL: Periodical maintenance, MOL-NEW\nMALEIC ANHYDRIDE UNIT IN Danube\nR&M CAPEX and investments 178.0 196.5 (9)\nRefinery, Diesel and Naphtha Int. pipe,\nMOL Pump station Reconstruction in\nDanube Refinery\nMPC Olefin Conversion Unit, SN Steam\nCracker Lifetime extension, MPC Periodical\nPetrochemicals CAPEX 65.4 119.6 (45) maintenance , MPC Steam Cracker\nRenewal of large machines, SN Steam\nCracker Off Gas Processing\nPower and other 0.0 0.0 n.a.\nTotal 243.4 316.0 (23)\n\npassage_5 (MOL annual report 2025, 3.3 UPSTREAM > Capital Expenditures):\nFY 2025 Kurdistan\nTotal - FY Total - FY\nHungary Croatia Region of Pakistan Azerbaijan Other HUF bn Iraq 2025 2024\nExploration 10.3 1.4 0.0 0.6 3.1 0.4 15.9 17.0\nDevelopment 17.4 23.5 0.1 1.6 38.2 4.1 84.8 75.6\nOther 8.2 13.7 3.0 0.3 1.8 5.8 32.8 20.6\nAcquisitions 11.5 0.0 0.0 0.0 0.0 0.0 11.5 2.5\nTotal - FY 2025 47.3 38.6 3.2 2.4 43.1 10.3 144.9\nTotal - FY 2024 29.6 33.0 1.5 2.3 45.3 4.0 115.7\nNotes and special items are listed in Appendix I and II.\nTables regarding Hydrocarbon production (mboepd); Production cost (USD/boe); Average realised hydrocarbon price; Gross reserves (according to SPE rules): 1P – Proved reserve;\n2P – Proved and Probable reserve; Costs incurred (HUF mn); Earnings (HUF mn); Exploration and development wells are available in the annual Data Library on the company’s\nwebsite.\n3.3.1 FINANCIAL OVERVIEW OF 2025\nUpstream EBITDA, excluding special items, decreased by 1% year-on-year in 2025 and amounted to HUF 398.7 bn, driven by lower\nhydrocarbon prices and higher operating cost.\nTotal group production (including JVs and associates) increased by 1% compared to the previous year, resulting in an average 94.7 mboepd\nfor the year. Higher production volume was mainly driven by Kazakhstan’s new wells (put into production in 2024), Hungary’s newly drilled\n\nQuestion: MOL 2025 capex, sustaining vs growth\nAnswer only this part of it: capital expenditure breakdown into sustaining and growth\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about capital expenditure breakdown into sustaining and growth, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about capital expenditure breakdown into sustaining and growth but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MOL. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does.\n\nYour last answer had mistakes:\n- MOL's upstream CAPEX in 2025 included development projects and asset replacement, indicating a mix of sustaining and growth activities. ('indicating' adds a meaning that the quote does not have)\n- MOL's 2025 capital expenditure included key ongoing projects like the Rijeka refinery upgrade, indicating a focus on growth projects. ('indicating' adds a meaning that the quote does not have)\nAnswer again without these mistakes."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3",
+                "passage_4",
+                "passage_5"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:30:01.706841569Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"partly\",\n  \"not_stated\": \"specific categorization of CAPEX into sustaining and growth\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"CAPEX spending covered mainly sustain-type projects (e.g. pipeline rehabilitation, reconstruction of compressor units) and the completion of domestic production connection points, at the same time to support the green transition, FGSZ also completed renewable gases and energy efficiency projects.\",\n      \"sentence\": \"MOL's 2025 capital expenditure included sustain-type projects such as pipeline rehabilitation and energy efficiency projects.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Upstream organic CAPEX reached HUF 133.4 bn (including HUF 5.8 bn for Oil field services companies) in 2025, increasing by 18% year-on-year. The higher amount is mainly driven by the start of Croatia’s offshore drilling campaign , higher spending in Hungary’s development projects, and the inclusion of OFS in 2025 reporting, which was mainly spent for asset replacement and maintenance.\",\n      \"sentence\": \"MOL's upstream CAPEX in 2025 included development projects and asset replacement, indicating a mix of sustaining and growth activities.\"\n    },\n    {\n      \"passage\": \"passage_3\",\n      \"quote\": \"Capital expenditures reached HUF 577.3 bn (USD 1,687 mn) in 2025, 1% lower than in 2024 as a result of less turnarounds in Downstream, partly compensated for lower spending on acquisitions and higher spending on key ongoing projects like the Rijeka refinery upgrade.\",\n      \"sentence\": \"MOL's 2025 capital expenditure included key ongoing projects like the Rijeka refinery upgrade, which is a growth project.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 7633447258,
+    "load_duration": 798243,
+    "prompt_eval_count": 2205,
+    "prompt_eval_cached_count": 2091,
+    "prompt_eval_duration": 108685000,
+    "eval_count": 415,
+    "eval_duration": 7515947000
+  }
+}

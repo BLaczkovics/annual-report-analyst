@@ -1,0 +1,99 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MVM. Use only what the passages say.\n\npassage_1 (MVM annual report 2025, 1.2. Cash flow):\n1.2. Cash flow\nMVM Group, consolidated FY 2025 FY 2024 Change Change %\nHUF million actual actual\nProfit after tax 237,269 323,722 -86,453 -27\nDepreciation/ Amortisation 297,601 268,045 +29,556 +11\nOther changes 218,813 451,156 -232,343 -51\nCash flows from operating activities before changes in working capital 753,683 1,042,923 -289,240 -28\nChanges in inventories 95,572 280,214 -184,642 -66\nChanges in trade receivables and other non-derivative financial assets 83,847 477,885 -394,038 -82\nChanges in trade payables and other non-derivative financial liabilities -194,925 -97,509 -97,416 +100\nChanges in provisions 51,638 25,107 +26,531 +106\nOther changes in working capital -98,758 -197,547 +98,789 -50\nIncome tax paid -190,006 -292,574 +102,568 -35\nNet cash flows from operating activities 501,051 1,238,499 -737,448 -60\nDividends received 15,767 11,007 +4,760 +43\nInterest received 11,224 23,982 -12,758 -53\nAcquisition of property, plant and equipment, intangible assets -439,089 -294,544 -144,545 +49\nSale of property, plant and equipment, intangible assets 3,958 1,353 +2,605 +193\nSale of non-current assets held for sale 19,168 3,620 +15,548 +430\nDevelopment grant received 46,483 38,311 +8,172 +21\nGranting and repayment of loans -318 3,700 -4,018 -109\nProceeds from sale of subsidiary, net of transferred financial assets 350 -771 +1,121 -145\n\npassage_2 (MVM annual report 2025, 1.2. Cash flow):\nThe net balance of operating cash flow amounted to HUF 501.1 billion, which is HUF 737.4 billion down on the same\nperiod in the previous year. The main reasons behind include:\n• Operating profit decreased cash by HUF 294.3 billion.\n• Changes in working capital reduced operating cash flows by HUF 550.8 billion:\no the effect of changes in inventories is - HUF 184.6 billion, largely in relation to purchase of natural gas\ninventories, due to the base effect of higher energy prices in the previous year;\no the balance of trade receivables and payables and non-derivative financial receivables and liabilities\n(deposits related to stock exchange and OTC transactions, interim dividend paid in the previous year)\nis - HUF 647.9 billion,\no changes in derivative financial receivables and liabilities amount to + HUF 132,7 billion.\n• + HUF 102.6 billion is attributable to lower tax paid.\nInvestment cash flow reduced cash and cash equivalents by HUF 360.5 billion. This means HUF 219,0 billion lower\ncash outflow than the same period in the previous year, principally as a combined result of the higher amount of\nacquisition of property, plant and equipment and the lower amount of purchase of interests.\nThe balance of financing cash flow amounts to HUF -150.1 billion, which represents HUF 474.4 billion lower outflow\n\npassage_3 (MVM annual report 2025, 1.5. Capital expenditures and investments, R&D activity):\n1.5. Capital expenditures and investments, R&D activity\nMVM Group FY 2025 FY 2024 Change Change %\nHUF million actual actual\nCapital expenditures 431,751 311,265 +120,486 +39\nInvestments 25,064 367,399 -342,335 -93\nTOTAL DEVELOPMENTS 456,815 678,664 -221,849 -33\nCapital expenditures\nThe MVM Group carried out HUF 431.8 billion CAPEX in 2025, HUF 120.5 billion more compared to the previous year.\nMain projects included the following items:\n• purchase of nuclear fuel, replacement and control technology investment projects, regular targeted safety\ninspections of MVM Paks Atomerőmű Zrt., as well as capital expenditures related to the preparation of further\nservice life extension;\n• MAVIR ZRt.’s projects for operational safety and network development purposes as well as IT improvements;\n• at electricity distribution network companies (MVM Démász Áramhálózati Kft., MVM Émász Áramhálózati Kft.)\nprojects related mainly to increased consumer demand and voltage issues;\n• in addition to capital expenditures related to the core activity of MVMI Zrt., capex connected to infrastructure-\nrelated integration of customers taken over from E.ON;\n• at natural gas distribution network companies (MVM Főgáz Földgázhálózati Kft., MVM Égáz - Dégáz\nFöldgázhálózati Zrt.) primarily projects in line with the asset strategy;\n\nQuestion: what's going on with MVM working capital in 2025\nAnswer only this part of it: working capital\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about working capital, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about working capital but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MVM. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:33:08.385836288Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"Changes in working capital reduced operating cash flows by HUF 550.8 billion:\",\n      \"sentence\": \"MVM's working capital changes reduced operating cash flows by HUF 550.8 billion in 2025.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"the effect of changes in inventories is - HUF 184.6 billion, largely in relation to purchase of natural gas inventories, due to the base effect of higher energy prices in the previous year;\",\n      \"sentence\": \"MVM's changes in inventories reduced operating cash flows by HUF 184.6 billion in 2025, mainly due to the purchase of natural gas inventories affected by higher energy prices in the previous year.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"the balance of trade receivables and payables and non-derivative financial receivables and liabilities (deposits related to stock exchange and OTC transactions, interim dividend paid in the previous year) is - HUF 647.9 billion;\",\n      \"sentence\": \"MVM's trade receivables and payables, along with non-derivative financial receivables and liabilities, reduced operating cash flows by HUF 647.9 billion in 2025, related to deposits from stock exchange and OTC transactions and an interim dividend paid in the previous year.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 7315871405,
+    "load_duration": 837557,
+    "prompt_eval_count": 1752,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 865795000,
+    "eval_count": 358,
+    "eval_duration": 6429629000
+  }
+}

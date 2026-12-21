@@ -24,6 +24,7 @@ from typing import Protocol, get_args
 
 from analyst.config import Settings
 from analyst.llm import LLM
+from analyst.pictures import file_name
 from ingest import database
 from ingest.check import (
     LABELS,
@@ -51,6 +52,7 @@ from ingest.fallback import (
 from ingest.manifest import MANIFEST, PageRange, Report, load
 from ingest.normalise import UnreadableTable
 from ingest.parse import Docling, ParsedFact, Statement, read_report
+from ingest.pictures import draw
 
 Embed = Callable[[Sequence[str]], list[list[float]]]
 
@@ -96,6 +98,7 @@ class Outcome:
 
     skipped: list[str] = field(default_factory=list)
     failed: dict[str, str] = field(default_factory=dict)
+    no_pictures: dict[str, str] = field(default_factory=dict)
     stages: list[Stage] = field(default_factory=list)
     choices: list[Choice] = field(default_factory=list)
     disagreements: list[str] = field(default_factory=list)
@@ -325,6 +328,8 @@ def describe(outcome: Outcome, with_rules: bool = False) -> Iterator[str]:
         yield f"{', '.join(outcome.skipped)}: unchanged, not read again\n"
     for report, error in outcome.failed.items():
         yield f"**{report}: could not be read.** Its last data, if any, stays. {error}\n"
+    for report, error in outcome.no_pictures.items():
+        yield f"**{report}: no pictures of its pages.** The next run tries again. {error}\n"
     yield from show(outcome.statements, outcome.checks, outcome.differences, with_rules)
 
     yield "\n## Lines of the company file that were not found\n"
@@ -358,6 +363,23 @@ def _describe_reading(outcome: Outcome) -> Iterator[str]:
     yield f"| **all** | | | {sum(stage.seconds for stage in outcome.stages):.1f} | |"
 
 
+def draw_all(reports: Sequence[Report], outcome: Outcome, raw: Path, folder: Path) -> None:
+    """Bring the pictures of the pages in line with the database."""
+    known = {report.id for report in reports}
+    for old in folder.glob(file_name("*", "*")):
+        if old.name.rsplit("-", 1)[0] not in known:
+            old.unlink()
+    for report in reports:
+        if report.id in outcome.failed:
+            continue
+        try:
+            drawn = draw(report, raw, folder, again=report.id not in outcome.skipped)
+            _log(f"{report.id}: {len(drawn)} new pictures of pages")
+        except Exception as error:
+            outcome.no_pictures[report.id] = f"{type(error).__name__}: {error}"
+            _log(f"{report.id}: NO PICTURES\n{traceback.format_exc()}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Read, check and store the reports.")
     parser.add_argument("--all", action="store_true", help="read unchanged reports too")
@@ -375,8 +397,10 @@ def main() -> int:
         settings.embedding_model,
         again=options.all,
     )
+    folder = settings.database.parent / "pages"
+    draw_all(load(options.manifest).reports, outcome, options.raw, folder)
     print("\n".join(describe(outcome, options.rules)))
-    return 1 if outcome.failed else 0
+    return 1 if outcome.failed or outcome.no_pictures else 0
 
 
 if __name__ == "__main__":

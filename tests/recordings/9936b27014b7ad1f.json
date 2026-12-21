@@ -1,0 +1,54 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You write queries for a search in the annual reports of MVM for 2025. The search finds passages by meaning and by exact words.\n\nQuestion: How close is MVM to its financial covenants, and what are the exact levels?\n\nWrite three queries. Each has three to eight words that would stand in the heading or the text of a passage that answers the question. People ask in everyday words, so use the terms of accounting standards and the name of the note, table or chapter where an annual report says this. Leave out the company and the year."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "queries": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Queries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "queries"
+      ],
+      "title": "Queries",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:35:10.067392901Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"queries\": [\"Financial Covenant Compliance Status\", \"Covenant Levels and Compliance\", \"Debt Covenant Metrics and Thresholds\"]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 749813314,
+    "load_duration": 711913,
+    "prompt_eval_count": 133,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 121457000,
+    "eval_count": 26,
+    "eval_duration": 430869000
+  }
+}

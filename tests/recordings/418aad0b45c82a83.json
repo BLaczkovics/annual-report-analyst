@@ -1,0 +1,101 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MVM. Use only what the passages say.\n\npassage_1 (MVM annual report 2025, 5.4. Funding, liquidity risk):\n5.4. Funding, liquidity risk\nAs with all companies that finance themselves from the loan and capital markets, the MVM Group is exposed to the\ngeneral sentiment of the international loan and capital markets as well as the risk appetite of financing banks and\ninstitutions when it comes to raising external debt. The availability of debt capital has been unproblematic in recent\nmonths/years.\nAn escalation in the geopolitical situation and the resulting increased volatility on money and capital markets may make\nit more difficult or expensive to raise external funds. The MVM Group currently has an appropriate amount of undrawn\ncredit available, which provides an adequate source of liquidity in case of a sudden increase in financing needs.\n\npassage_2 (MVM annual report 2025, 28. Financial instruments > b) Liquidity risk):\ncash pool accounts which ensure daily liquidity of the members involved in the cash pool; bank\ncredit facilities are also available for the Group to cover potential unexpected illiquidity. The\navailable financing portfolio provides appropriate conditions to ensure liquidity as well as financial\nflexibility for the Group.\n\npassage_3 (MVM annual report 2025, 15. Loans and borrowings > loans liabilities):\n- Loans concluded with EIB for a term of 15 years each (maturing in 2027-2040)\n(HUF 91.3 billion) were drawn under the investment credit facility agreements for\nthe financing of the strengthening and expansion of the electricity transmission\nnetwork owned by MAVIR ZRt., the renovation of the storage facilities owned by\nMagyar Földgáztároló Zrt. and network development constructions of MVM Démász\nÁramhálózati Kft. and MVM Émász Áramhálózati Kft. Thus in the reporting year\nHUF 8.01 billion was drawn and HUF 3.53 billion was repaid.\n- The 15-year loan agreement with the International Investment Bank (IIB), taken over\nby the Hungarian Development Bank (MFB) on 30 March 2022 and the 15-year loan\nagreement with the MFB (HUF 49.9 billion), both concluded to finance the gas\nnetwork developme nt projects of MVM Főgáz Kft. and MVM Égáz - Dégáz Zrt., for\nwhich no further drawdowns were made during the reporting year, while\nHUF 2.62 billion was repaid.\n− A currently EUR 400 million multi-currency revolving credit facility agreement for general\ncorporate financing purposes was signed with Bank of China Limited Magyarországi\nFióktelepe on 6 May 2022 then it was modified on 14 October 2024. Taking the drawdow ns\nand repayments made during the reporting period into account, the outstanding amount of\nlong-term liabilities (net of upfront loan costs) at the end of the reporting period is\n\npassage_4 (MVM annual report 2025, 36. Subsequent events and other supplementary information > Refinancing of club loans in HUF and EUR):\nRefinancing of club loans in HUF and EUR\nOn 6 March 2026, MVM Zrt. signed a revolving credit facility agreement of EUR 800 million\nwith a consortium of fifteen commercial banks, and also on 6 March 2026, signed a revolving\ncredit facility agreement of HUF 210 billion with a consortium of nine commercial banks.\nThe primary objective of the new financing agreements is to refinance MVM Zrt.’s existing\nrevolving club loans and those maturing in the near future. The combined volume of the two\nloans generates an estimated net funding increase of around HUF 100 billion, and they\ncontinue to support the Group’s financing under favourable conditions. The newly established\ncredit lines serve general corporate financing needs, with a key advantage being their long\nmaturities of between five and seven years. As a result, these funds will be available to the\nMVM Group through 2031-2033, providing the financial stability needed to support day-to-day\noperations and achieve long-term strategic goals.\n\npassage_5 (MVM annual report 2025, 28. Financial instruments > b) Liquidity risk):\nUnused credit facilities of the Group at the end of the periods under review:\n31.12.2025 31.12.2024\nExpiry Original Original\nCredit facility In HUF In HUF\n(31.12.2025) currency, currency,\nmillion million\nmillion* million*\nEUR credit facility 2026-without expiry 1,822.206 702,278 1,082.926 444,097\nHUF credit facility 2026-2031 736,278 736,278 964,403 964,403\nUSD credit facility 2026 38 12,500 33 13,000\nCZK credit facility 2026-without expiry 2,474 39,394 1,360 22,175\nRON credit facility 2026 9 658 9 717\nMulti-currency credit facility 2026-2027 179,437 179,437 199,724 199,724\n* In the case of the multi-currency credit facility the amount of the credit facility is shown in HUF million in the 'Original currency' column.\n\nQuestion: Cash and undrawn committed facilities at MVM, Dec 2025\nAnswer only this part of it: undrawn committed facilities\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about undrawn committed facilities, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about undrawn committed facilities but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MVM. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3",
+                "passage_4",
+                "passage_5"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:30:18.064968378Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"The MVM Group currently has an appropriate amount of undrawn credit available, which provides an adequate source of liquidity in case of a sudden increase in financing needs.\",\n      \"sentence\": \"MVM has an appropriate amount of undrawn credit available, providing an adequate source of liquidity.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"bank credit facilities are also available for the Group to cover potential unexpected illiquidity.\",\n      \"sentence\": \"MVM has bank credit facilities available to cover potential unexpected illiquidity.\"\n    },\n    {\n      \"passage\": \"passage_5\",\n      \"quote\": \"Unused credit facilities of the Group at the end of the periods under review:\",\n      \"sentence\": \"MVM had unused credit facilities of HUF 1,822.206 million in EUR credit facility (without expiry) and HUF 736,278 million in HUF credit facility (2026-2031) at the end of December 2025.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5583997894,
+    "load_duration": 830485,
+    "prompt_eval_count": 1617,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 792536000,
+    "eval_count": 266,
+    "eval_duration": 4768755000
+  }
+}

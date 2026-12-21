@@ -6,19 +6,39 @@ name: annual-report-analyst
 x-ollama: &ollama
   image: ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
 
+# Every container that asks a model. An empty setting means the default in src/analyst/config.py.
+x-model: &model
+  init: true
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  environment:
+    OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    LLM_MODE: ${LLM_MODE:-live}
+    LLM_MODEL: ${LLM_MODEL:-}
+    LLM_CONTEXT: ${LLM_CONTEXT:-}
+    LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-}
+    LLM_SEED: ${LLM_SEED:-}
+    LLM_TIMEOUT: ${LLM_TIMEOUT:-}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+
 services:
   app:
+    <<: *model
     build: {context: ., target: app}
     image: annual-report-analyst-app
-    init: true
     ports: ["127.0.0.1:${APP_PORT:-8501}:8501"]
-    environment:
-      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
-      LLM_MODE: ${LLM_MODE:-live}
-      LLM_MODEL: ${LLM_MODEL:-}
-    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./tests/recordings:/app/tests/recordings"] # the answers of LLM_MODE=replay
     depends_on:
       ollama: {condition: service_healthy}
+
+  # docker compose up replay: no model and no download; answers from tests/recordings (PK-7)
+  replay:
+    image: annual-report-analyst-app
+    build: {context: ., target: app}
+    profiles: [replay]
+    init: true
+    environment: {LLM_MODE: replay}
+    ports: ["127.0.0.1:${REPLAY_PORT:-8502}:8501"]
+    volumes: ["./tests/recordings:/app/tests/recordings:ro"]
 
   ollama:
     <<: *ollama
@@ -45,12 +65,10 @@ services:
 
   # docker compose run --rm ingest       reads new reports into data/analyst.duckdb
   ingest:
+    <<: *model
     build: {context: ., target: ingest}
     image: annual-report-analyst-ingest
     profiles: [ingest]
-    init: true
-    environment:
-      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
     volumes: ["./data:/app/data", "./ingest:/app/ingest:ro", "ingest-cache:/home/analyst/.cache"]
     depends_on:
       ollama: {condition: service_healthy}
@@ -58,13 +76,17 @@ services:
 
   # docker compose run --rm evaluate evaluation.extraction       compares figures with the XBRL data
   evaluate:
+    <<: *model
     build: {context: ., target: evaluate}
     image: annual-report-analyst-evaluate
     profiles: [evaluate]
-    init: true
-    environment:
-      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
-    volumes: ["./data:/app/data", "./evaluation:/app/evaluation", "ingest-cache:/home/analyst/.cache"]
+    volumes:
+      - ./data:/app/data
+      - ./ingest:/app/ingest:ro
+      - ./evaluation:/app/evaluation
+      - ./tools:/app/tools:ro
+      - ./tests/recordings:/app/tests/recordings
+      - ingest-cache:/home/analyst/.cache
 
 volumes:
   models:

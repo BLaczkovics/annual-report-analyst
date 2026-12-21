@@ -102,8 +102,13 @@ def collect(root: Path) -> tuple[list[Requirement], list[str]]:
             if requirement := known(id_, task):
                 requirement.tasks[task] = done
 
-    results = json.loads((root / ".build" / "tests.json").read_text(encoding="utf-8"))
-    if not results["complete"]:
+    path = root / ".build" / "tests.json"
+    results: dict[str, Any] = {"complete": False, "tests": []}
+    if path.exists():
+        results = json.loads(path.read_text(encoding="utf-8"))
+    if not path.exists():
+        problems.append("the tests have not been run here; run `make test`")
+    elif not results["complete"]:
         problems.append("the last test run was only a part of the tests; run `make test`")
     for test in results["tests"]:
         name = re.sub(r"\[.*$", "", test["name"])

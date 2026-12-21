@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: working capital\nTo look for: working capital\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 1.2. Cash flow\n1.2. Cash flow\nMVM Group, consolidated FY 2025 FY 2024 Change Change %\nHUF million actual actual\nProfit after tax 237,269 323,722 -86,453 -27\nDepreciation/ Amortisation 297,601 268,045 +29,556 +11\nOther changes 218,813 451,156 -232,343 -51\nCash flows from operating activities before changes in working capital 753,683 1,042,923 -289,240 -28\nChanges in inventories 95,572 280,214 -184,642 -66\nChanges in trade receivables and other non-derivative financial assets 83,847 477,885 -394,038 -82\nChanges in trade payables and other non-derivative financial liabilities -194,925 -97,509 -97,416 +100\nChanges in provisions 51,638 25,107 +26,531 +106\nOther changes in working capital -98,758 -197,547 +98,789 -50\nIncome tax paid -190,006 -292,574 +102,568 -35\nNet cash flows from operating activities 501,051 1,238,499 -737,448 -60\nDividends received 15,767 11,007 +4,760 +43\nInterest received 11,224 23,982 -12,758 -53\nAcquisition of property, plant and equipment, intangible assets -439,089 -294,544 -144,545 +49\nSale of property, plant and equipment, intangible assets 3,958 1,353 +2,605 +193\nSale of non-current assets held for sale 19,168 3,620 +15,548 +430\nDevelopment grant received 46,483 38,311 +8,172 +21\nGranting and repayment of loans -318 3,700 -4,018 -109\nProceeds from sale of subsidiary, net of transferred financial assets 350 -771 +1,121 -145\n\n[2] MVM annual report 2025, 1.4. Equity and liabilities > Current liabilities\nCurrent liabilities\nCurrent liabilities decreased by HUF 25.0 billion relative to the previous year.\nThe difference is primarily due to the increase in current loans and borrowings (+ HUF 46.5 billion), in current derivative\nliabilities (+ HUF 36.4 billion) and in current provisions (+ HUF 51.0 billion), as well as the decrease in accrued trade\nliabilities and material-type expenses (- HUF 142.2 billion) and tax liabilities (- HUF 25.6 billion).\n\n[3] MVM annual report 2025, 28. Financial instruments > e) Non-derivative financial assets and liabilities\nnatural gas wholesale (HUF 123,514 million), caused jointly by the declining natural gas price\nenvironment and the natural gas volume effect compared to the same period in the previous year.\nf) Capital management\nThe Group aims to establish a strong equity position to retain the confidence of investors, creditors\nand the market and support the future development of its business activities. The management\nconstantly monitors the yields achieved, which are supported by the operating profit and the profit\nbefore tax, as well as performing to the ratios relating to financial covenants. The management\nalso monitors the share capital/equity ratios of the Company and its Hungarian subsidiaries to\nensure they comply with the level required by Section 3:133. (2) of Act V of 2013 on the Hungarian\nCivil Code (hereinafter referred to as Civil Code), as well as for limited liability companies by Section\n3:161. (4) and for companies limited by shares by Section 3:212. (2).\nBy managing its capital the Group strives towards achieving a balance between the highest\npossible profit, dividend and liabilities as well as a strong equity position.\nThe Group aims to keep the financial ratios at the levels permitted by the contracts.\nIn relation to the end of 2025 and 2024 decision makers and credit institutions monitor financial\ninformation according to IFRSs.\n\n[4] MVM annual report 2025, 1.2. Cash flow\nThe net balance of operating cash flow amounted to HUF 501.1 billion, which is HUF 737.4 billion down on the same\nperiod in the previous year. The main reasons behind include:\n• Operating profit decreased cash by HUF 294.3 billion.\n• Changes in working capital reduced operating cash flows by HUF 550.8 billion:\no the effect of changes in inventories is - HUF 184.6 billion, largely in relation to purchase of natural gas\ninventories, due to the base effect of higher energy prices in the previous year;\no the balance of trade receivables and payables and non-derivative financial receivables and liabilities\n(deposits related to stock exchange and OTC transactions, interim dividend paid in the previous year)\nis - HUF 647.9 billion,\no changes in derivative financial receivables and liabilities amount to + HUF 132,7 billion.\n• + HUF 102.6 billion is attributable to lower tax paid.\nInvestment cash flow reduced cash and cash equivalents by HUF 360.5 billion. This means HUF 219,0 billion lower\ncash outflow than the same period in the previous year, principally as a combined result of the higher amount of\nacquisition of property, plant and equipment and the lower amount of purchase of interests.\nThe balance of financing cash flow amounts to HUF -150.1 billion, which represents HUF 474.4 billion lower outflow\n\n[5] MVM annual report 2025, 31. Disclosures relating to acquisitions > Other assets and liabilities of the subsidiary:\nOther assets and liabilities of the subsidiary:\nProperty, plant and equipment 7,862\nOther intangible assets 45,428\nNon-current loans and receivables 439\nInventories 22,433\nTrade receivables and other non-derivative financial assets 54,850\nOther non-financial assets 36,436\nCurrent tax assets 705\nAssets (1) 168,153\nNon-current provisions 30\nDeferred tax liabilities 7,122\nLiabilities related to long-term employee benefits 54\nOther non-current financial liabilities 1,081\nCurrent loans and borrowings 5,753\nTrade payables and other non-derivative financial liabilities 34,689\nCurrent provisions 261\nLiabilities related to short-term employee benefits 283\nOther current non-financial liabilities 65,941\nLiabilities (2) 115,214\nPurchase price (26.6%) 18,805\nMarket value of interest (33.4%) held in the Serbian companies 16,999\nMarket value of the non-controlling interest (40%) as at the date of acquisition 20,358\nMarket value of the Serbian companies as at the date of acquisition (A) 56,162\n\n[6] MVM annual report 2025, 8. Income taxes > Assets Liabilities Net Assets Liabilities Net\nCurrent loans and borrowings 4 - 22 - 18 115 - 6 109\nDerivative financial liabilities 7,028 - 1,541 5,487 2,163 - 2,379 - 216\nTrade payables and other non- derivative financial liabilities 3,222 - 797 2,425 2,996 - 2,626 370\nOther current non-financial liabilities 188 - 68,636 - 68,448 395 - 74,124 - 73,729\nTax allowances 277 - 277 - - -\nTax loss carried forward 946 - 946 1,907 - 1,907\nTax assets/Tax liabilities before offsetting 478,428 - 732,983 - 254,555 461,112 - 721,508 - 260,396\nSet off tax - 439,864 439,864 - - 435,164 435,164 -\nNet tax asset/tax liability 38,564 - 293,119 - 254,555 25,948 - 286,344 - 260,396\nReimbursement receivables - 599 599 - - -\nBalance sheet value of tax asset/liability 38,564 - 292,520 - 253,956 25,948 - 286,344 - 260,396\nAs under the joint arrangement, the State Oil Fund of the Republic of Azerbaijan (SOFAZ) will\npay the income tax of the parties to the joint arrangement, on their behalf and in their place, to\nthe state budget, the deferred tax liability arising on temporary differences in Azerbaijan and\nthe corresponding reimbursement claim are presented by the Company on a net basis in the\nstatement of financial position.\nThe main item within recognised deferred tax liabilities derives from the revaluation of nuclear\ntechnology assets. The decrease in deferred tax liabilities related to tangible assets resulted\n\n[7] MVM annual report 2025, 14. Share capital and reserves > Treasury shares\nOther reserves – Reserve for employee benefits\nActuarial gains and losses arising from defined benefit plans (post-employment benefits) are\naccounted for in other comprehensive income.\nOther reserves – Foreign currency translation reserve\nThis reserve stems partly from the translation of the financial statements of foreign operations\ninto the presentation currency of the consolidated accounts, and partly from the effective portion\nof the hedge of the net investment in the foreign operation.\n\n[8] MVM annual report 2025, 1.5. Capital expenditures and investments, R&D activity\n1.5. Capital expenditures and investments, R&D activity\nMVM Group FY 2025 FY 2024 Change Change %\nHUF million actual actual\nCapital expenditures 431,751 311,265 +120,486 +39\nInvestments 25,064 367,399 -342,335 -93\nTOTAL DEVELOPMENTS 456,815 678,664 -221,849 -33\nCapital expenditures\nThe MVM Group carried out HUF 431.8 billion CAPEX in 2025, HUF 120.5 billion more compared to the previous year.\nMain projects included the following items:\n• purchase of nuclear fuel, replacement and control technology investment projects, regular targeted safety\ninspections of MVM Paks Atomerőmű Zrt., as well as capital expenditures related to the preparation of further\nservice life extension;\n• MAVIR ZRt.’s projects for operational safety and network development purposes as well as IT improvements;\n• at electricity distribution network companies (MVM Démász Áramhálózati Kft., MVM Émász Áramhálózati Kft.)\nprojects related mainly to increased consumer demand and voltage issues;\n• in addition to capital expenditures related to the core activity of MVMI Zrt., capex connected to infrastructure-\nrelated integration of customers taken over from E.ON;\n• at natural gas distribution network companies (MVM Főgáz Földgázhálózati Kft., MVM Égáz - Dégáz\nFöldgázhálózati Zrt.) primarily projects in line with the asset strategy;\n\n[9] MVM annual report 2025, 8. Income taxes > Deferred tax assets and tax liabilities\nDeferred tax assets and tax liabilities\nRecognised deferred tax assets and liabilities\nThe balance as of 31 December 2025 and 2024 of deferred tax presented in the consolidated\nbalance sheet and recognised in the comprehensive income includes the following items:\nRecognised deferred tax assets 31.12.2025 31.12.2024\nand liabilities\nAssets Liabilities Net Assets Liabilities Net\nProperty, plant and equipment 316,194 - 596,668 - 280,474 295,809 - 547,894 - 252,085\nOther intangible assets 268 - 1 267 2,032 - 36,624 - 34,592\nInvestment property 1,959 - 36,901 - 34,942 214 - 103 111\nInterests in other entities 434 - 434 - - 126 - 126\nNon-current loans and receivables 260 - 2,027 - 1,767 242 - 162 80\nInventories 648 - 799 - 151 1,662 - 2,758 - 1,096\nDerivative financial assets 13,947 - 5,986 7,961 2 - 32,289 - 32,287\nTrade receivables and other non- derivative financial assets 22,704 - 2,557 20,147 37,689 - 5,441 32,248\nOther non-financial assets 39,823 - 1,420 38,403 50,159 - 194 49,965\nNon-current assets held for sale - - 119 - 119 - - 113 - 113\nNon-current loans and borrowings - - 530 - 530 - - 531 - 531\nProvisions 51,523 - 9,927 41,596 48,695 - 12,130 36,565\nLiabilities related to employee benefits 14,159 - 4,672 9,487 12,668 - 3,600 9,068\nOther non-current financial liabilities 4,844 - 380 4,464 4,364 - 408 3,956\nCurrent loans and borrowings 4 - 22 - 18 115 - 6 109\n\n[10] MVM annual report 2025, 28. Financial instruments > f) Capital management\ninformation according to IFRSs.\nCurrently there are no indicators related to financial covenants that would relate to equity. In 2025\nand 2024 the Group complied with all loan covenants (see Note III.15.).\n\n[11] MVM annual report 2025, 1.5. Capital expenditures and investments, R&D activity > Research and development (R&D)\ncomprehensive cybersecurity compliance framework has been established, providing practical guidance for\nindustry stakeholders on meeting the requirements of NIS2 and the NCCS. Based on and using the results of\nthe successfully completed project, the research cooperation is planned to be continued in 2026.\n\n[12] MVM annual report 2025, 28. Financial instruments > Total financial assets measured at fair\nTotal financial assets measured at fair\nvalue through other comprehensive 6,090 6,090 3,133 3,133\nincome\nDerivative financial assets (non-current) 3,820 3,820 35,685 35,685\nDerivative financial assets (current) 28,665 28,665 198,757 198,757\nNon-current derivative financial liabilities 49,433 49,433 17,185 17,185\nCurrent derivative financial liabilities 123,178 123,178 86,757 86,757\nTotal derivative financial assets and liabilities -140,126 -140,126 130,500 130,500\nNon-current loans and borrowings 1,254,617 1,237,786 1,160,428 1,117,232\nOther non-current financial liabilities 32,766 32,766 21,329 21,329\nCurrent loans and borrowings 307,301 306,704 260,825 259,012\nTrade payables and other non-derivative financial liabilities 462,189 462,189 604,386 604,386\nTotal other financial liabilities 2,056,873 2,039,445 2,046,968 2,001,959\n* Comparative data has been adjusted due to a presentation change, see Note II. 8. a).\nThe best estimate of the fair value of non-current loans and receivables is their carrying amount.\nFair values of interests in PannErgy Nyrt. recorded among interests in other entities were measured\nbased on closing prices of the Budapest Stock Exchange. The carrying amount of not listed\ninterests in other entities well approximates their fair value.\nFair values of derivative financial assets measured at fair value were determined based on quoted\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: working capital"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:33:00.116761823Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"answers\", \"passage_2\": \"same subject\", \"passage_3\": \"unrelated\", \"passage_4\": \"answers\", \"passage_5\": \"same subject\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"answers\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"unrelated\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4851130922,
+    "load_duration": 1235807,
+    "prompt_eval_count": 4522,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2493503000,
+    "eval_count": 121,
+    "eval_duration": 2331644000
+  }
+}

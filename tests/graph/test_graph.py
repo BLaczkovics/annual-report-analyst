@@ -277,6 +277,7 @@ def test_figure_asked_for_is_not_hidden_by_a_ratio_that_uses_it() -> None:
     text = state["answer"].text
     assert "HUF 8,908,499 million" in text
     assert "HUF 8,696,283 million" in text
+    assert "2024" not in text.split("worked out")[0].replace("annual report 2024", "")
     assert "5.0%" in text
     assert "operating profit," not in planner.prompts[-1], "nobody asked for this input"
 

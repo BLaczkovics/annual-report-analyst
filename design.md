@@ -56,6 +56,7 @@ src/analyst/
   plans.py         kinds of step, the schema for the model, the order of the tasks
   question.py      years and companies, as read in the question
   settle.py        from the draft of the model to the plan of the app
+  calculations.py  whether lines the model picked fit the question, and the steps for them
   store.py         read-only access to DuckDB: facts, chunks, vector search
   verify.py        checks each sentence about a passage, no LLM
   quotes.py        finds a quote in its passage and completes it
@@ -65,7 +66,7 @@ src/analyst/
   tables.py        what each number of a table row is: year, change, unit
   amounts.py       numbers in a sentence, with unit and year
   wording.py       words for directions, causes, limits and negations
-  tools.py         lookup_fact, compute_ratio, explain_change, search_reports
+  tools.py         lookup_fact, compute_ratio, explain_change, work_out, search_reports
   ratios.py        ratio definitions: inputs, formula, unit
   statements.py    what is true about figures: higher, lower, rose, fell
   claims.py        what a question claims about a figure
@@ -75,11 +76,14 @@ src/analyst/
   graph/           state.py, prompts.py, nodes.py, routing.py, build.py
   rag/             state.py, nodes.py, build.py    (runs on its own)
   trace.py         one JSON line per event
-  ui/app.py        Streamlit
+  pictures.py      cuts the cited table out of the picture of its page and marks the figure
+  workbook.py      an answer as a spreadsheet, with ratios as formulas
+  ui/              Streamlit: app.py, start.py (first page), turn.py (a question and its steps),
+                   show.py (answer, sources, passages), describe.py (a step in one line)
 ingest/
   manifest.yaml    files, checksums, page ranges
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  download.py  parse.py  normalise.py  check.py  fallback.py  chunk.py  database.py  run.py
+  download.py  parse.py  normalise.py  check.py  fallback.py  pictures.py  chunk.py  database.py  run.py
 evaluation/
   xbrl.py  tagged/  extraction.py  add_report.py  search.py  questions.yaml  score.py  baseline.py  load.py
   sentences.py  sentences_open.json  sentences_held_out.json  sentences_second.json  sentences_third.json    right and wrong sentences for the verifier
@@ -94,6 +98,7 @@ docs/
   evidence/        one folder per acceptance case
 data/
   analyst.duckdb   committed
+  pages/           pictures of the 18 pages with statements, committed
   raw/             downloaded reports, not committed
 ```
 
@@ -193,6 +198,16 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 - A ratio in money, such as net debt or EBITDA, is split into the effects of its inputs. For any other ratio the change is given in percentage points or as a plain difference.
 - A payment is printed as a negative number. Its change is that of the amount paid, or "+38,958" would stand for a fall in capital expenditure.
 
+**Any other calculation (TL-6, added in T26).** The 32 lines and 19 ratios the planner knows do not cover a question such as "MOL's current and non-current other assets together". `work_out` adds, subtracts and divides any of the about 145 lines of each company, also of both companies or of two years.
+
+- **The model picks lines, nothing else.** In a second call it gets the printed names of all lines, without values, and writes which ones are added, taken away or divided by. The schema lists only lines that exist. The call is made only if the plan needs it.
+- **Code decides whether the lines fit.** A wrong sum looks as sure as a right one. So there is no result if the question has no word for two or more of the lines, if something would count twice, such as a total beside its own part, or if lines are only added although the question asks for a share or a difference. If one of several results does not fit, none is given. If one line is not named in the question, the answer says which.
+- **A part that is not a line** (a segment, lease liabilities, the number of employees) stops the calculation. The other figures are given, and the text is searched for the part. Numbers from the text have no check, so they are never calculated with.
+- **Signs.** A payment counts as the amount paid, however the report prints it. The same goes for net finance costs, which both companies print as a loss, and for income that is printed as what it takes off the costs. If a negative number could mean a gain or a loss, there is no result.
+- **One name for each line.** If a label stands in two places, such as MVM's derivative financial assets, its place is added. A line that two statements repeat counts once.
+- **Shown:** the formula, and every line with its value and page. The spreadsheet has it as a formula.
+- **How good it is.** 20 new questions, asked once: 13 right, 2 with only the parts, 3 searched in the text, 2 wrong. Before T26 it was 2 of 20. One of the wrong results had the remark that the question does not name a line, the other had none. So read the formula (`evaluation/sums.yaml`, `docs/evidence/T26-sums/`).
+
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
 
 **Passages.** Commentary (122 pages) and notes (492 pages) are cut into 1,790 passages of at most 1,400 characters, about 350 tokens.
@@ -230,14 +245,15 @@ class State(TypedDict):
     answer: Answer | None
 ```
 
-**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, lines and ratios, so an unknown one cannot be produced. If the question names companies that have a report, only these are allowed. The app knows four kinds of step:
+**Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, lines and ratios, so an unknown one cannot be produced. If the question names companies that have a report, only these are allowed. The app knows five kinds of step:
 
 ```
 fact(company, item, years)     ratio(company, name, years)
 change(company, item, years)   narrative(company, years, topic)
+calculation(terms, years)      each term: company, line, year, and + - or /
 ```
 
-`change` is a kind of its own, because it has to say which line changed. It runs in `calculate`, so it needs no node.
+`change` is a kind of its own, because it has to say which line changed. It runs in `calculate`, so it needs no node. The same holds for `calculation`.
 
 The model writes less than that, because an 8B model is unreliable at choices that code can make:
 
@@ -246,6 +262,8 @@ The model writes less than that, because an 8B model is unreliable at choices th
 | `asks`: the words of the question each step answers, before the step itself | nothing; quoting first keeps it from planning everything that is related |
 | `figure` with the name of a line or a ratio | whether it is looked up or calculated |
 | `change` with the name of a line or a ratio | both are calculated by the same tool |
+| `calculation`, for a line without a name on its list or for a result of several lines | which lines, in a second call (TL-6), and whether they fit |
+| a search for something that is a line, such as "turnover" | the line is looked up instead, if the question asks for the amount and not for a reason or a part |
 | the closest name on its list, although `asks` says something else, such as "gross margin" | four such cases become a search, and EBIT is the operating profit |
 | the years of a step, and `period`, the words that name them | see below |
 | `other_companies`, and `outside` for what no annual report holds | whether these words are in the question; the answer names them as missing |
@@ -253,7 +271,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 **The question outranks the model.** Which years and companies a question names is written there, so code reads it (`question.py`, `settle.py`). The schema lists only companies and years that exist, so a model that is asked for 2019 would take another year without saying so. The rules:
 
 - Years in the question win, in any usual spelling: 2024, FY24, 2024/25, "since 2023", "from 2023 to 2025". Figures of other years are dropped, except the year before, to compare with.
-- A period such as "since 2023" takes all its years, also if the model stops earlier.
+- A period such as "since 2023" takes all its years, also if the model stops earlier. "Both years" and "the last two years" are the latest two. "2023 and 2025" are two years, "between 2023 and 2025" three.
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
 - A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
@@ -291,7 +309,7 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 
 - First it says whether the passages state what is asked: yes, partly or no. The order matters: after writing three sentences it said "yes" nearly always.
 - Then it copies up to three sentences or table rows, and says each in one sentence of its own. If they are written again, what is new is added to what was right.
-- With "no", nothing is repeated. The answer names the closest pages and says that they do not state it.
+- With "no", the answer says that no passage states it, and gives the closest quotes in the words of the report. Until T26 it named only their pages. In the first evaluation, that threw away useful quotes in 6 of 20 questions.
 
 If the model cannot be used, the answer still has every figure and the pages that were found.
 
@@ -346,14 +364,14 @@ flowchart LR
 
 | Node | What it does |
 |---|---|
-| `rewrite` | first pass: the question as it was asked, and the topic from the plan, without a model call. Second pass: the language model gets the first queries, is told that they failed, and writes up to three others. A query with the same words is not searched again |
+| `rewrite` | first pass: the question as it was asked, the topic from the plan, and up to three queries of the language model in the words a report would use. Second pass: the model gets the first queries, is told that they failed, and writes up to three others. A query with the same words is not searched again |
 | `retrieve` | filter by company and year in SQL, rank by meaning (exact cosine) and by words (BM25), join both by reciprocal rank fusion, top 20 |
-| `rerank` | cross-encoder on the 20 pairs of each query and year. The lists take turns until 8 passages are kept, so that no year is left out |
-| `grade` | one LLM call for all 6, returning relevant or not for each |
+| `rerank` | cross-encoder on the 20 pairs of each query and year. The lists take turns until 12 passages are kept, so that no year is left out |
+| `grade` | one LLM call for all 12, with one of three verdicts for each |
 
 **Two rankings.** Vectors find a passage that says the same in other words, but blur fixed terms such as "margin call". In the test of T14, meaning alone found a fitting passage for 7 of 10 questions, both rankings together for all 10. The settings are the usual ones from the literature. The words are counted in memory for each search, so no index, extension or service is needed.
 
-**Judging.** One call for all eight passages. One call for each was more exact, but took longer and lost a third of the fitting ones. With "relevant or not" the model called something relevant for every question, also where the reports have no answer. Three verdicts, and the question repeated after the passages, changed that: "same subject" gives it a place for what only looks right. A cut-off on the reranker's score cannot do this: for a question about cryptocurrencies, which neither report mentions, the best passage has a score of 0.95.
+**Judging.** One call for all twelve passages. One call for each was more exact, but took longer and lost a third of the fitting ones. With "relevant or not" the model called something relevant for every question, also where the reports have no answer. Three verdicts, and the question repeated after the passages, changed that: "same subject" gives it a place for what only looks right. A cut-off on the reranker's score cannot do this: for a question about cryptocurrencies, which neither report mentions, the best passage has a score of 0.95.
 
 **Several topics.** Topics of one question in the same reports become one search when the tasks are made. Each search costs at least one model call, and 10 of the 46 plans for the building questions have more than one.
 
@@ -363,16 +381,18 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 
 **If a model cannot be used** on the way, the search stops with the reason and keeps what it has. The figures of the other steps still reach the answer.
 
-**What was measured** (`docs/evidence/T20/` and `docs/evidence/T20-rerankers/`). 47 labelled searches in `evaluation/passages.yaml`. The prompts were chosen with 27 of them. The other 20 were written afterwards by someone who had not seen the program.
+**What was measured** (`docs/evidence/T20/`, `docs/evidence/T20-rerankers/` and `docs/evidence/T26-search/`). 75 labelled searches in `evaluation/passages.yaml`. The prompts were chosen with 27 of them, 20 were written afterwards by someone who had not seen the program. For T26, 28 more were written in the words an analyst uses, not those of a report: 14 to find the fault, 14 to test the fix.
 
-| Searches | A passage that answers is kept | No answer in the reports: said so |
-|---|---|---|
-| 27 the prompts were chosen with | 19 of 22 | 3 of 5 |
-| 20 unseen | 10 of 10 | 3 of 10 |
+| Searches | A passage that answers is kept: before T26 | now | No answer in the reports, said so: before T26 | now |
+|---|---|---|---|---|
+| 27 the prompts were chosen with | 19 of 22 | 20 of 22 | 4 of 5 | 2 of 5 |
+| 20 written afterwards | 10 of 10 | 10 of 10 | 3 of 10 | 4 of 10 |
+| 14 in everyday words | 9 of 14 | 11 of 14 | – | – |
+| 14 in everyday words, unseen | 10 of 14 | 12 of 14 | – | – |
 
 - **The search finds well, but says "nothing" too rarely.** It keeps what comes close, such as the general text on cyber risk for a question about actual attacks. So the node that writes the answer must not take a kept passage for an answer.
-- **Second pass.** It ran in 7 of the 47 searches, all of them without an answer in the reports, so it found nothing new: six times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words. In `docs/evidence/T20-graph/`, "number of employees" finds the average headcount of MVM the same way.
-- **Queries.** Written by the model, they found no more than the question and the topic as they are. So the first pass does without a model call.
+- **Second pass.** Before T26 it ran in 7 of the 47 searches, all of them without an answer in the reports, and once it found a note that the first pass had missed. Since the first pass searches in the words of a report, no trial shows a gain: in 9 of the 47 and in further searches it only confirmed "nothing". It costs about 5 s then. It stays as a second look before the app says "not in the reports".
+- **Queries.** On the first 47 searches, queries written by the model found no more than the question itself, so until T26 the first pass did without them. Those questions were worded too much like the reports. In everyday words, they bring 2 more of 14 searches to a passage that answers. The price is one model call and more passages to judge: about 5 s for a search instead of 3 s.
 - **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 83%. They would save only 1 to 2 of about 3 seconds in the model. One model stays (MD-2).
 - **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 10 s a search instead of 0.9 s. Whether MiniLM is worth its time is decided with the load test.
 - **Not fully repeatable.** The same 27 searches in three rounds: 25 were judged the same each time, in 2 one borderline passage changed, despite temperature 0 and a fixed seed. Between whole runs, "said so" was 3 or 4 of 5. So a difference of one search means nothing.
@@ -390,27 +410,39 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 | Question | Normal | Worst case |
 |---|---|---|
 | Figures only | 2 (plan, choose) | 4 |
-| Text only, one company | 3 (plan, grade, read) | 12 (plan 2, rewrite 2, grade 4, read 4) |
-| Both, one company | 4 | 14 |
+| Text only, one company | 4 (plan, rewrite, grade, read), 5 if it asks for an amount | 16 (plan 2, lines 2, rewrite 4, grade 4, read 4) |
+| A calculation of its own | 2 (plan, lines), 3 if there is a choice of what to say | 6 |
+| Both, one company | 5 | 18 |
 
-The worst case counts one repeat for every answer that does not fit its schema, a second pass of the search, and a second draft. The second company adds 2 calls to a search, for grade and read. A question about both companies therefore costs more, and the load test reports it as its own type.
+The worst case counts one repeat for every answer that does not fit its schema, a second pass of the search, and a second draft. The second company adds 3 calls to a search, for rewrite, grade and read. A question about both companies therefore costs more, and the load test reports it as its own type.
 
 ## 9. UI
 
-One Streamlit page. Left: chat. Right: steps as they happen, from `graph.stream(..., subgraphs=True)`, each with its time; below them the passages with both scores and kept or dropped. A figure in the answer opens its source: label, value as printed, page, status, checks. In replay mode a banner says that answers are recorded.
+One Streamlit page with one column (changed in T23: with steps on the right, only the last question could have had them). Each question keeps everything that belongs to it, from top to bottom:
+
+1. **Steps**, as they begin and end, from `graph.stream(..., subgraphs=True)`: input, result and time. The four steps of the search are indented below `research`. The list closes when the answer is there.
+2. **Passages** of each search: the queries, then every passage with both scores, the verdict, and kept or dropped.
+3. **Answer.** Up to four figures are sentences. More become a table, one row for each line and one column for each year, with the sources below it. Changes get a second table. The lines behind each change follow as a list in both cases.
+4. **Spreadsheet** to download. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
+5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums. If a company changed a figure later, a ratio is shown on both values, each with its inputs.
+
+- The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example.
+- A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
+- Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
+- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and the first page offers every recorded question: the five examples and the 20 of the evaluation. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
 
 ## 10. Packaging
 
 | Service | Image | Notes |
 |---|---|---|
-| `app` | Python slim, about 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
+| `app` | Python slim, about 12 direct dependencies, non-root | no Docling, Arelle or PyTorch |
 | `ollama` | official image, pinned | models in a named volume, health check |
 | `models` | same image, runs once | pulls pinned models, then exits |
 | `ingest`, `evaluate` | own build targets, behind Compose profiles; both start from one stage with fonts | 2.4 GB each, not started by default |
 
 - `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation, and `docker/gpu.env`, copied to `.env`, adds that file to every command. With `-f` on one command only, the next one started Ollama again on the CPU.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
-- `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. The same command with `LLM_MODE=replay` starts the app alone with recorded answers.
+- `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. `docker compose up replay` starts the app alone with recorded answers.
 - The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 87 s until the models are ready, every later one 4 s.
 - Images are pinned by digest. For models, Ollama offers only the tag, so the ID is compared after the download, and a different one gives a warning.
 - The app's port is open to this machine only, Ollama's not at all. Streamlit's usage statistics are turned off.
@@ -437,7 +469,7 @@ Signs are compared as printed in that row. The tagged value follows the definiti
 
 The tests compare every figure and quote with the database of the app and recalculate every formula, so a typing error in the test cannot pass as an error of the system. The file was finished before the planner of M3 was written. An expected answer changes only if the PDF proves it wrong, with date and reason.
 
-Scoring is by code for figure and page, and by hand, 0 to 2, for the explanation. The baseline runs on the same file.
+Scoring is by code for figure and page. The explanation gets 0 to 2 points by hand, from a sheet that hides which system wrote an answer. A larger language model that wrote none of the answers scores the same sheet three times as a cross-check. Its points do not count. The baseline runs on the same file.
 
 **Load.** An async runner with a fixed number of workers: 1, 2 and 4. Ollama returns its own processing time with each response, so waiting time is total time minus that. Output: one row per query and node, and a summary table. Same commit and settings as the evaluation.
 

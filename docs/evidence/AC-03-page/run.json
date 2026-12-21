@@ -1,0 +1,30 @@
+{
+  "id": "AC-03-page",
+  "requirements": [
+    "UI-2"
+  ],
+  "date": "2026-12-21T15:12:17+01:00",
+  "seconds": 39.6,
+  "commit": "0534d5d",
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--with",
+    "playwright",
+    "--with",
+    "pillow",
+    "python",
+    "docs/evidence/AC-03-page/record.py",
+    "How did MVM's revenue change in 2025, and what does management give as the reason?",
+    "15.9%"
+  ],
+  "exit_code": 0,
+  "output": "page.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

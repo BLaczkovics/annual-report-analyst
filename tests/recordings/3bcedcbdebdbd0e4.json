@@ -40,19 +40,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T09:29:10.101858153Z",
+    "created_at": "2026-12-21T19:04:25.66815023Z",
     "message": {
       "role": "assistant",
       "content": "{\"quantity\": \"cash MOL\", \"figure_1\": \"asked for\"}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 660612208,
-    "load_duration": 678801,
+    "total_duration": 586141712,
+    "load_duration": 774358,
     "prompt_eval_count": 209,
-    "prompt_eval_cached_count": 40,
-    "prompt_eval_duration": 298482000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 133532999,
     "eval_count": 19,
-    "eval_duration": 332104000
+    "eval_duration": 356487000
   }
 }

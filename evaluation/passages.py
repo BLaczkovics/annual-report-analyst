@@ -24,7 +24,12 @@ from analyst.store import Store
 from analyst.types import SearchResult
 
 SEARCHES = Path(__file__).with_name("passages.yaml")
-SETS = (("Searches the prompts were chosen with", "chosen_on"), ("Unseen searches", "unseen"))
+SETS = (
+    ("Searches the prompts were chosen with", "chosen_on"),
+    ("Unseen searches", "unseen"),
+    ("In everyday words", "everyday"),
+    ("In everyday words, unseen", "everyday_unseen"),
+)
 
 
 class Search(BaseModel):
@@ -45,7 +50,7 @@ class NoOrder(Reranker):
 
 
 def searches(name: str = "chosen_on") -> list[Search]:
-    """The searches the prompts were chosen with, or the "unseen" ones."""
+    """The searches the prompts were chosen with, the "unseen" ones, or those in everyday words."""
     text = SEARCHES.read_text(encoding="utf-8")
     return [Search.model_validate(search) for search in yaml.safe_load(text)[name]]
 
@@ -96,6 +101,8 @@ def compare_rerankers(settings: Settings, folders: Sequence[str]) -> Iterator[st
 
     for title, name in SETS:
         cases = [case for case in searches(name) if case.fitting]
+        if not cases:
+            continue
         yield (
             f"**{title}**, those with an answer in the reports ({len(cases)})\n\n"
             f"| Reranker | A passage that answers is kept | Passages kept that answer"
@@ -130,6 +137,8 @@ def compare_models(settings: Settings, names: Sequence[str]) -> Iterator[str]:
     store = Store(settings.database)
     for title, name in SETS:
         cases = searches(name)
+        if not cases:
+            continue
         yield (
             f"**{title}** ({len(cases)})\n\n"
             "| Model | Passage that answers is kept | No answer there: said so"

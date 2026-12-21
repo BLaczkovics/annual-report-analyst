@@ -38,7 +38,7 @@ Every requirement serves one of these goals. `tasks.md` refers to them by number
 | G05 | Let the system choose its own path through the steps | GR-2, GR-5, RAG-4 |
 | G06 | Split a question into steps that run and fail independently | GR-1, GR-7 |
 | G07 | Keep every intermediate result, so an answer can be explained | GR-3 |
-| G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-5 |
+| G08 | Leave lookups and arithmetic to tools, not to the model | TL-1 to TL-6 |
 | G09 | Turn PDFs into data that can be trusted, and make new reports easy to add | CO-1 to CO-4, ING-1 to ING-13 |
 | G10 | Run on one desktop GPU, with open-source models only | MD-1 to MD-4 |
 | G11 | State what a local model costs in quality, and work without one for a demonstration | MD-5, PK-7, WW-2 |
@@ -134,6 +134,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **TL-3** `search_reports`: the RAG subgraph.
 - **TL-4** If an input is missing, `unchecked` or `failed`, the tool returns an error naming it. The LLM never calculates.
 - **TL-5** `explain_change`: company, result line or ratio, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. The growth from year to year comes with it. It runs in `calculate`, so no node is added.
+- **TL-6** `work_out`: adds, subtracts and divides any lines of the statements, also of several companies or years. The LLM only picks the lines and says which are added, taken away or divided by. The answer shows the formula and every line with its value and page. If a part is not a line, nothing is calculated, and the text is searched for that part.
 
 ## 9. Answers and UI
 
@@ -180,7 +181,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 - **EV-4** 20 questions: 5 single figure, 5 ratio or comparison, 4 commentary, 3 combined ("what changed and why"), 3 that are probably not in the reports. The kind is the one the author of the question gave. Whether the reports hold the answer is decided from the PDFs, as yes, partly or no. At least 3 of the 20 have no answer in the reports, and the right answer says so.
 - **EV-5** The questions come from outside the project: the 20 are chosen from `evaluation/analyst_questions.md` by a rule fixed beforehand. Expected answers are written from the PDFs. Both are committed before any prompt tuning.
 - **EV-6** The plain-RAG baseline (one retrieval, one LLM call, same models) answers the same 20 questions.
-- **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric). No LLM judge: a local 8B model grading its own output is weak evidence.
+- **EV-7** Scores per question: figure correct (code), page correct (code), explanation (0–2, by hand against a written rubric, from a sheet that hides which system wrote an answer). The local 8B model does not grade its own output, because that is weak evidence. As a cross-check, a larger language model that wrote none of the answers scores the same sheet three times. Its points do not count, and the report names every difference.
 - **EV-8** Results are reported as counts, not only percentages, with failures listed and explained. Twenty questions show failure types; they do not support fine comparisons. Both systems run three times, because equal requests do not always give equal answers; questions whose score changes between runs are named.
 - **EV-9** The report ends with conclusions: what the system does reliably, what it does not, whether the agent is worth its latency compared with the baseline, and what should change next.
 - **EV-10** Checking time: a person checks ten figures against the PDF, five with the links and pictures of the product and five with the PDF alone. Both times are reported, with the number of people who did it.

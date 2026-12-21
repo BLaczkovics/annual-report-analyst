@@ -1,6 +1,6 @@
 """A language model that writes what a test tells it to."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 
 from pydantic import BaseModel
 
@@ -17,9 +17,11 @@ class Scripted(LLM):
         plan: Draft | None,
         choice: Mapping[str, object] | None = None,
         readings: Iterable[Mapping[str, object]] = (),
+        formulas: Iterable[Mapping[str, object]] = (),
     ) -> None:
         super().__init__(Settings(ollama_url="http://127.0.0.1:9"))
         self.plan, self.choice, self.readings = plan, choice or {}, iter(readings)
+        self.formulas = iter(formulas)
         self.prompts: list[str] = []  # without those of the planning
 
     def complete(self, prompt: str, schema: type | None = None) -> Reply:  # type: ignore[type-arg]
@@ -30,6 +32,11 @@ class Scripted(LLM):
                 raise InvalidAnswer("no valid Draft after two attempts", (call, call))
             return Reply(self.plan, (call,))
         self.prompts.append(prompt)
+        if schema.__name__ == "Queries":
+            return Reply(schema.model_validate({"queries": ["words of a report"]}), (call,))
+        if schema.__name__ == "Formula":
+            nothing: dict[str, object] = {"calculation": "", "results": [], "missing": []}
+            return Reply(schema.model_validate(nothing | dict(next(self.formulas, {}))), (call,))
         if schema.__name__ == "Reading":
             return Reply(schema.model_validate(next(self.readings)), (call,))
         fields = [name for name in schema.model_fields if name.startswith("figure_")]
@@ -40,5 +47,7 @@ class Scripted(LLM):
         )
 
 
-def written(*steps: Mapping[str, object]) -> Draft:
-    return Draft.model_validate({"period": "2025", "other_companies": [], "steps": steps})
+def written(
+    *steps: Mapping[str, object], period: str = "2025", others: Sequence[str] = ()
+) -> Draft:
+    return Draft.model_validate({"period": period, "other_companies": [*others], "steps": steps})

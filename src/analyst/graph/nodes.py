@@ -5,36 +5,41 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from fractions import Fraction
 
 from analyst import quotes, verify
+from analyst.calculations import Lines
 from analyst.cite import inputs as sources
-from analyst.compose import about_figures, about_text, below, shown
+from analyst.compose import about_figures, about_text, below, plain, shown
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
 from analyst.llm import LLM, Call, InvalidAnswer, Unavailable
 from analyst.plans import (
+    CalculationStep,
     ChangeStep,
     FactStep,
+    Formula,
     NarrativeStep,
     Plan,
     RatioStep,
     Refusal,
+    formula_for,
+    in_words,
     inputs,
     plan_for,
     tasks,
 )
 from analyst.question import asks_for_nothing, companies, contains
 from analyst.rag.graph import Searcher
-from analyst.settle import Reports, settle
+from analyst.settle import Reports, needs_lines, settle
 from analyst.statements import name, statements
 from analyst.store import Store
-from analyst.tools import compute_ratio, explain_change, lookup_fact, search_reports
+from analyst.tools import compute_ratio, explain_change, lookup_fact, search_reports, work_out
 from analyst.types import (
     Answer,
+    Calculation,
     Choice,
     Fact,
     Figure,
     Finding,
-    Item,
     Passage,
     Reading,
     SearchResult,
@@ -76,11 +81,11 @@ def timed(node: Callable[[State], tuple[State, tuple[Call, ...]]]) -> Callable[[
     return run
 
 
-Key = tuple[str, Item | None, int]
+Key = tuple[str, str, int]
 
 
 def _key(fact: Fact) -> Key:
-    return fact.company, fact.item, fact.year
+    return fact.company, fact.key, fact.year
 
 
 def _wanted(state: State) -> set[Key]:
@@ -206,6 +211,8 @@ class Nodes:
         self._llm = llm
         self._store = store
         self._searcher = searcher
+        names = {who: {one.name: one.key for one in own} for who, own in store.lines.items()}
+        self._lines = Lines(names, store.parts_of)
 
     def plan(self, state: State) -> tuple[State, tuple[Call, ...]]:
         """Split the question into steps, or refuse it with the reason."""
@@ -219,14 +226,31 @@ class Nodes:
             schema = plan_for(allowed, store.years, store.report_years)
             try:
                 reply = self._llm.complete(prompt, schema)
-                plan = settle(question, reply.value, Reports(store.years, store.reports))
-                calls = reply.calls
+                calls, formula = reply.calls, None
+                if needs_lines(question, reply.value, self._lines):
+                    formula, used = self._formula(question, allowed)
+                    calls += used
+                reports = Reports(store.years, store.reports, self._lines)
+                plan = settle(question, reply.value, reports, formula)
             except InvalidAnswer as error:  # twice, the second time with the reason
                 plan, calls = Plan(refusal="no_plan"), error.calls
         update: State = {"plan": plan, "tasks": tasks(plan.steps), "attempts": 0}
         if plan.refusal:
             update["answer"] = self._refuse(plan.refusal, plan.not_covered)
         return update, calls
+
+    def _formula(
+        self, question: str, companies: Sequence[str]
+    ) -> tuple[Formula | None, tuple[Call, ...]]:
+        """Let the model pick the lines of a calculation. It does not see their values."""
+        lines = {company: self._store.lines[company] for company in companies}
+        names = prompts.line_names(lines)
+        try:
+            prompt = prompts.formula(question, lines, self._store.years)
+            reply = self._llm.complete(prompt, formula_for(names, self._store.years))
+        except InvalidAnswer as error:  # then the text is searched
+            return None, error.calls
+        return reply.value, reply.calls
 
     def _refuse(self, reason: Refusal, not_covered: Sequence[str]) -> Answer:
         store = self._store
@@ -250,11 +274,20 @@ class Nodes:
         return {"results": {task.id: result}}, ()
 
     def calculate(self, state: State) -> tuple[State, tuple[Call, ...]]:
-        """Work out a ratio or a change. No model."""
+        """Work out a ratio, a change or a formula of the user. No model."""
         task = open_task(state)
-        assert task is not None and isinstance(task.step, RatioStep | ChangeStep)
+        assert task is not None and isinstance(task.step, RatioStep | ChangeStep | CalculationStep)
         step = task.step
-        if isinstance(step, ChangeStep):
+        if isinstance(step, CalculationStep):
+            others = [
+                other
+                for other in state["plan"].steps
+                if isinstance(other, CalculationStep)
+                and (other.company, in_words(other.terms)) == (step.company, in_words(step.terms))
+                and other.years != step.years
+            ]
+            result = work_out(self._store, step, state["question"], others)
+        elif isinstance(step, ChangeStep):
             result = explain_change(self._store, step.company, step.item, step.years)
         else:
             calculate = explain_change if step.change else compute_ratio
@@ -308,6 +341,8 @@ class Nodes:
     def _choose(self, state: State, figures: Sequence[Figure]) -> tuple[Choice, tuple[Call, ...]]:
         question = state["question"]
         possible = statements(figures, question)
+        if not possible and all(isinstance(f, Calculation) and f.signs for f in figures):
+            return Choice(), ()  # worked out for this very question
         topics = [step.topic for step in state["plan"].steps if isinstance(step, NarrativeStep)]
         reply = self._llm.complete(
             prompts.choose(question, figures, possible, topics),
@@ -366,6 +401,16 @@ class Nodes:
         for task, result in results.items():
             if result.search and task in draft.readings:
                 reading = draft.readings[task]
+                if reading.stated == "no":  # only the words of the report, not of the model
+                    close: list[Finding] = []
+                    for one in filter(quotes.is_quoted, reading.findings):
+                        if not any(_same_quote(one, earlier) for earlier in close):
+                            close.append(shown(one))
+                    only = reading.model_copy(update={"findings": close})
+                    parts += about_text(result.search, only)
+                    findings += close
+                    removed = removed or reading.left_out
+                    continue
                 wrong = [finding for finding, _ in verify.wrong(reading)]
                 kept = [
                     shown(f) if f in wrong else f
@@ -375,23 +420,23 @@ class Nodes:
                 in_quotes = in_quotes or any(quotes.is_quoted(f) for f in wrong)
                 removed = removed or reading.left_out or len(kept) < len(reading.findings)
                 parts += about_text(result.search, reading.model_copy(update={"findings": kept}))
-                findings += kept if reading.stated != "no" else []
-                if kept or reading.stated == "no":
+                findings += kept
+                if kept:
                     continue
             if result in relevant:  # nobody asked for the inputs of a ratio
-                parts += result.notes
+                parts += map(plain, result.notes)
         if in_quotes:
             parts.append(IN_QUOTES)
         if removed:
             parts.append(REMOVED)
-        parts += dict.fromkeys(error for result in results.values() for error in result.errors)
+        parts += [plain(error) for result in results.values() for error in result.errors]
         searched = [p.text for r in results.values() if r.search for p in r.search.found]
         # A name that no report is about can still stand in a passage.
         missing = [n for n in plan.not_covered if not any(contains(t, n) for t in searched)] + [
             line for result in results.values() for line in result.missing
         ]
         if missing:
-            parts.append(f"Not in the reports I have: {'; '.join(missing)}.")
+            parts.append(plain(f"Not in the reports I have: {'; '.join(missing)}."))
         if plan.full:
             parts.append(FULL)
         parts += below([*figures, *added])

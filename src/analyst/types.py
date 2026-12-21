@@ -1,5 +1,6 @@
 """The things the parts of the app hand to each other."""
 
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
@@ -46,6 +47,24 @@ PAYMENTS: frozenset[Item] = frozenset(
     {"capital_expenditure", "interest_paid", "income_tax_paid", "dividends_paid"}
 )
 
+# Lines without a name in the app. A payment is printed as an outflow, both companies print their
+# net finance cost as a loss, and an income inside the costs is printed as what it takes off them.
+_PAID = re.compile(r"\b(?:paid|payments?|repayments?|acquisition|purchase)\b", re.IGNORECASE)
+_NET_COST = re.compile(
+    r"\bnet finance (?:costs?|expenses?)|finance expenses?, net\b", re.IGNORECASE
+)
+_TAKES_OFF = re.compile(r"^(?!.*comprehensive)[^/]*\b(?:income|received|capitalised)\b", re.I)
+
+
+def is_turned(item: Item | None, label: str, statement: str, value: Decimal) -> bool:
+    """Whether the amount that people mean has the opposite sign of the printed value."""
+    if item:
+        return item in PAYMENTS and value < 0
+    if statement == "cash_flow" and _PAID.search(label):
+        return True
+    return bool(_NET_COST.search(label) or (value < 0 and _TAKES_OFF.search(label)))
+
+
 SCALE_NAMES = {1: "", 10**3: " thousand", 10**6: " million", 10**9: " billion"}
 
 
@@ -56,6 +75,7 @@ class SumCheck(BaseModel):
 
     rule: str
     passed: bool
+    between_statements: bool = False  # it compares one line as two statements print it
 
 
 class Fact(BaseModel):
@@ -69,6 +89,7 @@ class Fact(BaseModel):
     statement: str
     label: str  # as printed
     item: Item | None
+    line: str = ""  # its label, with the place if the company uses the label twice
     year: int
     value: Decimal  # in full units
     printed: str
@@ -81,6 +102,22 @@ class Fact(BaseModel):
     first_printed: str | None = None  # by an earlier report, if the company changed it later
     status: Status
     checks: tuple[SumCheck, ...]  # the sums that cover it
+    url: str = ""  # of the report
+    box: tuple[float, float, float, float] | None = None  # left, top, right, bottom on the page
+    table: tuple[float, float] | None = None  # top and bottom of all figures on the page
+
+    @property
+    def key(self) -> str:
+        """What the app looks the line up by."""
+        return self.item or self.line or self.label
+
+    @property
+    def is_turned(self) -> bool:
+        return is_turned(self.item, self.label, self.statement, self.value)
+
+    @property
+    def link(self) -> str:
+        return f"{self.url}#page={self.page_pdf}"
 
     @property
     def amount(self) -> str:
@@ -89,10 +126,12 @@ class Fact(BaseModel):
 
 
 Unit = Literal["percent", "times", "money"]
+# Added, taken away, divided by, and taken away from what it is divided by
+Sign = Literal["+", "-", "/", "/-"]
 
 
 class Calculation(BaseModel):
-    """A ratio for one year, with everything it was worked out from."""
+    """A ratio for one year, or a result of any lines, with everything it was worked out from."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -102,7 +141,8 @@ class Calculation(BaseModel):
     value: Decimal  # not rounded
     unit: Unit
     formula: str
-    inputs: tuple[Fact, ...]  # all from one report
+    inputs: tuple[Fact, ...]  # of one company all from one report
+    signs: tuple[Sign, ...] = ()  # one for each input, if the question named the lines itself
     original: "Calculation | None" = None  # on the first report, if the company changed an input
 
     @property
@@ -156,25 +196,30 @@ class Change(BaseModel):
     def _sizes(self) -> tuple[Decimal, Decimal] | None:
         """Both values as amounts that can grow or shrink, if the line has such a meaning."""
         old, new = self.old.value, self.new.value
-        if isinstance(self.new, Fact) and self.new.item in PAYMENTS:
+        if any(isinstance(end, Fact) and end.is_turned for end in (self.old, self.new)):
             return abs(old), abs(new)
         if self.unit != "money":
             return old, new
         return (old, new) if min(old, new) >= 0 else None
 
     @property
+    def growth(self) -> Decimal:
+        """The change of the amount. A payment is printed as (100), and grows by 20 to (120)."""
+        return self._sizes[1] - self._sizes[0] if self._sizes else self.value
+
+    @property
     def share(self) -> Decimal | None:
         """The change of an amount as a share of the old value."""
         if self.unit != "money" or self._sizes is None or not self._sizes[0]:
             return None
-        return (self._sizes[1] - self._sizes[0]) / self._sizes[0]
+        return self.growth / self._sizes[0]
 
     @property
     def direction(self) -> Literal["up", "down"] | None:
         """None if nothing changed, or for a line where "up" could mean both."""
         if not self._sizes or not self.value:
             return None
-        return "up" if self._sizes[1] > self._sizes[0] else "down"
+        return "up" if self.growth > 0 else "down"
 
     @property
     def label(self) -> str:
@@ -229,6 +274,11 @@ class Passage(BaseModel):
     score: float  # cosine similarity with the search, 1 is the same direction
     rerank_score: float | None = None  # how well it fits the query, 0 to 1
     grade: Grade | None = None  # what the language model says about it
+    url: str = ""  # of the report
+
+    @property
+    def link(self) -> str:
+        return f"{self.url}#page={self.page_pdf}"
 
 
 class SearchResult(BaseModel):

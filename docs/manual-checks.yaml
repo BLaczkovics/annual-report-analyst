@@ -3,4 +3,10 @@
 # XX-1:
 #   check: what was looked at, and what was expected
 #   done: 2026-12-31
-{}
+
+EV-10:
+  check: >-
+    One person, two rounds of ten figures, half with the app and half with the PDF alone. First
+    round 128 s and 141 s, not comparable. Second round with the same job for both: median 28.3 s
+    and 27.0 s, 5 and 4 of 5 right, no clear difference. See docs/evaluation.md.
+  done: 2026-12-21

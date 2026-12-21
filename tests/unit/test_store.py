@@ -1,5 +1,6 @@
 """The database in the repository is complete, and the app finds figures and passages in it."""
 
+import shutil
 from decimal import Decimal
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import pytest
 from analyst.config import Settings
 from analyst.store import Store
 from analyst.types import SumCheck
+from analyst.ui.describe import check_line
 from ingest.chunk import Kind
 from ingest.chunk import Passage as Chunk
 from ingest.database import create, write_passages
@@ -111,3 +113,45 @@ def test_search_stays_inside_company_and_year(searchable: Store) -> None:
 def test_database_cannot_be_changed() -> None:
     with pytest.raises(duckdb.Error, match="read-only"):
         Store(DATABASE)._connection.execute("DELETE FROM facts")
+
+
+@pytest.mark.req("UI-7")
+def test_figure_and_passage_link_to_their_page() -> None:
+    store = Store(DATABASE)
+    fact = store.fact("MOL", "total_assets", 2025)
+    assert fact is not None
+    assert fact.link == (
+        "https://www.bse.hu/newkibdata/129436921/MOL_2025_Integrated%20Annual%20report_ENG.pdf"
+        "#page=199"
+    )
+    (passage,) = store.search("MVM", [2025], [1.0] * 1024, limit=1)
+    assert passage.link.endswith(
+        f"MVM%20Group%202025%20annual%20report.pdf#page={passage.page_pdf}"
+    )
+
+
+@pytest.mark.req("ING-7")
+def test_two_printed_values_are_not_a_wrong_sum(tmp_path: Path) -> None:
+    """A company can print depreciation with and without what it has sold."""
+    path = tmp_path / "changed.duckdb"
+    shutil.copy(DATABASE, path)
+    with duckdb.connect(str(path)) as db:
+        (one,) = db.execute(
+            "SELECT id FROM facts WHERE item = 'depreciation' AND id LIKE 'mol-2025/%/2025'"
+        ).fetchone() or ("",)
+        other = one.replace("income_statement", "cash_flow")
+        db.execute("DELETE FROM checks WHERE list_contains(fact_ids, ?)", [one])
+        db.execute(
+            "INSERT INTO checks (id, report_id, rule, fact_ids, passed)"
+            " VALUES ('x', 'mol-2025', 'Depreciation = Depreciation (cash flow)', ?, false),"
+            " ('y', 'mol-2025', 'Total = Depreciation + Other', ?, false)",
+            [[one, other], [one, one]],
+        )
+    fact = Store(path).fact("MOL", "depreciation", 2025)
+    assert fact is not None
+    two_values, wrong_sum = fact.checks
+    assert check_line(two_values) == (
+        "- the report prints another value in another statement:"
+        " Depreciation = Depreciation (cash flow)"
+    )
+    assert check_line(wrong_sum) == "- **wrong**: Total = Depreciation + Other"

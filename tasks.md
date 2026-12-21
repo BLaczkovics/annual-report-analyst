@@ -283,6 +283,7 @@ flowchart LR
 - **Done when:** plan, steps, times, passages with scores, and sources are visible for each question type.
 - **Proof:** screenshots for AC-01 and AC-02.
 - **Covers:** UI-1, UI-2, UI-3, UI-4, UI-5, UI-6, UI-7, UI-8, UI-9 · **Goals:** G12
+- **Status:** done
 
 ### T24 User guide
 - **Goal:** a stranger can operate every feature.
@@ -291,6 +292,7 @@ flowchart LR
 - **Done when:** each section has its four parts, and every command in it was run as written.
 - **Proof:** the guide; one recording of AC-03.
 - **Covers:** DOC-2 · **Goals:** G17
+- **Status:** done
 
 ### T25 Evaluate agent and baseline
 - **Goal:** know how good it is, and whether the agent is worth its time.
@@ -299,21 +301,27 @@ flowchart LR
 - **Done when:** both systems are scored on the 20 questions in three runs, every failure has a cause, the checking time is measured (EV-10), and conclusions are written.
 - **Proof:** AC-11.
 - **Covers:** EV-6, EV-7, EV-8, EV-9, EV-10 · **Goals:** G02, G15
+- **Status:** done
 
 ### T26 Fix what the evaluation found
 - **Goal:** use the result, not only report it.
 - **Needs:** T25. **Limit:** half a day.
 - **Tests:** a failing test for each cause before its fix. Known from the one run of the planner on 18 December, left as they were so that the 20 questions are not used for tuning: in question 3, "both years" is not seen as a period, so code takes only the latest year although the model planned both; in questions 1 and 14 a similar line is looked up and the text is not searched. Question 14 now has a line of its own (T19), so it is no fair test any more. "2023 and 2025" is read as a range, so 2024 comes with it (found on 19 December). Staff costs and the profit of minority owners are in the database but have no name the planner can ask for, so it searches the text or takes a similar line; "closing balances" and "drop" bring one year instead of two (found on 21 December with 30 new questions).
+- **Known from T25:** the most frequent causes and all failures are in `evaluation/results/failures.yaml`. The baseline has a fault to correct before the next run: the pages of the statements are cut one statement at a time, so six passages hold nothing but a page header. New answers need new points by hand.
+- **Done (21 December):** known lines are looked up before the text is searched, the search also uses the words of a report, useful quotes are shown, the baseline has no header-only passages. Added with approval: calculations with any lines (TL-6), because a user asked for "total current and non-current other assets" and got no answer.
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
+- **Not met (21 December):** the evaluation was run again and the first result is kept, but the most frequent cause is not fixed. A passage that was not found still touches 8 questions of the app instead of 10. Tables are still missed. The answers got slower (21 s instead of 12.6) and have 5 false statements instead of 3. See `docs/evaluation.md`.
+- **Closed (21 December) with this condition not met**, by decision: fixing the search for tables takes longer than the half day of T26, and the time of the answers belongs to LT-5.
 - **Proof:** before and after table; tag `m4-evaluation`.
-- **Covers:** WW-1 · **Goals:** G15
+- **Covers:** WW-1, TL-6 · **Goals:** G15
 
 ### T27 Replay mode
 - **Goal:** someone without a GPU or time for downloads can still see it work.
 - **Needs:** T22.
 - **Tests:** starts without Ollama; the notice is shown; an unrecorded question is refused clearly.
 - **Done when:** one command starts it, and the recorded questions work.
-- **Proof:** replay part of AC-10.
+- **Done (21 December):** `docker compose up replay` starts it; the 5 examples and the 20 evaluation questions are answered from recordings, each one tested. A fresh clone, built with an empty builder, gave its first answer after 97 s.
+- **Proof:** replay part of AC-10 (`docs/evidence/AC-10-replay/`).
 - **Covers:** PK-7 · **Goals:** G11, G18
 
 ---

@@ -15,7 +15,7 @@ from analyst import claims
 from analyst.claims import Level
 from analyst.question import is_yes_or_no
 from analyst.ratios import RATIOS, words
-from analyst.types import PAYMENTS, Calculation, Change, Fact, Figure, Item
+from analyst.types import Calculation, Change, Fact, Figure, Item
 
 Reply = Literal["Yes", "No", ""]
 HIGHER, LARGER, SAME = "higher than", "larger than", "the same as"
@@ -50,7 +50,7 @@ def name(figure: Figure) -> str:
     if isinstance(figure, Change):
         return name(figure.new)
     if isinstance(figure, Fact):
-        return words(figure.item) if figure.item else figure.label
+        return words(figure.item) if figure.item else figure.line or figure.label
     return figure.label
 
 
@@ -67,7 +67,7 @@ def statements(figures: Sequence[Figure], question: str = "") -> list[str]:
 def replies(figures: Sequence[Figure], question: str) -> dict[str, Reply]:
     """The same, each with the yes or no that it gives to the question. Empty if it gives none."""
     changes = [figure for figure in figures if isinstance(figure, Change)]
-    levels = [figure for figure in figures if not isinstance(figure, Change)]
+    levels = [f for f in figures if not isinstance(f, Change) and not _is_no_name(f)]
     ends = [end for c in changes for end in (c.old, c.new) if end is c.new or _is_in(question, end)]
     found = [_moved(change, question) for change in changes]
     found += _over_years(levels, question)
@@ -77,6 +77,13 @@ def replies(figures: Sequence[Figure], question: str) -> dict[str, Reply]:
     for level in levels or ends:
         found += _alone(level, question)
     return dict(found)
+
+
+def _is_no_name(level: Level) -> bool:
+    """A formula of both companies, or with a result below zero, reads badly in a sentence."""
+    if not isinstance(level, Calculation) or not level.signs:
+        return False
+    return level.value < 0 or len({fact.company for fact in level.inputs}) > 1
 
 
 def _is_in(question: str, level: Level) -> bool:
@@ -93,12 +100,18 @@ def _reply(asked: object, true: object) -> Reply:
 
 def _size(level: Level) -> Decimal:
     """Payments are printed as negative numbers, and a higher payment is the larger one."""
-    paid = isinstance(level, Fact) and level.item in PAYMENTS
-    return abs(level.value) if paid else level.value
+    if isinstance(level, Fact) and level.is_turned:
+        return abs(level.value)
+    return level.value
 
 
 def moved(change: Change) -> str:
     return _moved(change, "")[0]
+
+
+def is_movement(statement: str) -> bool:
+    """Whether a statement says how one figure moved, and compares it with no other one."""
+    return re.search(r" from \d{4} to \d{4}\.$", statement) is not None
 
 
 def is_hidden(change: Change) -> bool:
@@ -196,7 +209,7 @@ def _alone(level: Level, question: str) -> Iterator[tuple[str, Reply]]:
             if holds and word != "about":
                 reply = "Yes" if word in holds else "No"
             yield f"{company}'s {what} {are(what)} {word} {limit}{sign} in {year}.", reply
-        if not limits and _compares(question) and level.unit == "times":
+        if not limits and _compares(question) and level.unit == "times" and not level.signs:
             ratio = next(ratio for key, ratio in RATIOS.items() if words(key) == level.label)
             top, bottom = _sum(ratio.plus, ratio.minus), _sum(ratio.divided_by)
             high, low = (top, bottom) if level.value >= 1 else (bottom, top)

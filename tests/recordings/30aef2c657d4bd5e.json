@@ -215,19 +215,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-17T16:44:21.46853299Z",
+    "created_at": "2026-12-21T19:10:40.275021605Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"answerable\": true,\n  \"steps\": [\n    {\n      \"kind\": \"fact\",\n      \"company\": \"MVM\",\n      \"item\": \"revenue\",\n      \"years\": [2024, 2025]\n    },\n    {\n      \"kind\": \"ratio\",\n      \"company\": \"MVM\",\n      \"name\": \"revenue_growth\",\n      \"years\": [2024, 2025]\n    },\n    {\n      \"kind\": \"narrative\",\n      \"company\": \"MVM\",\n      \"topic\": \"reason_for_revenue_change\",\n      \"years\": [2025]\n    }\n  ]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 2798447404,
-    "load_duration": 1291426,
+    "total_duration": 2660019316,
+    "load_duration": 717429,
     "prompt_eval_count": 211,
     "prompt_eval_cached_count": 175,
-    "prompt_eval_duration": 49754000,
+    "prompt_eval_duration": 48172000,
     "eval_count": 146,
-    "eval_duration": 2742901000
+    "eval_duration": 2608210000
   }
 }

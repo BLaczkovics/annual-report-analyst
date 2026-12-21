@@ -1,11 +1,11 @@
 """The ratios the app can calculate: what they mean, and how each one is worked out."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, get_args
 
-from analyst.types import PAYMENTS, Item, Unit
+from analyst.types import PAYMENTS, Fact, Item, Sign, Unit
 
 Ratio = Literal[
     "operating_margin",
@@ -59,6 +59,15 @@ class Definition:
         parts = [f"({part})" if {"+", "-"} & {*part.split()} else part for part in (top, bottom)]
         return " / ".join(parts)
 
+    def spreadsheet(self, cells: Mapping[Item, str]) -> str:
+        """The same calculation with the cells of a spreadsheet."""
+
+        def total(items: tuple[Item, ...], sign: str) -> str:
+            return sign.join(f"ABS({cells[i]})" if i in _AMOUNTS else cells[i] for i in items)
+
+        top = "-".join([total(self.plus, "+"), *([total(self.minus, "-")] if self.minus else [])])
+        return f"({top})/({total(self.divided_by, '+')})" if self.divided_by else top
+
     def calculate(self, values: Mapping[Item, Decimal]) -> Decimal:
         """Raises ValueError if the result would mean nothing."""
 
@@ -81,10 +90,33 @@ def amount(item: Item, value: Decimal) -> Decimal:
     return abs(value) if item in _AMOUNTS else value
 
 
-def words(name: Item | Ratio) -> str:
+_FLOWS: tuple[Item, ...] = ("investing_cash_flow", "financing_cash_flow")
+
+
+def counted(facts: Sequence[Fact], signs: Sequence[Sign]) -> list[Decimal]:
+    """The amounts of the lines as a calculation of the user needs them.
+
+    What went into investing is printed as an outflow. As a part of a sum it keeps its sign, but
+    "after investing" and "the share that went into investing" mean the amount.
+    """
+    found = []
+    alone = "/" in signs and sum(sign in ("+", "-") for sign in signs) == 1
+    for fact, sign in zip(facts, signs, strict=True):
+        amounts = fact.item in _FLOWS and fact.value < 0 and (sign == "-" or alone)
+        printed_as_loss = fact.item in _AMOUNTS and fact.value < 0
+        turned = fact.is_turned or amounts or printed_as_loss
+        found.append(-fact.value if turned else fact.value)
+    return found
+
+
+def words(name: str) -> str:
+    """A line or a ratio as the app writes it. A printed label stays as it is."""
+    if name not in _NAMES:
+        return name
     return name.replace("_", " ").replace("ebitda", "EBITDA")
 
 
+_NAMES = frozenset({*get_args(Item), *get_args(Ratio)})
 _DEBT: tuple[Item, ...] = ("long_term_debt", "short_term_debt")
 _EBITDA: tuple[Item, ...] = ("operating_profit", "depreciation")
 
@@ -157,3 +189,6 @@ RATIOS: dict[Ratio, Definition] = {
         "finance income - finance costs", "money", ("finance_income",), ("finance_costs",)
     ),
 }
+
+# Sums of lines with a name of their own, which can be a part of another calculation
+SUMS: tuple[Ratio, ...] = tuple(name for name, one in RATIOS.items() if one.unit == "money")

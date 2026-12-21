@@ -1,0 +1,54 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You write queries for a search in the annual reports of MOL for 2025. The search finds passages by meaning and by exact words.\n\nQuestion: capital expenditure breakdown into sustaining and growth\n\nWrite three queries. Each has three to eight words that would stand in the heading or the text of a passage that answers the question. People ask in everyday words, so use the terms of accounting standards and the name of the note, table or chapter where an annual report says this. Leave out the company and the year."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "queries": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Queries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "queries"
+      ],
+      "title": "Queries",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:29:38.173993177Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"queries\": [\"Capital Expenditure Breakdown\", \"Sustaining vs Growth Capex\", \"Capex Classification: Sustaining and Growth\"]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 760537872,
+    "load_duration": 843871,
+    "prompt_eval_count": 122,
+    "prompt_eval_cached_count": 4,
+    "prompt_eval_duration": 86202000,
+    "eval_count": 32,
+    "eval_duration": 531881999
+  }
+}

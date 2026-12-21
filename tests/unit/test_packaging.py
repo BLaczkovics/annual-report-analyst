@@ -119,3 +119,55 @@ def test_downloaded_models_are_the_ones_the_app_uses() -> None:
     assert all(re.fullmatch(r"[0-9a-f]{12}", id_) for id_ in models.values())
     services = compose("docker-compose.yml")["services"]
     assert services["ollama"]["volumes"] == ["models:/root/.ollama"]
+
+
+@pytest.mark.req("DOC-2", "MD-1")
+@pytest.mark.parametrize("name", ["app", "evaluate"])
+def test_settings_of_the_model_reach_the_containers(name: str) -> None:
+    """A setting that Compose does not pass on has no effect, and nobody is told."""
+    service = compose("docker-compose.yml")["services"][name]
+    settings = {field.alias for field in Settings.model_fields.values()}
+    paths = {"ANALYST_DATABASE", "RERANKER_PATH", "LLM_RECORDINGS"}  # fixed inside the image
+    assert set(service["environment"]) == settings - paths
+
+
+@pytest.mark.req("PK-7")
+@pytest.mark.parametrize("name", ["app", "evaluate"])
+def test_recorded_answers_are_in_the_containers(name: str) -> None:
+    """Without them, replay mode opens the page and can answer nothing."""
+    volumes = compose("docker-compose.yml")["services"][name]["volumes"]
+    assert "./tests/recordings:/app/tests/recordings" in volumes
+
+
+@pytest.mark.req("DOC-2")
+def test_new_report_is_seen_without_building_again() -> None:
+    services = compose("docker-compose.yml")["services"]
+    for name in ("ingest", "evaluate"):
+        assert "./ingest:/app/ingest:ro" in services[name]["volumes"]
+
+
+@pytest.mark.req("PK-1")
+def test_every_container_reaches_ollama_on_the_host() -> None:
+    services = compose("docker-compose.yml")["services"]
+    for name in ("app", "ingest", "evaluate"):
+        assert services[name]["extra_hosts"] == ["host.docker.internal:host-gateway"]
+
+
+@pytest.mark.req("PK-3")
+def test_app_does_not_ask_the_internet_for_its_own_address() -> None:
+    """Streamlit does this at every start and prints the answer, unless it is told an address."""
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "STREAMLIT_BROWSER_SERVER_ADDRESS=localhost" in dockerfile
+
+
+@pytest.mark.req("PK-7")
+def test_replay_mode_starts_with_one_command() -> None:
+    """docker compose up replay: no setting in front, which PowerShell would not take."""
+    services = compose("docker-compose.yml")["services"]
+    replay = services["replay"]
+    assert replay["image"] == services["app"]["image"]
+    assert replay["environment"]["LLM_MODE"] == "replay"
+    assert replay["profiles"] == ["replay"]
+    assert "depends_on" not in replay, "no model, no Ollama"
+    assert replay["ports"] == ["127.0.0.1:${REPLAY_PORT:-8502}:8501"]
+    assert "./tests/recordings:/app/tests/recordings:ro" in replay["volumes"]

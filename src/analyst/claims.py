@@ -34,7 +34,7 @@ _USUAL = {
         "net financial result", "net finance expense", "net finance income", "net finance cost",
     ),
     "total liabilities": ("liabilities",),
-    "total debt": ("debt",),
+    "total debt": ("debt", "loans and borrowings", "borrowings"),
     "debt to equity": ("debt to equity ratio",),
     "liabilities to equity": ("liabilities to equity ratio",),
     "return on equity": ("ROE",),
@@ -301,7 +301,7 @@ def _spelled(name: str) -> str:
     return text.replace(r"\ ", r"[\s-]+").replace(r"\-", r"[\s-]?")
 
 
-def _found(line: Sequence[str], text: str) -> list[re.Match[str]]:
+def places(line: Sequence[str], text: str) -> list[re.Match[str]]:
     """Every place where a line is named. "Debt" is not named in "net debt"."""
     whole = rf"(?<![\w&])(?<!\bnet )(?<!current ){_any_of(line)}(?:'?s)?(?!\w)"
     longer = rf"(?<![\w&]){_any_of([name for name in line if ' ' in name] or line)}(?:'?s)?(?!\w)"
@@ -319,7 +319,7 @@ def last_ratio(text: str) -> str:
     found = [
         (match.end(), len(match[0]), words(key))
         for key in RATIOS
-        for match in _found(names(words(key)), text)
+        for match in places(names(words(key)), text)
     ]
     return max(found)[2] if found else ""
 
@@ -336,18 +336,25 @@ _PART_AFTER = re.compile(
 )
 
 
+def names_no_line(question: str) -> bool:
+    """Say whether it names a quantity the app does not have, such as FFO."""
+    return bool(places(_NOT_LINES, question))
+
+
 def is_named(question: str, figure: Figure) -> bool:
     """Say whether the question asks for this line itself, and not for a part or a multiple."""
     text = question.replace("’", "'")  # noqa: RUF001
     return any(
         not _PART_BEFORE.search(text[: found.start()])
         and not _PART_AFTER.match(text[found.end() :])
-        for found in _found(all_names(figure), text)
+        for found in places(all_names(figure), text)
     )
 
 
 def is_similar(question: str, figure: Figure, figures: Sequence[Figure]) -> bool:
     """Not what is asked for: one side of a ratio, or EBITDA in place of EBIT."""
+    if isinstance(figure, Calculation) and figure.signs:  # worked out for this very question
+        return False
     has_ebit = any("operating" in all_names(other)[0] for other in figures)
     ebitda = means_ebit(question) and "EBITDA" in all_names(figure)[0] and not has_ebit
     return ebitda or bool(ratio_with(question, figure, figures))

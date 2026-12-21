@@ -8,7 +8,7 @@ from analyst.compose import about_figures, about_text, below, plain
 from analyst.ratios import Ratio
 from analyst.statements import statements
 from analyst.store import Store
-from analyst.tools import compute_ratio, explain_change
+from analyst.tools import compute_ratio, explain_change, lookup_fact
 from analyst.types import (
     Calculation,
     Change,
@@ -355,7 +355,7 @@ def test_one_remark_for_each_company_not_for_each_line() -> None:
     assert text.count("How MOL draws these lines:") == 1
     assert text.count("How MVM draws these lines:") == 1
     assert "long term debt and short term debt (includes lease liabilities)" in text
-    assert len(text.splitlines()) == 3, "the formula once, and one line for each company"
+    assert len(text.splitlines()) == 5, "the formula once, two lines for each company"
 
 
 PASSAGE = Passage(
@@ -379,7 +379,7 @@ def test_text_is_given_with_its_page_and_marked_as_not_checked() -> None:
 
 @pytest.mark.req("RAG-4", "GR-6")
 def test_passage_that_only_comes_close_is_not_called_an_answer() -> None:
-    reading = Reading(stated="no", not_stated="", findings=[FINDING])
+    reading = Reading(stated="no", not_stated="", findings=[])
     assert list(about_text(SEARCH, reading)) == [
         "I found no passage in MOL's reports that answers what you ask about this: stations."
         " The closest: MOL annual report 2025, PDF page 27."
@@ -399,3 +399,159 @@ def test_nothing_is_called_a_part_if_nothing_is_shown() -> None:
 
 def test_signs_in_a_report_do_not_change_the_page() -> None:
     assert plain("a *b* $5 and $6\n# c") == "a \\*b\\* \\$5 and \\$6 \\# c"
+
+
+@pytest.mark.req("UI-1")
+def test_many_figures_are_a_table() -> None:
+    figures: list[Figure] = [
+        figure
+        for company in ("MOL", "MVM")
+        for figure in lookup_fact(STORE, company, "total_assets", [2023, 2024, 2025]).facts
+    ]
+    text = figures_text("Total assets of MOL and MVM since 2023", figures)
+    head, _, mol, mvm, *below = text.splitlines()
+    assert head == "| Company | Figure | 2023 | 2024 | 2025 |"
+    assert mol == "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |"
+    assert "| 7,025,452 | 5,704,646 (restated, first published as 5,975,709) | 5,717,106 |" in mvm
+    assert below == [
+        "",
+        "Sources:",
+        "",
+        "- MOL, total assets: MOL annual report 2024, PDF page 53 (2023);"
+        " MOL annual report 2025, PDF page 199 (2024, 2025)",
+        "- MVM, total assets: MVM annual report 2024, PDF page 8 (2023);"
+        " MVM annual report 2025, PDF page 8 (2024, 2025)",
+    ]
+
+
+@pytest.mark.req("UI-1")
+def test_lines_from_the_same_pages_share_a_source() -> None:
+    items: tuple[Item, ...] = ("total_assets", "equity", "cash", "inventories", "payables")
+    text = figures_text("", [fact("MVM", item) for item in items])
+    assert text.endswith(
+        "- MVM, total assets, cash (printed as Cash and cash equivalents), inventories:"
+        " MVM annual report 2025, PDF page 8\n"
+        "- MVM, equity, payables (printed as Trade payables and other non-derivative financial"
+        " liabilities): MVM annual report 2025, PDF page 9"
+    )
+
+
+@pytest.mark.req("UI-1")
+def test_table_has_ratios_with_their_own_unit() -> None:
+    names: tuple[Ratio, ...] = ("operating_margin", "current_ratio", "net_debt")
+    text = figures_text("", [ratio(company, name) for company in ("MOL", "MVM") for name in names])
+    assert "| MOL | operating margin | 5." in text
+    assert "| MOL | net debt, HUF million | " in text
+    assert text.count("| Company |") == 1
+
+
+@pytest.mark.req("UI-1")
+def test_many_changes_are_a_table_too() -> None:
+    """Two companies in three years, which were five long sentences."""
+    figures = [
+        change
+        for company in ("MOL", "MVM")
+        for change in explain_change(STORE, company, "total_assets", [2023, 2024, 2025]).changes
+    ]
+    assert len(figures) == 5
+    text = figures_text("", [*figures])
+    values, changes, _, below = text.split("\n\n")
+    assert values.splitlines()[::2] == [
+        "| Company | Figure | 2023 | 2024 | 2025 |",
+        "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |",
+    ]
+    assert values.splitlines()[3] == (
+        "| MVM | total assets, HUF million | 7,025,452"
+        " | 5,704,646 (restated, first published as 5,975,709) | 5,717,106 |"
+    )
+    assert changes.splitlines()[::2] == [
+        "| Company | Change in | 2023 to 2024 | 2023 to 2025 | 2024 to 2025 |",
+        "| MOL | total assets, HUF million"
+        " | +770,876 (+10.0%) | +490,313 (+6.4%) | -280,563 (-3.3%) |",
+    ]
+    assert changes.splitlines()[3] == (
+        "| MVM | total assets, HUF million"
+        " | -1,049,743 (-14.9%), to 5,975,709 |  | +12,460 (+0.2%) |"
+    )
+    assert below.splitlines()[-1] == (
+        "- MVM, total assets: MVM annual report 2024, PDF page 8 (2023, 2024 as first published);"
+        " MVM annual report 2025, PDF page 8 (2024, 2025)"
+    )
+
+
+@pytest.mark.req("UI-1")
+def test_changes_of_ratios_and_payments_keep_their_unit_and_direction_in_a_table() -> None:
+    names: tuple[Item | Ratio, ...] = ("operating_margin", "current_ratio", "dividends_paid")
+    figures: list[Figure] = [change("MOL", name) for name in names]
+    figures += [fact("MOL", "equity"), fact("MOL", "cash")]
+    text = figures_text("", figures)
+    assert "| -1.4 percentage points |" in text
+    assert "| MOL | dividends paid, HUF million | (194,982) | (215,057) |" in text
+    assert "| MOL | dividends paid, HUF million | +20,075 (+10.3%) |" in text
+    assert text.count("| MOL | equity, HUF million |") == 1, "no empty row among the changes"
+
+
+@pytest.mark.req("UI-1")
+def test_table_names_the_source_of_a_ratio_on_the_figures_first_published() -> None:
+    calculations = compute_ratio(STORE, "MVM", "current_ratio", [2023, 2024, 2025]).calculations
+    figures: list[Figure] = [*calculations, fact("MVM", "equity"), fact("MVM", "cash")]
+    assert (
+        "- MVM, current ratio: MVM annual report 2024, PDF pages 8 and 9 (2023, 2024 as first"
+        " published); MVM annual report 2025, PDF pages 8 and 9 (2024, 2025)"
+    ) in figures_text("", figures)
+
+
+@pytest.mark.req("UI-1")
+def test_many_figures_that_may_not_be_meant_are_a_table() -> None:
+    items: tuple[Item, ...] = ("total_assets", "equity", "cash", "inventories", "payables")
+    figures = [fact("MOL", "revenue"), *(fact("MOL", item) for item in items)]
+    names = ["total assets", "equity", "cash", "inventories", "payables"]
+    text = figures_text("MOL revenue 2025", figures, Choice(statements=[], other=names))
+    assert text.count("\n| MOL |") == 5
+    assert text.startswith("MOL's revenue")
+
+
+@pytest.mark.req("UI-1")
+def test_unchecked_figure_is_marked_in_the_table() -> None:
+    figures = [fact("MOL", "earnings_per_share", year) for year in (2023, 2024, 2025)]
+    figures += [fact("MVM", "revenue", year) for year in (2023, 2024, 2025)]
+    text = figures_text("", figures)
+    assert "earnings per share, HUF |" in text
+    assert text.count("(no sum checks this figure)") == 3
+
+
+@pytest.mark.req("UI-1")
+def test_few_figures_stay_sentences() -> None:
+    figures = [fact("MOL", "inventories", year) for year in (2023, 2024, 2025)]
+    assert "| Company |" not in figures_text("", figures)
+
+
+@pytest.mark.req("UI-1")
+@pytest.mark.parametrize(("said", "shown"), [(1, True), (3, False)])
+def test_a_table_has_no_long_list_of_movements_above_it(said: int, shown: bool) -> None:
+    figures = [fact("MOL", "inventories", year) for year in (2023, 2024, 2025)]
+    figures += [fact("MOL", "cash", year) for year in (2023, 2024, 2025)]
+    chosen = statements(figures)[:said]
+    text = figures_text("", figures, Choice(statements=chosen))
+    assert (chosen[0] in text) == shown
+    assert "| MOL | cash, HUF million |" in text
+
+
+@pytest.mark.req("UI-1", "GR-4")
+def test_comparison_that_answers_the_question_stays_above_a_table_of_changes() -> None:
+    names: tuple[Ratio, ...] = ("operating_margin", "net_margin", "ebitda_margin")
+    figures: list[Figure] = [change(company, name) for company in ("MOL", "MVM") for name in names]
+    possible = statements(figures)
+    compared = [text for text in possible if " higher than " in text and "2025" in text][:3]
+    movements = [text for text in possible if text.endswith("from 2024 to 2025.")][:3]
+    assert len(compared) == len(movements) == 3
+    text = figures_text("", figures, Choice(statements=[*compared, *movements]))
+    assert text.startswith(" ".join(compared) + "\n\n| Company |")
+    assert not any(movement in text for movement in movements), "the table shows them"
+
+
+@pytest.mark.req("UI-1")
+def test_change_that_rounds_to_nothing_has_no_sign() -> None:
+    changes = explain_change(STORE, "MOL", "quick_ratio", [2023, 2024, 2025]).changes
+    figures: list[Figure] = [*changes, fact("MOL", "equity"), fact("MOL", "cash")]
+    assert "| MOL | quick ratio | 0.00 | 0.00 | " in figures_text("", figures)

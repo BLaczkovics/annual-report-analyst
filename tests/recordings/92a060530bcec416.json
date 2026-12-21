@@ -1,0 +1,58 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: What was MVM's net debt to EBITDA in 2025?\n\nFigures that were found:\nfigure_1: MVM, net debt to EBITDA (leverage, net debt / EBITDA), 2025\n\nStatements about them. All of them are true:\nnone\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most four, or none if it only asks for the figures."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:28:48.416126073Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"quantity\": \"MVM's net debt to EBITDA in 2025\",\n  \"figure_1\": \"asked for\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 899308950,
+    "load_duration": 864513,
+    "prompt_eval_count": 238,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 149731000,
+    "eval_count": 35,
+    "eval_duration": 635627000
+  }
+}

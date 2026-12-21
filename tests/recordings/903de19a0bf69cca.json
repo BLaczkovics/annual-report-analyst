@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: What does MOL say about its dependence on Russian crude? 2025\nTo look for: dependence on Russian crude\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 1. Material accounting policies and other explanatory information > a) Russia – Ukraine conflict\nRussian crude oil when blended with Russian crude oil as a refinery feedstock. The 16th sanctions package, adopted in February 2025,\nallows Hungary and Slovakia to freely trade refined products produced from Russian crude oil between each other. Management is taking\nsteps to address the risk of potential oil supply disruptions, including considering alternative transportation routes with sufficient capacity.\nMOL Group has access to state reserves, which enables it to supply its markets even in the event of a disruption of the Druzhba oil pipeline.\nOn October 22, 2025, the U.S. Treasury Department imposed sanctions on Lukoil and its subsidiaries in which the company holds a 50% or\ngreater stake, pursuant to Executive Order 14024. The latter category included one of MOL's trading partners, Swiss-based Litasco SA,\nfrom which MOL sourced approximately 40-50% of its Russian crude oil imports. From December 2025, Lukoil's parent company will fulfil\nthe contractual obligations instead of Litasco. Following the agreement in principle reached at the meeting between the Hungarian and\nU.S. governments in Washington on November 7, the US sanctions authority granted Hungary a partial (one-year) exemption from US\nsanctions affecting Lukoil.\n\n[2] MOL annual report 2025, 20. Financial risk and capital management > b) Sensitivity analysis\nb) Sensitivity analysis\nIn line with the international benchmark, Group Risk Management prepares sensitivity analysis. According to the Financial Risk\nManagement Model, the effect of the key risk elements on clean-CCS-based profit/loss are the following:\n2025 2024\nEffect on Clean CCS-based* (Current Cost of Supply) profit/(loss) from operation\nBrent crude oil price (change by +/- 10 USD/bbl; with fixed crack spreads and petrochemical\nmargin)\nUpstream +49,161/-49,161 +43,017/-43,017\nDownstream -12,982/+12,982 -12,793/+12,793\n\n[3] MOL annual report 2025, 3.4 DOWNSTREAM > Change in regional motor fuel demand Market MOL Group sales\n3.4.2 OPERATIONAL OVERVIEW OF 2025\nTo effectively adapt to the changes in the external environment, including the Russia-Ukraine war, the more ambitious climate targets,\nnew EU regulatory frameworks and changing customer preferences, MOL Group has updated its long-term Shape Tomorrow Strategy in\n2024. The higher reliance on renewable energy sources including green hydrogen and biogas is to become an important aspect of attaining\nlow-carbon goals. The means and likelihood of entering these businesses will very much depend on their return profiles and the availability\nof market-based alternatives. Moreover, the war in Ukraine and the ensuing crisis ongoing ever since highlighted energy security concerns:\nMOL Group continues to be committed to further diversify its crude mix to be able to switch to alternative blends, should the need arise.\nThe crude diversification program started in 2022, since then over 15 alternative crude types have been tested. In 2025, the program\ncontinued on schedule and full compliance with EU sanctions has been achieved. At the Danube Refinery and in Slovnaft, 2 additional new\ntypes of crude oils and their various blends have been processed, further increasing the yearly alternative crude oil processing to 1.2\nmillion tons.\nTotal crude processing reached 14.6 million tons in Refining, 1.2 million tons above the 2024 level.\n\n[4] MOL annual report 2025, 1. Material accounting policies and other explanatory information > a) Russia – Ukraine conflict\nhas been temporarily interrupted due to war damage to the Ukrainian energy infrastructure. However, there is an alternative\ntransportation route from the Mediterranean Sea, via Croatia (Adria pipeline and related infrastructure), which can supply MO L Group’s\nrefineries in Hungary and Slovakia with seaborne crude oil shipments. However, due to the infrastructural constraints on the Croatian\nsection of the Adria pipeline – based on the tests carried out so far – this pipeline could only supply the two refineries at approx. 80%\ncapacity, thus necessarily reducing their capacity utilisation. The European Union imposed a partial embargo on Russian crude oil imports\nfrom 5 December 2022 and on Russian petroleum products from 5 February 2023. At the same time, a ban on the export of petroleum\nproducts produced from Russian crude oil also entered into force. However, the regulations allow for the continued import of Russian\ncrude oil via pipeline, including to Hungary and Slovakia, and the continued export of petroleum products produced from Russian crude\noil from Hungary and Slovakia for an indefinite period, provided that the percentage of exports does not exceed the percentage of non-\nRussian crude oil when blended with Russian crude oil as a refinery feedstock. The 16th sanctions package, adopted in February 2025,\n\n[5] MOL annual report 2025, 1. OVERVIEW OF THE MACROECONOMIC AND INDUSTRY ENVIRONMENT > OIL AND NATURAL GAS MARKET DEVELOPMENTS\nOIL AND NATURAL GAS MARKET DEVELOPMENTS\nCrude oil market dynamics in 2025 were shaped by persistent oversupply, subdued demand and episodic geopolitical shocks. Benchmark\nBrent traded at the lowest annual level since COVID, averaging 69.1 USD/bbl (down from 80.8 USD/bbl in 2024), and oscillating between\n83.1 USD/bbl in January and 60.2 USD/bbl in December. Global crude oil inventories reached 3.2 billion bbl by the end of the year, 14%\nabove pre-pandemic levels. Non ‑ OPEC+ producers led supply growth, particularly the United States, Guyana, Canada and Brazil, while U.S.\ncrude output alone reached a record 13.9 Mmbpd in October. OPEC+ responded with modest production increases to gain back market\nshare, gradually unwinding voluntary cuts mid-year . On the demand front, China surprised with record annual crude imports of\n11.6 Mmbpd ￼ , bolstered by strategic and commercial stockpiling, which provided some price support. Nevertheless, global oil demand\nremained restrained amid slower economic growth and trade tensions. Geopolitical flare ‑ ups – including the Israel ‑ Iran conflict and\nsporadic Houthi attacks disrupting Red Sea shipping – and escalating sanctions against Russia injected volatility. As a consequence of\nsanctions, the discount on Urals versus Brent widened significantly in the last two months of the year. Overall, abundant non ‑ OPEC+\n\n[6] MOL annual report 2025, 1. Material accounting policies and other explanatory information > Significant impact on operation\nSignificant impact on operation\na) Russia – Ukraine conflict\nThe economic consequences of the Russian invasion of Ukraine on 24 February 2022 may continue to affect MOL Group in the future.\nManagement is continuously reviewing and assessing the impact of the current geopolitical situation, international sanctions and other\npotential restrictions on the supply chain and business activities. MOL Group has made decisions in its credit policy to minimise exposure.\nMOL Group has exposure to Russia mainly through receivables related to BaiTex Llc. Payments made by BaiTex Llc. to MOL Group in 2023,\n2024 and 2025 are in a restricted bank account due to Russian counter-sanctions, therefore the amount is not available for general use.\nMOL Group impaired the full value of the investment, receivables and the balance of the restricted bank account in 2023, 2024 and 2025.\nMOL Group’s exposure to Ukraine is not significant apart of the physical crude flow. MOL Group’s refining business is exposed to the\nphysical flow of crude oil through the Russian, Belarusian and Ukrainian transportation systems. The physical flow of crude oil from Russia\nhas been temporarily interrupted due to war damage to the Ukrainian energy infrastructure. However, there is an alternative\n\n[7] MOL annual report 2025, 3.4 DOWNSTREAM > Change in regional motor fuel demand Market MOL Group sales\nThe crude diversification program started in 2022, since then over 15 alternative crude types have been tested. In 2025, the program\nTotal crude processing reached 14.6 million tons in Refining, 1.2 million tons above the 2024 level.\nProduction closed the year with significant improvement of availability in Refining (94.5%) driven by strong performance at Slovnaft and\nINA, and in Petrochemicals (91.5%), despite the challenges posed by the Atmospheric Vacuum Distillation Unit (DCDU3) fire incident at\nthe Danube Refinery. Since 2020, energy consumption has been reduced by an exceptional 0.5 – 0.6% per year; compared to this trend, the\nreduction reached 1% in 2025 versus 2024, representing a very strong performance. Cooperation with universities has been further\nstrengthened, leading to joint efforts in the processing of waste-based polymers, various chemical recycling technologies, and the analysis\nof bio- and synthetic fuels, in collaboration with the University of Pannonia, Budapest University of Technology and Economics, the\nUniversity of Szeged, the University of Miskolc, and the University of Debrecen. MOL Group’s project titled “Research and Dev elopment\nof Renewable and Waste- Based Energy and Chemical Products” was selected among the wi nners of the Large Enterprise Focus Area\n\n[8] MOL annual report 2025, 30. Appendices > Derivative transactions\nDerivative transactions\nCCS methodology is based on switching to period average crude oil prices, but the CCS effect together with the effect of commodity derivative\ntransactions would lead to unnecessary duplication, therefore the P&L effect of commodity derivatives are eliminated, except for the results\nof strategic hedges and rotation transactions.\nCO2 adjustment\nCO2 adjustment reevaluates provisions created in Downstream operation for CO2 consumption above freely allocated quotas, as defined in\naccounting policy. This adjustment ensures the accurate cost recognition for the given period in the clean CCS result, also including the\nsmoother distribution within the financial year. It consequently eliminates rolled-over impacts between financial years, too.\n\n[9] MOL annual report 2025, 20. Financial risk and capital management > a) Key exposures\na) Key exposures\nRisk Management identifies and measures the key risk drivers and quantifies their impact on the MOL Group’s operating results. MOL\nGroup is monitoring key exposures, the diesel crack spread, the crude oil price and gasoline crack spread have the biggest contribution to\nthe cash flow volatility.\nCommodity price risk\nMOL Group as an integrated oil and gas company is exposed to commodity price risk on demand and supply side as well. The main\ncommodity risks stem from the fact downstream processing more crude oil than our own crude oil production. In Upstream MOL Group\nhas long position in crude oil and in Downstream MOL Group has a long position in refinery margin. Investors buying oil industry shares\nare generally willing to take the risk of oil business so commodity price risk should not be fully eliminated from the cash flow. When\nnecessary, commodity hedging is considered to eliminate risks other than ‘business as usual’ risks or general market price vo latility.\nIn 2025 MOL Group concluded short and mid-term commodity swap and option transactions. These transactions are mainly conducted\nfor operational hedging purposes, in order to mitigate the effects of the price volatility in our operations and at the same time, when\npossible, to lock in favourable forward curve structure.\nCommodity risk is monitored based on Value at Risk measure.\n\n[10] MOL annual report 2025, 29. Events after the reporting period > e) Windfall tax on energy suppliers\ne) Windfall tax on energy suppliers\nUnder the Government Decree of 3 February 2026, in addition to the tax liability as provided for by the District Heating Act (Act LXVII of 2008),\nan entity qualifies as a taxpayer of the Income Tax of Energy Suppliers as of 1 January 2026 incurs a tax obligation for the 2026 tax year. The\ntax base is 0.5% of the revenue reported in the 2024 annual financial statements from activities subject to Income Tax under the Income Tax\nof Energy Suppliers, but not exceeding 50% of the 2024 income tax base.\n\n[11] MOL annual report 2025, 1. Material accounting policies and other explanatory information > d) Windfall taxes\nd) Windfall taxes\nAs a result of the Russian-Ukrainian conflict and the emerging energy crisis, the Hungarian and Slovak governments have introduced\nsignificant measures, which also affect MOL Group.\n• Mining royalty\nIn September 2023, MOL has made commitments by signing a contract with the authority, exceeding the production volume of the\nprevious year, this resulted in a significant reduction in mining royalty. If the commitment in any category is not met, the total volume\ncommitted in that category will be paid as a penalty under the previous, less favourable rule. Effective from January 2025 new royalty\nregime is introduced. Production commitments eliminated, including authority contracts. The new regime also introduced new categories\nand progressive royalty rates which decreases rates at low price environment, but equally enables the state to predictably realise higher\nroyalty in case of higher prices. Also, regulated gas price scheme is abolished.\n• Extra profit tax on Brent-Ural spread\nFrom 1 January 2022, the Hungarian Government has introduced a Brent-Ural spread-based tax, which tax rate is 25% of the Brent-Ural\nspread on Ural type crude oil procurement. According to the amendment to the extra profit tax regulation issued by the Hungarian\nGovernment on 30 July 2022 effective from 1 August 2022 the Brent-Ural spread based extra profit tax rate on Ural type crude oil\n\n[12] MOL annual report 2025, 1. OVERVIEW OF THE MACROECONOMIC AND INDUSTRY ENVIRONMENT > DOWNSTREAM\nmarkets significantly. Still, structurally lower European crude runs, extended sanctions and heightened concerns over tightening regional\nproduct supply kept European refining margins unexpectedly firm in 2025. European gasoil crack spreads were particularly strong again,\nboosted by repeated Ukrainian drone attacks on Russian oil refineries and export facilities as well as a number of unplanned refinery\noutages and a heavy year-end maintenance season.\nThe European chemicals industry has faced the third year of economic recession after energy prices became structurally higher and global\npetrochemical capacity additions in China, India, and Middle East led to a chemical market overcapacity amid weakening demand.\nMoreover, most chemicals exported from the European Union into the U.S., the sector’s biggest export market, will be subject to a 15%\ntariff, rising from 1% on average before the deal. Domestic demand recovery also continues to be sluggish, the automotive market is\nparticularly struggling. Also, the post-Covid shift in household spending from (durable) products towards services continues to drag down\npetrochemical consumption. European commodity and base chemicals, in the beginning of the petrochemical value chain are hit most by\nthe increased production costs, low domestic demand, squeezed export market shares and increased import pressure. As no marked shift\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: What does MOL say about its dependence on Russian crude? 2025"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:29:03.550711644Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"passage_1\": \"answers\",\n  \"passage_2\": \"unrelated\",\n  \"passage_3\": \"answers\",\n  \"passage_4\": \"same subject\",\n  \"passage_5\": \"unrelated\",\n  \"passage_6\": \"same subject\",\n  \"passage_7\": \"same subject\",\n  \"passage_8\": \"unrelated\",\n  \"passage_9\": \"unrelated\",\n  \"passage_10\": \"unrelated\",\n  \"passage_11\": \"same subject\",\n  \"passage_12\": \"unrelated\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4593333274,
+    "load_duration": 1224221,
+    "prompt_eval_count": 3565,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1959001000,
+    "eval_count": 136,
+    "eval_duration": 2589436000
+  }
+}

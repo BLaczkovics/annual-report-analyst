@@ -111,7 +111,7 @@ def contains(planned: Sequence[Step], expected: Sequence[Step]) -> bool:
     def found(step: Step) -> bool:
         if isinstance(step, FactStep):  # also if a ratio looks it up
             return inputs(step) <= looked_up
-        ignored = {"years", "topic", "change"}
+        ignored = {"years", "topic", "change", "terms"}
         return any(
             step.model_dump(exclude=ignored) == other.model_dump(exclude=ignored)
             and set(step.years) <= set(other.years)

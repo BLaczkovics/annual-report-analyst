@@ -9,6 +9,7 @@ NODE_FOR = {
     "fact": "facts",
     "ratio": "calculate",
     "change": "calculate",
+    "calculation": "calculate",
     "narrative": "research",
 }  # kind of step -> node
 MAX_DRAFTS = 2

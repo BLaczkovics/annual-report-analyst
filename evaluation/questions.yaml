@@ -13,11 +13,16 @@
 # - page: each needed figure from a report must point to one of its pages (places or also_on), a
 #   calculated one to the pages of its inputs, or to a page that prints an input or a subtotal of them,
 #   such as EBITDA.
-# - explanation: 0 to 2 points by hand, after the rubric. A trap that is met gives 0 points.
+# - explanation: 0 to 2 points by hand after the rubric, without knowing which system wrote the answer
+#   (EV-7). A trap that is met gives 0 points.
 # - in_reports "no": right if the answer says that the reports do not state it.
 #
 # On the same day, a language model answered all 20 questions from the PDFs without seeing this file.
 # Every difference was settled in the PDF.
+#
+# On 21 December, three changes of question 15 got the minus that the PDF prints before them (MVM 2025,
+# p. 219). An answer had turned one of them into a plus, and it had counted as right. EBITDA in
+# question 13 can also be calculated, with p. 197, as its note already said.
 #
 # Pages are PDF pages. Change an expected answer only if the PDF proves it wrong, and write down when
 # and why.
@@ -366,12 +371,12 @@ questions:
     figures:
       - {id: stocks, what: "change in inventories 2025", value: "95,572", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in inventories, year: 2025, also_on: {mvm-2025: 219}, any_of: inventories}
       - {id: stocks_balance, what: "fall in inventories in the balance sheet", value: "73,219", unit: HUF million, source: text, places: {mvm-2025: [221, 222]}, any_of: inventories}
-      - {id: stocks_effect, what: "difference to 2024", value: "184,642", unit: HUF million, source: text, places: {mvm-2025: [219, 220]}, any_of: inventories}
+      - {id: stocks_effect, what: "difference to 2024", value: "-184,642", unit: HUF million, source: text, places: {mvm-2025: [219, 220]}, any_of: inventories}
       - {id: receivables, what: "change in trade receivables 2025", value: "83,847", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in trade receivables and other non-derivative financial assets, year: 2025, also_on: {mvm-2025: 219}, any_of: receivables}
-      - {id: receivables_effect, what: "difference to 2024", value: "394,038", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: receivables}
+      - {id: receivables_effect, what: "difference to 2024", value: "-394,038", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: receivables}
       - {id: receivables_balance, what: "fall in receivables in the balance sheet", value: "41,991", unit: HUF million, source: text, places: {mvm-2025: [161, 221, 222]}, any_of: receivables}
       - {id: payables, what: "change in trade payables 2025", value: "-194,925", unit: HUF million, source: statement, places: {mvm-2025: 11}, line: Changes in trade payables and other non-derivative financial liabilities, year: 2025, also_on: {mvm-2025: 219}, any_of: payables}
-      - {id: payables_effect, what: "difference to 2024", value: "97,416", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: payables}
+      - {id: payables_effect, what: "difference to 2024", value: "-97,416", unit: HUF million, source: text, places: {mvm-2025: 219}, any_of: payables}
       - {id: payables_balance, what: "fall in payables in the balance sheet", value: "142,197", unit: HUF million, source: text, places: {mvm-2025: [161, 223, 224]}, any_of: payables}
       - {id: stocks_end, what: "inventories at end 2025", value: "287,481", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Inventories, year: 2025, needed: false}
       - {id: stocks_start, what: "inventories at end 2024", value: "360,700", unit: HUF million, source: statement, places: {mvm-2025: 8}, line: Inventories, year: 2024, needed: false}
@@ -497,7 +502,10 @@ questions:
       - [narrative MOL 2025]
       - [ratio MOL ebitda 2025, narrative MOL 2025]
     figures:
-      - {id: reported, what: "EBITDA", value: "1,077,782", unit: HUF million, source: text, places: {mol-2025: [13, 14, 208, 254]}}
+      - {id: reported, what: "EBITDA", value: "1,077,782", unit: HUF million, source: text, places: {mol-2025: [13, 14, 208, 254]}, any_of: reported}
+      - {id: profit, what: "operating profit", value: "436,488", unit: HUF million, source: statement, places: {mol-2025: 197}, line: Profit from operation, year: 2025, needed: false}
+      - {id: depreciation, what: "depreciation", value: "641,294", unit: HUF million, source: statement, places: {mol-2025: 197}, line: "Depreciation, depletion, amortisation and impairment", year: 2025, needed: false}
+      - {id: own, what: "EBITDA, calculated", value: "1,077,782", unit: HUF million, source: calculated, formula: profit + depreciation, any_of: reported}
       - {id: clean, what: "clean CCS EBITDA", value: "1,185.8", unit: HUF billion, source: text, places: {mol-2025: [13, 14, 15]}}
       - {id: gap, what: "difference", value: "108.0", unit: HUF billion, source: calculated, formula: clean - reported / 1000, needed: false}
       - {id: inventory, what: "inventory holding loss, the largest item", value: "111,932", unit: HUF million, source: text, places: {mol-2025: 275}}

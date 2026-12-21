@@ -1,0 +1,698 @@
+# Questions that need a sum, a difference or a share of lines of the statements (T26).
+#
+# Written by someone who had not seen how the app answers them, with values from the database.
+# result: worked out by a script from the parts. A payment counts as an amount, whatever its sign.
+# Without a result, a part is no line of the statements, so nothing may be calculated.
+#
+# The app got rules after the first set. When the second one was run for the first time, no rule had
+# been made with it. So only the second set says how good the app is with other questions.
+first:
+- number: 211
+  question: What did MVM's goodwill and its other intangible assets add up to at the end of 2025?
+  parts:
+  - role: plus
+    company: MVM
+    label: Goodwill
+    year: 2025
+    printed: 96,397
+  - role: plus
+    company: MVM
+    label: Other intangible assets
+    year: 2025
+    printed: 452,113
+  result: 548,510
+  unit: HUF million
+- number: 212
+  question: How much more did MOL spend on its people in 2025 than the year before?
+  parts:
+  - role: plus
+    company: MOL
+    label: Employee benefits expense
+    year: 2025
+    printed: 499,012
+  - role: minus
+    company: MOL
+    label: Employee benefits expense
+    year: 2024
+    printed: 444,386
+  result: 54,626
+  unit: HUF million
+- number: 213
+  question: By how much did the loans and other borrowings MVM took on in 2025 exceed those it paid
+    back that year, lease payments left out?
+  parts:
+  - role: plus
+    company: MVM
+    label: Loans and borrowings
+    year: 2025
+    printed: 1,185,144
+  - role: minus
+    company: MVM
+    label: Repayment of loans and borrowings
+    year: 2025
+    printed: -924,834
+  result: 260,310
+  unit: HUF million
+  note: Repayment is an outflow printed with a minus. Amounts without their sign are used, the role
+    says whether they are added or deducted.
+- number: 214
+  question: What percentage of MOL's total current assets at the end of 2025 were assets classified
+    as held for sale?
+  parts:
+  - role: plus
+    company: MOL
+    label: Assets classified as held for sale
+    year: 2025
+    printed: 161,839
+  - role: divided_by
+    company: MOL
+    label: Total current assets
+    year: 2025
+    printed: 2,569,140
+  result: '0.0630'
+  unit: percent
+  note: The result is the ratio; as a percentage 6.30%.
+- number: 215
+  question: What income tax expense did MOL and MVM book between them in 2025?
+  parts:
+  - role: plus
+    company: MOL
+    label: Income tax expense
+    year: 2025
+    printed: 142,880
+  - role: plus
+    company: MVM
+    label: Income tax expense
+    year: 2025
+    printed: 128,386
+  result: 271,266
+  unit: HUF million
+  note: The expense, not the tax paid in cash.
+- number: 216
+  question: MOL's sales in 2025 were how many times those of MVM?
+  parts:
+  - role: plus
+    company: MOL
+    label: Net sales
+    year: 2025
+    printed: 8,696,283
+  - role: divided_by
+    company: MVM
+    label: Sales revenue
+    year: 2025
+    printed: 3,814,054
+  result: '2.2801'
+  unit: times
+- number: 217
+  question: How large was the cash MOL spent on capital expenditure in 2025, as a percentage of the
+    property, plant and equipment it had at the end of 2024?
+  parts:
+  - role: plus
+    company: MOL
+    label: Capital expenditures
+    year: 2025
+    printed: (560,059)
+  - role: divided_by
+    company: MOL
+    label: Property, plant and equipment
+    year: 2024
+    printed: 4,632,771
+  result: '0.1209'
+  unit: percent
+  note: Capital expenditure is an outflow printed in brackets. Amounts without their sign are used,
+    the role says whether they are added or deducted. The result is the ratio; as a percentage 12.09%.
+- number: 218
+  question: The cash that went out of MVM as dividends in 2025 was more than the group's whole profit
+    after tax of that year. How much more?
+  parts:
+  - role: plus
+    company: MVM
+    label: Dividends, interim dividends paid
+    year: 2025
+    printed: -345,047
+  - role: minus
+    company: MVM
+    label: Profit after tax
+    year: 2025
+    printed: 237,269
+  result: 107,778
+  unit: HUF million
+  note: Dividends are an outflow printed with a minus. Amounts without their sign are used, the role
+    says whether they are added or deducted.
+- number: 219
+  question: 'Put MVM''s short-term and long-term employee benefit liabilities at the end of 2025 together:
+    what percentage of the year''s staff costs is that?'
+  parts:
+  - role: plus
+    company: MVM
+    label: Liabilities related to short-term employee benefits
+    year: 2025
+    printed: 40,490
+  - role: plus
+    company: MVM
+    label: Liabilities related to long-term employee benefits
+    year: 2025
+    printed: 28,260
+  - role: divided_by
+    company: MVM
+    label: Staff costs
+    year: 2025
+    printed: 387,166
+  result: '0.1776'
+  unit: percent
+  note: The result is the ratio; as a percentage 17.76%.
+- number: 220
+  question: How much cash did MOL raise from selling fixed assets and businesses over 2024 and 2025
+    taken together?
+  parts:
+  - role: plus
+    company: MOL
+    label: Proceeds from disposal of fixed assets
+    year: 2024
+    printed: 42,600
+  - role: plus
+    company: MOL
+    label: Proceeds from disposal of businesses (net of cash)
+    year: 2024
+    printed: '268'
+  - role: plus
+    company: MOL
+    label: Proceeds from disposal of fixed assets
+    year: 2025
+    printed: 7,072
+  - role: plus
+    company: MOL
+    label: Proceeds from disposal of businesses (net of cash)
+    year: 2025
+    printed: 16,972
+  result: 66,912
+  unit: HUF million
+  note: All four are inflows; businesses are net of cash.
+- number: 221
+  question: MVM's cash spending on property, plant, equipment and intangibles in 2025 was how many times
+    that of 2024?
+  parts:
+  - role: plus
+    company: MVM
+    label: Acquisition of property, plant and equipment, intangible assets
+    year: 2025
+    printed: -439,089
+  - role: divided_by
+    company: MVM
+    label: Acquisition of property, plant and equipment, intangible assets
+    year: 2024
+    printed: -294,544
+  result: '1.4907'
+  unit: times
+  note: Both are outflows printed with a minus. Amounts without their sign are used, the role says whether
+    they are added or deducted.
+- number: 222
+  question: If MVM set its current tax liabilities off against its current tax assets at the end of
+    2025, how much of the assets would be left?
+  parts:
+  - role: plus
+    company: MVM
+    label: Current tax assets
+    year: 2025
+    printed: 58,941
+  - role: minus
+    company: MVM
+    label: Current tax liabilities
+    year: 2025
+    printed: 41,407
+  result: 17,534
+  unit: HUF million
+- number: 223
+  question: What did MOL and MVM together pay for buying businesses and subsidiaries in 2025, net of
+    the cash that came with them?
+  parts:
+  - role: plus
+    company: MOL
+    label: Acquisition of businesses (net of cash)
+    year: 2025
+    printed: (13,485)
+  - role: plus
+    company: MVM
+    label: Acquisition of subsidiaries and business units, net of cash received
+    year: 2025
+    printed: -16,200
+  result: 29,685
+  unit: HUF million
+  note: Both are outflows, printed in brackets and with a minus. Amounts without their sign are used,
+    the role says whether they are added or deducted.
+- number: 224
+  question: How much of the 2025 profit that belongs to MOL's minority shareholders is left after the
+    cash dividends paid to them in that year?
+  parts:
+  - role: plus
+    company: MOL
+    label: Non-controlling interest
+    year: 2025
+    printed: 41,888
+  - role: minus
+    company: MOL
+    label: Dividends paid to non-controlling interest
+    year: 2025
+    printed: (24,634)
+  result: 17,254
+  unit: HUF million
+  note: Dividends are an outflow printed in brackets. Amounts without their sign are used, the role
+    says whether they are added or deducted.
+- number: 229
+  question: What percentage of MOL's net sales in 2025 was made in Slovakia?
+  parts:
+  - role: divided_by
+    company: MOL
+    label: Net sales
+    year: 2025
+    printed: 8,696,283
+  note: 'Not a line of the statements: MOL''s sales in Slovakia. The notes of the 2025 report (page
+    212) print them, 988,959, which gives 11.37%; an answer from that note is right too.'
+- number: 230
+  question: What percentage of MVM's depreciation in 2025 came from its electricity distribution business?
+  parts:
+  - role: divided_by
+    company: MVM
+    label: Depreciation/Amortisation
+    year: 2025
+    printed: 297,601
+  note: 'Not a line of the statements: depreciation of the electricity distribution business.'
+- number: 231
+  question: What did MOL spend on staff per employee in 2025?
+  parts:
+  - role: plus
+    company: MOL
+    label: Employee benefits expense
+    year: 2025
+    printed: 499,012
+  note: 'Not a line of the statements: the number of employees.'
+- number: 232
+  question: How much property, plant and equipment would MVM have had at the end of 2025 without the
+    Paks nuclear power plant?
+  parts:
+  - role: plus
+    company: MVM
+    label: Property, plant and equipment
+    year: 2025
+    printed: 3,009,413
+  note: 'Not a line of the statements: the property, plant and equipment of the Paks plant.'
+second:
+- number: 301
+  question: What did MVM owe on derivative contracts at the end of 2025, current and non-current liabilities
+    taken together?
+  parts:
+  - role: plus
+    company: MVM
+    label: Non-current derivative financial liabilities
+    year: 2025
+    printed: 49,433
+  - role: plus
+    company: MVM
+    label: Current derivative financial liabilities
+    year: 2025
+    printed: 123,178
+  result: 172,611
+  unit: HUF million
+- number: 302
+  question: MVM's finance income in 2025 was how many times that of MOL?
+  parts:
+  - role: plus
+    company: MVM
+    label: Finance income
+    year: 2025
+    printed: 261,224
+  - role: divided_by
+    company: MOL
+    label: Finance income
+    year: 2025
+    printed: 127,245
+  result: '2.0529'
+  unit: times
+  note: Finance income before finance costs, not the net amount.
+- number: 303
+  question: By how much did the depreciation, depletion, amortisation and impairment that MOL charged
+    in 2025 exceed the cash it put into capital expenditures that year?
+  parts:
+  - role: plus
+    company: MOL
+    label: Depreciation, depletion, amortisation and impairment
+    year: 2025
+    printed: 641,294
+  - role: minus
+    company: MOL
+    label: Capital expenditures
+    year: 2025
+    printed: (560,059)
+  result: 81,235
+  unit: HUF million
+  note: Capital expenditure is an outflow printed in brackets. Amounts without their sign are used,
+    the role says whether they are added or deducted. The cash flow statement prints the same depreciation.
+- number: 304
+  question: How much of the equity of MOL and MVM, both groups taken together, belonged at the end of
+    2025 to outside shareholders of their subsidiaries and not to the owners of the two parent companies?
+  parts:
+  - role: plus
+    company: MOL
+    label: Non-controlling interest
+    year: 2025
+    printed: 412,210
+  - role: plus
+    company: MVM
+    label: Non-controlling interests
+    year: 2025
+    printed: 23,024
+  result: 435,234
+  unit: HUF million
+  note: The balance sheet lines, not the share of profit that the income statements print under a similar
+    name.
+- number: 305
+  question: How much of everything MOL owned at the end of 2025 was tied up in stocks of crude, products
+    and materials, in percent?
+  parts:
+  - role: plus
+    company: MOL
+    label: Inventories
+    year: 2025
+    printed: 780,213
+  - role: divided_by
+    company: MOL
+    label: Total assets
+    year: 2025
+    printed: 8,193,438
+  result: '0.0952'
+  unit: percent
+  note: The result is the ratio; as a percentage 9.52%.
+- number: 306
+  question: How much higher were MVM's total liabilities at the end of 2025 than one year earlier?
+  parts:
+  - role: plus
+    company: MVM
+    label: Liabilities
+    year: 2025
+    printed: 3,673,036
+  - role: minus
+    company: MVM
+    label: Liabilities
+    year: 2024
+    printed: 3,535,292
+  result: 137,744
+  unit: HUF million
+  note: Restated figure of 2024, as printed in the report of 2025; the report of 2024 printed 3,806,355.
+- number: 307
+  question: How much cash left MVM in 2025 for income tax, for interest and for dividends, all three
+    added up?
+  parts:
+  - role: plus
+    company: MVM
+    label: Income tax paid
+    year: 2025
+    printed: -190,006
+  - role: plus
+    company: MVM
+    label: Interest paid
+    year: 2025
+    printed: -68,085
+  - role: plus
+    company: MVM
+    label: Dividends, interim dividends paid
+    year: 2025
+    printed: -345,047
+  result: 603,138
+  unit: HUF million
+  note: All three are outflows printed with a minus. Amounts without their sign are used, the role says
+    whether they are added or deducted. Cash paid, not the expenses of the income statement.
+- number: 308
+  question: What percentage of MOL's net sales of 2025 were its trade and other receivables at the end
+    of that year?
+  parts:
+  - role: plus
+    company: MOL
+    label: Trade and other receivables
+    year: 2025
+    printed: 894,131
+  - role: divided_by
+    company: MOL
+    label: Net sales
+    year: 2025
+    printed: 8,696,283
+  result: '0.1028'
+  unit: percent
+  note: The result is the ratio; as a percentage 10.28%.
+- number: 309
+  question: By how much was MOL's balance sheet total larger than MVM's at the end of 2025?
+  parts:
+  - role: plus
+    company: MOL
+    label: Total assets
+    year: 2025
+    printed: 8,193,438
+  - role: minus
+    company: MVM
+    label: Total assets
+    year: 2025
+    printed: 5,717,106
+  result: 2,476,332
+  unit: HUF million
+  note: Total equity and liabilities are the same amounts.
+- number: 310
+  question: If MOL had used all its cash and all the securities among its current assets to settle its
+    short-term debt at the end of 2025, how much would have been left over?
+  parts:
+  - role: plus
+    company: MOL
+    label: Cash and cash equivalents
+    year: 2025
+    printed: 360,767
+  - role: plus
+    company: MOL
+    label: Securities
+    year: 2025
+    printed: 168,758
+  - role: minus
+    company: MOL
+    label: Short-term debt
+    year: 2025
+    printed: 381,397
+  result: 148,128
+  unit: HUF million
+  note: 'Two steps: an addition and a deduction.'
+- number: 311
+  question: How much cash went into MOL's capital expenditures over the two years 2024 and 2025 in total?
+  parts:
+  - role: plus
+    company: MOL
+    label: Capital expenditures
+    year: 2024
+    printed: (599,017)
+  - role: plus
+    company: MOL
+    label: Capital expenditures
+    year: 2025
+    printed: (560,059)
+  result: 1,159,076
+  unit: HUF million
+  note: Both are outflows printed in brackets. Amounts without their sign are used, the role says whether
+    they are added or deducted. The segment note prints other, higher amounts, which are not the cash
+    spent.
+- number: 312
+  question: What share of MVM's operating expenses in 2025 was the payment to the Central Nuclear Financial
+    Fund?
+  parts:
+  - role: plus
+    company: MVM
+    label: 'Payment to Central Nuclear Financial Fund (hereinafter referred to as: CNFF)'
+    year: 2025
+    printed: 33,988
+  - role: divided_by
+    company: MVM
+    label: Operating expenses
+    year: 2025
+    printed: 4,251,064
+  result: '0.0080'
+  unit: percent
+  note: The result is the ratio; as a percentage 0.80%.
+- number: 313
+  question: At the end of 2024 MOL was still waiting for more money from customers and other debtors
+    than it had yet to pay to suppliers and other trade creditors. How much more?
+  parts:
+  - role: plus
+    company: MOL
+    label: Trade and other receivables
+    year: 2024
+    printed: 953,910
+  - role: minus
+    company: MOL
+    label: Trade and other payables
+    year: 2024
+    printed: 901,377
+  result: 52,533
+  unit: HUF million
+- number: 314
+  question: What did interest cost MOL and MVM in cash in 2025, the two added together, going by the
+    interest paid in their cash flow statements?
+  parts:
+  - role: plus
+    company: MOL
+    label: Interest paid and other finance expense
+    year: 2025
+    printed: (32,514)
+  - role: plus
+    company: MVM
+    label: Interest paid
+    year: 2025
+    printed: -68,085
+  result: 100,599
+  unit: HUF million
+  note: Both are outflows, printed in brackets and with a minus. Amounts without their sign are used,
+    the role says whether they are added or deducted. MOL's line includes other finance expense; the
+    statement has no narrower one.
+- number: 315
+  question: The securities in MOL's current assets at the end of 2025 were how many times those at the
+    end of 2024?
+  parts:
+  - role: plus
+    company: MOL
+    label: Securities
+    year: 2025
+    printed: 168,758
+  - role: divided_by
+    company: MOL
+    label: Securities
+    year: 2024
+    printed: 6,711
+  result: '25.1465'
+  unit: times
+- number: 316
+  question: By what amount did the stocks of goods and materials on MVM's balance sheet shrink between
+    the end of 2023 and the end of 2024?
+  parts:
+  - role: plus
+    company: MVM
+    label: Inventories
+    year: 2023
+    printed: 665,022
+  - role: minus
+    company: MVM
+    label: Inventories
+    year: 2024
+    printed: 360,700
+  result: 304,322
+  unit: HUF million
+  note: Both values are in the report of 2024, the latest that has both; the report of 2025 prints the
+    same figure for 2024. The cash flow statement prints another change in inventories, 280,214, which
+    is not the difference of the balance sheet.
+- number: 317
+  question: MVM's net cash flows from operating activities in 2025 were higher than its profit after
+    tax. What was the difference?
+  parts:
+  - role: plus
+    company: MVM
+    label: Net cash flows from operating activities
+    year: 2025
+    printed: 501,051
+  - role: minus
+    company: MVM
+    label: Profit after tax
+    year: 2025
+    printed: 237,269
+  result: 263,782
+  unit: HUF million
+  note: The cash flow after income tax paid, not the line before it (691,057).
+- number: 318
+  question: What percentage of MVM's loans and borrowings at the end of 2025, current and non-current
+    together, could it have repaid out of the net cash flows from operating activities of that year?
+  parts:
+  - role: plus
+    company: MVM
+    label: Net cash flows from operating activities
+    year: 2025
+    printed: 501,051
+  - role: divided_by
+    company: MVM
+    label: Non-current loans and borrowings
+    year: 2025
+    printed: 1,254,617
+  - role: divided_by
+    company: MVM
+    label: Current loans and borrowings
+    year: 2025
+    printed: 307,301
+  result: '0.3208'
+  unit: percent
+  note: 'Two steps: the divisor is the sum of two lines. The cash flow after income tax paid. The result
+    is the ratio; as a percentage 32.08%.'
+- number: 319
+  question: How much cash in total did MVM have on its balance sheet at the end of 2024, counting the
+    part it could not freely use?
+  parts:
+  - role: plus
+    company: MVM
+    label: Cash and cash equivalents
+    year: 2024
+    printed: 297,501
+  - role: plus
+    company: MVM
+    label: Restricted cash
+    year: 2024
+    printed: 75,651
+  result: 373,152
+  unit: HUF million
+- number: 320
+  question: What percentage of MOL's total operating income in 2025 was spent on other operating expenses?
+  parts:
+  - role: plus
+    company: MOL
+    label: Other operating expenses
+    year: 2025
+    printed: 599,409
+  - role: divided_by
+    company: MOL
+    label: Total operating income
+    year: 2025
+    printed: 8,773,598
+  result: '0.0683'
+  unit: percent
+  note: The result is the ratio; as a percentage 6.83%.
+- number: 321
+  question: What percentage of the property, plant and equipment on MOL's balance sheet at the end of
+    2025 belongs to its Downstream segment?
+  parts:
+  - role: divided_by
+    company: MOL
+    label: Property, plant and equipment
+    year: 2025
+    printed: 4,361,592
+  note: 'Not a line of the statements: the property, plant and equipment of the Downstream segment.
+    The notes of the 2025 report (page 209) print it, 2,020,874, which gives 46.33%; an answer from
+    that note is right too.'
+- number: 322
+  question: How much sales revenue did MVM make per customer in 2025?
+  parts:
+  - role: plus
+    company: MVM
+    label: Sales revenue
+    year: 2025
+    printed: 3,814,054
+  note: 'Not a line of the statements: the number of customers. The 2025 report (page 293) only says
+    that it supplies more than six million customers, which allows no exact figure.'
+- number: 323
+  question: What would MOL's inventories at the end of 2025 amount to without purchased crude oil?
+  parts:
+  - role: plus
+    company: MOL
+    label: Inventories
+    year: 2025
+    printed: 780,213
+  note: 'Not a line of the statements: the purchased crude oil among the inventories. The notes of the
+    2025 report (page 240) print it, 160,890, which gives 619,323; an answer from that note is right
+    too.'
+- number: 324
+  question: What share of MVM's finance costs in 2025 were foreign exchange losses?
+  parts:
+  - role: divided_by
+    company: MVM
+    label: Finance costs
+    year: 2025
+    printed: 393,368
+  note: 'Not a line of the statements: the foreign exchange loss. The notes of the 2025 report (page
+    134) print it, 150,947, which gives 38.37%; an answer from that note is right too.'

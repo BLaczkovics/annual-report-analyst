@@ -22,10 +22,10 @@ def ask(model: LLM, question: str, company: str) -> SearchResult:
 
 
 @pytest.mark.req("RAG-1", "RAG-2", "RAG-4", "RAG-5")
-def test_second_pass_with_other_words_finds_the_note(model: LLM) -> None:
-    result = ask(model, "What if somebody sues MVM?", "MVM")
-    first, second = result.queries
-    assert not set(first) & set(second)
+def test_words_of_a_report_find_the_note(model: LLM) -> None:
+    result = ask(model, "Is someone taking MVM to court?", "MVM")
+    (queries,) = result.queries
+    assert len(queries) == 4, "the question as it is, and three queries of the model"
     assert [p.section for p in result.found] == ["34. Off-balance sheet liabilities"]
     assert "Result: 1 passage that answers." in "\n".join(show(result))
 
@@ -33,7 +33,8 @@ def test_second_pass_with_other_words_finds_the_note(model: LLM) -> None:
 @pytest.mark.req("RAG-1", "RAG-4")
 def test_what_the_reports_do_not_have_is_no_evidence(model: LLM) -> None:
     result = ask(model, "Does MOL hold any cryptocurrencies?", "MOL")
-    assert len(result.queries) == 2
+    first, second = result.queries
+    assert not set(first) & set(second)
     lines = list(show(result))
     assert lines[-1] == "Result: no evidence."
     assert sum(line.startswith("Pass ") for line in lines) == 2

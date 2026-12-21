@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: Is someone taking MVM to court?\nTo look for: \n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 3. Significant accounting policies > h) Equity\nh) Equity\nThe MVM Group classifies ordinary shares as equity. Incremental costs directly attributable to\nthe issue of ordinary shares are recognised as a deduction from equity, net of any tax effects.\nThe MVM Group considers amounts paid as interim dividend as payments to owners and\ndirectly recognises such amounts as a reduction in retained earnings, if, on the reporting date,\nthe owners no longer can be required to repay the interim dividend based on legal regulations.\nCapital increase provided by the shareholders but not yet registered by the Court of\nRegistration is recognised in shareholders' equity as Unregistered contributed capital.\n\n[2] MVM annual report 2025, 34. Off-balance sheet liabilities\n34. Off-balance sheet liabilities\nGuarantees\nThe MVM Group is exposed to the risk that the following guarantees be called from it on 31\nDecember 2025.\nDescription Amount Currency\nBank guarantees given 104.26 CNY million\nBank guarantees given 1.44 CZK million\nBank guarantees given 47.74 EUR million\nBank guarantees given 84,045.56 HUF million\nBank guarantees given 0.37 RON million\nThese guarantees were provided by banks on behalf of the member companies of the MVM\nGroup as a security of certain contractual liabilities of the Group.\nThe table shows the performance, completion, warranty and availability (non-payment)\nguarantees by currency. The breakdown by type of bank guarantee is dominated by the value\nof completion and warranty guarantees.\nSo far the Group has met its contractual liabilities, therefore no such guarantees were called\nin 2025, nor is it expected in the future either.\nLitigations\nThe members of the Group have been involved in several litigations during their normal course\nof business. The value of the expected compensation claims for lawsuits or lawsuit threats, in\nwhich members of the Group are or may be involved in the future as defendants, is\nHUF 15,103 million, for which a provision of HUF 5,183 million has been recorded.\nOther off-balance sheet liabilities\nIf the Group were to breach the full feed-in obligation under the gas procurement contracts for\n\n[3] MVM annual report 2025, 18. Provisions > obligations* obligations\nChanges in provisions\n(in HUF million) 2025 2024\nProvisioning (without CO 2 and EEO) 38,604 48,559\nUse of provisions (without CO 2 and EEO) -21,812 -15,495\nRelease of provisions (without CO 2 and EEO) -2,922 -15,584\nChange in provision within liabilities held for sale 19 -\nRecognition and release of provisions (statement of profit or loss)* 13,889 17,480\n*Comparative data has been adjusted due to a presentation change, see Note II. 8. a).\nProvisions for field abandonment and other recultivation and environmental protection obligations\n(in HUF million) 31.12.2025 31.12.2024\nProvision for recultivation of natural gas storage facilities 46,612 36,874\nProvision for abandonment and recultivation of natural gas field 41,194 37,065\nProvision for mine closure and environmental protection liabilities related to Mátra power plant 38,816 37,859\nProvision for recultivation of Óbudai Gázgyár 38,182 35,153\nProvision for long-term handling of liquid radioactive waste 13,912 13,185\nProvision for power plant closure and recultivation at Oroszlány 8,709 8,594\nOther 35 35\nTotal 187,460 168,765\nRecultivation provisions were recognised due to liabilities of the MVM Group arising from legal\nregulations related to environmental protection.\nProvision for recultivation of natural gas storage facilities\nThe provision for the full recultivation of the four storage facilities of the MVM Group\n\n[4] MVM annual report 2025, 3.2. Regulatory environment\nthe disclosure of ESG reports will apply for the first time to the financial year commencing in 2027. Amendments were\nmade to the rules on the ESG certification process and to the detailed provisions governing ESG certification.\nUnder the amendments to Government Decree 122/2015 (V.26.) on the implementation of Act LVII of 2015 on Energy\nEfficiency (Act on Energy Efficiency), the unit price of energy savings from individual actions cannot be taken into\nconsideration at a lower level than the weighted average price of certified energy savings of the same type traded at\norganised market auctions in the year preceding the agreement. The rules on payment of transaction fees have\nchanged, and a mandatory retail share of the energy efficiency obligation was introduced: at least 75% of the obligation\nexceeding 0.5% of the obligation base must be fulfilled from individual actions involving residential buildings. For the\n2025 obligation year, fossil fuel combustion can count toward obligations up to 0.5% of the base if the energy saving\nfrom the action is recorded by 20 June 2025. The 75% residential building criteria must be applied for the 2025 obligation\nyear as well. The average price must be determined based on the weighted average price at the organised market\nauctions in 2025 of the combined traded quantities of certified energy savings that can be counted twice and certified\n\n[5] MVM annual report 2025, 3. Significant accounting policies > q) Impairment\nasset are more than 30-90 days past due. In such case the Group assesses on a case-by-\ncase basis whether the credit risk of the financial asset has increased significantly.\nThe three-stage model detailed above is applied by the MVM Group to Non-current loans and\nreceivables, Restricted cash and Cash and cash equivalents.\nFor financial assets classified into the Cash and cash equivalents and Restricted cash\ncategories the MVM Group does not materially differentiate in the risk management\nprocedures, those are all treated as exposures to credit institutions. The risk management\nprocedures of the Group include initial and subsequent rating of these credit institutions based\non applicable internal policies and also the establishment of individual limits for these credit\ninstitutions. The ratings derived at based on the internal rating system applied by the MVM\nGroup indicated low credit risk for all credit institutions, therefore the Group did not booked\nimpairment on these.\nThe risk management procedures of the Group include initial and subsequent rating of these\ncredit institutions based on applicable internal policies and also the establishment of individual\nlimits for these credit institutions.\nTaking advantage of the option provided by IFRS 9, the Group applies a simplified model to\n\n[6] MVM annual report 2025, 8. Income taxes > Assets Liabilities Net Assets Liabilities Net\nCurrent loans and borrowings 4 - 22 - 18 115 - 6 109\nDerivative financial liabilities 7,028 - 1,541 5,487 2,163 - 2,379 - 216\nTrade payables and other non- derivative financial liabilities 3,222 - 797 2,425 2,996 - 2,626 370\nOther current non-financial liabilities 188 - 68,636 - 68,448 395 - 74,124 - 73,729\nTax allowances 277 - 277 - - -\nTax loss carried forward 946 - 946 1,907 - 1,907\nTax assets/Tax liabilities before offsetting 478,428 - 732,983 - 254,555 461,112 - 721,508 - 260,396\nSet off tax - 439,864 439,864 - - 435,164 435,164 -\nNet tax asset/tax liability 38,564 - 293,119 - 254,555 25,948 - 286,344 - 260,396\nReimbursement receivables - 599 599 - - -\nBalance sheet value of tax asset/liability 38,564 - 292,520 - 253,956 25,948 - 286,344 - 260,396\nAs under the joint arrangement, the State Oil Fund of the Republic of Azerbaijan (SOFAZ) will\npay the income tax of the parties to the joint arrangement, on their behalf and in their place, to\nthe state budget, the deferred tax liability arising on temporary differences in Azerbaijan and\nthe corresponding reimbursement claim are presented by the Company on a net basis in the\nstatement of financial position.\nThe main item within recognised deferred tax liabilities derives from the revaluation of nuclear\ntechnology assets. The decrease in deferred tax liabilities related to tangible assets resulted\n\n[7] MVM annual report 2025, 3. Significant accounting policies > arrangements\nIf the legal form of the arrangement does not confer separation between the parties and the\nseparate vehicle, the assets and liabilities held in the separate vehicle are deemed the parties’\nassets and liabilities. Therefore, by virtue of its legal form, the joint arrangement constitutes a\njoint operation. For example, in an entity without a legal personality, the rights to the assets\nand the obligations for the liabilities are the rights and obligations of the parties sharing control,\nand accordingly, the arrangement is a joint operation.\n• Contract terms\nIf the type of joint arrangement does not transpire clearly from the legal form, it must be\nassessed whether there are terms in the JOA that give the parties rights to the assets of the\narrangement or make them liable for the liabilities of the arrangement.\n• Other facts and circumstances\nEven if the legal form and terms of the contractual agreement do not indicate that the parties\nto the arrangement have rights to the assets and obligations for the liabilities, there may be\nother facts and circumstances that would qualify the arrangement as a joint operation. The\nfacts and circumstances must demonstrate that the parties sharing control are entitled to the\nfull economic benefits of the arrangement, and that the settlement of the liabilities of the\narrangement is solely dependent on the financial performance of the parties.\n\n[8] MVM annual report 2025, 8. Changes in accounting policies and disclosures > b) Changes in disclosures, reclassifications\nThe above amendments are presented retrospectively by the Group. The impact of the\namendment on the given line items of the previous year’s financial statements is as follows:\nConsolidated Statement of Financial Position 31.12.2024 31.12.2024 01.01.2024 01.01.2024\nDisclosed Adjusted Disclosed Adjusted\n(in HUF million)\nTrade receivables and other non-derivative financial assets 873,021 880,978 1,565,280 1,601,558\nOther non-financial assets 556,751 277,731 1,037,501 333,508\nCurrent assets 2,408,321 2,137,258 3,811,522 3,143,807\nTotal assets 5,975,709 5,704,646 7,025,452 6,357,737\nCurrent provisions 51,555 54,827 55,663 55,878\nOther current non-financial liabilities 977,994 703,659 1,366,009 698,079\nCurrent liabilities 2,100,007 1,828,944 3,142,895 2,475,180\nLiabilities 3,806,355 3,535,292 5,088,726 4,421,011\nTotal equity and liabilities 5,975,709 5,704,646 7,025,452 6,357,737\nConsolidated Statement of Comprehensive Income 2024 2024\n(in HUF million) Disclosed Adjusted\nOperating expenses 4,859,355 4,859,355\nMaterial-type expenses 3,838,338 3,853,112\nRecognition and release of provisions 21,269 17,480\nOther operating expenses 429,128 418,143\nOperating profit 557,359 557,359\n\n[9] MVM annual report 2025, 5.8. Counterparty risk\nthrough more stringent counterparty rating methodology and the inclusion of more guarantees. In order to share non-\npayment risks, loan insurance arrangements were introduced for a part of the retail portfolio in 2024.\nThe MVM Group continuously monitors overdue outstanding receivables and sends reminders to its partners in default.\nIf the partner fails to pay despite several reminders, the Group uses all legal means to ensure recovery of past due\nreceivables to the greatest extent possible.\n\n[10] MVM annual report 2025, 28. Financial instruments > e) Non-derivative financial assets and liabilities\nnatural gas wholesale (HUF 123,514 million), caused jointly by the declining natural gas price\nenvironment and the natural gas volume effect compared to the same period in the previous year.\nf) Capital management\nThe Group aims to establish a strong equity position to retain the confidence of investors, creditors\nand the market and support the future development of its business activities. The management\nconstantly monitors the yields achieved, which are supported by the operating profit and the profit\nbefore tax, as well as performing to the ratios relating to financial covenants. The management\nalso monitors the share capital/equity ratios of the Company and its Hungarian subsidiaries to\nensure they comply with the level required by Section 3:133. (2) of Act V of 2013 on the Hungarian\nCivil Code (hereinafter referred to as Civil Code), as well as for limited liability companies by Section\n3:161. (4) and for companies limited by shares by Section 3:212. (2).\nBy managing its capital the Group strives towards achieving a balance between the highest\npossible profit, dividend and liabilities as well as a strong equity position.\nThe Group aims to keep the financial ratios at the levels permitted by the contracts.\nIn relation to the end of 2025 and 2024 decision makers and credit institutions monitor financial\ninformation according to IFRSs.\n\n[11] MVM annual report 2025, 3. Significant accounting policies > u) Contingent assets and liabilities\nu) Contingent assets and liabilities\nContingent assets\nContingent assets are possible assets that i) arise from past events and ii) whose existence\nwill be confirmed only by the occurrence (or non-occurrence) of one or more uncertain future\nevents not wholly within the control of the Group.\nSuch assets usually arise from unplanned or unexpected events that give rise to the possibility\nof an inflow of economic benefits.\nThe Group does not recognise contingent assets; however, it discloses them where an inflow\nof economic benefits is probable.\nContingent assets are assessed continually, and if, and only if, it has become virtually certain\nthat an inflow of economic benefits will arise, the asset and the related income are recognised\nin the financial statements of the period in which the change occurs.\nContingent liabilities\nA contingent liability is disclosed in the Notes, if\n• there is a possible obligation that arises from past events and whose existence will be\nconfirmed only by the occurrence (or non-occurrence) of one or more uncertain future\nevents not wholly within the control of the Group; or\n• there is a present obligation that arises from past events but is not recognised under\nprovisions because:\no it is not probable that it will result in an outflow of resources embodying\neconomic benefits; or\no the amount of the obligation cannot be estimated reliably.\n\n[12] MVM annual report 2025, 37. Disclosures on auditor remuneration\n37. Disclosures on auditor remuneration\nPursuant to the requirements of Section 133 of the Hungarian Act on Accounting, the Group\ndiscloses the amounts paid to the appointed auditor (Deloitte Könyvvizsgáló és Tanácsadó\nKft.) and its related parties as follows:\n(in HUF million) 2025 2024\nMandatory audit (MVM Zrt. separate and consolidated annual financial statements, interim balance sheet) 82 81\nMandatory audit (subsidiaries) 509 516\nOther audit services 215 313\nOther non-audit services 4 1\nTotal 810 911\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: Is someone taking MVM to court?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:14:47.230728013Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"answers\", \"passage_3\": \"same subject\", \"passage_4\": \"unrelated\", \"passage_5\": \"unrelated\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"unrelated\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4682018778,
+    "load_duration": 1075082,
+    "prompt_eval_count": 4161,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2284174000,
+    "eval_count": 123,
+    "eval_duration": 2361498000
+  }
+}

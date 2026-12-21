@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: Does MOL hold any cryptocurrencies?\nTo look for: \n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 6. Investments in associates and joint ventures > Associates\nAssociates\nPearl Petroleum Company Limited\nMOL Group owns 10% stake in Pearl Petroleum Company Limited (Pearl) which holds all of the companies’ legal rights in Khor Mor and\nChemchemal gas-condensate fields in the Kurdistan Region of Iraq. MOL shall be entitled to appoint a director. 100% approval by the\nBoard of Directors is required for financing and other contractual clauses. Since the agreement between the shareholders grants MOL\nGroup significant influence on Pearl’s operations, the company is treated as an associated company and is consolidated using the eq uity\nmethod accordingly.\n\n[2] MOL annual report 2025, 12. Material non-controlling interest\n12. Material non-controlling interest\nAccounting policies\nAccording to IFRS 12 Disclosure of Interest in Other Entities, MOL Group discloses information about non- controlling interests’ share of the profit or loss,\ncash flow and net asset of the subsidiaries that have non-controlling interests that are material to the reporting entity. Materiality is assessed by the Group\non the basis of the consolidated financial statements. The disclosed information is based on balances before intercompany eliminations.\n\n[3] MOL annual report 2025, 9. Property, plant and equipment, investment property and intangible assets > Accounting policies\nSoftware and\nExploration and\nRights other intellectual Goodwill Total\nevaluation assets\nproperty\nAt 1 Jan 2024\nGross book value 341,179 110,583 204,850 308,674 965,286\nAccumulated amortisation and impairment (166,724) (76,669) (84,793) (111,045) (439,231)\nNet book value 174,455 33,914 120,057 197,629 526,055\nFrom this net value of assets held for sale - - - (486) (486)\n525,569\nNet book value - at 1 Jan 2024 174,455 33,914 120,057 197,629 526,055\nAdditions 120,503 17,631 16,584 - 154,718\nAcquisition of subsidiary 4,345 56 1 7,313 11,715\nAmortisation for the year (17,509) (7,333) (359) - (25,201)\nImpairment (1,287) (286) (2,115) (33) (3,721)\nReversal of impairment - - - - -\nDisposals (180,931) - - (486) (181,417)\nDisposal of subsidiaries (1) - - - (1)\nExchange differences 13,051 565 11,052 21,620 46,288\nTransfers and other movements 8,900 81 (19,977) - (10,996)\nClosing net book value 121,526 44,628 125,243 226,043 517,440\nAt 31 Dec 2024\nGross book value 297,637 129,840 207,696 345,261 980,434\nAccumulated amortisation and impairment (176,111) (85,212) (82,453) (119,218) (462,994)\nNet book value 121,526 44,628 125,243 226,043 517,440\nFrom this net value of assets held for sale - - - - -\n517,440\nNet book value - at 1 Jan 2025 121,526 44,628 125,243 226,043 517,440\nAdditions 173,560 19,351 18,907 - 211,818\nAcquisition of subsidiary 110 91 2,326 1,148 3,675\n\n[4] MOL annual report 2025, 19. Asset held for sale and discontinued operation > Financial assets - Classification\nFinancial assets - Classification\nThe Group’s financial assets are classified at the time of initial recognition depending on their nature and purpose. To determine which measurement\ncategory a financial asset falls into, it should be first considered whether the financial asset is an investment in an equity instrument or a debt instrument.\nEquity instruments should be classified as fair value through profit or loss, however if the equity instrument is not held for trading, fair value through other\ncomprehensive income option can be elected at initial recognition. If the financial asset is a debt instrument, the instrument should be classified either as\namortised cost, fair value through other comprehensive income of fair value through profit and loss based on the Group’s busi ness model for managing the\nfinancial assets and the contractual cash flow characteristics of the financial assets. All derivatives in scope of IFRS 9 are measured at fair value. Value\nchanges are recognised in profit or loss unless the entity has elected to apply hedge accounting by designating the derivative as a hedging instrument in an\neligible hedging relationship. In case of deliverable transactions, which are part of normal sales and purchases of the entity ,the accounting treatment of\nsale of goods shall be applied.\n\n[5] MOL annual report 2025, 20. Financial risk and capital management > Dividend\nIn April 2025 the Board of Directors on behalf of the 2025 Annual General Meeting of MOL Nyrt. approved to pay HUF 220,423 million\nin financial liability; dividends of shares in OTP-MOL swap agreement (HUF 11,023 million) presented as change in fair value of derivative\ninstruments, dividend towards MOL Nyrt .’s Employee Share Ownership Programme Organisation (HUF 3,465 million) has no effect on the\nstatement of financial position because the organisation is consolidated to the Group.\nTreasury share put and call option transactions\nMOL Nyrt. has two option and one total return swap agreements concluded with financial institutions in respect of 68,676,013 pieces of\nseries “A” shares (“Shares”) as of 31 December 2025. Under the option agreements, MOL Nyrt. holds American call options and the\nfinancial institutions hold European put options in respect of the Shares. The expiry of both the put and call options are identical. (More\ninformation about the treasury shares with put&call options are included in Note 21.)\n\n[6] MOL annual report 2025, 19. Asset held for sale and discontinued operation > This section explains policies and procedures applied\nThis section explains policies and procedures applied\nFINANCIAL INSTRUMENTS,\nto manage the G roup’s capital structure and the\nCAPITAL AND FINANCIAL RISK financial risks the Group is exposed to. This section\nalso describes the financial instruments applied to\nMANAGEMENT\nfulfil these procedures. Hedge accounting related\npolicies and financial instruments disclosures are\nalso provided in this section.\nAccounting policies\nInitial recognition\nFinancial instruments are recognised initially at fair value (including transaction costs, for assets and liabilities not measured at fair value through profit or\nloss) when the entity becomes a party to the contractual provisions of the instrument. Trade receivables are recognised at transaction price if they do not\ncontain a significant financing component. A regular way purchase or sale of financial assets is recognised using settlement date accounting.\n\n[7] MOL annual report 2025, 6. Investments in associates and joint ventures > The joint venture’s statement of financial position:\nThe joint venture’s statement of financial position:\nNon-current assets 35,152 35,043 45,776 46,702\nCurrent assets 23,656 19,256 24,036 21,828\nNon-current liabilities 4,847 4,352 15,729 20,951\nCurrent liabilities 6,262 8,333 24,721 15,364\nNet assets 47,699 41,614 29,362 32,215\nProportion of the Group's ownership at year end 51% 51% 25% 25%\nGroup's share of assets 24,326 21,223 7,341 8,054\nFair value adjustment - 243 - -\nImpairment (24,326) (21,466) - -\nCarrying amount of the investment - - 7,341 8,054\n\n[8] MOL annual report 2025, 19. Asset held for sale and discontinued operation > Financial liabilities – Classification\nFinancial liabilities – Classification\nBy default, financial liabilities are measured at amortised cost, unless they are required to be measured at fair value through profit or loss or the entity has\nopted to measure a liability at fair value through profit or loss. A financial liability is required to be measured at fair value through profit or loss in case of\nliabilities that are classified as ‘held for trading’ and derivatives.\nSubsequent measurement\nSubsequent measurement depends on the classification of the given financial instrument.\nAmortised cost\nThe asset or liability is measured at the amount recognised at initial recognition minus principal repayments, plus or minus the cumulative amortisation of\nany difference between that initial amount and the maturity amount, and in case of financial assets any loss allowance. Interest income or expense is\ncalculated using the effective interest method and is recognised in profit and loss. Changes in the carrying amounts are recognised in profit and loss when\nthe asset is derecognised or reclassified.\nFair value through other comprehensive income – debt instrument\nThe asset is measured at fair value. Interest revenue, impairment gains and losses, and foreign exchange gains and losses, are recognised in profit and loss\n\n[9] MOL annual report 2025, 28. Related party transactions > c) Number of shares held by the members of the Board of Directors, Chief Executive s’ Committee and the Management\nc) Number of shares held by the members of the Board of Directors, Chief Executive s’ Committee and the Management\n2025 2024\nBoard of Directors 6,402,601 6,050,637\nExecutives’ Committee and Supervisory Board (except Board of Directors members) 250,000 250,000\nSenior Management (except Board of Directors, Executives’ Committee, Supervisory Board members) 169,531 166,142\nTotal 6,822,132 6,466,779\nd) Transactions with Management, officers and other related parties\nIn 2025 entities controlled by the members of key management personnel purchased fuel and other retail services from MOL Group in the\ntotal value of HUF 4,298 million (2024: HUF 5,009 million). MOL Group provided subsidies through sponsorship for sport organisations\ncontrolled by key management personnel in the total value of HUF 422 million (2024: HUF 459 million). MOL Group purchased other services\n(including business operations related and other services) from companies controlled by key management personnel in the total value of HUF\n4,182 million (2024: HUF 3,711 million). All of the transactions were conducted under market prices and conditions.\nEntities controlled by key management personnel hold 4,197,378 shares (2024: 4,112,378 shares).\n\n[10] MOL annual report 2025, 19. Asset held for sale and discontinued operation > B. Discontinued operation\nB. Discontinued operation\nAccounting policies\nDiscontinued operation is a component of an entity that either has been disposed of, or is classified as held for sale and:\n• represents a separate major business line or geographical area of operations;\n• its cash flows and operations are clearly distinguishable from the rest of the entity (both operationally and from financial reporting point of view);\n• a single co-ordinate plan is in place to sell or otherwise dispose of it;\n• a subsidiary acquired exclusively to resell it also qualifies as a discontinued operation.\nIn addition to the measurement and presentation requirements defined for disposal groups, the following disclosures are specified for discontinued\noperations:\n• On the face of the income statement, the post-tax profit or loss from the discontinued operations and on the disposal or measurement to fair value\n(all other captions of the income statement therefore relate to continuing operations only)\n• In the notes a detailed breakdown of this profit or loss\n• Net cash flows attributable to the discontinued operations\nIn the current reporting period, the Group has not classified any operations as discontinued operation. Comparative figures refer to the\nsale of the Group's Upstream portfolio in the United Kingdom, where the loss before tax was HUF 40,893 million due to the bankruptcy\nproceedings of the buyer.\n\n[11] MOL annual report 2025, 9. Property, plant and equipment, investment property and intangible assets > Accounting policies\nThe fair value of investment property is HUF 92,208 million as of 31 December 2025. The valuation was performed by the Group's own\nvaluation experts using DCF valuation method.\nThere are no contractual obligations to purchase, construct, or develop or for repairs, maintenance or enhancements of the Group’s\ninvestment property and there are no restrictions on the realisability of it as of 31 December 2025.\nc) Intangible assets\nAccounting policies\nAn intangible asset is recognised initially at cost. For intangible assets acquired in a business combination, the cost is the fair value at the acquisition date.\nFollowing initial recognition, intangible assets, other than goodwill are stated at the amount initially recognised, less accumulated amortisation and\naccumulated impairment losses.\nIntangible assets, excluding development costs, created within the business are not capitalised.\nDevelopment costs are capitalised if the recognition criteria according to IAS 38 are fulfilled. Costs in development stage cannot be amortised. The carrying\nvalue of development costs is reviewed for impairment annually when the asset is not yet in use or more frequently when an indicator of impairment arises\nduring the reporting year indicating that the carrying value may not be recoverable.\n\n[12] MOL annual report 2025, 19. Asset held for sale and discontinued operation\n19. Asset held for sale and discontinued operation\nA. Asset held for sale\nAccounting policies\nNon-current assets and disposal groups are classified as held for sale if their carrying amounts are to be realised by sale rather than through continued use.\nThis is the case when the sale is highly probable, and the asset or disposal group is available for immediate sale in its present condition. Management must\nbe committed to the sale, which should be expected to qualify for recognition as a completed sale within one year from the date of classification as held\nfor sale, and actions required to complete the plan of sale should indicate that it is unlikely that significant changes to the plan will be made or that the plan\nwill be withdrawn.\nImmediately before the initial classification of the asset as held for sale, impairment test shall be carried out. Non-current assets and disposal groups\nclassified as held for sale are measured at the lower of their carrying amount and fair value less costs to sell. Property, plant and equipment and intangible\nassets are no longer depreciated or amortised once classified as held for sale.\n31 Dec 2025 31 Dec 2024\nAssets\nProperty, plant and equipment 135,379 1,306\nIntangible assets 199 -\nInvestment in associated companies and joint ventures - -\nOther non-current financial assets 2,643 100\nDeferred tax assets - 118\nOther non-current assets 31 -\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: Does MOL hold any cryptocurrencies?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T19:14:54.570264339Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"unrelated\", \"passage_3\": \"unrelated\", \"passage_4\": \"unrelated\", \"passage_5\": \"unrelated\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"unrelated\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4557845719,
+    "load_duration": 1126003,
+    "prompt_eval_count": 3910,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2184452000,
+    "eval_count": 124,
+    "eval_duration": 2348390000
+  }
+}
