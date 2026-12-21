@@ -1,7 +1,8 @@
 """How a figure is written into an answer: the value, its source, and what one has to know."""
 
 from collections import Counter
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 from analyst.ratios import words
@@ -50,23 +51,47 @@ def say(figure: Figure) -> str:
     return f"{figure.company}'s {what} in {figure.year} {are(what)} {cite(figure)}."
 
 
-def table(figures: Sequence[Fact | Calculation]) -> str:
-    """One row for each line of a company, one column for each year, and below it the sources."""
-    years = sorted({figure.year for figure in figures})
-    rows: dict[tuple[str, str], dict[int, Fact | Calculation]] = {}
+def table(figures: Sequence[Figure]) -> str:
+    """One row for each line of a company, one column for each year and change, then the sources."""
+    rows: dict[tuple[str, str], _Row] = {}
     for figure in figures:
-        unit = _unit(figure)
-        row = (figure.company, f"{name(figure)}{f', {unit}' if unit else ''}")
-        rows.setdefault(row, {})[figure.year] = figure
-    lines = [["Company", "Figure", *map(str, years)], ["---", "---", *["--:"] * len(years)]]
+        ends = (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
+        unit = _unit(ends[-1])
+        row = rows.setdefault(
+            (figure.company, f"{name(figure)}{f', {unit}' if unit else ''}"), _Row()
+        )
+        for end in ends:
+            row.versions.setdefault(end.year, {})[_report(end)] = end
+        if isinstance(figure, Change):
+            row.changes[figure.year] = figure
+    years = sorted({year for row in rows.values() for year in row.versions})
+    periods = sorted({period for row in rows.values() for period in row.changes})
+    head = ["Company", "Figure", *map(str, years), *(f"Change {period}" for period in periods)]
+    lines = [head, ["---", "---", *["--:"] * len(head[2:])]]
     sources: dict[tuple[str, str], list[str]] = {}  # lines from the same pages share an entry
-    for (company, what), found in rows.items():
-        cells = [_value(found[year]) if year in found else "" for year in years]
+    for (company, what), row in rows.items():
+        cells = [_value(row.latest(year)) if year in row.versions else "" for year in years]
+        cells += [_moved(row, period) if period in row.changes else "" for period in periods]
         lines.append([company, what, *cells])
-        sources.setdefault((company, _places(found)), []).append(_printed_name(found))
+        sources.setdefault((company, _places(row)), []).append(_printed_name(row))
     text = "\n".join(f"| {' | '.join(cell(text) for text in line)} |" for line in lines)
     below = [f"- {company}, {', '.join(n)}: {where}" for (company, where), n in sources.items()]
     return "\n".join([text, "", "Sources:", "", *below])
+
+
+@dataclass
+class _Row:
+    """A line of a table. A year can stand in two reports with different values."""
+
+    versions: dict[int, dict[str, Fact | Calculation]] = field(default_factory=dict)
+    changes: dict[str, Change] = field(default_factory=dict)
+
+    def latest(self, year: int) -> Fact | Calculation:
+        return self.versions[year][max(self.versions[year])]  # the titles end with the year
+
+
+def _report(figure: Fact | Calculation) -> str:
+    return inputs(figure)[0].report  # a ratio has all its inputs from one
 
 
 def cell(text: str) -> str:
@@ -98,21 +123,45 @@ def _value(figure: Fact | Calculation) -> str:
     return f"{printed} ({'; '.join(remarks)})" if remarks else printed
 
 
-def _places(figures: Mapping[int, Fact | Calculation]) -> str:
-    """Where the line stands for each year."""
-    places: dict[str, list[int]] = {}
-    for year, figure in sorted(figures.items()):
-        places.setdefault(_source(inputs(figure)), []).append(year)
+def _moved(row: _Row, period: str) -> str:
+    """A change with its sign, and the values it is between if other ones stand in the row."""
+    change = row.changes[period]
+    if change.unit == "percent":
+        text = f"{rounded(change.growth * 100, 1, '+')} percentage points"
+    elif change.unit == "times":
+        text = rounded(change.growth, 2, "+")
+    else:
+        text = rounded(change.growth / inputs(change.new)[0].scale, 0, "+")
+    if change.share is not None:
+        text += f" ({rounded(change.share * 100, 1, '+')}%)"
+    for word, end in (("from", change.old), ("to", change.new)):
+        if end.value != row.latest(end.year).value:
+            text += f", {word} {end.printed if isinstance(end, Fact) else end.amount}"
+    return text
+
+
+def _places(row: _Row) -> str:
+    """Where the line stands for each year, and where another value was published first."""
+    places: dict[str, list[str]] = {}
+    for year, versions in sorted(row.versions.items()):
+        latest = row.latest(year)
+        first = [figure for figure in versions.values() if figure.value != latest.value]
+        if isinstance(latest, Calculation) and latest.original:
+            first = [latest.original]
+        places.setdefault(_source(inputs(latest)), []).append(str(year))
+        for figure in first:
+            places.setdefault(_source(inputs(figure)), []).append(f"{year} as first published")
     return "; ".join(
-        f"{place} ({', '.join(map(str, years))})" if len(places) > 1 else place
-        for place, years in places.items()
+        f"{place} ({', '.join(years)})" if len(places) > 1 else place
+        for place, years in sorted(places.items())
     )
 
 
-def _printed_name(figures: Mapping[int, Fact | Calculation]) -> str:
+def _printed_name(row: _Row) -> str:
     """The name of the line, and how the report prints it if that is something else."""
-    own = name(next(iter(figures.values())))
-    labels = dict.fromkeys(f.label for f in figures.values() if isinstance(f, Fact))
+    figures = [row.latest(year) for year in row.versions]
+    own = name(figures[0])
+    labels = dict.fromkeys(figure.label for figure in figures if isinstance(figure, Fact))
     printed = [label for label in labels if label.casefold() != own.casefold()]
     return f"{own} (printed as {' / '.join(printed)})" if printed else own
 
@@ -145,6 +194,33 @@ def inputs(figure: Figure) -> tuple[Fact, ...]:
     if isinstance(figure, Change):
         return inputs(figure.old) + inputs(figure.new)
     return (figure,)
+
+
+def behind(figures: Iterable[Figure]) -> list[Fact]:
+    """Every printed figure behind some figures once, also what an answer only mentions.
+
+    That is a value from before a company changed it, and the lines that moved a result.
+    """
+    found: dict[str, Fact] = {}
+
+    def add(figure: Figure) -> None:
+        match figure:
+            case Fact():
+                if figure.first_printed or figure.id not in found:
+                    found[figure.id] = figure
+            case Calculation():
+                for one in (*figure.inputs, *(figure.original.inputs if figure.original else ())):
+                    add(one)
+            case Change():
+                for end in (figure.old, figure.new):
+                    add(end)
+                for part in figure.parts:
+                    add(part.old)
+                    add(part.new)
+
+    for figure in figures:
+        add(figure)
+    return list(found.values())
 
 
 def _effects(change: Change) -> str:

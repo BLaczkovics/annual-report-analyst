@@ -1,8 +1,10 @@
 """A question with everything that is shown about it. The page keeps these."""
 
+import logging
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from analyst.compose import plain
 from analyst.graph.build import Analyst
 from analyst.llm import LLMError
 from analyst.types import Answer, SearchResult
@@ -17,10 +19,15 @@ class Turn:
     searches: list[SearchResult] = field(default_factory=list)
     answer: Answer | None = None
     error: str = ""
+    is_finished: bool = False  # not if the page went on to another question in between
 
     @property
     def label(self) -> str:
-        return "Stopped" if self.error else f"Done in {self.seconds:.1f} s"
+        if self.error:
+            return "Stopped"
+        if not self.is_finished:
+            return "Stopped before the answer was ready"
+        return f"Done in {self.seconds:.1f} s"
 
     def run(self, analyst: Analyst) -> Iterator[str]:
         """Answer the question. Yields the name of each step that begins."""
@@ -38,6 +45,12 @@ class Turn:
                     self.searches = [result.search for result in results if result.search]
                     self.answer = event.state.get("answer")
                 indent = "- " if event.inside else ""
-                self.steps.append(f"{indent}**{event.node}** ({event.seconds:.1f} s): {text}")
+                self.steps.append(
+                    f"{indent}**{event.node}** ({event.seconds:.1f} s): {plain(text)}"
+                )
         except LLMError as error:
             self.error, self.answer = str(error), None
+        except Exception as error:  # the question and its steps stay on the page
+            logging.exception("The question could not be answered")
+            self.error, self.answer = plain(f"{type(error).__name__}: {error}"), None
+        self.is_finished = True

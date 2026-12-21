@@ -171,18 +171,23 @@ class Change(BaseModel):
         return (old, new) if min(old, new) >= 0 else None
 
     @property
+    def growth(self) -> Decimal:
+        """The change of the amount. A payment is printed as (100), and grows by 20 to (120)."""
+        return self._sizes[1] - self._sizes[0] if self._sizes else self.value
+
+    @property
     def share(self) -> Decimal | None:
         """The change of an amount as a share of the old value."""
         if self.unit != "money" or self._sizes is None or not self._sizes[0]:
             return None
-        return (self._sizes[1] - self._sizes[0]) / self._sizes[0]
+        return self.growth / self._sizes[0]
 
     @property
     def direction(self) -> Literal["up", "down"] | None:
         """None if nothing changed, or for a line where "up" could mean both."""
         if not self._sizes or not self.value:
             return None
-        return "up" if self._sizes[1] > self._sizes[0] else "down"
+        return "up" if self.growth > 0 else "down"
 
     @property
     def label(self) -> str:

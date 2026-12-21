@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from analyst.compose import plain
 from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.llm import LLM, LLMError
@@ -47,10 +48,11 @@ def show_models(llm: LLM) -> None:
 
 
 def show(turn: Turn, key: str) -> None:
-    """Draw a finished turn. The live one has the same parts in the same places."""
-    st.chat_message("user").write(turn.question)
+    """Draw a turn that has ended. The live one has the same parts in the same places."""
+    st.chat_message("user").markdown(plain(turn.question))
     with st.chat_message("assistant"):
-        with st.status(turn.label, state="error" if turn.error else "complete"):
+        is_whole = turn.is_finished and not turn.error
+        with st.status(turn.label, state="complete" if is_whole else "error"):
             for step in turn.steps:
                 st.markdown(step)
         if turn.error:
@@ -63,7 +65,7 @@ def show(turn: Turn, key: str) -> None:
 
 def run(turn: Turn) -> None:
     """Answer a question, and show each step as it happens."""
-    st.chat_message("user").write(turn.question)
+    st.chat_message("user").markdown(plain(turn.question))
     with st.chat_message("assistant"), st.status("Working", expanded=True) as status:
         shown = 0
         for node in turn.run(analyst):
@@ -106,8 +108,8 @@ question = st.chat_input(EXAMPLES[0][1]) or st.session_state.pop("asked", None)
 if question:
     start.empty()
     turn = Turn(question)
+    history.append(turn)  # before it is answered: a question in between ends this run
     run(turn)
-    history.append(turn)
     st.rerun()  # draws the finished turn as it will stay
 elif not history:
     with start.container():

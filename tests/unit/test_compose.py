@@ -466,7 +466,7 @@ def test_many_changes_are_a_table_too() -> None:
     assert mvm == (
         "| MVM | total assets, HUF million | 7,025,452"
         " | 5,704,646 (restated, first published as 5,975,709) | 5,717,106"
-        " | -1,049,743 (-14.9%), to 5,975,709 | | +12,460 (+0.2%) |"
+        " | -1,049,743 (-14.9%), to 5,975,709 |  | +12,460 (+0.2%) |"
     )
     assert below[-1] == (
         "- MVM, total assets: MVM annual report 2024, PDF page 8 (2023, 2024 as first published);"

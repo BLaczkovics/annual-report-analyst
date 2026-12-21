@@ -2,12 +2,13 @@
 
 import re
 from collections.abc import Sequence
+from decimal import Decimal
 from io import BytesIO
 from typing import Any
 
 import xlsxwriter
 
-from analyst.cite import inputs
+from analyst.cite import behind
 from analyst.ratios import RATIOS, words
 from analyst.types import SCALE_NAMES, Answer, Calculation, Change, Fact, Finding, Item
 
@@ -35,6 +36,7 @@ class _Writer:
             "exact": book.add_format({"num_format": "#,##0.00"}),
             "%": book.add_format({"num_format": "0.0%"}),
             "times": book.add_format({"num_format": "0.00"}),
+            "percentage points": book.add_format({"num_format": "0.0"}),
         }
         self._cells: dict[str, str] = {}  # where each printed figure stands
 
@@ -46,7 +48,7 @@ class _Writer:
         front.write_string("B1", question)
         front.write_string("A2", "Answer")
         front.write_string("B2", re.sub(r"\\(.)", r"\1", answer.text))  # without markdown escapes
-        if facts := _printed(answer):
+        if facts := behind(answer.figures):
             self._figures(facts)
         results = [figure for figure in answer.figures if not isinstance(figure, Fact)]
         if results:
@@ -80,7 +82,7 @@ class _Writer:
             sheet.write_string(row, 5, fact.report)
             sheet.write_number(row, 6, fact.page_pdf)
             sheet.write_string(row, 7, fact.status)
-            sheet.write_string(row, 8, fact.first_printed or "")
+            sheet.write_string(row, 8, _first(fact))
             sheet.write_url(row, 9, fact.link, string="open the page")
             self._cells[fact.id] = f"Figures!D{row + 1}"
 
@@ -89,16 +91,20 @@ class _Writer:
         sheet = self._sheet("Calculations", [*columns, "Formula in words"])
         row = 0
 
-        def write(result: Calculation | Change, formula: str, unit: str, scale: int) -> str:
+        done: dict[Calculation, str] = {}  # a ratio can be the end of two changes
+
+        def write(
+            result: Calculation | Change, what: str, formula: str, value: Decimal, unit: str
+        ) -> str:
             nonlocal row
             row += 1
             ratio = result.new if isinstance(result, Change) else result
-            what = f"change in {ratio.label}" if isinstance(result, Change) else ratio.label
+            scale = _scale(ratio)
             style = self._formats.get(unit, self._formats["HUF" if scale > 1 else "exact"])
             sheet.write_string(row, 0, result.company)
             sheet.write_string(row, 1, what)
             sheet.write_string(row, 2, str(result.year))
-            sheet.write_formula(row, 3, f"={formula}", style, float(result.value / scale))
+            sheet.write_formula(row, 3, f"={formula}", style, float(value / scale))
             sheet.write_string(row, 4, unit)
             if isinstance(ratio, Calculation):
                 sheet.write_string(row, 6, ratio.formula)
@@ -107,16 +113,26 @@ class _Writer:
         def cell(figure: Fact | Calculation) -> str:
             if isinstance(figure, Fact):
                 return self._cells[figure.id]
-            unit, scale = _unit_of(figure)
-            return write(figure, self._formula(figure), unit, scale)
+            if figure not in done:
+                now, first = figure.model_copy(update={"original": None}), figure.original
+                for one, remark in ((now, ""), (first, ", on the figures first published")):
+                    if one and one not in done:
+                        what, formula = f"{one.label}{remark}", self._formula(one)
+                        done[one] = write(one, what, formula, one.value, _unit_of(one))
+                done[figure] = done[now]
+            return done[figure]
 
         for result in results:
             if isinstance(result, Calculation):
                 cell(result)
                 continue
             old, new = cell(result.old), cell(result.new)
-            unit, scale = _unit_of(result.new)
-            write(result, f"{new}-{old}", "percentage points" if unit == "%" else unit, scale)
+            unit, value, formula = _unit_of(result.new), result.growth, f"{new}-{old}"
+            if value != result.value:  # payments are printed as negative amounts
+                formula = f"ABS({new})-ABS({old})"
+            if unit == "%":
+                unit, value, formula = "percentage points", value * 100, f"({formula})*100"
+            write(result, f"change in {result.new.label}", formula, value, unit)
             if result.share is not None:
                 share = f"=(ABS({new})-ABS({old}))/ABS({old})"
                 sheet.write_formula(row, 5, share, self._formats["%"], float(result.share))
@@ -163,24 +179,29 @@ class _Writer:
             sheet.write_url(row, 6, passage.link, string="open the page")
 
 
-def _printed(answer: Answer) -> list[Fact]:
-    """Every printed figure behind the answer, each one once."""
-    found: dict[str, Fact] = {}
-    for figure in answer.figures:
-        parts = figure.parts if isinstance(figure, Change) else ()
-        for fact in [*inputs(figure), *(fact for part in parts for fact in (part.old, part.new))]:
-            found.setdefault(fact.id, fact)
-    return list(found.values())
+def _first(fact: Fact) -> str:
+    """What the company published first for this year, if it changed the figure later."""
+    if fact.first_printed:
+        return fact.first_printed
+    if fact.status != "restated":
+        return ""
+    if fact.report.endswith(str(fact.year)):  # each report has its own year and the one before
+        return "this value, changed in the next report"
+    return "another value, in the report before"
 
 
 def _unit(fact: Fact) -> str:
     return f"{fact.currency}{SCALE_NAMES[fact.scale]}"
 
 
-def _unit_of(figure: Fact | Calculation) -> tuple[str, int]:
-    """The unit of a result, and what its value is divided by."""
+def _unit_of(figure: Fact | Calculation) -> str:
     if isinstance(figure, Fact):
-        return _unit(figure), figure.scale
-    if figure.unit == "money":
-        return _unit(figure.inputs[0]), figure.inputs[0].scale
-    return _UNITS[figure.unit], 1
+        return _unit(figure)
+    return _unit(figure.inputs[0]) if figure.unit == "money" else _UNITS[figure.unit]
+
+
+def _scale(figure: Fact | Calculation) -> int:
+    """What a value in full units is divided by."""
+    if isinstance(figure, Fact):
+        return figure.scale
+    return figure.inputs[0].scale if figure.unit == "money" else 1

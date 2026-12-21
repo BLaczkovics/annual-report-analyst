@@ -171,8 +171,9 @@ def _inputs(store: Store, company: str, name: Ratio, year: int) -> dict[str, dic
     """What each report has of the inputs, the latest report first."""
     reports: dict[str, dict[Item, Fact]] = {}
     for item in RATIOS[name].inputs:
-        for fact in store.versions(company, item, year):
-            reports.setdefault(fact.report, {})[item] = fact
+        versions = store.versions(company, item, year)
+        for fact in versions:
+            reports.setdefault(fact.report, {})[item] = _with_first(fact, versions)
     return reports
 
 

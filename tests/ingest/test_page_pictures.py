@@ -56,7 +56,7 @@ def fake(monkeypatch: pytest.MonkeyPatch, broken: str = "") -> None:
     def fetch(pdf: Any, raw: Path) -> Path:
         if broken and broken in pdf.file:
             raise ValueError("not complete after 10 attempts")
-        return raw / pdf.file
+        return raw / str(pdf.file)
 
     monkeypatch.setattr("ingest.pictures.fetch", fetch)
     monkeypatch.setitem(sys.modules, "pypdfium2", SimpleNamespace(PdfDocument=Pdf))

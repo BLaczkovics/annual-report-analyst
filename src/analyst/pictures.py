@@ -15,7 +15,7 @@ MARGIN = 36
 ROW, FIGURE = "#fff3b0", "#ffc83d"
 
 
-def file_name(report: str, page: int) -> str:
+def file_name(report: str, page: int | str) -> str:
     return f"{report}-{page}.webp"
 
 

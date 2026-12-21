@@ -8,13 +8,20 @@ from ingest.manifest import Report
 
 
 def draw(report: Report, raw: Path, folder: Path, again: bool = False) -> list[str]:
-    """Write a picture of each page that is not there yet, and return the names of the new ones."""
+    """Write a picture of each page that is not there yet, and return the names of the new ones.
+
+    After a change of the report, the old ones go first: no picture is better than a wrong one.
+    """
     pages = [
         page
         for places in report.statements.values()
         for page in range(places.pages[0], places.pages[1] + 1)
     ]
-    wanted = [page for page in pages if again or not (folder / file_name(report.id, page)).exists()]
+    names = {file_name(report.id, page) for page in pages}
+    for old in folder.glob(file_name(report.id, "*")):
+        if again or old.name not in names:
+            old.unlink()
+    wanted = [page for page in pages if not (folder / file_name(report.id, page)).exists()]
     if not wanted:
         return []
     import pypdfium2  # only the image that reads PDFs has it

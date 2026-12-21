@@ -26,37 +26,39 @@ def about_figures(
     question: str, figures: Sequence[Figure], added: Sequence[Figure], choice: Choice | None
 ) -> Iterator[str]:
     """Paragraphs: what answers the question, then every figure with its source."""
-    lead, is_sure = _lead(question, figures, choice)
     similar = [figure for figure in figures if is_similar(question, figure, figures)]
     other = [f for f in figures if f in similar or _is_flagged(question, f, choice)]
-    if len(other) == len(figures):
+    are_all_other = len(other) == len(figures)
+    is_table = len(figures) + len(added) - len(other) * (not are_all_other) > MOST_SENTENCES
+    lead, is_sure = _lead(question, figures, choice, is_table)
+    if are_all_other:
         if figures and (similar or not is_sure):
             yield _not_this(question, figures, choice)
             lead = ""  # a statement about something else is no answer
         other = []
     main = [figure for figure in [*figures, *added] if figure not in other]
-    single = [figure for figure in main if not isinstance(figure, Change)]
-    is_table = len(single) > MOST_SENTENCES
     # A few of many movements say less than the table does.
     is_list = is_table and not is_sure and len(choice.statements if choice else ()) > MOST_SAID
     if lead and not is_list:
         yield lead
     if not similar and any(read.asks_for_an_average(question, all_names(f)) for f in figures):
         yield NO_AVERAGE
-    if is_table:
-        yield table(single)
-        main = [figure for figure in main if isinstance(figure, Change)]
     if main:
-        yield _list([say(figure) for figure in main])
+        yield _written(main)
     if other:
-        yield f"{ALSO}\n\n{_list([say(figure) for figure in other])}"
+        yield f"{ALSO}\n\n{_written(other)}"
 
 
-def _list(sentences: Sequence[str]) -> str:
+def _written(figures: Sequence[Figure]) -> str:
+    if len(figures) > MOST_SENTENCES:
+        return table(figures)
+    sentences = [say(figure) for figure in figures]
     return sentences[0] if len(sentences) == 1 else "\n".join(f"- {text}" for text in sentences)
 
 
-def _lead(question: str, figures: Sequence[Figure], choice: Choice | None) -> tuple[str, bool]:
+def _lead(
+    question: str, figures: Sequence[Figure], choice: Choice | None, is_table: bool
+) -> tuple[str, bool]:
     """What answers the question, and whether code worked it out from the question itself."""
     if wrong := _not_so(question, figures):
         return f"{NOT_SO} {' '.join(wrong)}", True
@@ -65,6 +67,8 @@ def _lead(question: str, figures: Sequence[Figure], choice: Choice | None) -> tu
     found = {reply for reply in possible.values() if reply}
     if len(found) == 1 and (reason := [text for text in chosen if possible[text]]):
         return f"{found.pop()}. {' '.join(reason)}", True
+    if is_table:
+        return " ".join(chosen), False
     # The sentence with the figure says it as well, unless it only says "changed by".
     shown = {moved(f) for f in figures if isinstance(f, Change) and (f.direction or is_hidden(f))}
     return " ".join(sentence for sentence in chosen if sentence not in shown), False
