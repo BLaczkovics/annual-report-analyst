@@ -1,0 +1,962 @@
+[
+ {
+  "passage": "mol-2025/notes/261/0",
+  "by": "planted",
+  "quote": "fair value of the issued bonds is HUF 442,733 million, while their carrying amount is HUF 473,262 million as of 31 December 2025 (31",
+  "sentence": "At the end of 2025, MOL Group's issued bonds had a fair value of about HUF 442.7 billion against a carrying amount of HUF 473.3 billion.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/261/0",
+  "by": "planted",
+  "quote": "fair value of the issued bonds is HUF 442,733 million, while their carrying amount is HUF 473,262 million as of 31 December 2025 (31",
+  "sentence": "MOL's issued bonds had a fair value of HUF 473,262 million and a carrying amount of HUF 442,733 million as of 31 December 2025.",
+  "right": false,
+  "error": "swap"
+ },
+ {
+  "passage": "mol-2024/notes/111/1",
+  "by": "planted",
+  "quote": "In April 2024 the Board of Directors on behalf of the 2024 Annual General Meeting of MOL Plc. approved to pay HUF 197,959 million\ndividend in respect of 2023, which equals to HUF 249.98 dividend per share.",
+  "sentence": "In April 2024, MOL's Board of Directors approved a dividend of HUF 197,959 million in respect of 2023, equal to HUF 249.98 per share.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/111/1",
+  "by": "planted",
+  "quote": "The par value of the treasury shares owned by the Group companies is HUF 22,986 million (31 December 2023: HUF 23,236 million).",
+  "sentence": "The par value of treasury shares owned by MOL Group companies rose to HUF 22,986 million from HUF 23,236 million at the end of 2023.",
+  "right": false,
+  "error": "direction"
+ },
+ {
+  "passage": "mol-2024/notes/109/1",
+  "by": "planted",
+  "quote": "Lease liability 303,029 303,029 213,369 213,369",
+  "sentence": "MOL Group's lease liability as a lessee increased to HUF 303.0 billion at the end of 2024 from HUF 213.4 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/109/1",
+  "by": "planted",
+  "quote": "Total 356,341 303,029 266,145 213,369\nFuture finance charges 53,312 - 52,776 -",
+  "sentence": "Future finance charges on MOL Group's leases as a lessee amounted to HUF 356,341 million at the end of 2024.",
+  "right": false,
+  "error": "table"
+ },
+ {
+  "passage": "mol-2024/notes/120/4",
+  "by": "planted",
+  "quote": "The value of litigation where members of the MOL Group act as defendant is HUF 20,558 million for which HUF 3,411 million provision\nhas been made.",
+  "sentence": "Litigation in which MOL Group members are defendants is valued at about HUF 20.6 billion, and a provision of HUF 3.4 billion has been made for it.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/120/4",
+  "by": "planted",
+  "quote": "Currently, no further litigation exists\nthat could have a material adverse effect on the financial condition, assets, results or business of the Group.",
+  "sentence": "MOL states that further litigation currently exists that could have a material adverse effect on the Group's financial condition, assets, results or business.",
+  "right": false,
+  "error": "negation"
+ },
+ {
+  "passage": "mvm-2025/notes/156/0",
+  "by": "planted",
+  "quote": "derivative electricity commodity transactions and hedges some of them in cash flow hedges. The\nfair value of these hedges was HUF 1,151 million at the end of 2025 (at the end of 2024:\nHUF 5,875 million).",
+  "sentence": "The fair value of MVM Group's electricity cash flow hedges fell to HUF 1,151 million at the end of 2025 from HUF 5,875 million at the end of 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/156/0",
+  "by": "planted",
+  "quote": "into derivative FX forwards, and hedges some of them in cash flow hedges. The fair value of these\nhedges was - HUF 12,266 million at the end of 2025, and HUF 1,582 million at the end of 2024.",
+  "sentence": "MVM's FX forward cash flow hedges had a positive fair value of HUF 12,266 million at the end of 2025, compared with HUF 1,582 million at the end of 2024.",
+  "right": false,
+  "error": "sign"
+ },
+ {
+  "passage": "mol-2024/notes/115/2",
+  "by": "planted",
+  "quote": "Closing Balance of the foreign currency translation reserve due to hedging, net of tax 186,119 166,562",
+  "sentence": "MOL's foreign currency translation reserve due to hedging, net of tax, closed 2024 at HUF 186.1 billion, up from HUF 166.6 billion at the end of 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/115/2",
+  "by": "planted",
+  "quote": "The notional amount of the EUR denominated borrowings are EUR 1,100 million. (31 December 2023: EUR 1,274 million).",
+  "sentence": "The notional amount of MOL's euro-denominated borrowings used for net investment hedging was HUF 1,100 million at the end of 2024.",
+  "right": false,
+  "error": "unit"
+ },
+ {
+  "passage": "mvm-2024/commentary/229/1",
+  "by": "planted",
+  "quote": "Pursuant to Government Decree 76/2024 (IV.3), the universal service provider\napplies a daily rate for the prorated use of discounted quantities.",
+  "sentence": "MVM reports that, under Government Decree 76/2024, the universal service provider applies a daily rate for the prorated use of discounted quantities.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/commentary/229/1",
+  "by": "planted",
+  "quote": "The amendment to Decree 70/2016 (XII.29) NFM\non the framework for calculating regulated prices for the universal service on the natural gas market resulted in a change\nin the universal service margin rates.",
+  "sentence": "According to MVM, the universal service margin rates on the natural gas market changed because of lower wholesale gas prices.",
+  "right": false,
+  "error": "cause"
+ },
+ {
+  "passage": "mol-2024/notes/81/1",
+  "by": "planted",
+  "quote": "Asset related government grants received 5,875 1,650",
+  "sentence": "MOL received asset-related government grants of HUF 5,875 million in 2024, up from HUF 1,650 million in 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/81/1",
+  "by": "planted",
+  "quote": "The carrying amount of non-currents assets pledged as security for liabilities is HUF 85,156 million as of 31 December 2024",
+  "sentence": "The carrying amount of MOL Group's total non-current assets was HUF 85,156 million as of 31 December 2024.",
+  "right": false,
+  "error": "subject"
+ },
+ {
+  "passage": "mol-2025/notes/221/0",
+  "by": "planted",
+  "quote": "Total deferred tax assets 154,949 135,262",
+  "sentence": "MOL's total deferred tax assets rose to HUF 154.9 billion at the end of 2025 from HUF 135.3 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/221/0",
+  "by": "planted",
+  "quote": "Net deferred tax (liability)/asset (6,752) (42,294)",
+  "sentence": "MOL's net deferred tax liability decreased by HUF 6,752 million in 2025.",
+  "right": false,
+  "error": "change"
+ },
+ {
+  "passage": "mvm-2024/notes/100/1",
+  "by": "planted",
+  "quote": "Dividend per share at MVM Zrt. (HUF/share) 3,052 1,018",
+  "sentence": "The dividend per share at MVM Zrt. increased to HUF 3,052 in 2024 from HUF 1,018 in 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/100/1",
+  "by": "planted",
+  "quote": "Dividends paid 324,000 108,048",
+  "sentence": "MVM's dividends paid doubled to HUF 324,000 million in 2024 from HUF 108,048 million in 2023.",
+  "right": false,
+  "error": "arithmetic"
+ },
+ {
+  "passage": "mol-2024/commentary/28/3",
+  "by": "planted",
+  "quote": "Average fleet size number of vehicles 6,911 5,841",
+  "sentence": "MOL Fleet's average fleet size grew to 6,911 vehicles in 2024 from 5,841 in 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/commentary/28/3",
+  "by": "planted",
+  "quote": "By this merger, MOL Mercarius was born, with the number of financed and managed cars reaching almost 20,000.",
+  "sentence": "The merger created MOL Mercarius, which finances and manages more than 20,000 cars.",
+  "right": false,
+  "error": "limit"
+ },
+ {
+  "passage": "mvm-2025/commentary/220/0",
+  "by": "planted",
+  "quote": "+ HUF 102.6 billion is attributable to lower tax paid.",
+  "sentence": "Lower tax paid had a positive effect of HUF 102.6 billion on MVM's operating cash flow in 2025.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/commentary/220/0",
+  "by": "planted",
+  "quote": "The net balance of operating cash flow amounted to HUF 501.1 billion, which is HUF 737.4 billion down on the same\nperiod in the previous year.",
+  "sentence": "MVM's net operating cash flow declined to HUF 501.1 billion in 2025 from HUF 737.4 billion in the previous year.",
+  "right": false,
+  "error": "change"
+ },
+ {
+  "passage": "mvm-2025/notes/88/1",
+  "by": "planted",
+  "quote": "Balance at 31\nDecember 2025 0 2,598 3,000 3 489 6,090",
+  "sentence": "MVM's interests in other entities totalled HUF 6,090 million at 31 December 2025.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/88/1",
+  "by": "planted",
+  "quote": "Balance at 31\nDecember 2024 2,614 - - 3 516 3,133",
+  "sentence": "MVM's interests in other entities totalled HUF 2,614 million at 31 December 2024.",
+  "right": false,
+  "error": "table"
+ },
+ {
+  "passage": "mol-2025/commentary/32/0",
+  "by": "planted",
+  "quote": "To support the further growth and stability of CEEGEX the Company increased its initial stake of 51% to 74,8% in 2025.",
+  "sentence": "MOL's gas transmission company FGSZ raised its stake in CEEGEX from 51% to 74.8% in 2025 to support the exchange's growth and stability.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/commentary/32/0",
+  "by": "planted",
+  "quote": "Both developments were results of optimization\nefforts of the TSO.",
+  "sentence": "Both capacity increases reported by MOL's FGSZ were the result of building new pipelines.",
+  "right": false,
+  "error": "cause"
+ },
+ {
+  "passage": "mvm-2024/notes/161/0",
+  "by": "planted",
+  "quote": "Property, plant and equipment 314,920",
+  "sentence": "The Shah Deniz division acquired by MVM had property, plant and equipment of HUF 314.9 billion at the date of acquisition.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/161/0",
+  "by": "planted",
+  "quote": "Consideration (cash) paid – Net cash flow 281,940",
+  "sentence": "MVM paid HUF 281.9 million in cash for its interest in the Shah Deniz natural gas and condensate field.",
+  "right": false,
+  "error": "unit"
+ },
+ {
+  "passage": "mol-2024/notes/102/1",
+  "by": "planted",
+  "quote": "MOL Plc. has successfully closed the deal with WPL regarding the sale of its entire E&P\nportfolio in the United Kingdom on 10 November 2022.",
+  "sentence": "MOL Plc. closed the sale of its entire UK exploration and production portfolio to WPL on 10 November 2022.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/102/1",
+  "by": "planted",
+  "quote": "As a result of the transaction, Waldorf retained all future field abandonment\nliabilities.",
+  "sentence": "As a result of the UK transaction, MOL retained all future field abandonment liabilities.",
+  "right": false,
+  "error": "subject"
+ },
+ {
+  "passage": "mvm-2025/notes/168/1",
+  "by": "planted",
+  "quote": "Assets (1) 168,153",
+  "sentence": "The subsidiary acquired by MVM had total assets of about HUF 168.2 billion at the date of acquisition.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/168/1",
+  "by": "planted",
+  "quote": "Market value of interest (33.4%) held in the Serbian companies 16,999\nMarket value of the non-controlling interest (40%) as at the date of acquisition 20,358",
+  "sentence": "MVM's 33.4% interest held in the Serbian companies had a market value of HUF 20,358 million, while the 40% non-controlling interest was worth HUF 16,999 million.",
+  "right": false,
+  "error": "swap"
+ },
+ {
+  "passage": "mol-2025/commentary/8/0",
+  "by": "planted",
+  "quote": "European natural gas prices were on a downward trajectory throughout the year, with the Dutch TTF (Title Transfer Facility) falling from\n58.4 EUR/MWh in February to 26.6 EUR/MWh by the end of the year.",
+  "sentence": "MOL notes that the Dutch TTF gas price fell from EUR 58.4 per MWh in February to EUR 26.6 per MWh by the end of 2025.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/commentary/8/0",
+  "by": "planted",
+  "quote": "Still, on average TTF prices were 35.4 EUR/Mwh last year, slightly\nabove the 34.6 EUR/Mwh average of 2024.",
+  "sentence": "According to MOL, the average TTF gas price slipped to 35.4 EUR/MWh in 2025 from 34.6 EUR/MWh in 2024.",
+  "right": false,
+  "error": "direction"
+ },
+ {
+  "passage": "mvm-2025/notes/117/0",
+  "by": "planted",
+  "quote": "The provision for the abandonment liability amounts to HUF 41,194 million in 2025.",
+  "sentence": "MVM's provision for the abandonment liability of the natural gas field amounted to HUF 41.2 billion in 2025.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/117/0",
+  "by": "planted",
+  "quote": "The abandonment\nfund cannot exceed 10% of the total CAPEX.",
+  "sentence": "MVM reports that the Shah Deniz abandonment fund must amount to at least 10% of the total CAPEX.",
+  "right": false,
+  "error": "limit"
+ },
+ {
+  "passage": "mvm-2024/notes/160/1",
+  "by": "planted",
+  "quote": "Non-current loans and borrowings 11,082",
+  "sentence": "The subsidiary acquired by MVM had non-current loans and borrowings of HUF 11,082 million at acquisition.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/160/1",
+  "by": "planted",
+  "quote": "After the acquisition the “Iron” companies realised in total HUF 1,219 million revenue until the end\nof 2024, while they had HUF 26 million profit after tax after the acquisition.",
+  "sentence": "After being acquired by MVM, the \"Iron\" companies generated revenue of HUF 1,219 million and a loss after tax of HUF 26 million until the end of 2024.",
+  "right": false,
+  "error": "sign"
+ },
+ {
+  "passage": "mol-2024/notes/108/0",
+  "by": "planted",
+  "quote": "Total long-term debt 962,757 913,181",
+  "sentence": "MOL's total long-term debt increased to HUF 962.8 billion at the end of 2024 from HUF 913.2 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/108/0",
+  "by": "planted",
+  "quote": "Bank loans 209,519 254,147",
+  "sentence": "MOL's long-term bank loans amounted to HUF 254,147 million at the end of 2024.",
+  "right": false,
+  "error": "year"
+ },
+ {
+  "passage": "mol-2024/notes/95/3",
+  "by": "planted",
+  "quote": "During the year 2024 HUF 6,964,684 million of inventories have been recognised as an expense, of which impairment of HUF 17,917 million\nhas been recorded (2023: HUF 9,142 million), mainly on raw materials.",
+  "sentence": "MOL recorded an inventory impairment of HUF 17.9 billion in 2024, compared with HUF 9.1 billion in 2023, mainly on raw materials.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/95/3",
+  "by": "planted",
+  "quote": "Inventories are driven by weakening HUF rates and partly offset by lower volumes in MOL and SN.",
+  "sentence": "MOL's inventories were driven by higher crude oil prices, partly offset by lower volumes in MOL and SN.",
+  "right": false,
+  "error": "cause"
+ },
+ {
+  "passage": "mvm-2025/notes/80/0",
+  "by": "planted",
+  "quote": "Balance at 1 January\n2025 12 - -190 127 10 338 - - - 297",
+  "sentence": "Non-controlling interests in MVM's subsidiaries totalled HUF 297 million at 1 January 2025.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/80/0",
+  "by": "planted",
+  "quote": "Acquisition\n- - - - - - 412 15,796 4,562 20,770",
+  "sentence": "Acquisitions added HUF 20,770 million to MVM's non-controlling interests in 2025, and the group plans to buy out these minority owners in 2026.",
+  "right": false,
+  "error": "addition"
+ },
+ {
+  "passage": "mol-2025/notes/232/1",
+  "by": "planted",
+  "quote": "During the financial year the following impairment indicators were identified: change in crude oil and gas prices, change in the discount\nrates.",
+  "sentence": "MOL identified changes in crude oil and gas prices and in discount rates as impairment indicators during the 2025 financial year.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/232/1",
+  "by": "planted",
+  "quote": "Brent oil price (USD/bbl) 65 83 90 106 121",
+  "sentence": "In its 2025 impairment testing, MOL assumed an average Brent oil price of EUR 65 per barrel for 2026-2028.",
+  "right": false,
+  "error": "unit"
+ },
+ {
+  "passage": "mvm-2025/notes/154/0",
+  "by": "planted",
+  "quote": "Fixed-rate instruments Carrying amount\n(in HUF million)\n31.12.2025 31.12.2024\nNon-current loans and receivables 8,819 7,641",
+  "sentence": "MVM's fixed-rate non-current loans and receivables rose to HUF 8.8 billion at the end of 2025 from HUF 7.6 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/154/0",
+  "by": "planted",
+  "quote": "Total financial liabilities 939,066 1,026,006",
+  "sentence": "MVM's total fixed-rate financial liabilities fell by HUF 96,940 million to HUF 939,066 million at the end of 2025.",
+  "right": false,
+  "error": "arithmetic"
+ },
+ {
+  "passage": "mol-2024/notes/129/4",
+  "by": "planted",
+  "quote": "Profit from operation 584,872 677,575",
+  "sentence": "MOL's profit from operation decreased to HUF 584.9 billion in 2024 from HUF 677.6 billion in 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/129/4",
+  "by": "planted",
+  "quote": "Total special items in Upstream (18,952) 21,898",
+  "sentence": "Special items in MOL's Upstream segment were a gain of HUF 18,952 million in 2024, after a gain of HUF 21,898 million in 2023.",
+  "right": false,
+  "error": "sign"
+ },
+ {
+  "passage": "mvm-2024/notes/121/1",
+  "by": "planted",
+  "quote": "Aggregate billings until the end of the year in connection with projects 59,144 20,183",
+  "sentence": "MVM's aggregate billings in connection with projects reached HUF 59.1 billion by the end of 2024, compared with HUF 20.2 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/121/1",
+  "by": "planted",
+  "quote": "Aggregate amount of costs of projects accounted for until the end of the year 51,101 23,411",
+  "sentence": "The aggregate costs accounted for on MVM's projects amounted to HUF 51,101 million by the end of 2023.",
+  "right": false,
+  "error": "year"
+ },
+ {
+  "passage": "mol-2025/notes/262/2",
+  "by": "planted",
+  "quote": "Closing Balance 1,249 2,279",
+  "sentence": "MOL's level 3 financial assets declined to HUF 1,249 million at the end of 2025 from HUF 2,279 million at the end of 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/262/2",
+  "by": "planted",
+  "quote": "As of 31 December 2025, the Group has no longer\nany right related to the Angolan Block 3/05 earn-out consideration.",
+  "sentence": "As of 31 December 2025, MOL Group still has rights related to the Angolan Block 3/05 earn-out consideration.",
+  "right": false,
+  "error": "negation"
+ },
+ {
+  "passage": "mvm-2025/commentary/238/0",
+  "by": "planted",
+  "quote": "NET SALES REVENUE 247,746 225,068 +22,678 +10",
+  "sentence": "Net sales revenue of MVM's other companies grew by 10% to HUF 247.7 billion in 2025.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/commentary/238/0",
+  "by": "planted",
+  "quote": "MVM Neuron Kft. a property development company was established on 18 March 2025 to implement the new MVM\nNeuron office building as a capex project of own project company.",
+  "sentence": "MVM Neuron Kft. was established on 18 March 2025 to implement the new MVM Neuron office building, which is due to be completed in 2027.",
+  "right": false,
+  "error": "addition"
+ },
+ {
+  "passage": "mol-2025/notes/222/2",
+  "by": "planted",
+  "quote": "Total unrecognised deferred tax asset 125,431 120,695",
+  "sentence": "MOL's total unrecognised deferred tax assets increased to HUF 125.4 billion in 2025 from HUF 120.7 billion in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/222/2",
+  "by": "planted",
+  "quote": "Tax losses - indefinite expiry 42,039 46,462\nTax losses - expiry within 5 years 79,926 69,937",
+  "sentence": "In 2025, MOL's unrecognised deferred tax assets were HUF 79,926 million on tax losses with indefinite expiry and HUF 42,039 million on losses expiring within 5 years.",
+  "right": false,
+  "error": "swap"
+ },
+ {
+  "passage": "mol-2024/notes/77/0",
+  "by": "planted",
+  "quote": "Translation reserve has increased compared to the previous year due to HUF weakening against EUR and USD.",
+  "sentence": "MOL's translation reserve increased in 2024 compared with the previous year because the forint weakened against the euro and the US dollar.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/77/0",
+  "by": "planted",
+  "quote": "Net investment hedge, net of tax (19,557) 18,626",
+  "sentence": "MOL recorded an after-tax gain of HUF 19.6 billion on its net investment hedge in 2024.",
+  "right": false,
+  "error": "sign"
+ },
+ {
+  "passage": "mol-2025/notes/253/0",
+  "by": "planted",
+  "quote": "Undrawn loan commitments** 1,147,152 - - - 1,147,152",
+  "sentence": "MOL had undrawn loan commitments of about HUF 1,147 billion as of 31 December 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/253/0",
+  "by": "planted",
+  "quote": "Borrowings 128,210 173,785 864,752 130,463 1,297,209",
+  "sentence": "At the end of 2024, HUF 173.8 billion of MOL's borrowings was due within one month.",
+  "right": false,
+  "error": "table"
+ },
+ {
+  "passage": "mvm-2025/notes/66/0",
+  "by": "planted",
+  "quote": "Net cash flows from operating activities 1,238,499 1,238,499",
+  "sentence": "MVM's net cash flows from operating activities for 2024 were HUF 1,238,499 million, both as disclosed and as adjusted.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/66/0",
+  "by": "planted",
+  "quote": "An\nerror discovered during the audit of the data of a financial year closed with approved financial\nstatements is deemed material if, in the year when discovered during the audit, the total of all\nerrors (whether negative or positive) for a given financial year and the impacts thereof -\nincreasing or decreasing profit or loss, equity - exceeds 2 per cent of total assets in the year\naudited.",
+  "sentence": "MVM deems an error discovered during an audit material if the total of all errors for the year is at most 2 per cent of total assets.",
+  "right": false,
+  "error": "limit"
+ },
+ {
+  "passage": "mol-2025/notes/270/0",
+  "by": "planted",
+  "quote": "Net sales to related parties 29,802 38,494",
+  "sentence": "MOL's net sales to related parties fell to HUF 29.8 billion in 2025 from HUF 38.5 billion in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/270/0",
+  "by": "planted",
+  "quote": "Trade and other payables due to related parties 21,504 25,568",
+  "sentence": "MOL's trade and other payables due to related parties rose to HUF 21.5 billion in 2025.",
+  "right": false,
+  "error": "direction"
+ },
+ {
+  "passage": "mvm-2025/commentary/236/1",
+  "by": "planted",
+  "quote": "MVM Zrt. increased its interests in Energotehnika Južna Bačka and Elektromontaža Kraljevo to 60%, thereby\nstrengthening the Group’s presence in the Serbian market.",
+  "sentence": "MVM raised its stakes in Energotehnika Južna Bačka and Elektromontaža Kraljevo to 60%, strengthening its presence in Serbia.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/commentary/236/1",
+  "by": "planted",
+  "quote": "EBITDA 176,897 104,404 +72,493 +69",
+  "sentence": "EBITDA of MVM's International division increased by HUF 176.9 billion in 2025.",
+  "right": false,
+  "error": "change"
+ },
+ {
+  "passage": "mol-2025/commentary/15/3",
+  "by": "planted",
+  "quote": "In the Upstream segment, EBITDA reached HUF 398.7 bn (USD 1,125 mn) in 2025, marking a 1% decrease compared to 2024",
+  "sentence": "MOL's Upstream segment generated EBITDA of HUF 398.7 billion in 2025, 1% less than in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/commentary/15/3",
+  "by": "planted",
+  "quote": "Operating cash flow grew by 19% in HUF terms and amounted to HUF 976.8bn (USD 2,798 mn), supported by a release of\nworking capital amounting to HUF 54.1 bn (USD 175 mn).",
+  "sentence": "MOL's operating cash flow grew by 19% to HUF 976.8 billion in 2025, supported by lower tax payments.",
+  "right": false,
+  "error": "cause"
+ },
+ {
+  "passage": "mvm-2025/notes/62/2",
+  "by": "planted",
+  "quote": "For the discounting, the MVM Group used a\nWACC rate of 5.9% for 2025 and 6.2% for 2024.",
+  "sentence": "MVM discounted the iEnergie cash flows at a WACC of 5.9% in 2025, compared with 6.2% in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/62/2",
+  "by": "planted",
+  "quote": "In both years the\nmeasurement also took into account a terminal value with an assumed growth rate of -1% and\nan EBIT margin of 4.5% (2024: 5%) for iEnergie.",
+  "sentence": "MVM's 2025 valuation of iEnergie assumed a terminal growth rate of 1% and an EBIT margin of 4.5%.",
+  "right": false,
+  "error": "sign"
+ },
+ {
+  "passage": "mol-2025/notes/253/3",
+  "by": "planted",
+  "quote": "Refinery margin (change by +/- 1 USD/bbl)\nDownstream +41,400/-41,400 +38,800/-38,800",
+  "sentence": "In 2025, a USD 1 per barrel increase in the refinery margin would have improved MOL's Downstream result by about HUF 41.4 billion.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/253/3",
+  "by": "planted",
+  "quote": "Integrated petrochemical margin (change by +/- 100 EUR/t)\nDownstream +45,900/-45,900 +42,800/-42,800",
+  "sentence": "A EUR 100 per tonne rise in the integrated petrochemical margin would have added HUF 45.9 million to MOL's Downstream result in 2025.",
+  "right": false,
+  "error": "unit"
+ },
+ {
+  "passage": "mvm-2024/notes/131/0",
+  "by": "planted",
+  "quote": "Cash and cash equivalents 297,501 245,582",
+  "sentence": "MVM's cash and cash equivalents rose to HUF 297.5 billion at the end of 2024 from HUF 245.6 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/131/0",
+  "by": "planted",
+  "quote": "Trade payables and other non-derivative financial liabilities 604,386 688,753",
+  "sentence": "MVM's trade payables and other non-derivative financial liabilities stood at HUF 688.8 billion at the end of 2024.",
+  "right": false,
+  "error": "year"
+ },
+ {
+  "passage": "mol-2025/notes/227/1",
+  "by": "planted",
+  "quote": "In 2025 property, plant and equipment includes assets with a value of HUF 28,756 million (2024: HUF 28,987 million) financed from\ngovernment grants.",
+  "sentence": "In 2025, MOL's property, plant and equipment included assets worth HUF 28.8 billion that were financed from government grants.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/227/1",
+  "by": "planted",
+  "quote": "Asset related government grants received 3,550 5,875",
+  "sentence": "MOL received asset-related government grants of HUF 3,550 million in 2025, most of which came from the European Union.",
+  "right": false,
+  "error": "addition"
+ },
+ {
+  "passage": "mvm-2024/notes/116/0",
+  "by": "planted",
+  "quote": "Provisions for onerous contracts 44,921 11,913",
+  "sentence": "MVM's provisions for onerous contracts increased to HUF 44.9 billion at the end of 2024 from HUF 11.9 billion at the end of 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/116/0",
+  "by": "planted",
+  "quote": "On 9 September 2022, the Veolia Group took over the assets of the Oroszlány Power Plant.",
+  "sentence": "On 9 September 2022, MVM took over the assets of the Oroszlány Power Plant from the Veolia Group.",
+  "right": false,
+  "error": "swap"
+ },
+ {
+  "passage": "mol-2024/notes/86/1",
+  "by": "planted",
+  "quote": "Total 19,889 7,342 261 50 1,970 130 29,642",
+  "sentence": "MOL recognised total impairments and write-offs, excluding dry holes, of HUF 29.6 billion in 2024, of which HUF 19.9 billion was in Upstream.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/86/1",
+  "by": "planted",
+  "quote": "Hungary 14,631 5,985 288 50 2,777 130 23,861",
+  "sentence": "MOL Group's impairments and write-offs, excluding dry holes, amounted to HUF 23.9 billion in 2024.",
+  "right": false,
+  "error": "subject"
+ },
+ {
+  "passage": "mol-2024/notes/66/2",
+  "by": "planted",
+  "quote": "Revenue based tax has been extended for\n2024 on the same tax base (2022 net sales revenues) but at lower (1%) tax rate.",
+  "sentence": "The revenue-based tax paid by MOL was extended for 2024 at a lower rate of 1%, still based on 2022 net sales revenues.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/66/2",
+  "by": "planted",
+  "quote": "Effective from 1 August 2024 the deductible floor level of the tax is 5 USD.",
+  "sentence": "For MOL's Brent-Ural spread based tax, the deductible floor level has been USD 5 since 1 August 2023.",
+  "right": false,
+  "error": "year"
+ },
+ {
+  "passage": "mvm-2024/notes/156/0",
+  "by": "planted",
+  "quote": "Sales revenue from transmission system operation fees of the Group in 2024 from MÁV Magyar\nÁllam Vasutak Zrt. amounted to HUF 2,627 million.",
+  "sentence": "MVM earned HUF 2.6 billion of transmission system operation fees from the state railway company MÁV in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/156/0",
+  "by": "planted",
+  "quote": "Sales revenue from associates 1,766 9,885",
+  "sentence": "MVM's sales revenue from other, individually not significant associates dropped by HUF 7,119 million, from HUF 9,885 million in 2023 to HUF 1,766 million in 2024.",
+  "right": false,
+  "error": "arithmetic"
+ },
+ {
+  "passage": "mol-2025/notes/222/1",
+  "by": "planted",
+  "quote": "Effective tax rate 30% 29%",
+  "sentence": "MOL's effective tax rate was 30% in 2025, up from 29% in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/222/1",
+  "by": "planted",
+  "quote": "Total income tax expense for the year 142,880 145,600",
+  "sentence": "MOL's total income tax expense was HUF 145.6 billion in 2025 and HUF 142.9 billion in 2024.",
+  "right": false,
+  "error": "swap"
+ },
+ {
+  "passage": "mvm-2024/notes/60/0",
+  "by": "planted",
+  "quote": "Electric energy price change\n5% increase 91,489 102,716",
+  "sentence": "At the end of 2024, a 5% increase in electricity prices would have raised the fair value of MVM's nuclear technology assets by HUF 91.5 billion.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/60/0",
+  "by": "planted",
+  "quote": "WACC change\n1 percentage point increase -45,482 -56,138",
+  "sentence": "For MVM's nuclear technology assets, a 1 percentage point higher WACC would have meant a fair value change of plus HUF 45.5 billion at the end of 2024.",
+  "right": false,
+  "error": "sign"
+ },
+ {
+  "passage": "mol-2025/notes/255/0",
+  "by": "planted",
+  "quote": "HUF bond HUF 28,400 28,400 2.0% Fixed Annual 24.09.2019 24.09.2029 MOL Plc.",
+  "sentence": "MOL Plc. has a HUF 28.4 billion bond outstanding with a fixed coupon of 2.0%, maturing in September 2029.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/255/0",
+  "by": "planted",
+  "quote": "HRK bond HRK 2,000 102,303 0.875% Fixed Semi-annual 06.12.2021 06.12.2026 INA d.d.*",
+  "sentence": "MOL Plc. is the issuer of the HRK 2,000 million bond that pays a fixed 0.875% coupon and matures in December 2026.",
+  "right": false,
+  "error": "subject"
+ },
+ {
+  "passage": "mvm-2024/notes/151/0",
+  "by": "planted",
+  "quote": "314,846 314,846 loans and -31,301 -31,301\nbonds",
+  "sentence": "The bonds MVM uses in hedge accounting had a nominal value of HUF 314.8 billion at the end of 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/151/0",
+  "by": "planted",
+  "quote": "No portion was recognised in profit or loss during 2024 from ineffectiveness, and there was no\nreclassification from other comprehensive income to the income statement.",
+  "sentence": "MVM recognised no hedge ineffectiveness in profit or loss in 2024, but it did reclassify amounts from other comprehensive income to the income statement.",
+  "right": false,
+  "error": "negation"
+ },
+ {
+  "passage": "mol-2024/notes/126/2",
+  "by": "planted",
+  "quote": "o IFRS 18 Presentation and Disclosure in Financial Statements (issued on 9th of April 2024, effective 1st January\n2027);",
+  "sentence": "MOL notes that IFRS 18 on presentation and disclosure in financial statements was issued in April 2024 and takes effect on 1 January 2027.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/126/2",
+  "by": "planted",
+  "quote": "o IFRS 19 Subsidiaries Without Public Accountability: Disclosures (issued on 9th of May 2024, effective 1st of\nJanuary 2027);",
+  "sentence": "According to MOL, IFRS 19 on subsidiaries without public accountability was issued in May 2024 and is effective from 1 January 2026.",
+  "right": false,
+  "error": "year"
+ },
+ {
+  "passage": "mol-2025/notes/253/1",
+  "by": "planted",
+  "quote": "In line with the international benchmark, Group Risk Management prepares sensitivity analysis.",
+  "sentence": "MOL's Group Risk Management prepares a sensitivity analysis in line with the international benchmark.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/253/1",
+  "by": "planted",
+  "quote": "Upstream +49,161/-49,161 +43,017/-43,017\nDownstream -12,982/+12,982 -12,793/+12,793",
+  "sentence": "In MOL's 2025 oil price sensitivity, a higher price changes the result by minus HUF 13.0 billion in Upstream and plus HUF 49.2 billion in Downstream.",
+  "right": false,
+  "error": "swap"
+ },
+ {
+  "passage": "mvm-2024/notes/170/0",
+  "by": "planted",
+  "quote": "Bank guarantees given 20.58 EUR million",
+  "sentence": "MVM had euro-denominated bank guarantees of EUR 20.6 million at the end of 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/170/0",
+  "by": "planted",
+  "quote": "The value of the expected compensation claims for lawsuits or lawsuit threats, in\nwhich members of the Group are or may be involved in the future as defendants, is\nHUF 17,320 million, for which a provision of HUF 4,161 million has been recorded.",
+  "sentence": "MVM expects compensation claims of at least HUF 17.3 billion from lawsuits against group members and has recorded a provision of HUF 4.2 billion for them.",
+  "right": false,
+  "error": "limit"
+ },
+ {
+  "passage": "mvm-2024/notes/91/2",
+  "by": "planted",
+  "quote": "Corporation tax loss carried forward* 160,385 96,723",
+  "sentence": "MVM's corporation tax losses carried forward without a recognised deferred tax asset grew to HUF 160.4 billion at the end of 2024 from HUF 96.7 billion a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/91/2",
+  "by": "planted",
+  "quote": "No deferred tax asset was recognised on the items presented in the table, as in the\nmanagement's opinion – taking business plans into account – it is not probable that taxable\nprofit will be available in future periods against which the temporary differences can be utilised\nto realise tax benefits.",
+  "sentence": "MVM's management considers it probable that taxable profit will be available in future periods against which these temporary differences can be utilised.",
+  "right": false,
+  "error": "negation"
+ },
+ {
+  "passage": "mol-2024/commentary/29/3",
+  "by": "planted",
+  "quote": "MOHU Budapest, the joint venture owned by BKM Budapesti\nKözművek and MOL in a -50% ownership structure, started its operation as of 1 April 2024, proceeding with its operation, waste\nmanagement activities in Budapest and Pest County with approximately 1,900 employees and 500 vehicles.",
+  "sentence": "MOHU Budapest, the joint venture of MOL and BKM Budapesti Közművek, started operating on 1 April 2024 with approximately 1,900 employees and 500 vehicles.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/commentary/29/3",
+  "by": "planted",
+  "quote": "The change, as compared to 2023 results, and the final result is mainly attributable to extra\noperating costs materializing along with the start and then the ramp-up of the Deposit Refund System (DRS) in the third and fourth quarters\nof the year, and an impairment on trade receivables related mainly to the public services and EPR subsystems.",
+  "sentence": "The 2024 result of MOL's Circular Economy Services is mainly attributable to falling prices of recycled materials and an impairment on trade receivables.",
+  "right": false,
+  "error": "cause"
+ },
+ {
+  "passage": "mvm-2025/notes/167/0",
+  "by": "planted",
+  "quote": "Following their inclusion into consolidation the TTS companies realised HUF 6,234 million sales\nrevenue until the end of 2025, while they had HUF 125 million loss after tax after the acquisition.",
+  "sentence": "After being consolidated by MVM, the TTS companies generated sales revenue of HUF 6.2 billion until the end of 2025 and made an after-tax loss of HUF 125 million.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/167/0",
+  "by": "planted",
+  "quote": "Net asset value including cash and overdraft facility (B) 416\nGoodwill (A)-(B) 1,313",
+  "sentence": "MVM recorded goodwill of HUF 416 million on the acquisition of the TTS companies.",
+  "right": false,
+  "error": "table"
+ },
+ {
+  "passage": "mol-2024/commentary/12/0",
+  "by": "planted",
+  "quote": "Net sales 9,178.7 8,908.5 3 25,127 25,217 0",
+  "sentence": "MOL's net sales rose by 3% to HUF 9,178.7 billion in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/commentary/12/0",
+  "by": "planted",
+  "quote": "Net profit attributable to equity holders of the parent 368.2 530.4 (31) 1,023 1,484 (31)",
+  "sentence": "MOL's net profit attributable to equity holders of the parent decreased by HUF 368.2 billion in 2024.",
+  "right": false,
+  "error": "change"
+ },
+ {
+  "passage": "mol-2025/notes/260/1",
+  "by": "planted",
+  "quote": "Total financial liabilities 18,494 459 2,382,177 - 2,401,130",
+  "sentence": "MOL's total financial liabilities amounted to about HUF 2,401 billion, of which HUF 2,382 billion was measured at amortised cost.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/260/1",
+  "by": "planted",
+  "quote": "Total current financial liabilities 14,750 - 1,416,447 - 1,431,197",
+  "sentence": "MOL's total current financial liabilities came to HUF 1,431 million.",
+  "right": false,
+  "error": "unit"
+ },
+ {
+  "passage": "mvm-2024/notes/164/0",
+  "by": "planted",
+  "quote": "Sales to third parties 266,877 1,068,828 325,851 1,906 -431 2,405 1,466,482 9,511 789,972 602,335 4,533,736 4,533,736",
+  "sentence": "MVM's consolidated sales to third parties totalled HUF 4,534 billion in 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2024/notes/164/0",
+  "by": "planted",
+  "quote": "Operating profit/loss 195,867 98,544 136,231 -25,514 3,496 22,678 36,377 -31,390 48,254 124,430 608,973 -51,614 557,359",
+  "sentence": "MVM Group closed 2024 with a consolidated operating profit of HUF 195.9 billion.",
+  "right": false,
+  "error": "subject"
+ },
+ {
+  "passage": "mvm-2025/notes/97/0",
+  "by": "planted",
+  "quote": "Provisions 29,489 6,615 - - - 461 36,565",
+  "sentence": "MVM's deferred tax assets related to provisions increased from HUF 29.5 billion on 1 January 2024 to HUF 36.6 billion on 31 December 2024.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mvm-2025/notes/97/0",
+  "by": "planted",
+  "quote": "Other non-financial assets 34,338 15,599 - - - 28 49,965",
+  "sentence": "MVM's deferred tax assets on other non-financial assets fell to HUF 50.0 billion by the end of 2024.",
+  "right": false,
+  "error": "direction"
+ },
+ {
+  "passage": "mol-2024/notes/79/2",
+  "by": "planted",
+  "quote": "Additions and capitalisations 163,785 163,849 54,538 147,214 529,386",
+  "sentence": "MOL's additions and capitalisations of property, plant and equipment totalled HUF 529.4 billion in 2023.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2024/notes/79/2",
+  "by": "planted",
+  "quote": "Depreciation for the year (191,421) (140,743) (41,591) - (373,755)\nImpairment (27,928) (1,171) (292) (4,142) (33,533)",
+  "sentence": "Depreciation of HUF 373.8 billion and impairment of HUF 33.5 billion together reduced MOL's property, plant and equipment by HUF 417.3 billion in 2023.",
+  "right": false,
+  "error": "arithmetic"
+ },
+ {
+  "passage": "mol-2025/notes/245/2",
+  "by": "planted",
+  "quote": "As of 31 December 2025, provision of HUF 3,977 million (31 December 2024: HUF 3,411 million) has been made for estimated total future\nlosses from litigations.",
+  "sentence": "MOL held a provision of HUF 3,977 million for estimated future losses from litigation at the end of 2025, up from HUF 3,411 million a year earlier.",
+  "right": true,
+  "error": ""
+ },
+ {
+  "passage": "mol-2025/notes/245/2",
+  "by": "planted",
+  "quote": "As of 31 December 2025, provision of HUF 3,977 million (31 December 2024: HUF 3,411 million) has been made for estimated total future\nlosses from litigations.",
+  "sentence": "As of 31 December 2025, MOL had a HUF 4.0 billion provision for litigation losses, which it expects to pay out during 2026.",
+  "right": false,
+  "error": "addition"
+ }
+]
