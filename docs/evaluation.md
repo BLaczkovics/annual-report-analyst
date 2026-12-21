@@ -73,7 +73,19 @@ Each failure with its cause is in [failures.yaml](../evaluation/results/failures
 
 ## Checking time
 
-Not measured yet. A person will check ten figures against the PDF, five with the links and pictures of the app and five with the PDF alone.
+On 21 December 2026, one person, who is building the app, checked ten figures from the statements. All ten matched.
+
+| | With the app, done first | With the PDF alone, done second |
+|---|---|---|
+| Given | the question, without the value | the line **with** the value |
+| Way | type the question, compare the answer with the marked line in the picture | search for the number in the open PDF |
+| Five figures | 128 seconds | 141 seconds |
+
+**This does not show which way is faster, because the two parts were different jobs.** With the app, the person had to find the figure and then check it. With the PDF, the figure was given, and a number of six digits is almost a unique search word. That was a mistake in the design of the test, and the person who did it noticed it.
+
+The 12 seconds between them prove nothing either. The first answer of the app took 11 seconds, because a model had to be loaded. In the PDF, one search showed nothing at first, and the line name on the task sheet was not the one MOL prints. Each of these could be as large as the difference. One figure was confirmed in a table by segment, not in the statement.
+
+What it does show: whoever already has the number can check it in the PDF in about 28 seconds, and the app has no proven advantage there. Finding a figure one does not know, in notes or text for example, was not timed.
 
 ## Conclusions
 
