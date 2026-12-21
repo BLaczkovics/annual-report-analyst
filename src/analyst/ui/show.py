@@ -71,7 +71,7 @@ def _show_group(figures: Sequence[Figure]) -> None:
         if not isinstance(figure, Fact):
             st.markdown(f"**{plain(figure.label)}, {figure.year}: {figure.amount}**")
         if isinstance(figure, Change) and figure.parts:
-            st.markdown(_lines(figure))
+            st.markdown(lines(figure))
     shown = behind(fact for figure in figures for fact in inputs(figure))
     for fact in shown:
         show_fact(fact)
@@ -86,7 +86,7 @@ def _ends(figure: Figure) -> tuple[Fact | Calculation, ...]:
     return (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
 
 
-def _lines(change: Change) -> str:
+def lines(change: Change) -> str:
     """The lines behind a change as a table. They can stand on another page than the result."""
     rows = [
         f"| {cell(plain(p.new.label))} | {p.old.printed} | {p.new.printed} "

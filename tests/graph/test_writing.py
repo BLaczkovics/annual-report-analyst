@@ -287,6 +287,13 @@ def test_nothing_is_claimed_about_what_was_not_found() -> None:
     assert "I found nothing about this in the text of MOL's annual report for 2025" in text
 
 
+@pytest.mark.req("UI-1", "GR-6")
+def test_signs_in_a_topic_do_not_change_how_the_answer_looks() -> None:
+    topic = STATIONS | {"topic": "*organic* capex of $1bn or $2bn"}
+    _, text = run(Scripted(written(CASH, topic)), texts=())
+    assert r"for 2025: \*organic\* capex of \$1bn or \$2bn." in text
+
+
 @pytest.mark.req("GR-7")
 @pytest.mark.parametrize("error", [Unavailable("no server"), InvalidAnswer("cut off", ())])
 def test_figures_and_pages_are_given_although_the_model_cannot_write(error: Exception) -> None:

@@ -11,8 +11,12 @@ from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.llm import LLM, Unavailable
 from analyst.store import Store
+from analyst.tools import explain_change
+from analyst.ui.show import lines
 from analyst.ui.start import EXAMPLES
 from tests.ui.test_app import open_page
+
+DATA = Settings().database
 
 ASSETS = "What were MOL's total assets in 2025?"
 NET_DEBT = "MVM net debt 2025"
@@ -225,11 +229,28 @@ def test_lines_behind_a_change_have_their_page_and_picture() -> None:
 def test_ratio_on_the_figures_first_published_has_its_inputs() -> None:
     page = boxes("MVM", "current_ratio", [2024])
     text = words(page)
-    assert "**On the figures first published: 1.15**" in text
+    assert "**2024 on the figures first published: 1.15**" in text
     assert "HUF 2,408,321 million" in text
     assert "HUF 2,137,258 million" in text
     assert "MVM annual report 2024, PDF page 8" in text
     assert images(page.expander[0]) == 4, "two pages of two reports"
+
+
+@pytest.mark.req("UI-4")
+def test_ratio_that_was_first_published_otherwise_says_for_which_year_and_from_where() -> None:
+    text = words(boxes("MVM", "current_ratio", [2023, 2024, 2025]))
+    assert (
+        "**2024 on the figures first published: 1.15** (MVM annual report 2024, PDF pages 8 and 9)"
+    ) in text
+
+
+def test_bar_in_a_label_does_not_shift_the_table() -> None:
+    (change,) = explain_change(Store(DATA), "MOL", "total_assets", [2024, 2025]).changes
+    part = change.parts[0]
+    label = part.new.model_copy(update={"label": "Trade|other"})
+    parts = (part.model_copy(update={"new": label}),)
+    row = lines(change.model_copy(update={"parts": parts})).splitlines()[-1]
+    assert row.startswith(r"| Trade\|other | ")
 
 
 @pytest.mark.req("UI-3")

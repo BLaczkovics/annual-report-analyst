@@ -106,3 +106,13 @@ def test_report_that_could_not_be_read_keeps_its_pictures(
         (tmp_path / name).write_bytes(b"old")
     draw_all([FIRST], Outcome(failed={FIRST.id: "ValueError"}), tmp_path, tmp_path)
     assert {path.read_bytes() for path in tmp_path.iterdir()} == {b"old"}
+
+
+@pytest.mark.req("UI-5")
+def test_reports_with_similar_names_keep_their_own_pictures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake(monkeypatch)
+    longer = FIRST.model_copy(update={"id": f"{FIRST.id}-restated"})
+    draw_all([longer, FIRST], Outcome(), tmp_path, tmp_path)
+    assert {path.name for path in tmp_path.iterdir()} == names(FIRST) | names(longer)
