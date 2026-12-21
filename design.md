@@ -405,11 +405,12 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 
 1. **Steps**, as they begin and end, from `graph.stream(..., subgraphs=True)`: input, result and time. The four steps of the search are indented below `research`. The list closes when the answer is there.
 2. **Passages** of each search: the queries, then every passage with both scores, the verdict, and kept or dropped.
-3. **Answer.** Up to four figures are sentences. More become a table, one row for each line and one column for each year, with the sources below it. Changes stay sentences, because they name the lines behind them.
+3. **Answer.** Up to four figures are sentences. More become a table, one row for each line and one column for each year, with the sources below it. Changes get a second table. The lines behind each change follow as a list in both cases.
 4. **Spreadsheet** to download. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
-5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums.
+5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums. If a company changed a figure later, a ratio is shown on both values, each with its inputs.
 
 - The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example.
+- A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
 - Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
 - In replay mode a banner says that answers are recorded.
 

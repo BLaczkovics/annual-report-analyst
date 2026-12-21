@@ -52,7 +52,7 @@ def say(figure: Figure) -> str:
 
 
 def table(figures: Sequence[Figure]) -> str:
-    """One row for each line of a company, one column for each year and change, then the sources."""
+    """One row for each line of a company, one column for each year or change, then the sources."""
     rows: dict[tuple[str, str], _Row] = {}
     for figure in figures:
         ends = (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
@@ -66,17 +66,24 @@ def table(figures: Sequence[Figure]) -> str:
             row.changes[figure.year] = figure
     years = sorted({year for row in rows.values() for year in row.versions})
     periods = sorted({period for row in rows.values() for period in row.changes})
-    head = ["Company", "Figure", *map(str, years), *(f"Change {period}" for period in periods)]
-    lines = [head, ["---", "---", *["--:"] * len(head[2:])]]
+    lines = [["Company", "Figure", *map(str, years)]]
+    moved = [["Company", "Change in", *periods]]  # one table for both runs over the edge
     sources: dict[tuple[str, str], list[str]] = {}  # lines from the same pages share an entry
     for (company, what), row in rows.items():
         cells = [_value(row.latest(year)) if year in row.versions else "" for year in years]
-        cells += [_moved(row, period) if period in row.changes else "" for period in periods]
         lines.append([company, what, *cells])
+        if row.changes:
+            cells = [_moved(row, period) if period in row.changes else "" for period in periods]
+            moved.append([company, what, *cells])
         sources.setdefault((company, _places(row)), []).append(_printed_name(row))
-    text = "\n".join(f"| {' | '.join(cell(text) for text in line)} |" for line in lines)
     below = [f"- {company}, {', '.join(n)}: {where}" for (company, where), n in sources.items()]
-    return "\n".join([text, "", "Sources:", "", *below])
+    parts = [_drawn(lines), *([_drawn(moved)] if periods else []), "Sources:", "\n".join(below)]
+    return "\n\n".join(parts)
+
+
+def _drawn(lines: Sequence[Sequence[str]]) -> str:
+    head, *rows = [f"| {' | '.join(cell(text) for text in line)} |" for line in lines]
+    return "\n".join([head, "|---|---|" + "--:|" * (len(lines[0]) - 2), *rows])
 
 
 @dataclass

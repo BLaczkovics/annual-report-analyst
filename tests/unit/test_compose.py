@@ -454,21 +454,26 @@ def test_many_changes_are_a_table_too() -> None:
         for change in explain_change(STORE, company, "total_assets", [2023, 2024, 2025]).changes
     ]
     assert len(figures) == 5
-    head, _, mol, mvm, *below = figures_text("", [*figures]).splitlines()
-    assert head == (
-        "| Company | Figure | 2023 | 2024 | 2025"
-        " | Change 2023 to 2024 | Change 2023 to 2025 | Change 2024 to 2025 |"
-    )
-    assert mol == (
-        "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438"
-        " | +770,876 (+10.0%) | +490,313 (+6.4%) | -280,563 (-3.3%) |"
-    )
-    assert mvm == (
+    text = figures_text("", [*figures])
+    values, changes, _, below = text.split("\n\n")
+    assert values.splitlines()[::2] == [
+        "| Company | Figure | 2023 | 2024 | 2025 |",
+        "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |",
+    ]
+    assert values.splitlines()[3] == (
         "| MVM | total assets, HUF million | 7,025,452"
-        " | 5,704,646 (restated, first published as 5,975,709) | 5,717,106"
+        " | 5,704,646 (restated, first published as 5,975,709) | 5,717,106 |"
+    )
+    assert changes.splitlines()[::2] == [
+        "| Company | Change in | 2023 to 2024 | 2023 to 2025 | 2024 to 2025 |",
+        "| MOL | total assets, HUF million"
+        " | +770,876 (+10.0%) | +490,313 (+6.4%) | -280,563 (-3.3%) |",
+    ]
+    assert changes.splitlines()[3] == (
+        "| MVM | total assets, HUF million"
         " | -1,049,743 (-14.9%), to 5,975,709 |  | +12,460 (+0.2%) |"
     )
-    assert below[-1] == (
+    assert below.splitlines()[-1] == (
         "- MVM, total assets: MVM annual report 2024, PDF page 8 (2023, 2024 as first published);"
         " MVM annual report 2025, PDF page 8 (2024, 2025)"
     )
@@ -481,9 +486,9 @@ def test_changes_of_ratios_and_payments_keep_their_unit_and_direction_in_a_table
     figures += [fact("MOL", "equity"), fact("MOL", "cash")]
     text = figures_text("", figures)
     assert "| -1.4 percentage points |" in text
-    assert (
-        "| MOL | dividends paid, HUF million | (194,982) | (215,057) | +20,075 (+10.3%) |" in text
-    )
+    assert "| MOL | dividends paid, HUF million | (194,982) | (215,057) |" in text
+    assert "| MOL | dividends paid, HUF million | +20,075 (+10.3%) |" in text
+    assert text.count("| MOL | equity, HUF million |") == 1, "no empty row among the changes"
 
 
 @pytest.mark.req("UI-1")

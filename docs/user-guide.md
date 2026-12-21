@@ -29,7 +29,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 **How to operate it.** Click one of the five examples on the empty page, or type a question, such as *What were MOL's total assets in 2025?* The empty page also lists the companies and years, and what the app cannot answer.
 
-**What you should see.** First the steps as they begin and finish, each with its time. When the answer is there, the list closes. Click *Done in …* to open it again, also for earlier questions.
+**What you should see.** First the steps as they begin and finish, each with its time. When the answer is there, the list closes. Click *Done in …* to open it again, also for earlier questions. If you send a question while another one is running, the running one stops, and its steps so far stay on the page.
 
 | Step | What it did |
 |---|---|
@@ -42,7 +42,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 Then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. If your question takes something for granted that is not so, the answer says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* If the app has only a similar figure, or you ask for an average, it says that it has no figure for exactly this.
 
-More than four figures come as a table with a column for each year, and the sources below it.
+More than four figures come as a table with a column for each year, changes in a second one, and the sources below.
 
 Below the answer, each line opens its source: the figure as printed, its status, the sums it was checked with, a link that opens the publisher's PDF at that page, and a picture of the table with the figure marked. Each sentence from the text opens its quote. If a company changed a figure in its next report, the answer gives the newer value and says what was published first.
 
@@ -65,7 +65,7 @@ To see why a passage was used or not, open *Passages for …* above the answer. 
 
 ### Take the answer into a spreadsheet
 
-*Download as a spreadsheet* below an answer gives an `.xlsx` file. *Figures* has every figure with company, year, unit, report, page, status and link. *Calculations* has the ratios and changes as formulas on these figures, so you can follow them, or change a figure and see the effect. Quotes stand on a sheet of their own, marked as not checked by sums.
+*Download as a spreadsheet* below an answer gives an `.xlsx` file. *Figures* has every figure with company, year, unit, report, page, status and link. *Calculations* has the ratios and changes as formulas on these figures, so you can follow them, or change a figure and see the effect. Quotes stand on a sheet of their own, marked as not checked by sums. If a company changed a figure later, the sheet says which value came first.
 
 ### Ratios and changes
 
