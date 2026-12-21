@@ -32,7 +32,8 @@ Use it as well for what drove a line, its drivers, or what is behind it.
 up, subtracted or divided, such as a total of two lines, a share of one line in another, or both \
 companies together, and no name above is that result. Or it asks for a line that statements have \
 and the list above does not, such as staff costs, goodwill or provisions. One step for all of it. \
-If one name above means what is asked, also in other words, use figure.
+If one name above means what is asked, also in other words, use figure. To compare figures \
+(which is higher, is one above the other) or for an average, write a figure for each of them.
 - narrative: search the text of the reports for {report_years}: management's commentary and the \
 notes to the accounts. Use it for reasons, risks, events, contracts, segments, and for every \
 figure that is not exactly one of the lines or ratios above: a similar line is no answer.

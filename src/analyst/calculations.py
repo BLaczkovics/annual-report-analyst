@@ -8,9 +8,10 @@ import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import combinations
+from typing import get_args
 
 from analyst import question as read
-from analyst.claims import names
+from analyst.claims import names, names_no_line, places
 from analyst.plans import (
     CalculationStep,
     ChangeStep,
@@ -23,7 +24,7 @@ from analyst.plans import (
     WrittenResult,
 )
 from analyst.ratios import RATIOS, SUMS, words
-from analyst.types import Sign
+from analyst.types import Item, Sign
 from analyst.wording import stems
 
 _SUMS = {words(name): RATIOS[name] for name in SUMS}
@@ -100,6 +101,21 @@ def _names(name: str, key: str) -> set[str]:
     return _meaning(" ".join([name, *names(words(key))]))
 
 
+def named_in(text: str, company: str, lines: Lines) -> list[str]:
+    """The lines and ratios that a text names with one of their usual names, the longest first."""
+    known = [key for key in lines.keys.get(company, {}).values() if key in get_args(Item)]
+    spans = [
+        (found.start(), found.end(), key)
+        for key in [*known, *RATIOS]
+        for found in places(names(words(key)), text)
+    ]
+    kept: list[tuple[int, int, str]] = []
+    for start, end, key in sorted(spans, key=lambda one: one[0] - one[1]):
+        if all(end <= other[0] or start >= other[1] for other in kept):
+            kept.append((start, end, key))
+    return [key for _, _, key in sorted(kept)]
+
+
 def covers(formula: Formula, topic: str, companies: Sequence[str], lines: Lines) -> bool:
     """Say whether the lines that were picked are all that a text is about."""
     known: set[str] = set(_WEAK)
@@ -137,11 +153,13 @@ def steps(
             terms = [term for one in picked if one.is_named for term in one.terms]
         strange = [one.name for one in picked if not one.is_named]
         fits = len(strange) <= 1 and len(strange) < len(picked) and not _overlap(terms, lines)
+        calculates = read.asks_to_calculate(question) and not names_no_line(question)
+        single = not strange and (_cancels(terms) or not calculates)
         for years in periods:
-            if len(terms) == 1 or not is_whole or (not strange and _cancels(terms)):
+            if len(terms) == 1 or not is_whole or single:
                 for term in terms:
                     yield line(term.company, term.item, years or [term.year], False)
-            elif fits:
+            elif fits and calculates:
                 yield from _calculation(terms, years, strange)
 
 

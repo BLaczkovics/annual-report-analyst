@@ -12,6 +12,7 @@ from typing import get_args
 from analyst import calculations
 from analyst import question as read
 from analyst.calculations import Lines
+from analyst.claims import names_no_line
 from analyst.plans import (
     MAX_STEPS,
     CalculationStep,
@@ -130,6 +131,13 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
                 item = calculations.known_line(company, written.asks, lines) or named
                 if years := _years_for(company, [], direction, asked, False, reports):
                     yield calculations.line(company, item, years, direction)
+        elif isinstance(written, WrittenCalculation) and (
+            not any(isinstance(step, CalculationStep | RatioStep) for step in worked_out)
+            and (figures := _named(question, written.asks, meant, lines))
+        ):
+            for company, item in figures:
+                if years := _years_for(company, [], direction, asked, False, reports):
+                    yield calculations.line(company, item, years, direction)
         elif isinstance(written, WrittenCalculation):
             yield from worked_out
             lost = calculations.missing(picked, meant, lines) if picked else []
@@ -149,6 +157,15 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
                 yield calculations.line(written.company, printed, years, change)
             elif years:
                 yield _figure(question, written, change, years)
+
+
+def _named(
+    question: str, asks: str, companies: Sequence[str], lines: Lines
+) -> list[tuple[str, str]]:
+    """What is compared or averaged. The model took such a question for a calculation."""
+    if read.asks_to_calculate(question) and not names_no_line(question):
+        return []
+    return [(who, item) for who in companies for item in calculations.named_in(asks, who, lines)]
 
 
 def _missing(

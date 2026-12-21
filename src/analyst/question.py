@@ -58,6 +58,14 @@ _HOW_MUCH = re.compile(
     r"|what (?:was|were|is|are|did|does))\b",
     re.IGNORECASE,
 )
+_CALCULATES = re.compile(
+    r"\b(?:plus|minus|less|sum|total|together|combined?|both companies|add(?:s|ed|ing)?|subtract\w*"
+    r"|differen\w+|differ|exceed\w*|share|percent\w*|per cent|proportion|fraction|part of|times"
+    r"|multiple|ratio|per|for (?:every|each)|divided|after|before|without|excluding|net of|left"
+    r"|remain\w*|how much (?:more|less|higher|lower|bigger|larger|smaller|greater))\b"
+    r"|%|[^\W\d]\s*[/+−]\s*[^\W\d]|\s-\s",  # noqa: RUF001
+    re.IGNORECASE,
+)
 _SHARE = re.compile(
     r"\b(?:share|percent\w*|per cent|proportion|fraction|part of)\b|%", re.IGNORECASE
 )
@@ -140,6 +148,11 @@ def asks_for_an_amount(question: str) -> bool:
 def asks_how_much(question: str) -> bool:
     """Say whether it wants an amount, which the statements may have."""
     return bool(_HOW_MUCH.search(question)) and asks_for_an_amount(question)
+
+
+def asks_to_calculate(question: str) -> bool:
+    """Say whether it has a word for adding, subtracting or dividing. A comparison has none."""
+    return bool(_CALCULATES.search(question)) and not re.search(_AVERAGE, question, re.IGNORECASE)
 
 
 def share_or_multiple(question: str) -> Literal["percent", "times"] | None:
