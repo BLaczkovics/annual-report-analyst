@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
-from analyst.pictures import file_name
-from ingest.pictures import draw
 from PIL import Image, ImageChops
 
+from analyst.pictures import file_name
+from ingest.pictures import draw
 from tests.ingest.saved import MANIFEST
 
 ROOT = Path(__file__).parents[2]

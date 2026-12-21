@@ -10,8 +10,15 @@ from analyst.types import Fact, Item, Passage
 _FACTS = """
     SELECT f.id, r.company, r.title AS report, f.statement, f.label, f.item, f.year, f.value,
            f.value_printed AS printed, f.currency, f.scale, f.page_pdf, f.page_printed,
-           f.parser, f.remark, f.status,
-           (SELECT coalesce(list({'rule': c.rule, 'passed': c.passed} ORDER BY c.id), [])
+           f.parser, f.remark, f.status, r.url, f.bbox AS box,
+           (SELECT [min(o.bbox[2]), max(o.bbox[4])] FROM facts o
+            WHERE f.bbox IS NOT NULL AND o.bbox IS NOT NULL
+            AND o.report_id = f.report_id AND o.page_pdf = f.page_pdf HAVING count(*) > 0
+           ) AS "table",
+           (SELECT coalesce(list({
+                'rule': c.rule, 'passed': c.passed, 'between_statements':
+                len(list_distinct([string_split(id, '/')[2] FOR id IN c.fact_ids])) > 1
+            } ORDER BY c.id), [])
             FROM checks c WHERE list_contains(c.fact_ids, f.id)) AS checks
     FROM facts f JOIN reports r ON r.id = f.report_id
 """
@@ -26,7 +33,7 @@ _PARTS = """
 
 _SEARCH = """
     SELECT c.id, r.company, r.title AS report, r.fiscal_year AS year, c.kind, c.section, c.text,
-           c.page_pdf, c.page_printed,
+           c.page_pdf, c.page_printed, r.url,
            array_cosine_similarity(c.embedding, $vector::FLOAT[1024]) AS score
     FROM chunks c JOIN reports r ON r.id = c.report_id
     WHERE r.company = $company AND list_contains($years, r.fiscal_year)
@@ -49,6 +56,13 @@ class Store:
         }
         self.companies = list(self.reports)
         self.report_years = sorted({year for years in self.reports.values() for year in years})
+        self.figure_years: dict[str, tuple[int, ...]] = {
+            str(company): tuple(years)
+            for company, years in db.execute(
+                "SELECT r.company, list(DISTINCT f.year ORDER BY f.year) FROM facts f"
+                " JOIN reports r ON r.id = f.report_id GROUP BY r.company"
+            ).fetchall()
+        }
         self.years = [
             int(year)
             for (year,) in db.execute("SELECT DISTINCT year FROM facts ORDER BY 1").fetchall()
@@ -69,6 +83,11 @@ class Store:
         signs = dict(cursor.execute(_PARTS, [total.id]).fetchall())
         found = self._facts("WHERE list_contains(?, f.id) ORDER BY f.row_no", [list(signs)])
         return [(signs[fact.id], fact) for fact in found if fact.id != total.id]
+
+    def statement_pages(self) -> list[tuple[str, int]]:
+        """The report and the PDF page of every table that figures were read from."""
+        query = "SELECT DISTINCT report_id, page_pdf FROM facts ORDER BY ALL"
+        return self._connection.cursor().execute(query).fetchall()
 
     def _facts(self, where: str, values: list[object]) -> list[Fact]:
         cursor = self._connection.cursor()  # one for each call, so threads do not mix

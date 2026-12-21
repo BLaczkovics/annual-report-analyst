@@ -1,0 +1,27 @@
+"""Draws the pages with statements, so that the app can show where a figure stands."""
+
+from pathlib import Path
+
+from analyst.pictures import SCALE, file_name
+from ingest.download import fetch
+from ingest.manifest import Report
+
+
+def draw(report: Report, raw: Path, folder: Path, again: bool = False) -> list[str]:
+    """Write a picture of each page that is not there yet, and return the names of the new ones."""
+    pages = [
+        page
+        for places in report.statements.values()
+        for page in range(places.pages[0], places.pages[1] + 1)
+    ]
+    wanted = [page for page in pages if again or not (folder / file_name(report.id, page)).exists()]
+    if not wanted:
+        return []
+    import pypdfium2  # only the image that reads PDFs has it
+
+    folder.mkdir(parents=True, exist_ok=True)
+    with pypdfium2.PdfDocument(fetch(report.pdf, raw)) as pdf:
+        for page in wanted:
+            picture = pdf[page - 1].render(scale=SCALE).to_pil().convert("L")
+            picture.save(folder / file_name(report.id, page), lossless=True)
+    return [file_name(report.id, page) for page in wanted]

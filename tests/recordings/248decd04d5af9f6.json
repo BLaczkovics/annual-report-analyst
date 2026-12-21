@@ -1,0 +1,249 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: Total assets, equity and cash of MOL and MVM since 2023\n\nFigures that were found:\nfigure_1: MOL, total assets, 2023\nfigure_2: MOL, total assets, 2024\nfigure_3: MOL, total assets, 2025\nfigure_4: MOL, equity, 2023\nfigure_5: MOL, equity, 2024\nfigure_6: MOL, equity, 2025\nfigure_7: MOL, cash, 2023\nfigure_8: MOL, cash, 2024\nfigure_9: MOL, cash, 2025\nfigure_10: MVM, total assets, 2023\nfigure_11: MVM, total assets, 2024\nfigure_12: MVM, total assets, 2025\nfigure_13: MVM, equity, 2023\nfigure_14: MVM, equity, 2024\nfigure_15: MVM, equity, 2025\nfigure_16: MVM, cash, 2023\nfigure_17: MVM, cash, 2024\nfigure_18: MVM, cash, 2025\n\nStatements about them. All of them are true:\n1. MOL's total assets rose from 2023 to 2025.\n2. MOL's total assets rose from 2023 to 2024.\n3. MOL's total assets fell from 2024 to 2025.\n4. MOL's equity rose from 2023 to 2025.\n5. MOL's equity rose from 2023 to 2024.\n6. MOL's equity fell from 2024 to 2025.\n7. MOL's cash fell from 2023 to 2025.\n8. MOL's cash rose from 2023 to 2024.\n9. MOL's cash fell from 2024 to 2025.\n10. MVM's total assets fell from 2023 to 2025.\n11. MVM's total assets fell from 2023 to 2024.\n12. MVM's total assets rose from 2024 to 2025.\n13. MVM's equity rose from 2023 to 2025.\n14. MVM's equity rose from 2023 to 2024.\n15. MVM's equity fell from 2024 to 2025.\n16. MVM's cash rose from 2023 to 2025.\n17. MVM's cash rose from 2023 to 2024.\n18. MVM's cash fell from 2024 to 2025.\n19. MOL's total assets were higher than MVM's in 2023.\n20. MOL's total assets were higher than MVM's in 2024.\n21. MOL's total assets were higher than MVM's in 2025.\n22. MOL's equity was higher than MVM's in 2023.\n23. MOL's equity was higher than MVM's in 2024.\n24. MOL's equity was higher than MVM's in 2025.\n25. MOL's cash was higher than MVM's in 2023.\n26. MOL's cash was higher than MVM's in 2024.\n27. MOL's cash was higher than MVM's in 2025.\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most four, or none if it only asks for the figures."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        },
+        "figure_2": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 2",
+          "type": "string"
+        },
+        "figure_3": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 3",
+          "type": "string"
+        },
+        "figure_4": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 4",
+          "type": "string"
+        },
+        "figure_5": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 5",
+          "type": "string"
+        },
+        "figure_6": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 6",
+          "type": "string"
+        },
+        "figure_7": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 7",
+          "type": "string"
+        },
+        "figure_8": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 8",
+          "type": "string"
+        },
+        "figure_9": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 9",
+          "type": "string"
+        },
+        "figure_10": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 10",
+          "type": "string"
+        },
+        "figure_11": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 11",
+          "type": "string"
+        },
+        "figure_12": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 12",
+          "type": "string"
+        },
+        "figure_13": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 13",
+          "type": "string"
+        },
+        "figure_14": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 14",
+          "type": "string"
+        },
+        "figure_15": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 15",
+          "type": "string"
+        },
+        "figure_16": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 16",
+          "type": "string"
+        },
+        "figure_17": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 17",
+          "type": "string"
+        },
+        "figure_18": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 18",
+          "type": "string"
+        },
+        "statements": {
+          "items": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "type": "integer"
+          },
+          "maxItems": 4,
+          "title": "Statements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1",
+        "figure_2",
+        "figure_3",
+        "figure_4",
+        "figure_5",
+        "figure_6",
+        "figure_7",
+        "figure_8",
+        "figure_9",
+        "figure_10",
+        "figure_11",
+        "figure_12",
+        "figure_13",
+        "figure_14",
+        "figure_15",
+        "figure_16",
+        "figure_17",
+        "figure_18",
+        "statements"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T12:15:01.956173472Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"quantity\": \"Total assets, equity and cash of MOL and MVM since 2023\",\n  \"figure_1\": \"asked for\",\n  \"figure_2\": \"asked for\",\n  \"figure_3\": \"asked for\",\n  \"figure_4\": \"asked for\",\n  \"figure_5\": \"asked for\",\n  \"figure_6\": \"asked for\",\n  \"figure_7\": \"asked for\",\n  \"figure_8\": \"asked for\",\n  \"figure_9\": \"asked for\",\n  \"figure_10\": \"asked for\",\n  \"figure_11\": \"asked for\",\n  \"figure_12\": \"asked for\",\n  \"figure_13\": \"asked for\",\n  \"figure_14\": \"asked for\",\n  \"figure_15\": \"asked for\",\n  \"figure_16\": \"asked for\",\n  \"figure_17\": \"asked for\",\n  \"figure_18\": \"asked for\",\n  \"statements\": [1, 2, 3, 4]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5230050007,
+    "load_duration": 869029,
+    "prompt_eval_count": 1050,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 539462000,
+    "eval_count": 250,
+    "eval_duration": 4561051000
+  }
+}

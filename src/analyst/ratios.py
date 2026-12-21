@@ -59,6 +59,15 @@ class Definition:
         parts = [f"({part})" if {"+", "-"} & {*part.split()} else part for part in (top, bottom)]
         return " / ".join(parts)
 
+    def spreadsheet(self, cells: Mapping[Item, str]) -> str:
+        """The same calculation with the cells of a spreadsheet."""
+
+        def total(items: tuple[Item, ...], sign: str) -> str:
+            return sign.join(f"ABS({cells[i]})" if i in _AMOUNTS else cells[i] for i in items)
+
+        top = "-".join([total(self.plus, "+"), *([total(self.minus, "-")] if self.minus else [])])
+        return f"({top})/({total(self.divided_by, '+')})" if self.divided_by else top
+
     def calculate(self, values: Mapping[Item, Decimal]) -> Decimal:
         """Raises ValueError if the result would mean nothing."""
 

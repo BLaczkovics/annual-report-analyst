@@ -56,6 +56,7 @@ class SumCheck(BaseModel):
 
     rule: str
     passed: bool
+    between_statements: bool = False  # it compares one line as two statements print it
 
 
 class Fact(BaseModel):
@@ -81,6 +82,13 @@ class Fact(BaseModel):
     first_printed: str | None = None  # by an earlier report, if the company changed it later
     status: Status
     checks: tuple[SumCheck, ...]  # the sums that cover it
+    url: str = ""  # of the report
+    box: tuple[float, float, float, float] | None = None  # left, top, right, bottom on the page
+    table: tuple[float, float] | None = None  # top and bottom of all figures on the page
+
+    @property
+    def link(self) -> str:
+        return f"{self.url}#page={self.page_pdf}"
 
     @property
     def amount(self) -> str:
@@ -229,6 +237,11 @@ class Passage(BaseModel):
     score: float  # cosine similarity with the search, 1 is the same direction
     rerank_score: float | None = None  # how well it fits the query, 0 to 1
     grade: Grade | None = None  # what the language model says about it
+    url: str = ""  # of the report
+
+    @property
+    def link(self) -> str:
+        return f"{self.url}#page={self.page_pdf}"
 
 
 class SearchResult(BaseModel):

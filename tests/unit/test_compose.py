@@ -8,7 +8,7 @@ from analyst.compose import about_figures, about_text, below, plain
 from analyst.ratios import Ratio
 from analyst.statements import statements
 from analyst.store import Store
-from analyst.tools import compute_ratio, explain_change
+from analyst.tools import compute_ratio, explain_change, lookup_fact
 from analyst.types import (
     Calculation,
     Change,
@@ -403,20 +403,37 @@ def test_signs_in_a_report_do_not_change_the_page() -> None:
 
 @pytest.mark.req("UI-1")
 def test_many_figures_are_a_table() -> None:
-    figures = [
-        fact(company, "total_assets", year)
+    figures: list[Figure] = [
+        figure
         for company in ("MOL", "MVM")
-        for year in (2023, 2024, 2025)
+        for figure in lookup_fact(STORE, company, "total_assets", [2023, 2024, 2025]).facts
     ]
     text = figures_text("Total assets of MOL and MVM since 2023", figures)
-    head, _, mol, mvm = text.splitlines()
-    assert head == "| Company | Figure | 2023 | 2024 | 2025 | Source |"
-    assert mol == (
-        "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |"
-        " Total assets: MOL annual report 2024, PDF page 53 (2023);"
-        " MOL annual report 2025, PDF page 199 (2024, 2025) |"
-    )
+    head, _, mol, mvm, *below = text.splitlines()
+    assert head == "| Company | Figure | 2023 | 2024 | 2025 |"
+    assert mol == "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |"
     assert "| 7,025,452 | 5,704,646 (restated, first published as 5,975,709) | 5,717,106 |" in mvm
+    assert below == [
+        "",
+        "Sources:",
+        "",
+        "- MOL, total assets: MOL annual report 2024, PDF page 53 (2023);"
+        " MOL annual report 2025, PDF page 199 (2024, 2025)",
+        "- MVM, total assets: MVM annual report 2024, PDF page 8 (2023);"
+        " MVM annual report 2025, PDF page 8 (2024, 2025)",
+    ]
+
+
+@pytest.mark.req("UI-1")
+def test_lines_from_the_same_pages_share_a_source() -> None:
+    items: tuple[Item, ...] = ("total_assets", "equity", "cash", "inventories", "payables")
+    text = figures_text("", [fact("MVM", item) for item in items])
+    assert text.endswith(
+        "- MVM, total assets, cash (printed as Cash and cash equivalents), inventories:"
+        " MVM annual report 2025, PDF page 8\n"
+        "- MVM, equity, payables (printed as Trade payables and other non-derivative financial"
+        " liabilities): MVM annual report 2025, PDF page 9"
+    )
 
 
 @pytest.mark.req("UI-1")
@@ -425,7 +442,7 @@ def test_table_has_ratios_and_leaves_changes_as_sentences() -> None:
         ratio(company, name)
         for company in ("MOL", "MVM")
         for name in ("operating_margin", "current_ratio", "net_debt")
-    ]  # type: ignore[misc]
+    ]
     text = figures_text("", [*figures, change("MOL", "revenue")])
     assert "| MOL | operating margin | 5." in text
     assert "| MOL | net debt, HUF million | " in text
@@ -446,3 +463,14 @@ def test_unchecked_figure_is_marked_in_the_table() -> None:
 def test_few_figures_stay_sentences() -> None:
     figures = [fact("MOL", "inventories", year) for year in (2023, 2024, 2025)]
     assert "| Company |" not in figures_text("", figures)
+
+
+@pytest.mark.req("UI-1")
+@pytest.mark.parametrize(("said", "shown"), [(1, True), (3, False)])
+def test_a_table_has_no_long_list_of_movements_above_it(said: int, shown: bool) -> None:
+    figures = [fact("MOL", "inventories", year) for year in (2023, 2024, 2025)]
+    figures += [fact("MOL", "cash", year) for year in (2023, 2024, 2025)]
+    chosen = statements(figures)[:said]
+    text = figures_text("", figures, Choice(statements=chosen))
+    assert (chosen[0] in text) == shown
+    assert "| MOL | cash, HUF million |" in text

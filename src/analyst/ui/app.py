@@ -2,27 +2,23 @@
 
 import streamlit as st
 
-from analyst.cite import inputs
-from analyst.compose import plain
 from analyst.config import Settings
 from analyst.graph.build import Analyst
-from analyst.graph.state import State
 from analyst.llm import LLM, LLMError
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
-from analyst.types import Answer, Calculation, Change, Fact, Figure, Finding, money
-from analyst.ui.describe import cell, describe
-
-EXAMPLE = "What were MOL's total assets in 2025?"
+from analyst.ui.show import show_answer, show_passages
+from analyst.ui.start import CANNOT, EXAMPLES, coverage
+from analyst.ui.turn import Turn
 
 
 @st.cache_resource
-def connect() -> tuple[LLM, Reranker, Analyst]:
+def connect() -> tuple[LLM, Reranker, Store, Analyst]:
     """What all visitors share."""
     settings = Settings.from_env()
     llm, store, reranker = LLM(settings), Store(settings.database), Reranker(settings)
-    return llm, reranker, Analyst(llm, store, Searcher(llm, reranker, store))
+    return llm, reranker, store, Analyst(llm, store, Searcher(llm, reranker, store))
 
 
 @st.fragment(run_every=5)
@@ -50,70 +46,48 @@ def show_models(llm: LLM) -> None:
         st.success("Models are loaded on the GPU.")
 
 
-def show_fact(fact: Fact) -> None:
-    st.markdown(
-        f"**{fact.label}, {fact.year}: {fact.amount}**  \n"
-        f"**Source:** {fact.report}, PDF page {fact.page_pdf}, "
-        f"printed page {fact.page_printed}  \n"
-        f"**Status:** {fact.status}, read with {fact.parser}"
-    )
-    for check in fact.checks:
-        st.markdown(f"- {'right' if check.passed else '**wrong**'}: {check.rule}")
+def show(turn: Turn, key: str) -> None:
+    """Draw a finished turn. The live one has the same parts in the same places."""
+    st.chat_message("user").write(turn.question)
+    with st.chat_message("assistant"):
+        with st.status(turn.label, state="error" if turn.error else "complete"):
+            for step in turn.steps:
+                st.markdown(step)
+        if turn.error:
+            st.error(turn.error)
+        for search in turn.searches:
+            show_passages(search)
+        if turn.answer:
+            show_answer(turn.answer, turn.question, key, PAGES)
 
 
-def show_source(figure: Figure) -> None:
-    """The printed figures behind a figure of the answer, and for a change every line of it."""
-    with st.expander(f"{figure.label}, {figure.company}, {figure.year}: {figure.amount}"):
-        ratio = figure.new if isinstance(figure, Change) else figure
-        if isinstance(ratio, Calculation):
-            st.markdown(f"**Formula:** {ratio.formula}")
-        if isinstance(figure, Change) and figure.parts:
-            rows = [
-                f"| {cell(p.new.label)} | {p.old.printed} | {p.new.printed} "
-                f"| {money(p.effect, p.new, '+')} |"
-                for p in figure.parts
-            ]
-            head = f"| Line | {figure.old.year} | {figure.new.year} | Effect |\n|---|--:|--:|--:|\n"
-            st.markdown(head + "\n".join(rows))
-        for fact in inputs(figure):
-            show_fact(fact)
+def run(turn: Turn) -> None:
+    """Answer a question, and show each step as it happens."""
+    st.chat_message("user").write(turn.question)
+    with st.chat_message("assistant"), st.status("Working", expanded=True) as status:
+        shown = 0
+        for node in turn.run(analyst):
+            for step in turn.steps[shown:]:
+                st.markdown(step)
+            shown = len(turn.steps)
+            status.update(label=f"Working: {node}")
 
 
-def show_quote(finding: Finding) -> None:
-    """The words of the report behind a sentence about its text."""
-    passage = finding.passage
-    with st.expander(f"Quote from {passage.report}, PDF page {passage.page_pdf}"):
-        st.markdown(f"> {plain(finding.quote)}")
-        st.markdown(f"**Section:** {plain(passage.section) or 'none'}, no sum checks its numbers")
-
-
-def show_answer(answer: Answer) -> None:
-    st.markdown(answer.text)
-    for figure in answer.figures:
-        show_source(figure)
-    for finding in answer.findings:
-        show_quote(finding)
-
-
-def ask(analyst: Analyst, question: str) -> Answer | None:
-    with st.status("Working on it", expanded=True) as status:
-        state: State = {}
-        try:
-            for node, state in analyst.stream(question):
-                timing = state["timings"][-1]
-                st.markdown(f"**{node}** ({timing.seconds:.1f} s): {describe(node, state)}")
-        except LLMError as error:
-            status.update(label="Stopped", state="error")
-            st.error(str(error))
-            return None
-        seconds = sum(timing.seconds for timing in state["timings"])
-        status.update(label=f"Done in {seconds:.1f} s", state="complete", expanded=False)
-    return state["answer"]
+def show_start(store: Store) -> None:
+    st.markdown("I answer questions about these annual reports:")
+    st.markdown(coverage(store.reports, store.figure_years))
+    st.markdown("Every figure comes with its page and the sums that confirm it. For example:")
+    for kind, example in EXAMPLES:
+        what, button = st.columns([1, 3], vertical_alignment="center")
+        what.markdown(f"**{kind}**")
+        button.button(example, on_click=st.session_state.update, args=({"asked": example},))
+    st.markdown(CANNOT)
 
 
 st.set_page_config(page_title="Annual Report Analyst")
 st.title("Annual Report Analyst")
-llm, reranker, analyst = connect()
+llm, reranker, store, analyst = connect()
+PAGES = llm.settings.database.parent / "pages"
 if llm.settings.mode == "replay":
     st.info("Replay mode: answers are recorded, no model is running.")
 else:
@@ -123,15 +97,18 @@ else:
     except LLMError as error:
         st.warning(f"The text of the reports cannot be searched. {error}")
 
-history: list[tuple[str, Answer]] = st.session_state.setdefault("history", [])
-for old_question, old_answer in history:
-    st.chat_message("user").write(old_question)
-    with st.chat_message("assistant"):
-        show_answer(old_answer)
+history: list[Turn] = st.session_state.setdefault("history", [])
+start = st.empty()  # keeps its place, so nothing of it stays on the page while it is replaced
+for number, turn in enumerate(history):
+    show(turn, key=f"download-{number}")
 
-if question := st.chat_input(EXAMPLE):
-    st.chat_message("user").write(question)
-    with st.chat_message("assistant"):
-        if answer := ask(analyst, question):
-            show_answer(answer)
-            history.append((question, answer))
+question = st.chat_input(EXAMPLES[0][1]) or st.session_state.pop("asked", None)
+if question:
+    start.empty()
+    turn = Turn(question)
+    run(turn)
+    history.append(turn)
+    st.rerun()  # draws the finished turn as it will stay
+elif not history:
+    with start.container():
+        show_start(store)

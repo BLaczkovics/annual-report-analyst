@@ -1,6 +1,8 @@
 """Puts the nodes together."""
 
-from collections.abc import Iterator
+import time
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from typing import Any, cast
 
 from langchain_core.runnables import RunnableConfig
@@ -19,6 +21,16 @@ from analyst.store import Store
 
 # The longest way through the graph: every step is a ratio with the most inputs.
 MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.values()))
+
+
+@dataclass(frozen=True)
+class Event:
+    """A step that begins, or ends with the state after it."""
+
+    node: str
+    inside: bool  # a step of the search, which has a graph of its own
+    seconds: float | None = None  # None while it is running
+    state: Mapping[str, Any] | None = None
 
 
 class Analyst:
@@ -46,17 +58,24 @@ class Analyst:
 
     def stream(self, question: str) -> Iterator[tuple[str, State]]:
         """Yield the name of each node when it is done, with the state after it."""
-        state: State = {}
+        for event in self.watch(question):
+            if event.state is not None and not event.inside:
+                yield event.node, cast(State, event.state)
+
+    def watch(self, question: str) -> Iterator[Event]:
+        """Yield every step when it begins and when it is done, also those of the search."""
         start: State = {"question": question}
         limits: RunnableConfig = {"recursion_limit": MAX_NODES}
-        modes: list[StreamMode] = ["updates", "values"]
-        for mode, chunk in self._graph.stream(start, limits, stream_mode=modes):
-            if mode == "updates":
-                (name,) = cast(dict[str, Any], chunk)
-            else:
-                state = cast(State, chunk)
-                if state.get("timings"):
-                    yield name, state
+        modes: list[StreamMode] = ["tasks", "values"]
+        begun: dict[tuple[str, ...], tuple[str, float]] = {}  # the open step of each graph
+        stream = self._graph.stream(start, limits, stream_mode=modes, subgraphs=True)
+        for graph, mode, chunk in cast(Iterator[tuple[tuple[str, ...], str, Any]], stream):
+            if mode == "tasks" and "result" not in chunk:
+                begun[graph] = chunk["name"], time.perf_counter()
+                yield Event(chunk["name"], bool(graph))
+            elif mode == "values" and graph in begun:
+                node, since = begun.pop(graph)
+                yield Event(node, bool(graph), time.perf_counter() - since, chunk)
 
     def answer(self, question: str) -> State:
         """Return the final state: answer, plan, results and timings."""

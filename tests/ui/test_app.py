@@ -6,9 +6,9 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from analyst.cite import cell
 from analyst.llm import LLM, ModelState, Unavailable
 from analyst.rag.rerank import Reranker
-from analyst.ui.describe import cell
 
 APP = Path(__file__).parents[2] / "src" / "analyst" / "ui" / "app.py"
 

@@ -59,6 +59,7 @@ ENV STREAMLIT_SERVER_HEADLESS=true \
 COPY --from=build /venv /venv
 COPY src ./src
 COPY data/analyst.duckdb ./data/
+COPY data/pages ./data/pages/
 COPY --from=reranker / ./models/ms-marco-minilm-l6/
 USER analyst
 EXPOSE 8501

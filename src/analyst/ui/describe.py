@@ -1,8 +1,12 @@
 """Says in one line what a node has just done, for the page and for traces."""
 
+from collections import Counter
+from collections.abc import Sequence
+
 from analyst.graph.state import State
 from analyst.plans import ChangeStep, FactStep, NarrativeStep, RatioStep, Step
-from analyst.types import SearchResult, Writing
+from analyst.rag.graph import SearchState
+from analyst.types import SearchResult, SumCheck, Writing
 
 
 def _step(step: Step) -> str:
@@ -20,8 +24,12 @@ def _step(step: Step) -> str:
     return f"{step.company}, {what.replace('_', ' ')}, {years}"
 
 
+def _quoted(queries: Sequence[str]) -> str:
+    return ", ".join(f'"{query}"' for query in queries)
+
+
 def _search(search: SearchResult) -> str:
-    passes = [", ".join(f'"{query}"' for query in queries) for queries in search.queries]
+    passes = [_quoted(queries) for queries in search.queries]
     kept = len(search.found)
     line = f"searched {', then '.join(passes)}; kept {kept} of {len(search.passages)} passages"
     pages = [f"{year}, PDF page {numbers}" for year, numbers in search.pages().items()]
@@ -49,13 +57,13 @@ def describe(node: str, state: State) -> str:
             return f"refused: {state['plan'].refusal}".replace("_", " ")
         return "; ".join(_step(step) for step in state["plan"].steps)
     if node in ("facts", "calculate", "research"):
-        result = list(state["results"].values())[-1]
-        found = [f"{figure.label} {figure.year}: {figure.amount}" for figure in result.figures]
+        task, result = list(state["results"].items())[-1]
+        asked = next(_step(one.step) for one in state["tasks"] if one.id == task)
         if result.search:
-            found.append(_search(result.search))
-            return "; ".join(found)
+            return f"{asked} → {_search(result.search)}"
+        found = [f"{figure.label} {figure.year}: {figure.amount}" for figure in result.figures]
         found += [f"not found: {name}" for name in result.missing]
-        return "; ".join(found + result.errors)
+        return f"{asked} → {'; '.join(found + result.errors)}"
     if node == "synthesise":
         return _writing(state["draft"])
     if state["problems"]:
@@ -64,6 +72,35 @@ def describe(node: str, state: State) -> str:
     return "every quote is in its passage" if checked else "nothing to check"
 
 
-def cell(text: str) -> str:
-    """A bar in a label would shift all figures of a table by one column."""
-    return text.replace("|", "\\|")
+def describe_search(node: str, state: SearchState) -> str:
+    """The same for the steps inside a search."""
+    if failed := state.get("failed"):
+        return f"stopped: {failed}"
+    if node == "rewrite":
+        return (
+            f"search for {_quoted(state['queries'][-1])}"
+            if state["queries"][-1]
+            else "no new words"
+        )
+    if node == "retrieve":
+        found = {passage.id for _, passages in state["candidates"] for passage in passages}
+        return f"{len(found)} passages are close in meaning"
+    if node == "rerank":
+        scores = [passage.rerank_score or 0 for passage in state["chosen"]]
+        if not scores:
+            return "nothing to read"
+        return (
+            f"kept the {len(scores)} that fit best, scores {max(scores):.2f} to {min(scores):.2f}"
+        )
+    judged = state.get("passages", [])[-len(state["chosen"]) :] if state["chosen"] else []
+    counts = Counter(passage.grade for passage in judged)
+    return "; ".join(f"{grade}: {number}" for grade, number in counts.items()) or "nothing to judge"
+
+
+def check_line(check: SumCheck) -> str:
+    """A company can print two values for one line. That is no wrong sum."""
+    if check.passed:
+        return f"- right: {check.rule}"
+    if check.between_statements:
+        return f"- the report prints another value in another statement: {check.rule}"
+    return f"- **wrong**: {check.rule}"

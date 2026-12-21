@@ -1,13 +1,13 @@
 """What stands on the page before the first question, beside an answer, and after the next one."""
 
 import pytest
-from analyst.ui.start import EXAMPLES
 from streamlit.testing.v1 import AppTest
 
 from analyst.config import Settings
 from analyst.graph.build import Analyst
 from analyst.llm import LLM
 from analyst.store import Store
+from analyst.ui.start import EXAMPLES
 from tests.ui.test_app import open_page
 
 ASSETS = "What were MOL's total assets in 2025?"
@@ -128,7 +128,7 @@ def test_ratio_shows_formula_inputs_and_links_to_their_pages(page: AppTest) -> N
 def test_source_shows_a_picture_of_each_page_once(page: AppTest) -> None:
     ask(page, NET_DEBT)  # debt is on page 9, cash on page 8
     (source,) = [box for box in page.expander if box.label.startswith("net debt")]
-    assert len(source.get("imgs")) == 2
+    assert [type(child).__name__ for child in source.children.values()].count("Image") == 2
 
 
 @pytest.mark.req("UI-6")
@@ -146,3 +146,19 @@ def test_error_stays_with_its_question(page: AppTest) -> None:
     assert "never recorded" in page.error[0].value
     assert page.status[0].label == "Stopped"
     assert "HUF 8,193,438 million" in words(page)
+
+
+@pytest.mark.req("UI-1", "UI-5")
+def test_years_of_one_line_share_a_box(page: AppTest) -> None:
+    ask(page, "Total assets, equity and cash of MOL and MVM since 2023")
+    assert "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |" in words(page)
+    assert [box.label for box in page.expander] == [
+        "Total assets, MOL: 2023, 2024, 2025",
+        "Total equity, MOL: 2023, 2024, 2025",
+        "Cash and cash equivalents, MOL: 2023, 2024, 2025",
+        "Total assets, MVM: 2023, 2024, 2025",
+        "Equity, MVM: 2023, 2024, 2025",
+        "Cash and cash equivalents, MVM: 2023, 2024, 2025",
+    ]
+    kinds = [type(child).__name__ for child in page.expander[0].children.values()]
+    assert kinds.count("Image") == 2, "2024 and 2025 stand on one page"

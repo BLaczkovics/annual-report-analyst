@@ -51,6 +51,7 @@ from ingest.fallback import (
 from ingest.manifest import MANIFEST, PageRange, Report, load
 from ingest.normalise import UnreadableTable
 from ingest.parse import Docling, ParsedFact, Statement, read_report
+from ingest.pictures import draw
 
 Embed = Callable[[Sequence[str]], list[list[float]]]
 
@@ -375,6 +376,11 @@ def main() -> int:
         settings.embedding_model,
         again=options.all,
     )
+    folder = settings.database.parent / "pages"
+    for report in load(options.manifest).reports:
+        if report.id not in outcome.failed:
+            drawn = draw(report, options.raw, folder, again=report.id not in outcome.skipped)
+            _log(f"{report.id}: {len(drawn)} new pictures of pages")
     print("\n".join(describe(outcome, options.rules)))
     return 1 if outcome.failed else 0
 

@@ -5,7 +5,7 @@ from collections.abc import Iterator, Sequence
 
 from analyst import question as read
 from analyst import tables
-from analyst.cite import notes, say
+from analyst.cite import notes, say, table
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.quotes import first_line, printed_lines
 from analyst.statements import is_hidden, moved, name, replies
@@ -16,6 +16,8 @@ NOT_THIS = "I have no figure for exactly this: {quantity}. The closest I have:"
 NOT_EXACTLY = "I have no figure for exactly what you ask. The closest I have:"
 ALSO = "Also looked up, although you may mean something else:"
 NOT_SO = "That is not so:"
+MOST_SENTENCES = 4  # more figures than that are a table
+MOST_SAID = 2  # statements above a table
 LONGEST_NAME = 8  # words; more than that is the whole question
 _SPECIAL = re.compile(r"([\\`*_$~<>\[\]#|])")
 
@@ -32,12 +34,20 @@ def about_figures(
             yield _not_this(question, figures, choice)
             lead = ""  # a statement about something else is no answer
         other = []
-    if lead:
+    main = [figure for figure in [*figures, *added] if figure not in other]
+    single = [figure for figure in main if not isinstance(figure, Change)]
+    is_table = len(single) > MOST_SENTENCES
+    # A few of many movements say less than the table does.
+    is_list = is_table and not is_sure and len(choice.statements if choice else ()) > MOST_SAID
+    if lead and not is_list:
         yield lead
     if not similar and any(read.asks_for_an_average(question, all_names(f)) for f in figures):
         yield NO_AVERAGE
-    if main := [say(figure) for figure in [*figures, *added] if figure not in other]:
-        yield _list(main)
+    if is_table:
+        yield table(single)
+        main = [figure for figure in main if isinstance(figure, Change)]
+    if main:
+        yield _list([say(figure) for figure in main])
     if other:
         yield f"{ALSO}\n\n{_list([say(figure) for figure in other])}"
 

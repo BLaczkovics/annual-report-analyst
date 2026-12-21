@@ -1,12 +1,12 @@
 """How a figure is written into an answer: the value, its source, and what one has to know."""
 
 from collections import Counter
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from decimal import Decimal
 
 from analyst.ratios import words
 from analyst.statements import are, is_hidden, name
-from analyst.types import Calculation, Change, Fact, Figure, money
+from analyst.types import SCALE_NAMES, Calculation, Change, Fact, Figure, money, rounded
 
 SHOWN = 5  # lines named as the reason for a change; the others are added up
 
@@ -48,6 +48,73 @@ def say(figure: Figure) -> str:
             verb = "hardly changed, by"
         return f"{figure.company}'s {what} {verb} {cite(figure)}."
     return f"{figure.company}'s {what} in {figure.year} {are(what)} {cite(figure)}."
+
+
+def table(figures: Sequence[Fact | Calculation]) -> str:
+    """One row for each line of a company, one column for each year, and below it the sources."""
+    years = sorted({figure.year for figure in figures})
+    rows: dict[tuple[str, str], dict[int, Fact | Calculation]] = {}
+    for figure in figures:
+        unit = _unit(figure)
+        row = (figure.company, f"{name(figure)}{f', {unit}' if unit else ''}")
+        rows.setdefault(row, {})[figure.year] = figure
+    lines = [["Company", "Figure", *map(str, years)], ["---", "---", *["--:"] * len(years)]]
+    sources: dict[tuple[str, str], list[str]] = {}  # lines from the same pages share an entry
+    for (company, what), found in rows.items():
+        cells = [_value(found[year]) if year in found else "" for year in years]
+        lines.append([company, what, *cells])
+        sources.setdefault((company, _places(found)), []).append(_printed_name(found))
+    text = "\n".join(f"| {' | '.join(cell(text) for text in line)} |" for line in lines)
+    below = [f"- {company}, {', '.join(n)}: {where}" for (company, where), n in sources.items()]
+    return "\n".join([text, "", "Sources:", "", *below])
+
+
+def cell(text: str) -> str:
+    """A bar in a label would shift all figures of a table by one column."""
+    return text.replace("|", "\\|")
+
+
+def _unit(figure: Fact | Calculation) -> str:
+    """The currency and the scale, if they are not written behind every value."""
+    if isinstance(figure, Calculation) and figure.unit != "money":
+        return ""
+    like = figure.inputs[0] if isinstance(figure, Calculation) else figure
+    return f"{like.currency}{SCALE_NAMES[like.scale]}"
+
+
+def _value(figure: Fact | Calculation) -> str:
+    if isinstance(figure, Calculation):
+        if figure.unit != "money":
+            text = figure.amount
+        else:
+            text = rounded(figure.value / figure.inputs[0].scale, 0)
+        first = (
+            f"on the figures first published: {figure.original.amount}" if figure.original else ""
+        )
+        return f"{text} ({first})" if first else text
+    remarks = [f"restated, first published as {figure.first_printed}"] * bool(figure.first_printed)
+    remarks += ["no sum checks this figure"] * (figure.status == "unchecked")
+    printed = figure.printed.rstrip(",.")  # one report has a stray comma
+    return f"{printed} ({'; '.join(remarks)})" if remarks else printed
+
+
+def _places(figures: Mapping[int, Fact | Calculation]) -> str:
+    """Where the line stands for each year."""
+    places: dict[str, list[int]] = {}
+    for year, figure in sorted(figures.items()):
+        places.setdefault(_source(inputs(figure)), []).append(year)
+    return "; ".join(
+        f"{place} ({', '.join(map(str, years))})" if len(places) > 1 else place
+        for place, years in places.items()
+    )
+
+
+def _printed_name(figures: Mapping[int, Fact | Calculation]) -> str:
+    """The name of the line, and how the report prints it if that is something else."""
+    own = name(next(iter(figures.values())))
+    labels = dict.fromkeys(f.label for f in figures.values() if isinstance(f, Fact))
+    printed = [label for label in labels if label.casefold() != own.casefold()]
+    return f"{own} (printed as {' / '.join(printed)})" if printed else own
 
 
 def notes(figures: Sequence[Figure]) -> Iterator[str]:

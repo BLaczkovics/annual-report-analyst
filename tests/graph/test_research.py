@@ -10,7 +10,7 @@ from analyst.graph.build import Analyst
 from analyst.graph.nodes import Nodes
 from analyst.graph.state import State
 from analyst.llm import LLM, Call
-from analyst.plans import FactStep, NarrativeStep, Plan, Step, tasks
+from analyst.plans import FactStep, NarrativeStep, Plan, Step, Task, tasks
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
@@ -127,8 +127,9 @@ def test_figures_are_given_although_the_search_cannot_run(model: LLM, tmp_path: 
 def test_page_says_what_was_searched_and_kept() -> None:
     found = [passage(93, True), passage(12, False), passage(93, True, 2024), passage(40, True)]
     result, _ = search_reports(Fixed(found), "", STEP)
-    line = describe("research", {"results": {"s1": result}})
-    assert line == (
+    state: State = {"results": {"s1": result}, "tasks": [Task(id="s1", step=STEP)]}
+    assert describe("research", state) == (
+        'MOL, search for "aircraft", 2024, 2025 → '
         'searched "aircraft", then "planes"; kept 3 of 4 passages:'
         " 2024, PDF page 93; 2025, PDF page 40, 93"
     )
