@@ -2,8 +2,9 @@
 
 import pytest
 
+from analyst.quotes import is_quoted, whole_sentence
 from analyst.types import Finding, Passage, Reading
-from analyst.verify import is_quoted, problem, problems, says_the_same, whole_sentence
+from analyst.verify import problem, problems, says_the_same
 
 TEXT = (
     "Nuclear energy The amount of EBITDA from nuclear energy was HUF 7.4 billion down on the"
@@ -60,7 +61,7 @@ def test_sentence_that_repeats_its_quote_passes(quote: str, sentence: str) -> No
         (REVENUE, "MVM's revenue rose, and it had 19,993 staff.", "19,993 is not in the quote"),
         (REVENUE, "MVM's revenue rose in 2019.", "2019 is not in the quote"),
         (REVENUE, "MVM's revenue rose by EUR 9.5 billion.", "does not say EUR"),
-        (REVENUE, "MVM's revenue rose by HUF 9.5 million.", "does not say million"),
+        (REVENUE, "MVM's revenue rose by HUF 9.5 million.", "does not say HUF million"),
         (REVENUE, "MVM's revenue rose, indicating strength.", "'indicating' adds a meaning"),
         (REVENUE, "MVM's revenue fell by HUF 9.5 billion.", "the opposite direction"),
         (NUCLEAR, "EBITDA from nuclear energy was HUF 7.4 billion.", "the size of a change"),
