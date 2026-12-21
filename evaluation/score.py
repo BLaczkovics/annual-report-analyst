@@ -1,4 +1,4 @@
-"""Score answers to the 20 questions: figures and pages by code, explanations by hand (EV-7).
+"""Score answers to the 20 questions: figures and pages by code, explanations by judges (EV-7).
 
     python -m evaluation.score
 
@@ -172,13 +172,17 @@ def find(question: Question, answer: str) -> Found:
 
 
 class Points(Strict):
-    """What a reader gave for one explanation, and why."""
+    """What three judges gave for one explanation. The middle one counts, with its reason."""
 
     system: str
     run: int
     question: int
-    points: int
+    judges: tuple[int, int, int]
     reason: str
+
+    @property
+    def points(self) -> int:
+        return sorted(self.judges)[1]
 
 
 Cause = Literal[
@@ -202,7 +206,7 @@ class Score:
     run: int
     question: Question
     found: Found
-    points: int | None  # None until somebody has read the answer
+    points: int | None  # None until the answer has been judged
     seconds: float
 
     @property

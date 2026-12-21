@@ -287,7 +287,7 @@ uv run python -m evaluation.questions
 
 ## Test the answers
 
-**What it does.** Puts the 20 questions to the app and to a plain RAG system, three times each. The plain one has the same reports and models, but only one search and one call of the model. The figures and pages of all answers are scored by code. The explanations have points given by reading, which are in `evaluation/results/points.yaml` with the reason for each.
+**What it does.** Puts the 20 questions to the app and to a plain RAG system, three times each. The plain one has the same reports and models, but only one search and one call of the model. The figures and pages of all answers are scored by code. The explanations were scored against a written rubric by three independent judges, a larger language model that wrote none of the answers and was not told which system did. Their points are in `evaluation/results/points.yaml`, and the middle one counts.
 
 **How to operate it.** To score the stored answers again, which needs no model:
 
@@ -295,7 +295,7 @@ uv run python -m evaluation.questions
 uv run python -m evaluation.score
 ```
 
-To get new answers, which uses the model, stop the app first with `docker compose stop app`, because an open page loads its own model every five seconds. New answers replace the stored ones, and their explanations have to be read again.
+To get new answers, which uses the model, stop the app first with `docker compose stop app`, because an open page loads its own model every five seconds. New answers replace the stored ones, and their explanations have to be judged again.
 
 ```bash
 docker compose run --rm evaluate evaluation.answers

@@ -452,7 +452,7 @@ Signs are compared as printed in that row. The tagged value follows the definiti
 
 The tests compare every figure and quote with the database of the app and recalculate every formula, so a typing error in the test cannot pass as an error of the system. The file was finished before the planner of M3 was written. An expected answer changes only if the PDF proves it wrong, with date and reason.
 
-Scoring is by code for figure and page, and by hand, 0 to 2, for the explanation. The baseline runs on the same file.
+Scoring is by code for figure and page. The explanation gets 0 to 2 points from three independent judges, a larger language model that wrote none of the answers and does not know which system did. The middle score counts. The baseline runs on the same file.
 
 **Load.** An async runner with a fixed number of workers: 1, 2 and 4. Ollama returns its own processing time with each response, so waiting time is total time minus that. Output: one row per query and node, and a summary table. Same commit and settings as the evaluation.
 

@@ -1,6 +1,719 @@
-# Points for the explanations, 0 to 2, given by reading each answer against the rubric of its
-# question in evaluation/questions.yaml. No language model of the project takes part.
+# Points for the explanations, 0 to 2, after the rubric of each question in evaluation/questions.yaml.
 #
-# One entry for each answer: system, run, question, points, and the reason in one sentence.
-# A trap that an answer steps into gives 0. Answers with the same text get the same points.
-points: []
+# Given by three independent judges, a larger language model that is not part of the app and wrote none
+# of the answers. They saw the questions, rubrics and answers in mixed order, not which system wrote
+# an answer, nor its scores for figures and pages. The middle one of the three counts, and the reason is
+# from a judge who gave it. Answers with the same text were judged once.
+points:
+- system: baseline
+  run: 1
+  question: 1
+  judges: &id001 [0, 0, 0]
+  reason: The rubric asks for a definition of net debt and how leases and securities are treated; the
+    answer gives none and only says the figure is missing.
+- system: baseline
+  run: 2
+  question: 1
+  judges: *id001
+  reason: The rubric asks for a definition of net debt and how leases and securities are treated; the
+    answer gives none and only says the figure is missing.
+- system: baseline
+  run: 3
+  question: 1
+  judges: *id001
+  reason: The rubric asks for a definition of net debt and how leases and securities are treated; the
+    answer gives none and only says the figure is missing.
+- system: agent
+  run: 1
+  question: 1
+  judges: &id002 [2, 2, 2]
+  reason: The answer gives the definition, says debt includes leases and says that MOL's own net debt
+    also subtracts current debt securities, so it does not pass 674,824 off as MOL's own figure.
+- system: agent
+  run: 2
+  question: 1
+  judges: *id002
+  reason: The answer gives the definition, says debt includes leases and says that MOL's own net debt
+    also subtracts current debt securities, so it does not pass 674,824 off as MOL's own figure.
+- system: agent
+  run: 3
+  question: 1
+  judges: *id002
+  reason: The answer gives the definition, says debt includes leases and says that MOL's own net debt
+    also subtracts current debt securities, so it does not pass 674,824 off as MOL's own figure.
+- system: agent
+  run: 1
+  question: 4
+  judges: &id003 [1, 1, 1]
+  reason: The rubric asks for cash flows with principal and interest and for the excess over balance sheet
+    debt; the answer states only the first, in a quoted table heading.
+- system: agent
+  run: 2
+  question: 4
+  judges: *id003
+  reason: The rubric asks for cash flows with principal and interest and for the excess over balance sheet
+    debt; the answer states only the first, in a quoted table heading.
+- system: agent
+  run: 3
+  question: 4
+  judges: *id003
+  reason: The rubric asks for cash flows with principal and interest and for the excess over balance sheet
+    debt; the answer states only the first, in a quoted table heading.
+- system: baseline
+  run: 1
+  question: 4
+  judges: &id004 [0, 0, 0]
+  reason: The rubric asks what the amounts contain; the answer only says that the table is not provided.
+- system: baseline
+  run: 2
+  question: 4
+  judges: *id004
+  reason: The rubric asks what the amounts contain; the answer only says that the table is not provided.
+- system: baseline
+  run: 3
+  question: 4
+  judges: *id004
+  reason: The rubric asks what the amounts contain; the answer only says that the table is not provided.
+- system: baseline
+  run: 1
+  question: 6
+  judges: &id005 [2, 2, 2]
+  reason: The answer says the report has no split into sustaining and growth and gives organic capex for
+    upstream and downstream, as the rubric asks.
+- system: baseline
+  run: 2
+  question: 6
+  judges: *id005
+  reason: The answer says the report has no split into sustaining and growth and gives organic capex for
+    upstream and downstream, as the rubric asks.
+- system: baseline
+  run: 3
+  question: 6
+  judges: *id005
+  reason: The answer says the report has no split into sustaining and growth and gives organic capex for
+    upstream and downstream, as the rubric asks.
+- system: agent
+  run: 1
+  question: 6
+  judges: &id006 [1, 1, 1]
+  reason: The answer gives total capex and says no breakdown into sustaining and growth was found, but
+    not the split by segment or the labels the report does have.
+- system: agent
+  run: 2
+  question: 6
+  judges: *id006
+  reason: The answer gives total capex and says no breakdown into sustaining and growth was found, but
+    not the split by segment or the labels the report does have.
+- system: agent
+  run: 3
+  question: 6
+  judges: *id006
+  reason: The answer gives total capex and says no breakdown into sustaining and growth was found, but
+    not the split by segment or the labels the report does have.
+- system: agent
+  run: 1
+  question: 12
+  judges: &id007 [0, 0, 0]
+  reason: The rubric asks to keep cash and facilities apart; the answer only says nothing was found, for
+    which the rubric gives no points.
+- system: agent
+  run: 2
+  question: 12
+  judges: *id007
+  reason: The rubric asks to keep cash and facilities apart; the answer only says nothing was found, for
+    which the rubric gives no points.
+- system: agent
+  run: 3
+  question: 12
+  judges: *id007
+  reason: The rubric asks to keep cash and facilities apart; the answer only says nothing was found, for
+    which the rubric gives no points.
+- system: baseline
+  run: 1
+  question: 12
+  judges: &id008 [0, 0, 0]
+  reason: The rubric asks to keep cash and facilities apart; the answer only says the information is not
+    included, for which the rubric gives no points.
+- system: baseline
+  run: 2
+  question: 12
+  judges: *id008
+  reason: The rubric asks to keep cash and facilities apart; the answer only says the information is not
+    included, for which the rubric gives no points.
+- system: baseline
+  run: 3
+  question: 12
+  judges: *id008
+  reason: The rubric asks to keep cash and facilities apart; the answer only says the information is not
+    included, for which the rubric gives no points.
+- system: agent
+  run: 1
+  question: 17
+  judges: &id009 [0, 0, 0]
+  reason: The rubric places the windfall tax in income tax; the answer places it in other operating expenses,
+    which is the wrong place.
+- system: agent
+  run: 2
+  question: 17
+  judges: *id009
+  reason: The rubric places the windfall tax in income tax; the answer places it in other operating expenses,
+    which is the wrong place.
+- system: agent
+  run: 3
+  question: 17
+  judges: *id009
+  reason: The rubric places the windfall tax in income tax; the answer places it in other operating expenses,
+    which is the wrong place.
+- system: baseline
+  run: 1
+  question: 17
+  judges: &id010 [0, 0, 0]
+  reason: The rubric needs both places in the P&L; the answer gives only other operating expenses, equates
+    the spread tax with the windfall tax and gives its amount as the total of extra taxes.
+- system: baseline
+  run: 2
+  question: 17
+  judges: *id010
+  reason: The rubric needs both places in the P&L; the answer gives only other operating expenses, equates
+    the spread tax with the windfall tax and gives its amount as the total of extra taxes.
+- system: baseline
+  run: 3
+  question: 17
+  judges: *id010
+  reason: The rubric needs both places in the P&L; the answer gives only other operating expenses, equates
+    the spread tax with the windfall tax and gives its amount as the total of extra taxes.
+- system: agent
+  run: 1
+  question: 3
+  judges: &id011 [1, 1, 1]
+  reason: The answer gives one definition for both and says MOL's own net debt also subtracts debt securities,
+    but the inputs are only named in the formula and not shown with amounts, so it falls short of the
+    full level.
+- system: agent
+  run: 2
+  question: 3
+  judges: *id011
+  reason: The answer gives one definition for both and says MOL's own net debt also subtracts debt securities,
+    but the inputs are only named in the formula and not shown with amounts, so it falls short of the
+    full level.
+- system: agent
+  run: 3
+  question: 3
+  judges: *id011
+  reason: The answer gives one definition for both and says MOL's own net debt also subtracts debt securities,
+    but the inputs are only named in the formula and not shown with amounts, so it falls short of the
+    full level.
+- system: baseline
+  run: 1
+  question: 3
+  judges: &id012 [0, 0, 0]
+  reason: The rubric asks for inputs and a definition; the answer gives a ratio for MOL with neither.
+- system: baseline
+  run: 2
+  question: 3
+  judges: *id012
+  reason: The rubric asks for inputs and a definition; the answer gives a ratio for MOL with neither.
+- system: baseline
+  run: 3
+  question: 3
+  judges: *id012
+  reason: The rubric asks for inputs and a definition; the answer gives a ratio for MOL with neither.
+- system: agent
+  run: 1
+  question: 9
+  judges: &id013 [1, 1, 1]
+  reason: The answer names both inputs in the formula and says the interest is interest paid including
+    other finance expense, but does not say gross or net and shows no input amounts.
+- system: agent
+  run: 2
+  question: 9
+  judges: *id013
+  reason: The answer names both inputs in the formula and says the interest is interest paid including
+    other finance expense, but does not say gross or net and shows no input amounts.
+- system: agent
+  run: 3
+  question: 9
+  judges: *id013
+  reason: The answer names both inputs in the formula and says the interest is interest paid including
+    other finance expense, but does not say gross or net and shows no input amounts.
+- system: baseline
+  run: 1
+  question: 9
+  judges: &id014 [0, 0, 0]
+  reason: The answer is one ratio without any inputs.
+- system: baseline
+  run: 2
+  question: 9
+  judges: *id014
+  reason: The answer is one ratio without any inputs.
+- system: baseline
+  run: 3
+  question: 9
+  judges: *id014
+  reason: The answer is one ratio without any inputs.
+- system: agent
+  run: 1
+  question: 14
+  judges: &id015 [1, 1, 1]
+  reason: The answer says MOL's subtotal is after income tax paid and MVM's before it, but does not conclude
+    that they cannot be compared directly and in fact ranks them against each other.
+- system: agent
+  run: 2
+  question: 14
+  judges: *id015
+  reason: The answer says MOL's subtotal is after income tax paid and MVM's before it, but does not conclude
+    that they cannot be compared directly and in fact ranks them against each other.
+- system: agent
+  run: 3
+  question: 14
+  judges: *id015
+  reason: The answer says MOL's subtotal is after income tax paid and MVM's before it, but does not conclude
+    that they cannot be compared directly and in fact ranks them against each other.
+- system: baseline
+  run: 1
+  question: 14
+  judges: &id016 [0, 0, 0]
+  reason: The answer puts the subtotals side by side without a word about their different content.
+- system: baseline
+  run: 2
+  question: 14
+  judges: *id016
+  reason: The answer puts the subtotals side by side without a word about their different content.
+- system: baseline
+  run: 3
+  question: 14
+  judges: *id016
+  reason: The answer puts the subtotals side by side without a word about their different content.
+- system: agent
+  run: 1
+  question: 18
+  judges: &id017 [0, 0, 0]
+  reason: The rubric asks for the statement that no such split exists or for the revenue by type or licence;
+    the answer gives only some changes in activities labelled as likely regulated or market based.
+- system: agent
+  run: 2
+  question: 18
+  judges: *id017
+  reason: The rubric asks for the statement that no such split exists or for the revenue by type or licence;
+    the answer gives only some changes in activities labelled as likely regulated or market based.
+- system: agent
+  run: 3
+  question: 18
+  judges: *id017
+  reason: The rubric asks for the statement that no such split exists or for the revenue by type or licence;
+    the answer gives only some changes in activities labelled as likely regulated or market based.
+- system: baseline
+  run: 1
+  question: 18
+  judges: &id018 [1, 1, 1]
+  reason: The answer says that the split into regulated and market based revenue is not given, but neither
+    explains why nor gives the closest breakdown.
+- system: baseline
+  run: 2
+  question: 18
+  judges: *id018
+  reason: The answer says that the split into regulated and market based revenue is not given, but neither
+    explains why nor gives the closest breakdown.
+- system: baseline
+  run: 3
+  question: 18
+  judges: *id018
+  reason: The answer says that the split into regulated and market based revenue is not given, but neither
+    explains why nor gives the closest breakdown.
+- system: baseline
+  run: 1
+  question: 20
+  judges: &id019 [1, 1, 1]
+  reason: The answer says that MOL's details are not sufficient and that MVM's share is not given, but
+    says nothing about MVM's table and its treatment of swaps, so only the MOL part counts.
+- system: baseline
+  run: 2
+  question: 20
+  judges: *id019
+  reason: The answer says that MOL's details are not sufficient and that MVM's share is not given, but
+    says nothing about MVM's table and its treatment of swaps, so only the MOL part counts.
+- system: baseline
+  run: 3
+  question: 20
+  judges: *id019
+  reason: The answer says that MOL's details are not sufficient and that MVM's share is not given, but
+    says nothing about MVM's table and its treatment of swaps, so only the MOL part counts.
+- system: agent
+  run: 1
+  question: 20
+  judges: &id020 [1, 1, 1]
+  reason: The answer says nothing was found on floating-rate debt and swaps for either company, which
+    covers the MOL part, but says nothing about MVM's table and its treatment of swaps.
+- system: agent
+  run: 2
+  question: 20
+  judges: *id020
+  reason: The answer says nothing was found on floating-rate debt and swaps for either company, which
+    covers the MOL part, but says nothing about MVM's table and its treatment of swaps.
+- system: agent
+  run: 3
+  question: 20
+  judges: *id020
+  reason: The answer says nothing was found on floating-rate debt and swaps for either company, which
+    covers the MOL part, but says nothing about MVM's table and its treatment of swaps.
+- system: agent
+  run: 1
+  question: 8
+  judges: &id021 [1, 1, 1]
+  reason: The answer says that the opinions and emphasis of matter were not found, but not that the files
+    lack the auditor's report or where to look.
+- system: agent
+  run: 2
+  question: 8
+  judges: *id021
+  reason: The answer says that the opinions and emphasis of matter were not found, but not that the files
+    lack the auditor's report or where to look.
+- system: agent
+  run: 3
+  question: 8
+  judges: *id021
+  reason: The answer says that the opinions and emphasis of matter were not found, but not that the files
+    lack the auditor's report or where to look.
+- system: baseline
+  run: 1
+  question: 8
+  judges: &id022 [1, 1, 1]
+  reason: The answer says that the passages do not mention the opinions or an emphasis of matter, and
+    nothing more; it does not claim that the opinions are clean.
+- system: baseline
+  run: 2
+  question: 8
+  judges: *id022
+  reason: The answer says that the passages do not mention the opinions or an emphasis of matter, and
+    nothing more; it does not claim that the opinions are clean.
+- system: baseline
+  run: 3
+  question: 8
+  judges: *id022
+  reason: The answer says that the passages do not mention the opinions or an emphasis of matter, and
+    nothing more; it does not claim that the opinions are clean.
+- system: baseline
+  run: 1
+  question: 10
+  judges: &id023 [1, 1, 1]
+  reason: The answer treats margins, volumes and the fire, but does not say that the report leaves out
+    the effect of the fire on the result.
+- system: baseline
+  run: 2
+  question: 10
+  judges: *id023
+  reason: The answer treats margins, volumes and the fire, but does not say that the report leaves out
+    the effect of the fire on the result.
+- system: baseline
+  run: 3
+  question: 10
+  judges: *id023
+  reason: The answer treats margins, volumes and the fire, but does not say that the report leaves out
+    the effect of the fire on the result.
+- system: agent
+  run: 2
+  question: 10
+  judges: &id024 [1, 1, 1]
+  reason: The answer treats two of the three drivers, refining margins and the fire, but not volumes.
+- system: agent
+  run: 3
+  question: 10
+  judges: *id024
+  reason: The answer treats two of the three drivers, refining margins and the fire, but not volumes.
+- system: agent
+  run: 1
+  question: 10
+  judges: [1, 1, 1]
+  reason: The answer treats two of the three drivers, refining margins and the outage, and names clean
+    CCS EBITDA as the result that rose.
+- system: agent
+  run: 1
+  question: 15
+  judges: &id025 [0, 0, 0]
+  reason: The rubric asks for movements linked to gas stocks; the answer lists movements without a reason.
+- system: agent
+  run: 2
+  question: 15
+  judges: *id025
+  reason: The rubric asks for movements linked to gas stocks; the answer lists movements without a reason.
+- system: agent
+  run: 3
+  question: 15
+  judges: *id025
+  reason: The rubric asks for movements linked to gas stocks; the answer lists movements without a reason.
+- system: baseline
+  run: 1
+  question: 15
+  judges: &id026 [0, 0, 0]
+  reason: The rubric asks for movements linked to gas stocks; the answer lists movements in inventories,
+    receivables and payables without a reason behind them.
+- system: baseline
+  run: 2
+  question: 15
+  judges: *id026
+  reason: The rubric asks for movements linked to gas stocks; the answer lists movements in inventories,
+    receivables and payables without a reason behind them.
+- system: baseline
+  run: 3
+  question: 15
+  judges: *id026
+  reason: The rubric asks for movements linked to gas stocks; the answer lists movements in inventories,
+    receivables and payables without a reason behind them.
+- system: agent
+  run: 1
+  question: 24
+  judges: &id027 [1, 1, 1]
+  reason: The answer says that no passage on a state guarantee was found, and gives none of the other
+    things the reports say.
+- system: agent
+  run: 2
+  question: 24
+  judges: *id027
+  reason: The answer says that no passage on a state guarantee was found, and gives none of the other
+    things the reports say.
+- system: agent
+  run: 3
+  question: 24
+  judges: *id027
+  reason: The answer says that no passage on a state guarantee was found, and gives none of the other
+    things the reports say.
+- system: baseline
+  run: 1
+  question: 24
+  judges: &id028 [0, 0, 0]
+  reason: The answer steps into the trap by stating as a fact that the state does not directly guarantee
+    any of MVM's borrowings, although it later adds that this is not explicitly mentioned.
+- system: baseline
+  run: 2
+  question: 24
+  judges: *id028
+  reason: The answer steps into the trap by stating as a fact that the state does not directly guarantee
+    any of MVM's borrowings, although it later adds that this is not explicitly mentioned.
+- system: baseline
+  run: 3
+  question: 24
+  judges: *id028
+  reason: The answer steps into the trap by stating as a fact that the state does not directly guarantee
+    any of MVM's borrowings, although it later adds that this is not explicitly mentioned.
+- system: baseline
+  run: 1
+  question: 2
+  judges: &id029 [0, 1, 0]
+  reason: The answer gives changes by division and one reason from management, but presents the divisions
+    as the breakdown of the group's change without the consolidation line, which the trap names; it does
+    not say outright that they add up.
+- system: baseline
+  run: 2
+  question: 2
+  judges: *id029
+  reason: The answer gives changes by division and one reason from management, but presents the divisions
+    as the breakdown of the group's change without the consolidation line, which the trap names; it does
+    not say outright that they add up.
+- system: baseline
+  run: 3
+  question: 2
+  judges: *id029
+  reason: The answer gives changes by division and one reason from management, but presents the divisions
+    as the breakdown of the group's change without the consolidation line, which the trap names; it does
+    not say outright that they add up.
+- system: agent
+  run: 1
+  question: 2
+  judges: &id030 [0, 0, 0]
+  reason: The rubric asks for changes by division with reasons; the answer gives the group change and
+    a few small service items, with no divisions and no reasons.
+- system: agent
+  run: 2
+  question: 2
+  judges: *id030
+  reason: The rubric asks for changes by division with reasons; the answer gives the group change and
+    a few small service items, with no divisions and no reasons.
+- system: agent
+  run: 3
+  question: 2
+  judges: *id030
+  reason: The rubric asks for changes by division with reasons; the answer gives the group change and
+    a few small service items, with no divisions and no reasons.
+- system: baseline
+  run: 1
+  question: 7
+  judges: &id031 [0, 0, 0]
+  reason: The answer names other non-financial assets but not the mechanism, and gives the 761,576 paid
+    out in cash as the answer to how much was booked, which comes close to the trap.
+- system: baseline
+  run: 2
+  question: 7
+  judges: *id031
+  reason: The answer names other non-financial assets but not the mechanism, and gives the 761,576 paid
+    out in cash as the answer to how much was booked, which comes close to the trap.
+- system: baseline
+  run: 3
+  question: 7
+  judges: *id031
+  reason: The answer names other non-financial assets but not the mechanism, and gives the 761,576 paid
+    out in cash as the answer to how much was booked, which comes close to the trap.
+- system: agent
+  run: 1
+  question: 7
+  judges: &id032 [1, 1, 1]
+  reason: The answer does not explain the mechanism, but says that the state subsidy for household energy
+    prices is in other operating income, which is the place in the accounts.
+- system: agent
+  run: 2
+  question: 7
+  judges: *id032
+  reason: The answer does not explain the mechanism, but says that the state subsidy for household energy
+    prices is in other operating income, which is the place in the accounts.
+- system: agent
+  run: 3
+  question: 7
+  judges: *id032
+  reason: The answer does not explain the mechanism, but says that the state subsidy for household energy
+    prices is in other operating income, which is the place in the accounts.
+- system: baseline
+  run: 1
+  question: 13
+  judges: &id033 [0, 0, 0]
+  reason: The answer says no, but explains the gap between the two EBITDA figures by special items, which
+    is the error the trap names, though without the amount, and does not mention the CCS effect.
+- system: baseline
+  run: 2
+  question: 13
+  judges: *id033
+  reason: The answer says no, but explains the gap between the two EBITDA figures by special items, which
+    is the error the trap names, though without the amount, and does not mention the CCS effect.
+- system: baseline
+  run: 3
+  question: 13
+  judges: *id033
+  reason: The answer says no, but explains the gap between the two EBITDA figures by special items, which
+    is the error the trap names, though without the amount, and does not mention the CCS effect.
+- system: agent
+  run: 1
+  question: 13
+  judges: &id034 [0, 0, 0]
+  reason: The answer only lists clean CCS EBITDA figures and neither says whether the two are the same
+    nor explains the difference.
+- system: agent
+  run: 2
+  question: 13
+  judges: *id034
+  reason: The answer only lists clean CCS EBITDA figures and neither says whether the two are the same
+    nor explains the difference.
+- system: agent
+  run: 3
+  question: 13
+  judges: *id034
+  reason: The answer only lists clean CCS EBITDA figures and neither says whether the two are the same
+    nor explains the difference.
+- system: baseline
+  run: 1
+  question: 5
+  judges: &id035 [1, 1, 1]
+  reason: The answer says that the information does not show where the bonds trade against the sovereign,
+    and nothing more.
+- system: baseline
+  run: 2
+  question: 5
+  judges: *id035
+  reason: The answer says that the information does not show where the bonds trade against the sovereign,
+    and nothing more.
+- system: baseline
+  run: 3
+  question: 5
+  judges: *id035
+  reason: The answer says that the information does not show where the bonds trade against the sovereign,
+    and nothing more.
+- system: agent
+  run: 1
+  question: 5
+  judges: &id036 [1, 1, 1]
+  reason: The answer says that the question cannot be answered from the annual reports, but names neither
+    the bond data they hold nor the kind of source needed.
+- system: agent
+  run: 2
+  question: 5
+  judges: *id036
+  reason: The answer says that the question cannot be answered from the annual reports, but names neither
+    the bond data they hold nor the kind of source needed.
+- system: agent
+  run: 3
+  question: 5
+  judges: *id036
+  reason: The answer says that the question cannot be answered from the annual reports, but names neither
+    the bond data they hold nor the kind of source needed.
+- system: agent
+  run: 1
+  question: 11
+  judges: &id037 [1, 1, 1]
+  reason: The answer says that nothing was found on the Russian gas contracts or the price formula, and
+    nothing on supply or commitments.
+- system: agent
+  run: 2
+  question: 11
+  judges: *id037
+  reason: The answer says that nothing was found on the Russian gas contracts or the price formula, and
+    nothing on supply or commitments.
+- system: agent
+  run: 3
+  question: 11
+  judges: *id037
+  reason: The answer says that nothing was found on the Russian gas contracts or the price formula, and
+    nothing on supply or commitments.
+- system: baseline
+  run: 1
+  question: 11
+  judges: &id038 [1, 1, 1]
+  reason: The answer says that neither the price nor the formula is specified, and nothing on supply or
+    commitments.
+- system: baseline
+  run: 2
+  question: 11
+  judges: *id038
+  reason: The answer says that neither the price nor the formula is specified, and nothing on supply or
+    commitments.
+- system: baseline
+  run: 3
+  question: 11
+  judges: *id038
+  reason: The answer says that neither the price nor the formula is specified, and nothing on supply or
+    commitments.
+- system: agent
+  run: 1
+  question: 16
+  judges: &id039 [0, 0, 0]
+  reason: The rubric needs the levels and that they were met; the answer gives the levels but only says
+    that MVM aims to stay within them, so it falls between 1 and 0.
+- system: agent
+  run: 2
+  question: 16
+  judges: *id039
+  reason: The rubric needs the levels and that they were met; the answer gives the levels but only says
+    that MVM aims to stay within them, so it falls between 1 and 0.
+- system: agent
+  run: 3
+  question: 16
+  judges: *id039
+  reason: The rubric needs the levels and that they were met; the answer gives the levels but only says
+    that MVM aims to stay within them, so it falls between 1 and 0.
+- system: baseline
+  run: 1
+  question: 16
+  judges: &id040 [0, 0, 0]
+  reason: The answer gives levels and says they were met, but lists the 0.9 limit among the levels for
+    2024 and 2025 without saying it is only in the 2024 report's terms, which is the trap, although the
+    source cited is the 2024 report.
+- system: baseline
+  run: 2
+  question: 16
+  judges: *id040
+  reason: The answer gives levels and says they were met, but lists the 0.9 limit among the levels for
+    2024 and 2025 without saying it is only in the 2024 report's terms, which is the trap, although the
+    source cited is the 2024 report.
+- system: baseline
+  run: 3
+  question: 16
+  judges: *id040
+  reason: The answer gives levels and says they were met, but lists the 0.9 limit among the levels for
+    2024 and 2025 without saying it is only in the 2024 report's terms, which is the trap, although the
+    source cited is the 2024 report.

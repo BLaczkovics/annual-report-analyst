@@ -140,7 +140,8 @@ def entry(run: int, answer: str, system: str = "agent", loaded: bool = False) ->
 
 
 def read(run: int, points: int, system: str = "agent") -> Points:
-    return Points(system=system, run=run, question=1, points=points, reason="as the rubric says")
+    judges = (points, points, points)
+    return Points(system=system, run=run, question=1, judges=judges, reason="by the rubric")
 
 
 RIGHT = f"Net debt was HUF 506,066 million {PAGE}."
@@ -170,7 +171,7 @@ def test_run_in_which_a_model_was_loaded_again_does_not_count() -> None:
 
 
 @pytest.mark.req("EV-7")
-def test_answer_nobody_has_read_is_not_called_right() -> None:
+def test_answer_nobody_has_judged_is_not_called_right() -> None:
     scores = score([entry(1, RIGHT)], [])
     assert not scores[0].is_right
     assert "1 of 1 explanations have no points yet" in "\n".join(report(scores))
@@ -201,3 +202,10 @@ def test_causes_and_false_statements_are_counted() -> None:
     assert "false statement: agent 0, baseline 1" in text
     assert unexplained(score([entry(1, RIGHT)], [read(1, 1)]), []) == {("agent", 1)}
     assert unexplained(score([entry(1, RIGHT)], [read(1, 2)]), []) == set()
+
+
+@pytest.mark.req("EV-7")
+def test_the_middle_one_of_three_judges_counts() -> None:
+    for judges, points in (((0, 2, 1), 1), ((2, 0, 2), 2), ((0, 0, 1), 0)):
+        entry_ = {"system": "agent", "run": 1, "question": 1, "judges": judges, "reason": "-"}
+        assert Points.model_validate(entry_).points == points

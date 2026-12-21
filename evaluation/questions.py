@@ -92,7 +92,7 @@ class Question(Strict):
     plans: list[list[Step]] = Field(min_length=1)  # any of them is right; [] means refused
     figures: list[Figure] = []
     evidence: list[Quote] = []
-    rubric: dict[Literal[0, 1, 2], str]  # for the explanation, judged by hand (EV-7)
+    rubric: dict[Literal[0, 1, 2], str]  # for the explanation (EV-7)
     traps: list[str] = Field(min_length=1)  # each of them costs both points
     note: str = ""
 
