@@ -429,3 +429,11 @@ def test_question_that_asks_for_no_calculation_gets_none(
         written({"asks": asks, "kind": "calculation"}), formulas=[{"results": [formula]}]
     )
     assert write(Analyst(llm, STORE).answer(question)["plan"].steps) == steps
+
+
+@pytest.mark.req("TL-6")
+def test_model_gets_the_lines_in_the_same_order_each_time() -> None:
+    """Else the same question can get another answer, and no recording fits."""
+    path = Path(__file__).parents[2] / "data" / "analyst.duckdb"
+    orders = {tuple(line.name for line in Store(path).lines["MVM"]) for _ in range(12)}
+    assert len(orders) == 1
