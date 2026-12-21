@@ -222,10 +222,10 @@ def test_half_a_sentence_does_not_turn_the_meaning() -> None:
 
 def test_two_statements_from_one_row_are_both_given() -> None:
     row = "Hungary 11.5 10.0 15"
-    both = reading((row, "MOL produced 11.5 in Hungary."), (row, "MOL produced 10.0 before."))
+    both = reading((row, "MOL produced 11.5 in Hungary."), (row, "In 2024, Hungary produced 10.0."))
     _, text = run(Scripted(written(CASH, STATIONS), readings=[both]), texts=(row,))
     assert "11.5 in Hungary" in text
-    assert "10.0 before" in text
+    assert "Hungary produced 10.0" in text
 
 
 def test_quote_from_another_passage_that_was_found_counts() -> None:

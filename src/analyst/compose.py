@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterator, Sequence
 
 from analyst import question as read
+from analyst import tables
 from analyst.cite import notes, say
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.statements import is_hidden, moved, name, replies
@@ -126,5 +127,12 @@ def plain(text: str) -> str:
 
 
 def shown(finding: Finding) -> Finding:
-    """The words of the report in place of a sentence that did not pass its checks."""
-    return finding.model_copy(update={"sentence": f'"{" ".join(finding.quote.split())}"'})
+    """The words of the report in place of a sentence that did not pass its checks.
+
+    A row of a table comes with the lines above it, because its numbers say nothing without them.
+    """
+    passage, lines = finding.passage, finding.quote.splitlines()
+    row = tables.read(passage.text, lines[0], passage.year) if lines else None
+    above = [line for line in row.above if line not in lines] if row else []
+    text = " | ".join([*above, " ".join(finding.quote.split())])
+    return finding.model_copy(update={"sentence": f'"{text}"'})

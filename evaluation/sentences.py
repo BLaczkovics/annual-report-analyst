@@ -10,7 +10,6 @@ the other one was not looked at until they were finished.
 
 import json
 import sys
-from collections import Counter
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Literal, NamedTuple

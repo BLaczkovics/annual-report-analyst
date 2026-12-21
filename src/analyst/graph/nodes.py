@@ -3,7 +3,7 @@
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 
-from analyst import verify
+from analyst import quotes, verify
 from analyst.cite import inputs as sources
 from analyst.compose import about_figures, about_text, below, shown
 from analyst.graph import prompts
@@ -136,7 +136,7 @@ def _once(findings: Sequence[Finding]) -> list[Finding]:
 
 
 def _same_quote(one: Finding, other: Finding) -> bool:
-    return one.passage.id == other.passage.id and verify.same_words(one.quote, other.quote)
+    return one.passage.id == other.passage.id and quotes.same_words(one.quote, other.quote)
 
 
 def _mended(first: Reading, second: Reading) -> Reading:
@@ -153,7 +153,7 @@ def _mended(first: Reading, second: Reading) -> Reading:
     invented = 0
     for finding in first.findings:
         corrected = [other for other in better if _same_quote(finding, other)]
-        if finding.sentence not in wrong or (verify.is_quoted(finding) and not corrected):
+        if finding.sentence not in wrong or (quotes.is_quoted(finding) and not corrected):
             kept.append(finding)
         elif corrected:
             kept.append(corrected[0])
@@ -173,8 +173,8 @@ def _finding(passages: Sequence[Passage], number: int, quote: str, sentence: str
     named = passages[number - 1]
     for passage in [named, *passages]:
         finding = Finding(passage=passage, quote=quote, sentence=sentence)
-        if verify.is_quoted(finding):
-            whole = verify.whole_sentence(passage.text, quote)
+        if quotes.is_quoted(finding):
+            whole = quotes.whole_sentence(passage.text, quote)
             return finding.model_copy(update={"quote": whole})
     return Finding(passage=named, quote=quote, sentence=sentence)
 
@@ -347,7 +347,7 @@ class Nodes:
                 kept = [
                     shown(f) if f.sentence in problems else f
                     for f in reading.findings
-                    if f.sentence not in problems or verify.is_quoted(f)
+                    if f.sentence not in problems or quotes.is_quoted(f)
                 ]
                 removed = removed or reading.left_out or len(kept) < len(reading.findings)
                 parts += about_text(result.search, reading.model_copy(update={"findings": kept}))

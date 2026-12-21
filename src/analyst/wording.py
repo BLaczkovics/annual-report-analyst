@@ -1,0 +1,127 @@
+"""Words that change what a sentence says: directions, causes, limits, calculations, negations."""
+
+import re
+
+_UP = (
+    r"(?:up|ris(?:e|es|en|ing)|rose|grow(?:n|ing|th|s)?|grew|higher|more|climb\w*|increas\w*"
+    r"|improv\w*|jump\w*|surg\w*|strengthen\w*|appreciat\w*|widen\w*|above)"
+)
+_DOWN = (
+    r"(?:down|fall(?:s|en|ing)?|fell|lower\w*|less|drop\w*|reduc\w*|decreas\w*|declin\w*"
+    r"|shr[aiu]nk\w*|contract(?:ed|ion)|deteriorat\w*|weaken\w*|narrow\w*|slip\w*|below)"
+)
+MOVE = re.compile(rf"\b(?:(?P<up>{_UP})|(?P<down>{_DOWN}))\b", re.IGNORECASE)
+CHANGED = rf"(?:{_UP}|{_DOWN}|better|worse|sav\w*|chang\w*|differ\w*)"
+
+# After these words, a negative number may be given without its minus.
+MINUS = re.compile(
+    r"\b(?:loss(?:es)?|negative|minus|deficit|outflows?|expens\w+|costs?|charges?|paid|pay|spen[dt]\w*"
+    r"|payments?|used|purchas\w*|acqui\w*|impair\w*|deduct\w*|writ\w+|repa(?:id|y\w*)|liabilit\w*"
+    r"|invest(?:ed|ing|ments?)|capex|expenditures?|amorti\w*|depreciat\w*|derecogni\w*|disposals?"
+    r"|provisions?|offset\w*|eliminat\w*|contra\w*|unfavou?rabl\w*)\b"
+    rf"|\b{_DOWN}\b|[(–-]\s?\d",  # noqa: RUF001
+    re.IGNORECASE,
+)
+LOSS = re.compile(r"\b(?:loss(?:es)?|negative|deficit|minus)\b", re.IGNORECASE)
+PROFIT = re.compile(r"\b(?:profits?|gains?|income|earned)\b", re.IGNORECASE)
+
+CAUSE = re.compile(
+    r"\b(?:due to|because(?: of)?|owing to|driven by|as a (?:result|consequence) of"
+    r"|result(?:ed|ing|s)? (?:from|in)|thanks to|caused(?: by)?|lead(?:s|ing)? to|led to"
+    r"|contribut\w+ to|attributable to|on account of|explained by|triggered by|stemm\w+ from"
+    r"|supported by|which is why|therefore|reasons? (?:for|behind|was|is|why))\b|, as\b",
+    re.IGNORECASE,
+)
+CAUSE_IN_QUOTE = re.compile(
+    rf"{CAUSE.pattern}|\b(?:due|owing|reasons?|because|caus\w+|driv\w+|result\w*|led|lead\w*"
+    r"|contribut\w+|consequen\w+|effects?|affect\w*|influenc\w*|impact\w*|so that|attribut\w+|since"
+    r"|following|thanks|support\w*|mitigat\w*|offset\w*|thereby|in view of|given|burden\w*|unlike"
+    r"|precaution)\b",
+    re.IGNORECASE,
+)
+SUM = re.compile(
+    r"\b(?:plus|minus|sum of|combined|added together|in total|altogether|on average|averag\w*|twice"
+    r"|double[sd]?|half|halved|tripled?|times (?:higher|as|more)|net of|difference between"
+    r"|a (?:third|quarter) of)\b",
+    re.IGNORECASE,
+)
+_LIMITS = re.compile(
+    r"\b(?:(?P<most>below|under|(?:less|lower) than|at most|up to|maximum|max\.?|within"
+    r"|(?:not|no) (?:be )?(?:more|higher|greater) than|not (?:to )?exceed\w*|cannot exceed"
+    r"|upper limit|not above)"
+    r"|(?P<least>above|over|(?:more|higher|greater) than|at least|minimum|min\.?|exceed\w*"
+    r"|(?:not|no) (?:be )?(?:less|lower) than|lower limit|not (?:fall )?below))\b"
+    r"|(?P<sign>[<>≤≥])",
+    re.IGNORECASE,
+)
+EXPLICIT_LIMITS = (
+    re.compile(r"\b(?:at most|maximum|upper limit|no more than|not exceed\w*|up to)\b", re.I),
+    re.compile(r"\b(?:at least|minimum|lower limit|(?:no|not) less than)\b", re.IGNORECASE),
+)
+NOT = re.compile(r"\b(?:not|no(?!\.)|never|without|none|nor|neither|cannot)\b|n['’]t\b", re.I)  # noqa: RUF001
+_LIMIT_WITH_NOT = re.compile(
+    r"\b(?:not|no|cannot)\s+(?:to |be |fall |have )*(?:more|less|fewer|higher|lower|greater|later"
+    r"|earlier|exceed\w*|above|below)\b",
+    re.IGNORECASE,
+)
+NEGATED = re.compile(r"\b(?:not|never|cannot)\s+(?:\w{1,4}\s+){0,2}?(\w{4,})", re.IGNORECASE)
+
+# With these words, the model explained a quote instead of repeating it.
+MEANING = re.compile(
+    r"\b(?:indicat|suggest|impl(?:y|ies)|demonstrat|highlight|reflect|signal)\w*"
+    r"|\bwhich (?:is (?:related|part)|means|shows)\b",
+    re.IGNORECASE,
+)
+SUPERLATIVE = re.compile(
+    r"\b(?:largest|biggest|highest|lowest|smallest|greatest|best|worst|strongest|only|sole|record"
+    r"|most (?:of|important|significant)|first|leading(?! to\b))\b",
+    re.IGNORECASE,
+)
+SAME_SUPERLATIVE = (
+    ("largest", "biggest", "highest", "greatest", "most", "main", "major", "primar", "significant"),
+    ("only", "sole", "exclusiv"), ("first", "initial"), ("lowest", "smallest"),
+    ("best", "strongest"),
+)  # fmt: skip
+NUMBER_WORDS = {
+    "two": "2|twice|both|double", "three": "3", "four": "4", "five": "5", "six": "6",
+    "seven": "7", "eight": "8", "nine": "9", "ten": "10", "twelve": "12",
+}  # fmt: skip
+
+_EMPTY = frozenset(
+    re.findall(
+        r"\w+",
+        """the and for its that with from which was were has have had are this than into been their
+        also not year years company group total amount amounted million billion huf eur usd
+        reported compared report end other such while during due including included includes""",
+    )
+)
+
+
+def stems(text: str) -> set[str]:
+    """The words that carry meaning, without their endings: "increased" is "increases"."""
+    text = re.sub(r"['’]s\b", "", text).casefold()  # noqa: RUF001
+    words = (word for word in re.findall(r"[^\W\d_]{3,}", text) if word not in _EMPTY)
+    return {re.sub(r"(?<=ss)es$|(?<=\w{2}[^s])s$|(?<=\w{3})(?:ed|ing)$", "", w)[:5] for w in words}
+
+
+def has_not(text: str) -> str:
+    """The word that negates a text. "Not more than" is a limit and says no more than "at most"."""
+    found = NOT.search(_LIMIT_WITH_NOT.sub(" ", text))
+    return found[0] if found else ""
+
+
+def direction(text: str) -> str:
+    """ "up" or "down", or nothing if the text speaks of both or of none."""
+    found = {"up" if one["up"] else "down" for one in MOVE.finditer(text)}
+    return found.pop() if len(found) == 1 else ""
+
+
+def limit_before(text: str) -> str:
+    """ "most" or "least" if the text ends in a limit, such as "must be below"."""
+    text = re.sub(r"\s*(?:HUF|EUR|USD|[€$])?\s*$", "", text)
+    found = [one for one in _LIMITS.finditer(text) if len(text) - one.end() <= 4]
+    if not found:
+        return ""
+    one = found[-1]
+    is_most = one["most"] or (one["sign"] and one["sign"] in "<≤")
+    return "most" if is_most else "least"
