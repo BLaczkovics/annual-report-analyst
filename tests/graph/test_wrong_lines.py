@@ -596,3 +596,19 @@ def test_money_received_is_not_added_to_money_paid() -> None:
         more,
     )["answer"].text
     assert "Your question does not name this line, so check it: Dividends received" in text
+
+
+PROVISIONS = [
+    line(f"MOL: {name}", year)
+    for name in ("Current provisions", "Non-current provisions")
+    for year in (2024, 2025)
+]
+
+
+@pytest.mark.req("TL-6")
+def test_two_years_are_two_sums_unless_they_are_to_be_added() -> None:
+    each = ask("What were MOL's total provisions in 2024 and 2025?", result(PROVISIONS))
+    assert [figure.year for figure in each["answer"].figures] == [2024, 2025]
+    assert "HUF 834,398 million" in each["answer"].text
+    both = ask("What were MOL's provisions of 2024 and 2025 taken together?", result(PROVISIONS))
+    assert only(both).amount == "HUF 1,659,252 million"
