@@ -19,6 +19,7 @@ CASH = {"asks": "cash", "kind": "figure", "company": "MOL", "name": "cash", "yea
 STATIONS = {
     "asks": "stations", "kind": "narrative", "company": "MOL", "topic": "stations", "years": [2025],
 }  # fmt: skip
+FUEL = STATIONS | {"asks": "MOL's cash", "topic": "sales of fuel", "company": "MVM"}
 QUESTION = "MOL's cash and stations in 2025"
 TEXT = "At the end of the year MOL ran 2,311 service stations. Sales of fuel rose by 4%."
 
@@ -144,6 +145,69 @@ def test_same_words_are_given_once_and_the_correction_is_kept() -> None:
     assert "- MOL's sales of fuel rose by 4%." in text
 
 
+def test_reason_from_the_same_sentence_is_kept() -> None:
+    quote = "Sales of fuel rose by 4%, mainly due to tourism."
+    both = reading(
+        (quote, "MOL's sales of fuel rose by 4%."), (quote, "The main reason for it was tourism.")
+    )
+    _, text = run(Scripted(written(CASH, STATIONS), readings=[both]), texts=(quote,))
+    assert "The main reason for it was tourism." in text
+
+
+def test_wrong_sentence_does_not_push_out_the_right_one() -> None:
+    right = (WRONG[0], "MOL's sales of fuel rose by 4%.")
+    boast = (WRONG[0], "MOL's sales of fuel rose by 4%, indicating strength.")
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(boast, right)])
+    names, text = run(llm)
+    assert names.count("synthesise") == 1
+    assert "- MOL's sales of fuel rose by 4%. (MOL" in text
+
+
+def test_nothing_is_called_left_out_if_a_right_sentence_took_its_place() -> None:
+    right = (WRONG[0], "MOL's sales of fuel rose by 4%.")
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(WRONG, RIGHT), reading(right)])
+    _, text = run(llm)
+    assert REMOVED not in text
+    assert "- MOL's sales of fuel rose by 4%. (MOL" in text
+
+
+def test_true_quote_comes_before_additions_of_the_second_draft() -> None:
+    text = f"{TEXT} MOL opened 12 shops. MOL closed one refinery."
+    more = [
+        ("MOL opened 12 shops.", "MOL opened 12 shops."),
+        ("MOL closed one refinery.", "MOL closed one refinery."),
+    ]
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(RIGHT, WRONG), reading(*more)])
+    _, answer = run(llm, texts=(text,))
+    assert '- "Sales of fuel rose by 4%."' in answer
+    assert "- MOL opened 12 shops." in answer
+
+
+def test_second_draft_can_say_that_it_is_only_a_part() -> None:
+    right = (WRONG[0], "MOL's sales of fuel rose by 4%.")
+    llm = Scripted(
+        written(CASH, STATIONS), readings=[reading(WRONG), reading(right, stated="partly")]
+    )
+    assert "These passages answer only a part of this" in run(llm)[1]
+
+
+@pytest.mark.req("GR-4", "GR-5")
+def test_every_search_is_checked() -> None:
+    plan = written(STATIONS, FUEL)
+    text = run(Scripted(plan, readings=[reading(WRONG), reading(RIGHT), reading(WRONG)]))[1]
+    assert "5%" not in text
+    invented = [reading(INVENTED), reading(RIGHT), reading(INVENTED)]
+    assert REMOVED in run(Scripted(plan, readings=invented))[1]
+
+
+@pytest.mark.req("GR-4")
+def test_half_a_sentence_does_not_turn_the_meaning() -> None:
+    bad = ("expect to pay a penalty", "MOL expects to pay a penalty.")
+    llm = Scripted(written(CASH, STATIONS), readings=[reading(bad)] * 2)
+    _, text = run(llm, texts=("MOL does not expect to pay a penalty.",))
+    assert "- MOL expects to pay" not in text
+
+
 def test_two_statements_from_one_row_are_both_given() -> None:
     row = "Hungary 11.5 10.0 15"
     both = reading((row, "MOL produced 11.5 in Hungary."), (row, "MOL produced 10.0 before."))
@@ -169,9 +233,8 @@ def test_search_that_could_not_be_written_about_is_tried_again() -> None:
                 raise Unavailable("no server")
             return super().complete(prompt, schema)
 
-    fuel = STATIONS | {"asks": "MOL's cash", "topic": "sales of fuel", "company": "MVM"}
     llm = Interrupted(
-        written(STATIONS, fuel), readings=[reading(WRONG), reading(RIGHT), reading(WRONG)]
+        written(STATIONS, FUEL), readings=[reading(WRONG), reading(RIGHT), reading(WRONG)]
     )
     assert "2,311 service stations." in run(llm)[1]
 

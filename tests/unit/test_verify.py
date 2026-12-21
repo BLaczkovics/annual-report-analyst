@@ -99,13 +99,59 @@ def test_heading_with_a_letter_is_not_the_end_of_a_sentence() -> None:
         ("expect to pay a penalty", "The Group does not expect to pay a penalty."),
         ("The Group does not expect", "The Group does not expect to pay a penalty."),
         ("Total 19,993 19,325", "Total 19,993 19,325"),
-        ("Revenue rose by HUF 9.5 billion", "Revenue rose by HUF 9.5 billion"),
+        ("Revenue rose by HUF 9.5 billion", REVENUE),
+        ("Total 19,993", "Total 19,993 19,325"),
         ("not in there", "not in there"),
     ],
 )
 def test_quote_is_shown_as_a_whole_sentence(quote: str, whole: str) -> None:
     """ "expect to pay any penalty" was quoted, and "does not" stood before it."""
     assert whole_sentence(TEXT, quote) == whole
+
+
+TABLE = (
+    "Sales 2025 2024\nRefined 18,602 17,759\no/w petrol 4,155 4,686\n31 December 317 843\nNo loan"
+)
+
+
+@pytest.mark.parametrize("row", TABLE.splitlines()[1:4])
+def test_row_of_a_table_is_a_whole_quote(row: str) -> None:
+    """Rows below were added, and with them numbers that belong to something else."""
+    assert is_quoted(finding(row, "x", TABLE))
+    assert whole_sentence(TABLE, row) == row
+
+
+def test_exception_after_a_comma_is_not_lost() -> None:
+    text = "The tax is assessed at 31%, except for 2024, when it is 41%. It is due in May."
+    assert whole_sentence(text, "The tax is assessed at 31%") == text.split(" It")[0]
+
+
+def test_very_long_sentence_is_not_added() -> None:
+    text = f"MOL expects {'very ' * 200}much."
+    assert whole_sentence(text, "MOL expects") == "MOL expects"
+
+
+@pytest.mark.req("GR-4")
+@pytest.mark.parametrize(
+    "quote", ["Total 19,993 19,325\nTotal 99 98", "Revenue rose by HUF 9", "93 19,325"]
+)
+def test_invented_row_or_half_a_number_is_no_quote(quote: str) -> None:
+    assert not is_quoted(finding(quote, "x"))
+
+
+@pytest.mark.req("GR-4")
+@pytest.mark.parametrize(
+    ("text", "sentence", "reason"),
+    [
+        ("Paks ran without an outage.", "Paks ran with an outage.", "without"),
+        (REVENUE, "MVM's revenue was HUF 9.5 billion.", "size of a change"),
+        (REVENUE, "MVM's revenue rose by 9.5 thousand.", "thousand"),
+        (REVENUE, "MVM's revenue rose by USD 9.5 billion.", "USD"),
+        ("Revenue rose by HUF 5 million.", "Revenue rose by HUF 5 billion.", "billion"),
+    ],
+)
+def test_each_check_works_on_its_own(text: str, sentence: str, reason: str) -> None:
+    assert reason in str(problem(finding(text, sentence, text)))
 
 
 def test_only_the_wrong_sentence_is_named() -> None:

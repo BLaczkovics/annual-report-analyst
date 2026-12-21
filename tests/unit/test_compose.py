@@ -89,7 +89,7 @@ def test_code_works_out_yes_or_no(question: str, figures: list[Figure], said: st
     [
         ("Did MOL's revenue fall by more than 10% in 2025?", [change("MOL", "revenue")]),
         ("Did MOL's revenue not grow in 2025?", [change("MOL", "revenue")]),
-        ("Did MOL's profit suffer when prices rose?", [change("MOL", "net_profit")]),
+        ("Did MOL's net profit suffer when prices rose?", [change("MOL", "net_profit")]),
         (
             "Is leverage above 0.7x at MOL from 2024 to 2025?",
             [ratio("MOL", "net_debt_to_ebitda", 2024), ratio("MOL", "net_debt_to_ebitda")],
