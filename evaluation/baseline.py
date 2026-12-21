@@ -12,6 +12,7 @@ figures, and the comparison would say nothing.
 
 import json
 import math
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -85,24 +86,32 @@ def read_statements(raw: Path) -> list[Passage]:
     found = []
     for report in manifest.load().reports:
         title = f"{report.company} annual report {report.fiscal_year}"
-        for name, place in report.statements.items():
-            first, last = place.pages
-            pages = chunk.read_words(raw / report.pdf.file, range(first, last + 1))
-            for part in chunk.passages(report.id, "notes", pages, place.printed_offset):
-                found.append(
-                    Passage(
-                        id=f"{report.id}/{name}/{part.page_pdf}/{part.number}",
-                        company=report.company,
-                        report=title,
-                        year=report.fiscal_year,
-                        kind="notes",
-                        section=f"{title} > consolidated {name.replace('_', ' ')}",
-                        text=part.text,
-                        page_pdf=part.page_pdf,
-                        page_printed=part.page_printed,
-                        score=0,
-                    )
+        names = {
+            page: name
+            for name, place in report.statements.items()
+            for page in range(place.pages[0], place.pages[1] + 1)
+        }
+        # All statements at once: a header is only known by its repetition on other pages.
+        (offset,) = {place.printed_offset for place in report.statements.values()}
+        pages = chunk.read_words(raw / report.pdf.file, sorted(names))
+        for part in chunk.passages(report.id, "notes", pages, offset):
+            if not re.search(r"\d,\d", part.text):
+                continue  # a heading at the end of a page
+            name = names[part.page_pdf]
+            found.append(
+                Passage(
+                    id=f"{report.id}/{name}/{part.page_pdf}/{part.number}",
+                    company=report.company,
+                    report=title,
+                    year=report.fiscal_year,
+                    kind="notes",
+                    section=f"{title} > consolidated {name.replace('_', ' ')}",
+                    text=part.text,
+                    page_pdf=part.page_pdf,
+                    page_printed=part.page_printed,
+                    score=0,
                 )
+            )
     return found
 
 

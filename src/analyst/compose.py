@@ -107,17 +107,21 @@ def _not_this(question: str, figures: Sequence[Figure], choice: Choice | None) -
 def about_text(search: SearchResult, reading: Reading) -> Iterator[str]:
     """Paragraphs: what the passages say, and what they do not."""
     topic = plain(search.topic)
+    lines = [
+        f"- {plain(f.sentence)} ({f.passage.report}, PDF page {f.passage.page_pdf})"
+        for f in reading.findings
+    ]
     if reading.stated == "no":
-        yield (
+        nothing = (
             f"I found no passage in {search.company}'s reports that answers what you ask about"
-            f" this: {topic}. The closest: {_where(search)}."
+            f" this: {topic}."
         )
+        if lines:  # the reader can judge better than the model whether they help
+            yield f"{nothing} The closest passages say:\n\n" + "\n".join(lines)
+        else:
+            yield f"{nothing} The closest: {_where(search)}."
         return
-    if reading.findings:
-        lines = [
-            f"- {plain(f.sentence)} ({f.passage.report}, PDF page {f.passage.page_pdf})"
-            for f in reading.findings
-        ]
+    if lines:
         yield (
             f"From the text of {search.company}'s reports, where no sum checks the numbers:\n\n"
             + "\n".join(lines)

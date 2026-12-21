@@ -24,7 +24,11 @@ from analyst.store import Store
 from analyst.types import SearchResult
 
 SEARCHES = Path(__file__).with_name("passages.yaml")
-SETS = (("Searches the prompts were chosen with", "chosen_on"), ("Unseen searches", "unseen"))
+SETS = (
+    ("Searches the prompts were chosen with", "chosen_on"),
+    ("Unseen searches", "unseen"),
+    ("In everyday words", "everyday"),
+)
 
 
 class Search(BaseModel):
@@ -45,7 +49,7 @@ class NoOrder(Reranker):
 
 
 def searches(name: str = "chosen_on") -> list[Search]:
-    """The searches the prompts were chosen with, or the "unseen" ones."""
+    """The searches the prompts were chosen with, the "unseen" ones, or those in everyday words."""
     text = SEARCHES.read_text(encoding="utf-8")
     return [Search.model_validate(search) for search in yaml.safe_load(text)[name]]
 

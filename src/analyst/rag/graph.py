@@ -23,7 +23,7 @@ from analyst.types import Grade, Passage, SearchResult
 PASSES = 2
 QUERIES = 3  # the most that the language model writes for the second pass
 CANDIDATES = 20  # passages for each query and year that the reranker reads
-KEPT = 8  # passages that the language model judges, all in one call
+KEPT = 12  # passages that the language model judges, all in one call
 
 
 class SearchState(TypedDict, total=False):
@@ -85,16 +85,23 @@ class Searcher:
         return {"question": question, "topic": topic, "company": company, "years": years}
 
     def rewrite(self, state: SearchState) -> SearchState:
-        """Say what to search for. The second time, the language model finds other words.
+        """Say what to search for: the question, the topic of the plan, and other words for them.
 
-        The first time, the question as it was asked and the topic of the plan find as much as
-        queries written by the model, and cost no time.
+        People do not ask in the words of a report. The model adds the terms a report would use,
+        and quite different ones for the second pass.
         """
         earlier = state.get("queries", [])
-        if not earlier:
-            return {"queries": [list(new([state["question"], state["topic"]], []))], "calls": []}
         asked = state["question"] or state["topic"]
         prompt = prompts.rewrite(asked, state["company"], state["years"], earlier)
+        if not earlier:
+            own = list(new([state["question"], state["topic"]], []))
+            try:
+                reply = self._llm.complete(prompt, Queries) if own else None
+            except InvalidAnswer as error:
+                return {"queries": [own], "calls": [*error.calls]}
+            if not reply:
+                return {"queries": [own], "calls": []}
+            return {"queries": [[*own, *new(reply.value.queries, [own])]], "calls": [*reply.calls]}
         reply = self._llm.complete(prompt, Queries)
         return {"queries": [list(new(reply.value.queries, earlier))], "calls": [*reply.calls]}
 

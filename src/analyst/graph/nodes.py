@@ -393,6 +393,13 @@ class Nodes:
         for task, result in results.items():
             if result.search and task in draft.readings:
                 reading = draft.readings[task]
+                if reading.stated == "no":  # only the words of the report, not of the model
+                    close = [shown(f) for f in reading.findings if quotes.is_quoted(f)]
+                    only = reading.model_copy(update={"findings": close})
+                    parts += about_text(result.search, only)
+                    findings += close
+                    removed = removed or reading.left_out
+                    continue
                 wrong = [finding for finding, _ in verify.wrong(reading)]
                 kept = [
                     shown(f) if f in wrong else f
@@ -402,8 +409,8 @@ class Nodes:
                 in_quotes = in_quotes or any(quotes.is_quoted(f) for f in wrong)
                 removed = removed or reading.left_out or len(kept) < len(reading.findings)
                 parts += about_text(result.search, reading.model_copy(update={"findings": kept}))
-                findings += kept if reading.stated != "no" else []
-                if kept or reading.stated == "no":
+                findings += kept
+                if kept:
                     continue
             if result in relevant:  # nobody asked for the inputs of a ratio
                 parts += map(plain, result.notes)

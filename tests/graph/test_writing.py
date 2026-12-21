@@ -276,7 +276,8 @@ def test_passage_that_only_comes_close_is_shown_in_its_own_words() -> None:
     assert text == (
         "I found no passage in MOL's reports that answers what you ask about this: stations."
         " The closest passages say:\n\n"
-        '- "MOL ran 2,311 service stations." (MOL annual report 2025, PDF page 27)'
+        '- "At the end of the year MOL ran 2,311 service stations."'
+        " (MOL annual report 2025, PDF page 27)"
     )
 
 

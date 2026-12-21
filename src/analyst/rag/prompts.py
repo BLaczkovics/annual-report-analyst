@@ -17,6 +17,17 @@ the text of a passage that answers the question. Use other words than before: th
 accounting standards, or the name of the note or chapter where an annual report says this. Leave \
 out the company and the year."""
 
+FIRST = """\
+You write queries for a search in the annual reports of {company} for {years}. The search finds \
+passages by meaning and by exact words.
+
+Question: {question}
+
+Write three queries. Each has three to eight words that would stand in the heading or the text of \
+a passage that answers the question. People ask in everyday words, so use the terms of accounting \
+standards and the name of the note, table or chapter where an annual report says this. Leave out \
+the company and the year."""
+
 GRADE = """\
 Question: {question}
 To look for: {topic}
@@ -38,7 +49,8 @@ The question was: {question}"""
 def rewrite(
     question: str, company: str, years: Sequence[int], earlier: Sequence[Sequence[str]]
 ) -> str:
-    return REWRITE.format(
+    form = REWRITE if earlier else FIRST
+    return form.format(
         question=question,
         company=company,
         years=" and ".join(map(str, years)),
