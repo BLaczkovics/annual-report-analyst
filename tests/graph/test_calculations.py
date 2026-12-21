@@ -353,3 +353,28 @@ def test_name_of_a_ratio_is_that_ratio_for_each_company(kind: str) -> None:
     state = Analyst(Scripted(written(*steps)), STORE).answer(question)
     assert kinds(state) == ["ratio", "ratio"]
     assert "net debt to EBITDA" in state["answer"].text
+
+
+@pytest.mark.req("TL-6")
+@pytest.mark.parametrize(
+    ("question", "picked", "label"),
+    [
+        (
+            "MOL's current and non-current 'other' assets in total, less its inventories?",
+            "Other current financial assets",
+            "Other current assets",
+        ),
+        ("MOL's equity less its inventories?", "Equity attributable to owners of parent", "equity"),
+        # The question names the financial ones, so they stay.
+        (
+            "MOL's other current financial assets less its inventories?",
+            "Other current financial assets",
+            "Other current financial assets",
+        ),
+    ],
+)
+def test_line_in_the_words_of_the_question_beats_a_similar_one(
+    question: str, picked: str, label: str
+) -> None:
+    formula = result([line(f"MOL: {picked}")], [line("MOL: Inventories")])
+    assert only(ask(question, formula)).label == f"{label} - inventories"

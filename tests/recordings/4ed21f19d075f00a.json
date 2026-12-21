@@ -1,0 +1,269 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program adds, subtracts and divides lines of financial statements. You pick the lines for it. You do not calculate, and you do not need the values.\n\nMOL, worked out from its lines:\nMOL: EBITDA = operating profit + depreciation\nMOL: net debt = long term debt + short term debt - cash\nMOL: free cash flow = operating cash flow - capital expenditure\nMOL: total debt = long term debt + short term debt\nMOL: working capital = current assets - current liabilities\nMOL: net finance result = finance income - finance costs\n\nMOL, balance sheet:\nMOL: Property, plant and equipment\nMOL: Investment property\nMOL: Intangible assets\nMOL: Investments in associates and joint ventures\nMOL: Other non-current financial assets\nMOL: Deferred tax assets\nMOL: Other non-current assets\nMOL: Total non-current assets\nMOL: Inventories\nMOL: Trade and other receivables\nMOL: Securities\nMOL: Other current financial assets\nMOL: Income tax receivable\nMOL: Cash and cash equivalents\nMOL: Other current assets\nMOL: Assets classified as held for sale\nMOL: Total current assets\nMOL: Total assets\nMOL: Share capital\nMOL: Retained earnings and other reserves\nMOL: (Loss) / Profit for the year attr. to owners of parent\nMOL: Equity attributable to owners of parent\nMOL: Non-controlling interest (balance sheet)\nMOL: Total equity\nMOL: Long-term debt\nMOL: Other non-current financial liabilities\nMOL: Non-current provisions\nMOL: Deferred tax liabilities\nMOL: Other non-current liabilities\nMOL: Total non-current liabilities\nMOL: Short-term debt\nMOL: Trade and other payables\nMOL: Other current financial liabilities\nMOL: Current provisions\nMOL: Income tax payable\nMOL: Liabilities classified as held for sale\nMOL: Other current liabilities\nMOL: Total current liabilities\nMOL: Total liabilities\nMOL: Total equity and liabilities\n\nMOL, income statement:\nMOL: Non-controlling interest (income statement)\nMOL: Profit/(Loss) before tax\nMOL: Depreciation, depletion, amortisation and impairment\nMOL: Share of after-tax results of associates and joint ventures (income statement)\nMOL: Net sales\nMOL: Other operating income\nMOL: Total operating income\nMOL: Raw materials and consumables used\nMOL: Employee benefits expense\nMOL: Other operating expenses\nMOL: Change in inventory of finished goods and work in progress\nMOL: Work performed by the enterprise and capitalised\nMOL: Total operating expenses\nMOL: Profit from operation\nMOL: Finance income\nMOL: Finance expense\nMOL: Total finance expense, net\nMOL: Income tax expense\nMOL: Profit/(Loss) for the year from continuing operations\nMOL: Profit / (Loss) for the period from discontinued operations\nMOL: PROFIT / (LOSS) FOR THE PERIOD\nMOL: Owners of parent from continuing operations\nMOL: Non-controlling interest from continuing operations\nMOL: Owners of parent from discontinued operations\nMOL: Owners of parent\nMOL: Basic earnings per share attributable to owners of the parent (HUF) cont.op.\nMOL: Diluted earnings per share attributable to owners of the parent (HUF) cont.op.\nMOL: Basic earnings per share attributable to owners of the parent (HUF) discont.op.\nMOL: Diluted earnings per share attributable to owners of the parent (HUF) discont.op.\nMOL: Basic earnings per share attributable to owners of the parent (HUF)\nMOL: Diluted earnings per share attributable to owners of the parent (HUF)\n\nMOL, other comprehensive income:\nMOL: Non-controlling interest (other comprehensive income)\nMOL: Owners of parent (other comprehensive income)\nMOL: Profit/(Loss) for the year from discontinued operations\nMOL: Profit/(Loss) for the year\nMOL: Exchange differences on translating foreign operations, net of tax\nMOL: Net investment hedge, net of tax\nMOL: Changes in fair value of debt instruments at fair value through other comprehensive income, net of tax\nMOL: Changes in fair value of cash flow hedges, net of tax\nMOL: Share of other comprehensive income of associates and joint ventures\nMOL: Other comprehensive income from continuing operation / (loss) for the year, net of tax (in Net other comprehensive income to be reclassified to profit or loss in subsequent periods)\nMOL: Other comprehensive income from continuing operation / (loss) for the year, net of tax (in Total comprehensive income from continuing operation for the period)\nMOL: Net other comprehensive income to be reclassified to profit or loss in subsequent periods\nMOL: Changes in fair value of equity instruments at fair value through other comprehensive income, net of tax\nMOL: Remeasurement of post-employment benefit obligations\nMOL: Net other comprehensive income not to be reclassified to profit or loss in subsequent periods\nMOL: Other comprehensive income for the period, net of tax\nMOL: Total comprehensive income from continuing operation for the period\nMOL: Total comprehensive income from discontinued operation for the period\nMOL: Total comprehensive income for the period\nMOL: Owners of parent from continuing operation\nMOL: Non-controlling interest from continuing operation\nMOL: Owners of parent from discontinued operation\n\nMOL, cash flow:\nMOL: Profit/(Loss) before tax from continuing operation\nMOL: Profit/(Loss) before tax from discontinued operation\nMOL: Profit/(Loss) before tax (cash flow)\nMOL: Increase/(decrease) in provisions\nMOL: Net (gain)/loss on asset disposal and divestments\nMOL: Net interest expense/(income)\nMOL: Other finance expense/(income)\nMOL: Share of after-tax results of associates and joint ventures (cash flow)\nMOL: Other items\nMOL: Income taxes paid\nMOL: Cash flows from operations before changes in working capital\nMOL: Change in working capital\nMOL: (Increase)/decrease in inventories\nMOL: (Increase)/decrease in trade and other receivables\nMOL: Increase/(decrease) in trade and other payables\nMOL: (Increase)/decrease in other assets and liabilities\nMOL: Cash flows from operations\nMOL: Capital expenditures\nMOL: Proceeds from disposal of fixed assets\nMOL: Acquisition of businesses (net of cash)\nMOL: Proceeds from disposal of businesses (net of cash)\nMOL: (Increase)/Decrease in other financial assets\nMOL: Interest received and other finance income\nMOL: Dividends received\nMOL: Cash flows used in investing activities\nMOL: Repayments of bonds, notes and debentures\nMOL: Proceeds from borrowings\nMOL: Repayments of borrowings\nMOL: Interest paid and other finance expense\nMOL: Dividends paid to owners of parent\nMOL: Dividends paid to non-controlling interest\nMOL: Transactions with non-controlling interest\nMOL: Cash flows used in financing activities\nMOL: Currency translation differences relating to cash and cash equivalents\nMOL: Increase/(decrease) in cash and cash equivalents\nMOL: Cash and cash equivalents at the beginning of the year\nMOL: Cash and cash equivalents at the end of the year\nMOL: Change in Cash and cash equivalents\nMOL: Change in cash and cash equivalents classified as asset held for sale\nMOL: Change in Overdraft\n\nFill in, in this order:\n- \"calculation\": what has to be worked out, in words, with every part the question names.\n- \"results\": usually one. If the question asks for the same of each company, one for each. If it asks for the companies together, one with the lines of all of them. Result = (sum of \"plus\" - sum of \"minus\") / sum of \"divided_by\".\n  - Take only what the question names. If one line is the answer, take it alone. Never take a total together with its own parts.\n  - Every line counts as a positive amount, also a cost or a payment. Put what is taken away in \"minus\". Leave \"divided_by\" empty unless a share, a percentage or a multiple is asked for.\n  - \"line\": the line that means what the question says, also if the question uses other words. If the question gives the words of a line, take exactly that line.\n  - \"year\": 2025, unless the question compares two years within one result. The same result for several years is repeated by the program.\n- \"missing\": every part of the question that is none of the lines, such as a segment, a product, a country, lease liabilities or a number of people. Never take a similar line in its place. Empty if every part is a line.\n\nExamples, for a company with other lines:\n\nQuestion: What did Alfa spend on software and rent together?\n{\"calculation\": \"software costs plus rent\", \"results\": [{\"plus\": [{\"line\": \"Alfa: Software expenses\", \"year\": 2025}, {\"line\": \"Alfa: Rental fees\", \"year\": 2025}], \"minus\": [], \"divided_by\": []}], \"missing\": []}\n\nQuestion: How much of Alfa's rent was for its shops in Spain?\n{\"calculation\": \"rent for shops in Spain divided by rent\", \"results\": [{\"plus\": [{\"line\": \"Alfa: Rental fees\", \"year\": 2025}], \"minus\": [], \"divided_by\": []}], \"missing\": [\"rent for shops in Spain\"]}\n\nQuestion: What was MOL's free cash flow in 2025 after paying dividends to the owners of the parent?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Line": {
+          "properties": {
+            "line": {
+              "enum": [
+                "MOL: Property, plant and equipment",
+                "MOL: Investment property",
+                "MOL: Intangible assets",
+                "MOL: Investments in associates and joint ventures",
+                "MOL: Other non-current financial assets",
+                "MOL: Deferred tax assets",
+                "MOL: Other non-current assets",
+                "MOL: Total non-current assets",
+                "MOL: Inventories",
+                "MOL: Trade and other receivables",
+                "MOL: Securities",
+                "MOL: Other current financial assets",
+                "MOL: Income tax receivable",
+                "MOL: Cash and cash equivalents",
+                "MOL: Other current assets",
+                "MOL: Assets classified as held for sale",
+                "MOL: Total current assets",
+                "MOL: Total assets",
+                "MOL: Share capital",
+                "MOL: Retained earnings and other reserves",
+                "MOL: (Loss) / Profit for the year attr. to owners of parent",
+                "MOL: Equity attributable to owners of parent",
+                "MOL: Non-controlling interest (balance sheet)",
+                "MOL: Non-controlling interest (income statement)",
+                "MOL: Non-controlling interest (other comprehensive income)",
+                "MOL: Total equity",
+                "MOL: Long-term debt",
+                "MOL: Other non-current financial liabilities",
+                "MOL: Non-current provisions",
+                "MOL: Deferred tax liabilities",
+                "MOL: Other non-current liabilities",
+                "MOL: Total non-current liabilities",
+                "MOL: Short-term debt",
+                "MOL: Trade and other payables",
+                "MOL: Other current financial liabilities",
+                "MOL: Current provisions",
+                "MOL: Income tax payable",
+                "MOL: Liabilities classified as held for sale",
+                "MOL: Other current liabilities",
+                "MOL: Total current liabilities",
+                "MOL: Total liabilities",
+                "MOL: Total equity and liabilities",
+                "MOL: Profit/(Loss) before tax from continuing operation",
+                "MOL: Profit/(Loss) before tax from discontinued operation",
+                "MOL: Profit/(Loss) before tax",
+                "MOL: Profit/(Loss) before tax (cash flow)",
+                "MOL: Depreciation, depletion, amortisation and impairment",
+                "MOL: Increase/(decrease) in provisions",
+                "MOL: Net (gain)/loss on asset disposal and divestments",
+                "MOL: Net interest expense/(income)",
+                "MOL: Other finance expense/(income)",
+                "MOL: Share of after-tax results of associates and joint ventures (cash flow)",
+                "MOL: Share of after-tax results of associates and joint ventures (income statement)",
+                "MOL: Other items",
+                "MOL: Income taxes paid",
+                "MOL: Cash flows from operations before changes in working capital",
+                "MOL: Change in working capital",
+                "MOL: (Increase)/decrease in inventories",
+                "MOL: (Increase)/decrease in trade and other receivables",
+                "MOL: Increase/(decrease) in trade and other payables",
+                "MOL: (Increase)/decrease in other assets and liabilities",
+                "MOL: Cash flows from operations",
+                "MOL: Capital expenditures",
+                "MOL: Proceeds from disposal of fixed assets",
+                "MOL: Acquisition of businesses (net of cash)",
+                "MOL: Proceeds from disposal of businesses (net of cash)",
+                "MOL: (Increase)/Decrease in other financial assets",
+                "MOL: Interest received and other finance income",
+                "MOL: Dividends received",
+                "MOL: Cash flows used in investing activities",
+                "MOL: Repayments of bonds, notes and debentures",
+                "MOL: Proceeds from borrowings",
+                "MOL: Repayments of borrowings",
+                "MOL: Interest paid and other finance expense",
+                "MOL: Dividends paid to owners of parent",
+                "MOL: Dividends paid to non-controlling interest",
+                "MOL: Transactions with non-controlling interest",
+                "MOL: Cash flows used in financing activities",
+                "MOL: Currency translation differences relating to cash and cash equivalents",
+                "MOL: Increase/(decrease) in cash and cash equivalents",
+                "MOL: Cash and cash equivalents at the beginning of the year",
+                "MOL: Cash and cash equivalents at the end of the year",
+                "MOL: Change in Cash and cash equivalents",
+                "MOL: Change in cash and cash equivalents classified as asset held for sale",
+                "MOL: Change in Overdraft",
+                "MOL: Net sales",
+                "MOL: Other operating income",
+                "MOL: Total operating income",
+                "MOL: Raw materials and consumables used",
+                "MOL: Employee benefits expense",
+                "MOL: Other operating expenses",
+                "MOL: Change in inventory of finished goods and work in progress",
+                "MOL: Work performed by the enterprise and capitalised",
+                "MOL: Total operating expenses",
+                "MOL: Profit from operation",
+                "MOL: Finance income",
+                "MOL: Finance expense",
+                "MOL: Total finance expense, net",
+                "MOL: Income tax expense",
+                "MOL: Profit/(Loss) for the year from continuing operations",
+                "MOL: Profit / (Loss) for the period from discontinued operations",
+                "MOL: PROFIT / (LOSS) FOR THE PERIOD",
+                "MOL: Owners of parent from continuing operations",
+                "MOL: Non-controlling interest from continuing operations",
+                "MOL: Owners of parent from discontinued operations",
+                "MOL: Owners of parent",
+                "MOL: Owners of parent (other comprehensive income)",
+                "MOL: Basic earnings per share attributable to owners of the parent (HUF) cont.op.",
+                "MOL: Diluted earnings per share attributable to owners of the parent (HUF) cont.op.",
+                "MOL: Basic earnings per share attributable to owners of the parent (HUF) discont.op.",
+                "MOL: Diluted earnings per share attributable to owners of the parent (HUF) discont.op.",
+                "MOL: Basic earnings per share attributable to owners of the parent (HUF)",
+                "MOL: Diluted earnings per share attributable to owners of the parent (HUF)",
+                "MOL: Profit/(Loss) for the year from discontinued operations",
+                "MOL: Profit/(Loss) for the year",
+                "MOL: Exchange differences on translating foreign operations, net of tax",
+                "MOL: Net investment hedge, net of tax",
+                "MOL: Changes in fair value of debt instruments at fair value through other comprehensive income, net of tax",
+                "MOL: Changes in fair value of cash flow hedges, net of tax",
+                "MOL: Share of other comprehensive income of associates and joint ventures",
+                "MOL: Other comprehensive income from continuing operation / (loss) for the year, net of tax (in Net other comprehensive income to be reclassified to profit or loss in subsequent periods)",
+                "MOL: Other comprehensive income from continuing operation / (loss) for the year, net of tax (in Total comprehensive income from continuing operation for the period)",
+                "MOL: Net other comprehensive income to be reclassified to profit or loss in subsequent periods",
+                "MOL: Changes in fair value of equity instruments at fair value through other comprehensive income, net of tax",
+                "MOL: Remeasurement of post-employment benefit obligations",
+                "MOL: Net other comprehensive income not to be reclassified to profit or loss in subsequent periods",
+                "MOL: Other comprehensive income for the period, net of tax",
+                "MOL: Total comprehensive income from continuing operation for the period",
+                "MOL: Total comprehensive income from discontinued operation for the period",
+                "MOL: Total comprehensive income for the period",
+                "MOL: Owners of parent from continuing operation",
+                "MOL: Non-controlling interest from continuing operation",
+                "MOL: Owners of parent from discontinued operation",
+                "MOL: EBITDA",
+                "MOL: net debt",
+                "MOL: free cash flow",
+                "MOL: total debt",
+                "MOL: working capital",
+                "MOL: net finance result"
+              ],
+              "title": "Line",
+              "type": "string"
+            },
+            "year": {
+              "enum": [
+                2025,
+                2024,
+                2023
+              ],
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "line",
+            "year"
+          ],
+          "title": "Line",
+          "type": "object"
+        },
+        "Result": {
+          "properties": {
+            "plus": {
+              "items": {
+                "$ref": "#/$defs/Line"
+              },
+              "maxItems": 6,
+              "minItems": 1,
+              "title": "Plus",
+              "type": "array"
+            },
+            "minus": {
+              "items": {
+                "$ref": "#/$defs/Line"
+              },
+              "maxItems": 4,
+              "title": "Minus",
+              "type": "array"
+            },
+            "divided_by": {
+              "items": {
+                "$ref": "#/$defs/Line"
+              },
+              "maxItems": 3,
+              "title": "Divided By",
+              "type": "array"
+            }
+          },
+          "required": [
+            "plus",
+            "minus",
+            "divided_by"
+          ],
+          "title": "Result",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "calculation": {
+          "title": "Calculation",
+          "type": "string"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/Result"
+          },
+          "maxItems": 4,
+          "title": "Results",
+          "type": "array"
+        },
+        "missing": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Missing",
+          "type": "array"
+        }
+      },
+      "required": [
+        "calculation",
+        "results",
+        "missing"
+      ],
+      "title": "Formula",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T18:20:52.635618521Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"calculation\": \"free cash flow minus dividends paid to owners of parent\", \"results\": [{\"plus\": [{\"line\": \"MOL: free cash flow\", \"year\": 2025}], \"minus\": [{\"line\": \"MOL: Dividends paid to owners of parent\", \"year\": 2025}], \"divided_by\": []}], \"missing\": []}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1706689455,
+    "load_duration": 724972,
+    "prompt_eval_count": 2145,
+    "prompt_eval_cached_count": 2109,
+    "prompt_eval_duration": 36443000,
+    "eval_count": 83,
+    "eval_duration": 1531966000
+  }
+}

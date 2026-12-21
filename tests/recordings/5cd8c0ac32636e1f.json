@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: What does MVM say about its number of employees in 2025?\nTo look for: number of employees\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 17. Employee benefits\n17. Employee benefits\nLiabilities related to long-term employee benefits\n(in HUF million) 2025 2024\nNon-current portion of obligations related to defined benefit plans 28,115 24,846\nLiability due to retention bonus 145 -\nTotal 28,260 24,846\nMost members of the Group provide other long-term benefits to their employees under collective\nagreements. The scope and extent of benefits varies with member firms. The MVM Group provides\nthe following anniversary, long-service and other benefits to its employees:\n• Anniversary bonus;\n• Long-service/Career/Loyalty bonus;\n• Bonus for volunteer firefighters;\n• Other benefits.\n\n[2] MVM annual report 2025, 23. Staff costs\nStaff costs overall increased by HUF 51,310 million, driven partly by an increase in the average\nheadcount and partly by the MVM Group’s salary agreement. The salary increase rate at Group\nlevel was 9% on average from 1 February 2025 (8.25% on an annual basis), broken down as\nfollows: a uniform base salary increase of 5.4% and a differentiated base salary increase averaging\n3.6%.\nOther measures were also implemented under the salary agreement: 0.5% of the base salary\nincrease was set aside for interim base salary adjustments, primarily to support technical and\nexpert career paths or address other wage pressures during the year. In addition, the increase in\nstaff costs is explained by the wage adjustment effective from May 2024, where the carry-over\neffect generated additional costs across the two years. Amounts paid to pension and other welfare\nfunds based on defined contribution plans are recognised as other staff costs.\nThe expenses accounted for as employer’s contribution to voluntary funds amounted to\nHUF 14,330 million in 2025 (2024: HUF 12,394 million).\nAverage Group-level headcount\nAverage headcount (persons) Staff category * 2025 2024\nManual 6,328 6,390\nNon-manual 13,613 12,924\nTotal payroll staff 19,941 19,314\nNot on the payroll 52 11\nTotal 19,993 19,325\n\n[3] MVM annual report 2025, 17. Employee benefits > Liabilities related to long-term employee benefits\nFor retiring employees the MVM Group provides the following post-employment benefits, the scope\nand extent of which varies with member firms:\n• Bonus for retiring employees;\n• Average earnings for retiring employees;\n• Voluntary pension fund.\nThe MVM Group does not allocate a legally separate fund to cover liabilities related to the above\nfuture employee benefits, thus the present value of the whole commitment is recognised among\nliabilities.\nThe following table shows changes in the present value of defined benefit obligations:\n(in HUF million) 2025 2024\nDefined benefit obligation at the beginning of the period 29,618 27,146\nof which: current portion 4,772 4,248\nInterest costs 1,648 1,716\nCurrent service costs 6,846 4,905\nof which: extension 3,415 347\nPayments in the current period -6,700 -5,993\nCurtailments -1,183 -189\nActuarial (gains) losses 3,445 2,073\nof which: recognised in other comprehensive income 2,334 3,862\nDecrease due to acquisition/loss of control - -\nIncrease due to acquisition/loss of control 54 -\nReclassification into liabilities held for sale 3 -40\nRemeasurement -21 -\nDefined benefit obligation at the end of the period 33,710 29,618\nof which: current portion 5,595 4,772\n\n[4] MVM annual report 2025, 17. Employee benefits > Liabilities related to short-term employee benefits\nLiabilities related to short-term employee benefits\n(in HUF million) 2025 2024\nIncome settlement 15,282 13,086\nOther settlements related to employees 2,149 1,635\nCurrent portion of obligations related to defined benefit plans 5,595 4,772\nAccrued staff costs 17,464 16,859\nAccrual of 13th month wages and contributions 172 389\nAccrual of bonuses and related contributions 1,761 6,937\nAccrual of other staff benefits 15,531 9,533\nTotal 40,490 36,352\n\n[5] MVM annual report 2025, 17. Employee benefits > Liabilities related to long-term employee benefits\nThe following table shows the present value of defined benefit obligations by maturity:\n(in HUF million) 2025 2024\n0-1 year 5,595 4,324\n1-2 years 3,815 3,026\n3-5 years 2,462 6,540\n6-10 years 3,282 8,735\n11-15 years 1,146 4,152\n16-20 years 741 1,740\n21-25 years 7,193 678\nOver 26 years 9,476 423\nTotal 33,710 29,618\nOf the items recognised in net profit in relation to the defined benefit plan, the current service costs,\nactuarial gains and losses related to benefits not connected to retirement and the effect of\ncurtailment presented as correction of booked expenses are recognised as ‘Staff costs’, while\ni nterest expenses are recognised as ‘Finance costs’.\nActuarial gains and losses on benefits connected to retirement are presented in other\ncomprehensive income.\nThe reporting-year amount deriving from actuarial gains and losses arising upon reduction or\nsettlement of the defined benefit plan and transferred into retained earnings within equity from\naccumulated other comprehensive income recognised previously totalled HUF 103 million (gain\naccounted for previously).\nExpenses recognised in the statement of profit or loss in relation to defined benefit plan (in HUF million) 2025 2024\nStaff costs 6,774 2,929\nFinance costs 1,648 1,716\nTotal 8,422 4,645\nActuarial assumptions\nThe Group used the following basic actuarial assumptions when assessing liabilities related to the\n\n[6] MVM annual report 2025, 2.2. Infrastructure business division > Indicators\nIndicators\nElectric energy transmission (GWh) 40,942 41,180 -238 -1\nElectricity distribution (GWh) 10,260 10,210 +50 +0\nNatural gas distribution (GWh) 30,312 28,458 +1,854 +7\nNatural gas storage level (GWh) 22,693 27,563 -4,870 -18\nNatural gas storage level (%) 48 60 -12 -20\nElectric energy transmission\nThe EBITDA of the electric energy transmission activity decreased by HUF 14.7 billion.\nThe revenue from the activity fell by HUF 65.0 billion. Sales revenue from energy regulation items grew by\nHUF 5.0 billion, tariff revenues fell by HUF 90.7 billion mainly as a result of lower system operator tariff, while electricity\nsales decreased by 1%. Revenue from the sale of cross-border capacity was HUF 23.6 billion higher, while other items\noverall caused a HUF 2.9 billion decrease in sales revenue.\nOther operating income rose by HUF 3.4 billion, primarily thanks to accounting for development and other grants\nreceived.\nSystem operator costs decreased by HUF 49.0 billion due to the fall in prices of system operator products. Staff costs\nincreased by HUF 4.0 billion as a combined effect of increase in salaries and staff, and other minor items resulted in a\nHUF 1.9 billion decrease in costs, primarily as a result of the receipt of telecommunication assets.\n\n[7] MVM annual report 2025, 2.3. Wholesale division\nregional presence through its subsidiaries; in 2025 it established its subsidiary in Bulgaria, as an addition to its existing\nsubsidiaries in Croatia, Austria, Slovakia, Czech Republic, Serbia and North Macedonia.\nMVM CEEnergy Zrt. is continuing its activities under the name of MVM Upstream Energy Zrt., specialising in the\nupstream sector, thereby injecting fresh momentum into the Group’s natural gas production presence.\nWholesale FY 2025 FY 2024 Change Change %\nHUF million actual actual\nNET SALES REVENUE 2,648,925 3,356,502 -707,577 -21\nEBITDA 95,542 289,436 -193,894 -67\n\n[8] MVM annual report 2025, 28. Financial instruments > Description Level Level Level Level Level\nDescription Level Level Level Level Level\nLevel 2\n1 3 1 2 3\nInterests in other entities\n6,090 - - 3,133 - -\nDerivative financial assets (non-current)\n- 3,820 - - 35,685 -\nDerivative financial assets (current)\n- 28,665 - - 198,757 -\nTotal financial assets measured at fair value\n6,090 32,485 - 3,133 234,442 -\nNon-current derivative financial liabilities\n- 49,433 - - 17,185 -\nCurrent derivative financial liabilities\n- 123,178 - - 86,757 -\nTotal financial liabilities measured at fair value\n- 172,611 - - 103,942 -\nFixed-rate loans and borrowings\n- 928,426 - - 988,750 -\n\n[9] MVM annual report 2025, 2.2. Infrastructure business division\nMagyar Földgáztároló Zrt. is the company with the largest Hungarian and one of the largest Central European gas\nstorage capacities. It has 4.43 billion m 3 of natural gas storage capacity at four sites.\nBased on a government decision and following the consolidation of government networks, MVM NET Zrt. was sold to\nPRO-M Zrt. on 30 April 2025. Separating the assets supplying the critical network of the MVM Group and MAVIR ZRt.,\nas well as transferring the employees operating these assets to MAVIR ZRt., was completed by 31 March 2025.\nInfrastructure FY 2025 FY 2024 Change Change %\nHUF million actual actual\nNET SALES REVENUE 646,964 710,546 -63,582 -9\nEBITDA 276,742 269,728 +7,014 +3\n\n[10] MVM annual report 2025, 7. Non-current loans and receivables\n7. Non-current loans and receivables\n(in HUF million) 2025 2024\nLoans granted to employees 1,836 1,575\nLong-term debt securities 1,231 1,231\nOther non-current receivables 5,752 4,835\nTotal 8,819 7,641\nA significant item within the HUF 1,178 million increase in non-current loans and receivables\nis the HUF 453 million increase in environmental expenses related to the remediation of the\nÓbuda Gas Plant recognised under other non -current receivables, resulting from the\n\n[11] MVM annual report 2025, 3. Significant accounting policies > s) Employee benefits\nfulfil the obligations from the reporting year and prior-period services of the employees. The\ndiscount rate is calculated based on the risk- free HUF interest rate (ÁKK Government Debt\nManagement Agency HUF yield curve) as of the reporting date. The calculation is performed\nannually by an actuary using the projected unit credit method.\nThe MVM Group determines the net interest on the net benefit liability as the product of the\nnet benefit liability and the discount rate, both as determined at the start of the annual reporting\nperiod, taking account of any changes in the net defined benefit liability during the period as a\nresult of contribution and benefit payments. The net interest is recognised in the finance costs\nline item.\nActuarial gains and losses from defined benefit plans are recognised in other comprehensive\nincome, while actuarial gains and losses from other long-term employment benefit plans are\nrecognised as employee costs in profit or loss in the staff costs line item.\nIn case of a plan amendment or a curtailment, the change in the benefit related to past service\nand the gain or loss on the curtailment is recognised immediately in profit or loss. Gains and\nlosses arising upon settlement of employment benefit plans are recognised upon settlement.\nUpon reduction or settlement of the defined benefit plan, previously recognised accumulated\n\n[12] MVM annual report 2025, 5.1. Risk management policy\n5.1. Risk management policy\nAs a group of companies owned by the State, the MVM Group strives to operate prudently and essentially to assume a\nlow risk profile, but at the same time, it is confronted with new situations in the context of its strategic objectives, where\nother, previously unknown risks may emerge. The MVM Group management therefore pays particular attention to\nidentifying and systematically managing the risks that arise. For this purpose it also operates a Risk Management\nCommittee that holds meetings at least twice a year. Its permanent members are the chief executive officer and the\ndeputy-CEOs, as well as the risk management director.\nIn 2025 a Group-level Risk Appetite Statement (RAS) was published, which aims to set out risk management principles\nand limits within the MVM Group along the value chains, balancing between exploiting growth opportunities and\nmitigating risks.\nThe purpose of the risk management is to support the long-term success of the MVM Group by identifying and\nresponding to the risks that affect it. The MVM Group is exposed to risks typical for the industry, which it seeks to\nmanage to the extent that does not already jeopardise the achievement of the strategy and business objectives. The\nMVM Group’s risk management focuses on striking the right balance between risks and opportunities, and on applying\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: What does MVM say about its number of employees in 2025?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T18:21:01.759028184Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"answers\", \"passage_2\": \"answers\", \"passage_3\": \"same subject\", \"passage_4\": \"same subject\", \"passage_5\": \"same subject\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"same subject\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4332509692,
+    "load_duration": 1862702,
+    "prompt_eval_count": 3648,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2010285000,
+    "eval_count": 122,
+    "eval_duration": 2294374000
+  }
+}
