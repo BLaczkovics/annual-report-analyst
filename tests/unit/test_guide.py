@@ -58,6 +58,10 @@ def test_program_that_is_only_mentioned_counts_as_missing() -> None:
     assert "tools.trace" not in unnamed(text.replace("make check", "uv run python -m tools.trace"))
 
 
+def test_profile_of_a_service_is_known() -> None:
+    assert problems(GOOD.replace("docker compose up", "docker compose --profile replay down")) == []
+
+
 def test_right_guide_has_no_problem() -> None:
     assert problems(GOOD) == []
     assert commands(GOOD) == ["make check", "docker compose up"]
@@ -97,6 +101,7 @@ def test_right_guide_has_no_problem() -> None:
         ("make check", "docker compose run --rm ingest --gone", "no such option: --gone"),
         ("make check", "docker compose run --rm evaluate evaluation.gone", "no such module"),
         ("make check", "docker compose run --rm evaluate", "names no module"),
+        ("make check", "docker compose --profile gone down", "no such profile: gone"),
         ("make check", "uv run python -m evaluation.search", "needs the model"),
     ],
 )
