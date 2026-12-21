@@ -398,3 +398,24 @@ def test_same_sentence_can_be_right_with_one_quote_and_wrong_with_another() -> N
     _, answer = run(Scripted(written(CASH, STATIONS), readings=[both, both]), texts=(text,))
     assert "- Sales rose by 4%. (MOL" in answer
     assert '- "Margins were stable."' in answer
+
+
+@pytest.mark.req("GR-5")
+def test_new_quote_of_the_second_draft_is_not_lost_either() -> None:
+    text = f"{TEXT} MOL opened 12 shops."
+    right = (WRONG[0], "MOL's sales of fuel rose by 4%.")
+    drafts = [
+        reading(RIGHT, WRONG),
+        reading(right, ("MOL opened 12 shops.", "It opened 13 shops.")),
+    ]
+    _, answer = run(Scripted(written(CASH, STATIONS), readings=drafts), texts=(text,))
+    assert '- "MOL opened 12 shops."' in answer
+
+
+@pytest.mark.req("GR-5")
+def test_another_sentence_about_the_same_place_is_no_correction() -> None:
+    text = "The refinery in Rijeka runs again."
+    sold = "MOL sold the refinery in Rijeka."
+    drafts = [reading((sold, sold)), reading((text, text))]
+    _, answer = run(Scripted(written(CASH, STATIONS), readings=drafts), texts=(text,))
+    assert REMOVED in answer
