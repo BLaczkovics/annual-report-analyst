@@ -2,10 +2,11 @@
 
     python -m tools.fresh replay BRANCH
 
-Clones a branch of this repository, as it is committed and pushed, into a new folder, builds
-without Docker's cache, starts it with the command that the user guide gives, waits until the page
-is up, and clicks the first example on the page. Prints each command and what came of it. At the
-end the containers and the folder are removed. The image stays, under the name the guide builds.
+Clones a branch of this repository, as it is committed and pushed, into a new folder. Builds it
+with an empty builder of its own, so that every package is downloaded, starts it with the command
+that the user guide gives, waits until the page is up, and clicks the first example on the page.
+Prints each command and what came of it. At the end the containers, the builder and the folder are
+removed. The image stays, under the name the guide builds.
 """
 
 import os
@@ -21,6 +22,7 @@ from tools.repo import ROOT
 # What the user guide says for each way to start it: the command, and the service it starts.
 MODES = {"replay": (["docker", "compose", "up", "--detach", "replay"], "replay")}
 PROJECT = "fresh"  # other container names than those of a copy that is already running
+BUILDER = "fresh-start"  # its own, empty: --no-cache would keep the cache of downloaded packages
 ASK = """
 from streamlit.testing.v1 import AppTest
 page = AppTest.from_file("src/analyst/ui/app.py").run(timeout=60)
@@ -29,7 +31,8 @@ page = page.button[0].click().run(timeout=120)
 print("Question:", question)
 print("Status:", page.status[0].label)
 print("Notice:", page.info[0].value)
-print("Answer:", page.chat_message[1].markdown[0].value)
+steps = len(page.status[0].markdown)  # the steps stand first, in their box
+print("Answer:", page.chat_message[1].markdown[steps].value)
 """
 
 
@@ -43,6 +46,15 @@ def shown(command: Sequence[str], folder: str) -> str:
     if result.returncode:
         raise SystemExit(f"failed with exit code {result.returncode}")
     return output
+
+
+def build(service: str) -> list[str]:
+    return ["docker", "compose", "build", "--builder", BUILDER, service]
+
+
+def stop(service: str) -> list[str]:
+    """docker compose down alone leaves a service of a profile running."""
+    return ["docker", "compose", "--profile", service, "down"]
 
 
 def healthy(service: str, folder: str, seconds: int = 300) -> None:
@@ -73,13 +85,18 @@ def main(arguments: Sequence[str]) -> int:
         source = ROOT.as_uri()
         shown(["git", "clone", "--quiet", "--depth", "1", "--branch", branch, source, folder], ".")
         try:
-            shown(["docker", "compose", "build", "--no-cache", "--quiet", service], folder)
+            shown(
+                ["docker", "buildx", "create", "--name", BUILDER, "--driver", "docker-container"],
+                folder,
+            )
+            shown(build(service), folder)
             shown(start, folder)
             healthy(service, folder)
             shown(["docker", "compose", "exec", "-T", service, "python", "-c", ASK], folder)
             print(f"From the clone to the answer: {time.perf_counter() - began:.0f} s")
         finally:
-            shown(["docker", "compose", "down"], folder)
+            shown(stop(service), folder)
+            shown(["docker", "buildx", "rm", "--force", BUILDER], folder)
     return 0
 
 
