@@ -292,6 +292,7 @@ flowchart LR
 - **Done when:** each section has its four parts, and every command in it was run as written.
 - **Proof:** the guide; one recording of AC-03.
 - **Covers:** DOC-2 · **Goals:** G17
+- **Status:** done
 
 ### T25 Evaluate agent and baseline
 - **Goal:** know how good it is, and whether the agent is worth its time.
