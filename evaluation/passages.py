@@ -100,6 +100,8 @@ def compare_rerankers(settings: Settings, folders: Sequence[str]) -> Iterator[st
 
     for title, name in SETS:
         cases = [case for case in searches(name) if case.fitting]
+        if not cases:
+            continue
         yield (
             f"**{title}**, those with an answer in the reports ({len(cases)})\n\n"
             f"| Reranker | A passage that answers is kept | Passages kept that answer"
@@ -134,6 +136,8 @@ def compare_models(settings: Settings, names: Sequence[str]) -> Iterator[str]:
     store = Store(settings.database)
     for title, name in SETS:
         cases = searches(name)
+        if not cases:
+            continue
         yield (
             f"**{title}** ({len(cases)})\n\n"
             "| Model | Passage that answers is kept | No answer there: said so"

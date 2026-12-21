@@ -340,3 +340,16 @@ def test_question_about_reasons_is_not_looked_for_in_the_statements() -> None:
     llm = Scripted(written(searched("reasons for the fall in revenue")))
     state = Analyst(llm, STORE).answer("Why did MOL's revenue fall?")
     assert kinds(state) == ["narrative"]
+
+
+@pytest.mark.req("TL-6", "TL-2")
+@pytest.mark.parametrize("kind", ["calculation", "narrative"])
+def test_name_of_a_ratio_is_that_ratio_for_each_company(kind: str) -> None:
+    """For "leverage" the model once put twelve lines of debt together."""
+    steps = [searched("leverage", name) for name in ("MOL", "MVM")]
+    if kind == "calculation":
+        steps = [{"asks": "leverage", "kind": "calculation"}]
+    question = "How do MOL and MVM compare on leverage for 2025?"
+    state = Analyst(Scripted(written(*steps)), STORE).answer(question)
+    assert kinds(state) == ["ratio", "ratio"]
+    assert "net debt to EBITDA" in state["answer"].text

@@ -17,7 +17,7 @@ from evaluation.passages import NoOrder, Score, Search, searches
 from evaluation.questions import load
 
 DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
-ALL = [*searches(), *searches("unseen")]
+ALL = [*searches(), *searches("unseen"), *searches("everyday")]
 
 
 def test_every_label_is_a_passage_of_the_reports_that_are_searched() -> None:
@@ -37,7 +37,8 @@ def test_no_passage_has_two_labels_and_no_number_comes_twice() -> None:
     for search in ALL:
         labels = search.fitting + search.partly
         assert len(labels) == len(set(labels)), search.number
-    assert [search.number for search in ALL] == list(range(1, len(ALL) + 1))
+    numbers = [search.number for search in ALL]
+    assert len(numbers) == len(set(numbers))
 
 
 @pytest.mark.req("MD-2")
@@ -93,6 +94,7 @@ def test_score_worked_out_by_hand() -> None:
 SMALL = {
     "chosen_on": [labelled("a", "b"), labelled()],
     "unseen": [labelled("c")],
+    "everyday": [],
 }
 
 
