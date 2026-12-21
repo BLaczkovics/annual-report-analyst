@@ -429,7 +429,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 - The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example.
 - A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
 - Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
-- In replay mode a banner says that answers are recorded.
+- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and the first page offers every recorded question: the five examples and the 20 of the evaluation. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
 
 ## 10. Packaging
 
@@ -442,7 +442,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 
 - `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation, and `docker/gpu.env`, copied to `.env`, adds that file to every command. With `-f` on one command only, the next one started Ollama again on the CPU.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
-- `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. The same command with `LLM_MODE=replay` starts the app alone with recorded answers.
+- `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. `docker compose up replay` starts the app alone with recorded answers.
 - The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 87 s until the models are ready, every later one 4 s.
 - Images are pinned by digest. For models, Ollama offers only the tag, so the ID is compared after the download, and a different one gives a warning.
 - The app's port is open to this machine only, Ollama's not at all. Streamlit's usage statistics are turned off.

@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: Is MOL's reported EBITDA for 2025 the same thing as its clean CCS EBITDA? Show me the bridge\nTo look for: EBITDA definitions and bridge\n\nPassages from the annual reports of MOL:\n\n[1] MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS\n3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS\nIn 2025 MOL reached Clean CCS EBITDA of HUF 1,185.8 bn (USD 3,369 mn), marking an increase of 6% in HUF terms year-on-year and also\nabove the guidance of around USD 3 bn reflecting management expectations. Results were supported by refining margins rising by 1.6\nUSD/bbl on average, an increase in upstream production and a continued organic rise in the profitability of the Consumer Services business\nsegment, while the oil price environment and deterioration in the petrochemicals environment weighed on results, as well as the drop in\ncrude processing capacity utilization in the final months of the year as a result of a fire in the Danube refinery.\n\n[2] MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT > KEY FINANCIAL DATA BY BUSINESS SEGMENTS\nEBITDA Excluding Special Items FY 2025 FY 2024 Ch % FY 2025 FY 2024 Ch %\nGas Midstream 73.8 89.0 (17) 208 244 (15)\nConsumer Services 324.2 271.0 20 927 743 25\nCircular Economy Services (11.3) (20.3) (44) (34) (52) (34)\nCorporate and other (119.0) (68.0) 75 (339) (185) 83\nIntersegment transfers 16.8 (9.9) n.a. 45 (29) n.a.\nTotal Clean CCS-based EBITDA 1,185.8 1,121.7 6 3,369 3,073 10\nTotal EBITDA excluding special items cont.op. 1,077.8 1,091.3 (1) 3,048 2,992 2\nTOTAL EBITDA excluding special items discont.op. 0.0 (40.7) (100) 0 (111) (100)\nTotal EBITDA excluding Special Items 1,077.8 1,050.6 3 3,048 2,881 6\n\n[3] MOL annual report 2025, 30. Appendices > c) Appendix III.: Clean CCS profit/(loss) from operation (Clean CCS EBIT)\nc) Appendix III.: Clean CCS profit/(loss) from operation (Clean CCS EBIT)\nClean CCS-based profit/(loss) from operation and its calculation methodology is not regulated by IFRS. CCS stands for Current Cost of Supply.\nClean CCS EBIT is the most closely watched earnings measure in the oil and gas industry as it best captures the underlying performance of a\nrefining operation as it removes non-recurring special items, inventory holding gains and losses, commodity derivative transactions, CO2\nadjustments and impairment on raw materials, purchased finished products and own-produced inventory.\n\n[4] MOL annual report 2025, 3.4 DOWNSTREAM\n3.4 DOWNSTREAM\nSegment IFRS results (HUF bn) FY 2025 FY 2024 Ch %\nEBITDA 394.6 427.4 (8)\nEBITDA excl. spec. items 394.6 427.4 (8)\nClean CCS-based EBITDA 508.4 463.4 10\no/w Petrochemicals (78.3) (32.9) 138\nOperating profit/(loss) reported 177.1 247.0 (28)\nOperating profit/(loss) excl. spec. items 177.1 247.0 (28)\nClean CCS-based operating profit/(loss) 290.9 283.1 3\nCAPEX (organic) 243.4 316.0 (23)\nMOL Group without INA FY 2025 FY 2024 Ch %\nEBITDA excl. spec. items 390.9 440.6 (11)\nClean CCS-based EBITDA 473.2 451.5 5\no/w Petrochemicals clean CCS-based EBITDA (78.3) (32.9) 138\nOperating profit/(loss) excl. spec. items 206.8 287.8 (28)\nClean CCS-based operating profit/(loss) 289.1 298.7 (3)\nINA Group FY 2025 FY 2024 Ch %\nEBITDA excl. spec. items 3.7 (13.3) n.a.\nClean CCS-based EBITDA 35.2 11.9 196\nOperating profit/(loss) excl. spec. items (29.7) (40.7) (27)\nClean CCS-based operating profit/(loss) 1.8 (15.6) n.a.\nRefinery and petrochemicals margin FY 2025 FY 2024 Ch %\nBrent-based MOL Group refinery margin (USD/bbl) 7.6 6.1 25\nBrent-based Complex refinery margin (MOL+Slovnaft) (USD/bbl) 8.0 6.4 25\nMOL Group Variable petrochemicals margin (EUR/t) 173 200 (14)\nExternal refined product and petrochemical sales by country (kt) FY 2025 FY 2024 Ch %\nHungary 4,745 4,811 (1)\nSlovakia 1,953 1,939 1\nCroatia 2,568 2,558 0\nItaly 1,574 1,510 4\nOther markets 9,946 8,888 12\nTotal 20,785 19,705 5\n\n[5] MOL annual report 2025, 3.5.3 CIRCULAR ECONOMY SERVICES\n3.5.3 CIRCULAR ECONOMY SERVICES\nSegment IFRS results (HUF bn) FY 2025 FY 2024 Ch %\nEBITDA (11.3) (20.3) (44)\nEBITDA excl. spec. items (11.3) (20.3) (44)\nOperating profit/(loss) (29.0) (33.4) (13)\nOperating profit/(loss) excl. spec. items (29.0) (33.4) (13)\nCAPEX 37.3 34.1 9\nNotes and special items are listed in Appendix I and II.\nFull year 2025 results\nCircular Economy Services delivered a loss on EBITDA level in 2025 amounting to HUF -11.3 bn and marking a HUF 9.0 bn improvement\nover the previous year. This advancement is mostly thanks to the MOHU Budapest JV, as it supported the segment financials with one\nadditional quarter’s EBITDA (since the JV started its operation in Q2 2024), thus it contributed a complete year’ s result. Furthermore, an\nincrease in third party electricity and heat sales also supported the improvement in segment EBITDA. There was an upturn also in MOHU\nZrt. results, however the company is still lossmaking. The increase in EBITDA is mostly attributable to the realization of the first results of\nefficiency improvement measures on the cost side in the latter parts of the year, being partially offset by a shift towards separate waste\ncollection and treatment, which is a more expensive value chain, compared to mixed waste’s.\n\n[6] MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS > Key Financial Highlights\nKey Financial Highlights\n► In the Upstream segment, EBITDA reached HUF 398.7 bn (USD 1,125 mn) in 2025, marking a 1% decrease compared to 2024\nin HUF terms as production volumes increased by 1% while the price of Brent fell by 14% and TTF natural gas quotations were\n2% higher on average in EUR terms.\n► In 2025, Downstream Clean CCS EBITDA of HUF 508.4 bn (USD 1,453 mn) translated to a 10% year-on-year growth in HUF\nterms, supported by higher refining margins in a volatile environment. The petrochemicals business continued to contribute\nnegatively to results, and so did the fire at one of the distillation units that led to up to 50% of the crude distillation capacity of\nthe Danube refinery was unutilized in the last two months of the year.\n► EBITDA of Consumer Services increased by 20% in HUF terms in 2025, reaching HUF 324.2 bn (USD 927 mn) as a result of\norganic growth driven by non-fuel sales and one-off effects.\n► Gas Midstream achieved HUF 73.8 bn (USD 208 mn) EBITDA in 2025, representing a decrease of 15% in HUF terms compared\nto 2024, as a result of a combination of robust demand for transmission activities, changes in regulated tariffs and\nmacroeconomic drivers.\n► Circular Economy Services reported EBITDA of HUF -11.3 bn (USD -34 mn) as the Deposit Refund Scheme was ramped up during\n\n[7] MOL annual report 2025, 30. Appendices > a) Appendix I.: Issued but not yet effective International Financial Reporting Standards and Amendments\no Amendments to IAS 21 The Effects of Changes in Foreign Exchange Rates: Translation to a Hyperinflationary Presentation\nCurrency (issued on 13 November 2025, effective from 1 January 2027).\nThe above-mentioned standards and amendments are not expected to have a significant impact on the Group's consolidated results, financial\nposition, or financial statements, except for IFRS18 \"Presentation and Disclosure in Financial Statements\". Under IFRS18, the MOL Group's\nincome statement will be disaggregated into operating, investing, and financing activities, and the standard also contains more detailed\nrequirements regarding key performance measures, including the EBITDA and Clean CCS EBITDA metrics used by MOL. Based on IFRS18,\ncertain items are expected to be reclassified between the individual income statement categories, which may result in changes compared to\nthe current presentation practice and may also affect the currently presented MPM indicators, including the Clean CCS EBITDA metric. The\nMOL Group is currently assessing the potential impacts on the Group's consolidated income statement from 1 January 2027, as well as on the\nrelated comparative information.\n\n[8] MOL annual report 2025, 2. INTEGRATED CORPORATE RISK MANAGEMENT > KEY FINANCIAL DATA BY BUSINESS SEGMENTS\nEBITDA FY 2025 FY 2024 Ch % FY 2025 FY 2024 Ch %\nTotal EBITDA from cont.op. 1,077.8 1,091.3 (1) 3,048 2,992 2\nTotal EBITDA from discont.op. 0.0 (40.7) (100) 0 (111) (100)\nTotal EBITDA 1,077.8 1,050.6 3 3,048 2,881 6\n\n[9] MOL annual report 2025, 3.1 KEY ACHIEVEMENTS AND SUMMARY OF 2025 RESULTS > Key Financial Highlights\n► In the Upstream segment, EBITDA reached HUF 398.7 bn (USD 1,125 mn) in 2025, marking a 1% decrease compared to 2024\n► Circular Economy Services reported EBITDA of HUF -11.3 bn (USD -34 mn) as the Deposit Refund Scheme was ramped up during\nthe year that led to extra operational expenses; still, the negative EBITDA result was 44% lower in HUF terms than in 2024\nthanks to efforts to enhance operational efficiency showing first results.\n► Operating cash flow grew by 19% in HUF terms and amounted to HUF 976.8bn (USD 2,798 mn), supported by a release of\nworking capital amounting to HUF 54.1 bn (USD 175 mn).\n\n[10] MOL annual report 2025, 3.4 DOWNSTREAM > Change in regional motor fuel demand Market MOL Group sales\nChange in regional motor fuel demand Market MOL Group sales\nFY 2025 vs. FY 2024 in % Gasoline Diesel Motor fuels Gasoline Diesel Motor fuels\nHungary 1 2 1 (2) (2) (2)\nSlovakia 3 (1) (0) 4 (5) (3)\nCroatia 3 2 3 (0) 1 1\nOther 4 (1) 0 12 8 9\nCEE 10 countries 4 (1) 0 5 3 3\nNotes and special items are listed in Appendix I and II.\nFigures are also available in the annual Data Library on the company’s website.\n3.4.1 FINANCIAL OVERVIEW OF 2025\nIn 2025, Downstream achieved a Clean CCS EBITDA of HUF 508.4 bn, which is 10% higher than the previous year’s performance (US D 1.453\nbn, 15% higher year-on-year). The good financial performance was attributed to favourable macro environment and higher refinery\nmargins compared to 2024. Due to the continuing downward trend in the industry, the petrochemical segment made a negative\ncontribution to the Clean CCS EBITDA with its low petrochemical margin despite the slight increase in sales volumes.\nExtra taxes in Hungary also made an impact on the results of Downstream. The revenue-based special tax previously introduced in 2023\nwas phased out as of January 1st, 2025. The CO2 tax levied on MOL and MPC remained at the rate of 36 EUR/tCO2 and hindered results\nfor the third consecutive year amounting to USD 96 mn. The extension of the Ural-Brent spread tax through 2025 coincided with the\n\n[11] MOL annual report 2025, 4. Total operating expenses > Restricted Share Plan for management\nRestricted Share Plan for management\nFrom 1 January 2021, the MOL Group established a new share-based payment remuneration plan to supersede Absolute Share Value\nBased Remuneration and Relative Market Index Based Remuneration programmes: Restricted Share Plan.\nThe Restricted Share Plan is a three-year incentive programme based on determined corporate and individual performance targets with\nfollowing characteristics:\n• Programme starts each year on a rolling scheme with a three-year vesting period. Payments are due after the third year.\n• Target on corporate performance is based on the achievement of business plan for Clean CCS EBITDA.\n• Payout rates are defined based on fulfilment of the corporate performance target and individual payout rate which is\nbased on an individual performance.\n• Payout is either in the form of providing of MOL shares (in Hungary) or in cash payment (outside Hungary).\n• The fair value of the benefit has been determined with reference to the average quoted price of MOL shares at the date\nof grant of HUF 2,761 per share in 2025 (HUF 2,817 per share in 2024), which is the first trading day of the first year of\nthe programme.\n\n[12] MOL annual report 2025, 3.3 UPSTREAM > Capital Expenditures\nHungary Croatia Region of Pakistan Azerbaijan Other HUF bn Iraq 2025 2024\nIn 2025, Upstream continued to be a key cash flow contributor of the MOL Group , with HUF 265.3 bn simplified free cash flow (defined as\nthe difference between segment EBITDA and CAPEX) generated.\nChanges in the Upstream regulatory environment\nCEE: In 2025, the EU Net Zero Industry Act and regulation 2024/1787 EU on reduction of methane emissions remain in force.\nIn Hungary, a new royalty regime was introduced effective from January 2025. Production commitments were eliminated, including\nauthority contracts. The new regime also introduced new royalty categories and progressive royalty rates, but equally enables the state\nto predictably realize higher royalty in case of higher prices. Also, regulated gas price scheme is abolished.\n3.3.2 OPERATIONAL OVERVIEW OF 2025\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: Is MOL's reported EBITDA for 2025 the same thing as its clean CCS EBITDA? Show me the bridge"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:34:29.458840449Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"passage_1\": \"answers\",\n  \"passage_2\": \"answers\",\n  \"passage_3\": \"answers\",\n  \"passage_4\": \"answers\",\n  \"passage_5\": \"same subject\",\n  \"passage_6\": \"answers\",\n  \"passage_7\": \"unrelated\",\n  \"passage_8\": \"answers\",\n  \"passage_9\": \"same subject\",\n  \"passage_10\": \"answers\",\n  \"passage_11\": \"unrelated\",\n  \"passage_12\": \"same subject\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4956388620,
+    "load_duration": 1373224,
+    "prompt_eval_count": 4114,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2344659000,
+    "eval_count": 131,
+    "eval_duration": 2569566000
+  }
+}

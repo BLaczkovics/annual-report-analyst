@@ -268,19 +268,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:44.915934979Z",
+    "created_at": "2026-12-21T21:30:53.11354741Z",
     "message": {
       "role": "assistant",
-      "content": "{\"calculation\": \"regulated revenue plus market based revenue divided by total revenue\", \"results\": [{\"plus\": [{\"line\": \"MVM: Sales revenue\", \"year\": 2025}], \"minus\": [], \"divided_by\": []}], \"missing\": [\"regulated revenue\", \"market based revenue\", \"total revenue\"]}"
+      "content": "{\"calculation\": \"regulated revenue plus market based revenue divided by total revenue\", \"results\": [{\"plus\": [{\"line\": \"MVM: Sales revenue\", \"year\": 2025}], \"minus\": [], \"divided_by\": []}], \"missing\": [\"regulated revenue\", \"market based revenue\"]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1600948305,
-    "load_duration": 896064,
+    "total_duration": 1433432595,
+    "load_duration": 759271,
     "prompt_eval_count": 2387,
     "prompt_eval_cached_count": 2353,
-    "prompt_eval_duration": 36876000,
-    "eval_count": 69,
-    "eval_duration": 1356598000
+    "prompt_eval_duration": 36540000,
+    "eval_count": 65,
+    "eval_duration": 1225524000
   }
 }

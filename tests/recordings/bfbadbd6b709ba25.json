@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:36.046926085Z",
+    "created_at": "2026-12-21T21:30:25.4317348Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"in 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"extra taxes paid because of government measures\", \"kind\": \"narrative\", \"company\": \"MOL\", \"topic\": \"extra taxes paid because of government measures\", \"years\": [2025]}, {\"asks\": \"where they are in the P&L\", \"kind\": \"narrative\", \"company\": \"MOL\", \"topic\": \"location of extra taxes in the P&L\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 2425656212,
-    "load_duration": 867568,
+    "total_duration": 2439455911,
+    "load_duration": 822121,
     "prompt_eval_count": 1708,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 46959000,
+    "prompt_eval_duration": 43733000,
     "eval_count": 121,
-    "eval_duration": 2176955000
+    "eval_duration": 2151775000
   }
 }

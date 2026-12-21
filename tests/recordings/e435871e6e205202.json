@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: How close is MVM to its financial covenants, and what are the exact levels?\nTo look for: financial covenants; financial covenant levels\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 15. Loans and borrowings > Loan Borrower Collateral\nUncredit Bank Zrt. (as\nInnovolt Kft. properties, business shares, assets, bank\nagent and 3 banks)\naccount and other receivables of the\ncompany. Amount of principal debt as at\n31 December 2025: HUF 35,074 million.\nCollateral complying with market\nstandards and normal for project\nfinancing: framework mortgage on all\nMBH Bank Nyrt. MVM ZG Tisolar Kft. properties, business shares, assets, bank\naccount and other receivables of the\ncompany. Amount of principal debt as at\n31 December 2025: HUF 9,315 million.\nThe loans of MVM Zrt. are unsecured loan contracts, in which MVM Zrt. does not provide any\ncollateral right to the banks, and therefore it has to comply with standard market covenant clauses\nand financial covenants, the breaching of which may result in the termination of the loan contracts.\n\n[2] MVM annual report 2025, 28. Financial instruments > f) Capital management\ninformation according to IFRSs.\nCurrently there are no indicators related to financial covenants that would relate to equity. In 2025\nand 2024 the Group complied with all loan covenants (see Note III.15.).\n\n[3] MVM annual report 2025, 15. Loans and borrowings > Loan Borrower Collateral\nLoan covenants\nIn 2024 and 2025 the Group complied with all loan covenants. Based on the loan agreements, the\nratio of adjusted EBITDA to interest expenses must exceed 3, the ratio of net debt to EBITDA must\nbe less than 4.5 and the rate of loans to subsidiaries may not exceed 20% of the group-level\ninterest-bearing liabilities.\n\n[4] MVM annual report 2025, 5.2. Risk management\n5.2. Risk management\nIn accordance with Group- level risk management guidelines, the MVM Group’s member companies monitor risk\nelements in regular risk reports, which are kept at the desired level through a system of volumetric, financial and VaR-\nbased limits. The risks to be identified can be grouped into the following categories, according to their main\ncharacteristics:\n• Interest rate risk: The interest rate risks of the MVM Group typically arise in connection with managing its\nfloating-rate external debt and refinancing external debt.\n• Foreign exchange risk: The MVM Group’s FX risks typically arise in connection with the commercial/service\nprovision divisions and with its financing/capital market transactions.\n• Bulk commodity risk: The MVM Group’s bulk commodity risks typically arise in connection with its trading\nactivities in electricity, natural gas, oil products, CO 2 allowances and coal.\n\n[5] MVM annual report 2025, 28. Financial instruments > e) Non-derivative financial assets and liabilities\nnatural gas wholesale (HUF 123,514 million), caused jointly by the declining natural gas price\nenvironment and the natural gas volume effect compared to the same period in the previous year.\nf) Capital management\nThe Group aims to establish a strong equity position to retain the confidence of investors, creditors\nand the market and support the future development of its business activities. The management\nconstantly monitors the yields achieved, which are supported by the operating profit and the profit\nbefore tax, as well as performing to the ratios relating to financial covenants. The management\nalso monitors the share capital/equity ratios of the Company and its Hungarian subsidiaries to\nensure they comply with the level required by Section 3:133. (2) of Act V of 2013 on the Hungarian\nCivil Code (hereinafter referred to as Civil Code), as well as for limited liability companies by Section\n3:161. (4) and for companies limited by shares by Section 3:212. (2).\nBy managing its capital the Group strives towards achieving a balance between the highest\npossible profit, dividend and liabilities as well as a strong equity position.\nThe Group aims to keep the financial ratios at the levels permitted by the contracts.\nIn relation to the end of 2025 and 2024 decision makers and credit institutions monitor financial\ninformation according to IFRSs.\n\n[6] MVM annual report 2025, 28. Financial instruments > c) Market risk\nwas approved.\nOn 31 December 2025 the portfolio-level daily VaR limit of own-account electric energy trading\namounted to EUR 5,000,000 (HUF 1,927 million) with EUR 187,693 (HUF 72 million) utilisation.\nThis means that the (estimated) market risk of the MVM Group from own-account electric energy\ntrading at 95% confidence level and considering the historical price of 100 days may amount to\nEUR 5,000,000 (HUF 1,927 million). On 31 December 2024 the portfolio-level VaR limit of own-\naccount electricity trading also amounted to EUR 5,000,000 (HUF 2,050 million) with EUR 278,605\n(HUF 114 million) utilisation.\nNatural gas trading business line\nTypically two pricing methods are common on the regional natural gas market: indexing to\nEuropean liquid gas exchanges and trading at fixed prices. Of the gas exchanges, the price\nquotations of the largest Dutch TTF exchange that determines the European price level, the\nAustrian VTP exchange that influences the Hungarian price level based on its physical proximity\nand liquidity and the German THE exchange that is widespread mainly on Czech and Slovakian\nmarkets are typical in the wholesale segment, while sale at fixed prices may derive mainly from\nneeds connected to retail trading.\nMeasuring and managing market risks of natural gas trade is very important for the Group, as the\n\n[7] MVM annual report 2025, 2. Statement of compliance and basis of preparation\n2. Statement of compliance and basis of preparation\nStatement of compliance\nThe consolidated financial statements have been prepared in accordance with the International\nFinancial Reporting Standards as adopted by the European Union (hereinafter referred to as\nEU) (hereinafter referred to as EU IFRSs).\nThese financial statements were approved by the Board of Directors of MVM Zrt. on 15 April\n2026.\nBasis of measurement\nThe consolidated financial statements have been prepared on a historical cost basis except\nfor the following items, which are stated at fair value:\n• derivative transactions measured at fair value – derivative transactions in effective cash\nflow hedges, or derivative transactions that are not designated as hedging relationships\n(Note II.3. d));\n\n[8] MVM annual report 2025, 35. Activity financial statements\nbased on values (e.g. net sales revenues, pre-tax profit/loss, after-tax profit/loss, tax base,\nlevels of cost types, etc.) that can be allocated to the various activities.\nThe data of the income statement and the balance sheet are allocated once a year following\nthe year-end close.\nThe separation method is described in the relevant internal policies of the companies. The\npresentation of methodologies described in Appendix 1 includes a simplified description of\nthe policies.\nIn the case of MVM Next Energiakereskedelmi Zrt., the financial statements of the divisions\ninclude accumulations on an aggregate basis due to the horizontal performance (revenue and\nexpense) between the individual divisions, which accumulations are eliminated in the stand-\nalone financial statements of the company. This is the reason for the differences between the\nstand-alone financial statements of the company and the consolidated divisional financial\nstatements in relation to sales revenue and material-type expenses. Furthermore, the amounts\nof the receivables and liabilities line items presented in the company’s separate financial\nstatements and the amounts of the licensees’ receivables and liabilities presented in the\ndivision accounts differ, because trade debtors with receivables and trade creditors with\npayables are reclassified by licensee, which causes a difference compared to the\n\n[9] MVM annual report 2025, 28. Financial instruments > Description Level Level Level Level Level\nDescription Level Level Level Level Level\nLevel 2\n1 3 1 2 3\nInterests in other entities\n6,090 - - 3,133 - -\nDerivative financial assets (non-current)\n- 3,820 - - 35,685 -\nDerivative financial assets (current)\n- 28,665 - - 198,757 -\nTotal financial assets measured at fair value\n6,090 32,485 - 3,133 234,442 -\nNon-current derivative financial liabilities\n- 49,433 - - 17,185 -\nCurrent derivative financial liabilities\n- 123,178 - - 86,757 -\nTotal financial liabilities measured at fair value\n- 172,611 - - 103,942 -\nFixed-rate loans and borrowings\n- 928,426 - - 988,750 -\n\n[10] MVM annual report 2025, 3. Significant accounting policies > d) Financial instruments\nThe MVM Group derecognises a financial liability when its contractual obligations are\ndischarged or cancelled or expire.\nFinancial assets and financial liabilities are recognised on a net basis in the statement of\nfinancial position when and only when the MVM Group has a legal right to offset the amounts,\nand it intends either to settle them on a net basis, or to realise the assets and settle the liabilities\nsimultaneously.\nFinancial assets\nThe Group classifies its financial assets into the following categories, based on the business\nmodel applied to manage financial assets as well as contractual cash flow characteristics of\nthe financial asset:\n1. Financial assets measured at amortised cost\nA financial asset is classified as measured at amortised cost, if:\na. the financial asset is held within a business model whose objective is to hold\nfinancial assets to collect contractual cash flows, and\nb. the contractual terms of the financial asset give rise, on specified dates, to cash\nflows that are solely payments of principal and interest on the principal amount\noutstanding (hereinafter referred to as: “SPPI”).\nFinancial assets measured at amortised cost are recorded in the books at fair value and are\nmeasured subsequently at amortised cost using the effective interest method.\nThe Group classifies the following assets into the amortised cost category:\n\n[11] MVM annual report 2025, 15. Loans and borrowings > loans liabilities\nHUF 14.7 billion, maturing on 7 May 2027, and offering a fixed annual interest rate\nof 6.50%, targeting institutional investors. The funds raised from the bond issue are\nused by the Group for general corporate financing purposes to further strengthen its\nstable liquidity position.\n= In addition to the above, the carrying amount of the bonds was affected by the\nunwinding of discount and the FX exchange rate differences.\n− After drawdowns in the reporting year, the non-current and current debt outstanding at the\nend of the period (net of upfront loan costs) of the multi-purpose credit line agreement with\nK&H Bank is EUR 65 million (HUF 25.1 billion).\n− Foreign currency investment loans (current and non-current) with the European Investment\nBank (EIB) amount to EUR 227.5 million (HUF 87.7 billion), maturing in 2036, 2037 and\n2040, and are designed to finance the reinforcement and expansion of the transmission\nnetwork owned by MAVIR ZRt. In the reporting period EUR 90 million was drawn and\nEUR 7.2 million was repaid.\n− Most significant items from investment loans drawn in HUF (total amount of current and\nnon-current liabilities, net of upfront loan costs, is HUF 141.2 billion):\n- Loans concluded with EIB for a term of 15 years each (maturing in 2027-2040)\n(HUF 91.3 billion) were drawn under the investment credit facility agreements for\n\n[12] MVM annual report 2025, 3. Significant accounting policies > q) Impairment\nasset are more than 30-90 days past due. In such case the Group assesses on a case-by-\ncase basis whether the credit risk of the financial asset has increased significantly.\nThe three-stage model detailed above is applied by the MVM Group to Non-current loans and\nreceivables, Restricted cash and Cash and cash equivalents.\nFor financial assets classified into the Cash and cash equivalents and Restricted cash\ncategories the MVM Group does not materially differentiate in the risk management\nprocedures, those are all treated as exposures to credit institutions. The risk management\nprocedures of the Group include initial and subsequent rating of these credit institutions based\non applicable internal policies and also the establishment of individual limits for these credit\ninstitutions. The ratings derived at based on the internal rating system applied by the MVM\nGroup indicated low credit risk for all credit institutions, therefore the Group did not booked\nimpairment on these.\nThe risk management procedures of the Group include initial and subsequent rating of these\ncredit institutions based on applicable internal policies and also the establishment of individual\nlimits for these credit institutions.\nTaking advantage of the option provided by IFRS 9, the Group applies a simplified model to\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: How close is MVM to its financial covenants, and what are the exact levels?"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:35:16.564953963Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"answers\", \"passage_4\": \"unrelated\", \"passage_5\": \"same subject\", \"passage_6\": \"unrelated\", \"passage_7\": \"unrelated\", \"passage_8\": \"unrelated\", \"passage_9\": \"unrelated\", \"passage_10\": \"unrelated\", \"passage_11\": \"unrelated\", \"passage_12\": \"unrelated\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4035920014,
+    "load_duration": 1529130,
+    "prompt_eval_count": 3173,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1712755000,
+    "eval_count": 123,
+    "eval_duration": 2293174000
+  }
+}

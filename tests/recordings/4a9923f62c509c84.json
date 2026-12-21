@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:28:15.428711861Z",
+    "created_at": "2026-12-21T21:35:07.626376446Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"\", \"other_companies\": [], \"steps\": [{\"asks\": \"how close to financial covenants\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"financial covenants\", \"years\": [2025]}, {\"asks\": \"exact levels\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"financial covenant levels\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 2005427664,
-    "load_duration": 866856,
+    "total_duration": 1931879497,
+    "load_duration": 1059017,
     "prompt_eval_count": 1687,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 33736000,
+    "prompt_eval_duration": 34037000,
     "eval_count": 99,
-    "eval_duration": 1764445000
+    "eval_duration": 1769920000
   }
 }

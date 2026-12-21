@@ -80,19 +80,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:04:47.720246976Z",
+    "created_at": "2026-12-21T21:29:08.771383204Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"MOL Group has access to state reserves, which enables it to supply its markets even in the event of a disruption of the Druzhba oil pipeline.\",\n      \"sentence\": \"MOL Group stated it has access to state reserves to supply its markets even if the Druzhba oil pipeline is disrupted.\"\n    },\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"From December 2025, Lukoil's parent company will fulfil the contractual obligations instead of Litasco.\",\n      \"sentence\": \"MOL Group stated it is transitioning from Litasco to Lukoil's parent company for its Russian crude oil imports.\"\n    },\n    {\n      \"passage\": \"passage_2\",\n      \"quote\": \"In 2025, the program continued on schedule and full compliance with EU sanctions has been achieved.\",\n      \"sentence\": \"MOL Group stated it has achieved full compliance with EU sanctions regarding its crude oil operations.\"\n    }\n  ]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 4902809042,
-    "load_duration": 864290,
+    "total_duration": 5216127327,
+    "load_duration": 769306,
     "prompt_eval_count": 938,
-    "prompt_eval_cached_count": 937,
-    "prompt_eval_duration": 33986000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 493030000,
     "eval_count": 247,
-    "eval_duration": 4612886000
+    "eval_duration": 4373030000
   }
 }

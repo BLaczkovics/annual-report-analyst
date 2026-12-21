@@ -1,0 +1,103 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MOL. Use only what the passages say.\n\npassage_1 (MOL annual report 2025, 1. Material accounting policies and other explanatory information > d) Windfall taxes):\nd) Windfall taxes\nAs a result of the Russian-Ukrainian conflict and the emerging energy crisis, the Hungarian and Slovak governments have introduced\nsignificant measures, which also affect MOL Group.\n• Mining royalty\nIn September 2023, MOL has made commitments by signing a contract with the authority, exceeding the production volume of the\nprevious year, this resulted in a significant reduction in mining royalty. If the commitment in any category is not met, the total volume\ncommitted in that category will be paid as a penalty under the previous, less favourable rule. Effective from January 2025 new royalty\nregime is introduced. Production commitments eliminated, including authority contracts. The new regime also introduced new categories\nand progressive royalty rates which decreases rates at low price environment, but equally enables the state to predictably realise higher\nroyalty in case of higher prices. Also, regulated gas price scheme is abolished.\n• Extra profit tax on Brent-Ural spread\nFrom 1 January 2022, the Hungarian Government has introduced a Brent-Ural spread-based tax, which tax rate is 25% of the Brent-Ural\nspread on Ural type crude oil procurement. According to the amendment to the extra profit tax regulation issued by the Hungarian\nGovernment on 30 July 2022 effective from 1 August 2022 the Brent-Ural spread based extra profit tax rate on Ural type crude oil\n\npassage_2 (MOL annual report 2025, 1. Material accounting policies and other explanatory information > d) Windfall taxes):\nGovernment on 30 July 2022 effective from 1 August 2022 the Brent-Ural spread based extra profit tax rate on Ural type crude oil\nprocurement was modified to 40%. According to the amendment to the extra profit tax regulation issued by the Hungarian Government\non 18 December 2022 the Brent-Ural spread based extra profit tax rate on Ural type crude oil procurement has been modified to 95%.\nProspectively from 1 April 2023, the tax based on the Brent-Ural spread would be 95% of the spread minus 7.5 USD/bbl. Effective from 1\nAugust 2024 the deductible floor level of the tax is 5 USD/bbl. Impact of the amendment is mainly subject to future Brent-Ural spread and\nimported Russian crude oil volume by MOL Nyrt.\n• Carbon dioxide quota tax\nA carbon dioxide quota tax has been introduced for operators of an installation receiving a significant free allocation of CO2 emission\nrights for the tax year starting after 31 December 2022. The tax is based on the amount of carbon dioxide emissions in tons. The tax rate\nis 36 EUR/tCO2, equivalent in Hungarian forints.\n• Revenue-based tax\nA net revenue-based tax was introduced based on the 2022 net sales revenues with a tax rate of 2.8% for 2023. Revenue based tax has\nbeen extended for 2024 on the same tax base (2022 net sales revenues) but at lower (1%) tax rate. The revenue-based tax was abolished\nfrom 2025.\n\npassage_3 (MOL annual report 2025, 1. Material accounting policies and other explanatory information > d) Windfall taxes):\n• Retail tax\nThe Hungarian Government modified the retail tax effective from 1 July 2022 due to which 80% of the 2021 tax had to be paid as a one-\noff additional tax in 2022. For 2023, tax rate per revenue ranges increased: in the range of HUF 500 million – HUF 30,000 million the rate\nincreased from 0.1% to 0.15%, in the range of HUF 30,000 million – HUF 100,000 million the rate increased from 0.4% to 1%, above HUF\n100,000 million the rate increased from 2.7% to 4.1%. From 2024, the tax rate for the highest revenue increased to 4.5%, however for fuel\nproducts 3% tax rate applies (for all revenue ranges above 500 million HUF) for 2024 and for 2025. From 2025, the revenue ranges have\nbeen raised while tax rates remain unchanged: in the range of HUF 1,000 million – HUF 50,000 million the rate is 0.15%, in the range of\nHUF 50,000 million – HUF 150,000 million the rate is 1%, above HUF 150,000 million the rate is 4.5%.\n• Slovakian special levy\nAs part of the measures within the consolidation package for the recovery of public finances, a proposal to amend the law on the special\nlevy in regulated areas in Slovakia has been introduced with an effective date of 1 January 2025. The list of regulated entities which are\nsubject of the special levy will include Slovnaft, a.s., as a company that manufactures petroleum products. The regulated entities will be\n\npassage_4 (MOL annual report 2025, 3.4 DOWNSTREAM > Change in regional motor fuel demand Market MOL Group sales):\nfor the third consecutive year amounting to USD 96 mn. The extension of the Ural-Brent spread tax through 2025 coincided with the\nwidening trend in the spread in the second half of the year resulting in USD 84 mn tax payment.\nThe Brent-based MOL Group refinery margin averaged around 7.6 USD/bbl in 2025, representing a 1.5 USD/bbl (25% year-on-year)\nincrease compared to the base period, influenced by stronger middle distillate crack spreads. While the widening Urals-Brent spread and\na decrease in extra taxes had a favourable effect too on MOL Group’s financial performance . Considering motor fuels, demand increased,\nwhile sales decreased over 2025 in Hungary. In Slovakia, demand and sales both decreased, while Croatia experienced an increase in both\ndemand and sales in 2025. Despite the flat demand in other CEE countries, there was a significant increase in sales in 2025. In spite of the\nvolatile external environment and unplanned internal events such as the fire incident in the Danube Refinery in October, MOL Group\nensured stable and sufficient market supply in domestic markets throughout the year.\nMOL Group’s petrochemicals margin averaged at 173 EUR/t, which is 27 EUR/t lower year -on-year (-14%), driven by unfavourable macro\nenvironment and higher operating costs. Although mitigated by a slight increase in sales, the Petrochemicals segment had a negative\n\npassage_5 (MOL annual report 2025, 1. Material accounting policies and other explanatory information > d) Windfall taxes):\nsubject of the special levy will include Slovnaft, a.s., as a company that manufactures petroleum products. The regulated entities will be\nobligated to pay the 2.5 % levy rate from January 2025 on a monthly basis (i.e., 30% annual rate). According to the current law, the levy\nbase is the profit before tax multiplied by a coefficient. The coefficient is calculated as a share of revenues from regulated activities to the\ntotal revenues. Special levy is deductible from the CIT base.\nIn the statement of profit or loss mining royalty, extra profit tax, carbon dioxide quota tax and retail tax are recorded as other operating\nexpense, special levy is recognised as income tax expense. Windfall taxes were considered when assessing the assets recoverability.\n\npassage_6 (MOL annual report 2025, 7. Income taxes > a) Analysis of taxation charge for the year):\na) Analysis of taxation charge for the year\nTotal applicable income taxes reported in the consolidated financial statements for the years ended 31 December 2025 and 31 December\n2024 include the following components:\n2025 2024\nCurrent corporate income tax and industry taxes 110,893 77,849\nMinimum GloBE tax 81 145\nWindfall tax 17,994 6,041\nLocal trade tax and innovation fee 41,423 38,828\nDeferred tax expense/(benefit) (27,511) 22,737\nIncome tax expense attributable to profit from continuing operation 142,880 145,600\nIncome tax expense attributable to profit from discontinued operation - -\nTotal income tax expense 142,880 145,600\n\npassage_7 (MOL annual report 2025, 7. Income taxes > b) Current income taxes):\nb) Current income taxes\nThe Group’s current income taxes are determined on the basis of taxable statutory profit of the individual companies of the G roup. Group\ntaxation is applied in jurisdictions where local legislation includes such provisions.\nIndustry taxes generally include tax on energy supply activities in Hungary and special levy on manufacturers of petroleum products in\nSlovakia. MOL Nyrt. would be taxed at an effective rate of 27% in 2025 (2024: 25%) if there were a positive tax base.\nGloBE tax line includes the top-up tax on profits arising in jurisdictions where the effective tax rate is below 15% and no safe-harbour is\napplicable. Please refer to Note 7/g for more detailed information.\nWindfall tax for 2025 includes solidarity contribution in Slovakia and windfall tax valid in the Czech Republic. Extra profit taxes that are not\nin the scope of IAS 12 Income taxes standard are presented as operating expenses in the consolidated statement of profit or loss.\nLocal trade tax represents mainly an income-based tax for Hungarian entities, payable to local municipalities. Tax base is calculated by\ndeducting material costs, cost of goods sold and mediated services from sales revenue. Tax rates vary between 0-2% dependent on the\nregulation of local municipalities where the entities carry on business activities.\n\nQuestion: Extra taxes MOL paid in 2025 because of government measures (windfall tax, Urals-Brent levy, whatever they call it), and where they are in the P&L\nAnswer only this part of it: extra taxes paid because of government measures; location of extra taxes in the P&L\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about extra taxes paid because of government measures; location of extra taxes in the P&L, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about extra taxes paid because of government measures; location of extra taxes in the P&L but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MOL. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "enum": [
+                "passage_1",
+                "passage_2",
+                "passage_3",
+                "passage_4",
+                "passage_5",
+                "passage_6",
+                "passage_7"
+              ],
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:30:39.00766886Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_5\",\n      \"quote\": \"In the statement of profit or loss mining royalty, extra profit tax, carbon dioxide quota tax and retail tax are recorded as other operating expense, special levy is recognised as income tax expense.\",\n      \"sentence\": \"MOL records extra profit tax as other operating expense in its statement of profit or loss.\"\n    },\n    {\n      \"passage\": \"passage_5\",\n      \"quote\": \"Windfall taxes were considered when assessing the assets recoverability.\",\n      \"sentence\": \"MOL considers windfall taxes when assessing the recoverability of its assets.\"\n    },\n    {\n      \"passage\": \"passage_6\",\n      \"quote\": \"Windfall tax 17,994 6,041\",\n      \"sentence\": \"MOL paid windfall tax of 17,994 in 2025, which is included in its income tax expense.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5861485792,
+    "load_duration": 776784,
+    "prompt_eval_count": 2667,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1372357000,
+    "eval_count": 230,
+    "eval_duration": 4219207999
+  }
+}

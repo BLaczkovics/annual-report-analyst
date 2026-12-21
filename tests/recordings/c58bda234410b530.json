@@ -268,19 +268,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:28:13.413537467Z",
+    "created_at": "2026-12-21T21:34:51.387992302Z",
     "message": {
       "role": "assistant",
       "content": "{\"calculation\": \"long-term Russian gas payments and price formula\", \"results\": [{\"plus\": [{\"line\": \"MVM: Other current non-financial liabilities\", \"year\": 2025}], \"minus\": [], \"divided_by\": []}], \"missing\": [\"long-term Russian gas payments\", \"price formula\"]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1526952862,
-    "load_duration": 1482015,
+    "total_duration": 2660745936,
+    "load_duration": 1134727,
     "prompt_eval_count": 2384,
-    "prompt_eval_cached_count": 2353,
-    "prompt_eval_duration": 34131000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1192321000,
     "eval_count": 69,
-    "eval_duration": 1317023000
+    "eval_duration": 1323777000
   }
 }

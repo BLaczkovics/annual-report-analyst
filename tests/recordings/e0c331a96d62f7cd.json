@@ -1,0 +1,77 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A program looked up figures in annual reports to answer a question. You decide how they answer it. You do not write the answer, and you do not need the values.\n\nQuestion: How does the state compensate MVM for selling energy to households at regulated prices, and how much was booked in 2024 and 2025?\n\nFigures that were found:\nfigure_1: MVM, revenue, 2024\nfigure_2: MVM, revenue, 2025\n\nStatements about them. All of them are true:\n1. MVM's revenue fell from 2024 to 2025.\n\nAnother part of the program answers this from the text of the reports, so leave it out: state compensation for regulated energy sales\n\nFill in, in this order:\n- \"quantity\": the quantity the question asks for, in its own words.\n- for every figure: \"asked for\" if it is this quantity, also under another usual name, or if it is needed to compare. \"something else\" if the question asks for a different quantity: another ratio, a part of this amount, or something worked out from it, such as an average or a share.\n- \"statements\": the numbers of the statements that answer the question directly, at most four, or none if it only asks for the figures."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "figure_1": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 1",
+          "type": "string"
+        },
+        "figure_2": {
+          "enum": [
+            "asked for",
+            "something else"
+          ],
+          "title": "Figure 2",
+          "type": "string"
+        },
+        "statements": {
+          "items": {
+            "const": 1,
+            "type": "integer"
+          },
+          "maxItems": 4,
+          "title": "Statements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantity",
+        "figure_1",
+        "figure_2",
+        "statements"
+      ],
+      "title": "Choice",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:34:09.579130104Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"quantity\": \"How does the state compensate MVM for selling energy to households at regulated prices, and how much was booked in 2024 and 2025?\",\n \"figure_1\": \"something else\",\n \"figure_2\": \"something else\",\n \"statements\": []}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1520667049,
+    "load_duration": 908990,
+    "prompt_eval_count": 298,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 179534000,
+    "eval_count": 62,
+    "eval_duration": 1060727000
+  }
+}

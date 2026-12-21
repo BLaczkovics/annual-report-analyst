@@ -268,19 +268,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:33.601913579Z",
+    "created_at": "2026-12-21T21:30:05.102256846Z",
     "message": {
       "role": "assistant",
       "content": "{\"calculation\": \"cash and undrawn committed facilities\", \"results\": [{\"plus\": [{\"line\": \"MVM: Cash and cash equivalents\", \"year\": 2025}], \"minus\": [], \"divided_by\": []}], \"missing\": [\"undrawn committed facilities\"]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1337360335,
-    "load_duration": 846036,
+    "total_duration": 2380931529,
+    "load_duration": 912852,
     "prompt_eval_count": 2382,
-    "prompt_eval_cached_count": 2353,
-    "prompt_eval_duration": 34754000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1149132000,
     "eval_count": 60,
-    "eval_duration": 1096906000
+    "eval_duration": 1073962000
   }
 }

@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:18.537577474Z",
+    "created_at": "2026-12-21T21:28:53.038999209Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"in 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"lines that made operating profit fall\", \"kind\": \"change\", \"company\": \"MOL\", \"name\": \"operating_profit\", \"years\": [2024, 2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1318516384,
-    "load_duration": 922590,
+    "total_duration": 1326290214,
+    "load_duration": 1106778,
     "prompt_eval_count": 1684,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 33750000,
+    "prompt_eval_duration": 33042000,
     "eval_count": 69,
-    "eval_duration": 1276814000
+    "eval_duration": 1219740000
   }
 }

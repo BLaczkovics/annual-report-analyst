@@ -36,19 +36,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:04:36.983091267Z",
+    "created_at": "2026-12-21T21:28:56.063404462Z",
     "message": {
       "role": "assistant",
       "content": "{\"queries\": [\"Crude Oil Dependency Analysis\", \"Russian Crude Exposure Risks\", \"Energy Source Concentration\"]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 611363400,
-    "load_duration": 764320,
+    "total_duration": 606921320,
+    "load_duration": 771949,
     "prompt_eval_count": 132,
-    "prompt_eval_cached_count": 131,
-    "prompt_eval_duration": 32482000,
+    "prompt_eval_cached_count": 4,
+    "prompt_eval_duration": 82560000,
     "eval_count": 26,
-    "eval_duration": 476121000
+    "eval_duration": 442648000
   }
 }

@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:39.418404247Z",
+    "created_at": "2026-12-21T21:30:45.007528231Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"interest cover\", \"kind\": \"figure\", \"company\": \"MOL\", \"name\": \"ebitda_to_interest_paid\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1160338625,
-    "load_duration": 960720,
+    "total_duration": 1173147684,
+    "load_duration": 823409,
     "prompt_eval_count": 1682,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 35318000,
+    "prompt_eval_duration": 32592000,
     "eval_count": 60,
-    "eval_duration": 1117886000
+    "eval_duration": 1053818000
   }
 }

@@ -40,19 +40,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:02:27.84096668Z",
+    "created_at": "2026-12-21T21:28:48.416126073Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"MVM's net debt to EBITDA in 2025\",\n  \"figure_1\": \"asked for\"\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 852964310,
-    "load_duration": 757154,
+    "total_duration": 899308950,
+    "load_duration": 864513,
     "prompt_eval_count": 238,
     "prompt_eval_cached_count": 3,
-    "prompt_eval_duration": 154359000,
+    "prompt_eval_duration": 149731000,
     "eval_count": 35,
-    "eval_duration": 611448000
+    "eval_duration": 635627000
   }
 }

@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:32.260221092Z",
+    "created_at": "2026-12-21T21:30:02.717230608Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"Dec 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"cash and undrawn committed facilities\", \"kind\": \"calculation\"}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 787062607,
-    "load_duration": 822048,
+    "total_duration": 938687273,
+    "load_duration": 886556,
     "prompt_eval_count": 1684,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 35215000,
+    "prompt_eval_duration": 33433000,
     "eval_count": 40,
-    "eval_duration": 744739000
+    "eval_duration": 717561000
   }
 }

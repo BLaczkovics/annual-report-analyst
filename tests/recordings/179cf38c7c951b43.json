@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: When does MVM's debt fall due? Maturity table as at end 2025\nTo look for: debt maturity table\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 1.4. Equity and liabilities\nMVM Group, consolidated FY 2025 FY 2024 Change Change %\nOther current non-financial liabilities 723,591 703,659 +19,932 +3\nEQUITY AND LIABILITIES 5,717,106 5,704,646 +12,460 +0\nEquity\nEquity as at the end of 2025 totals HUF 2,044.1 billion, which is lower by HUF 125.3 billion than at the end of the\nprevious year, primarily due to the dividend paid from the 2024 profit (- HUF 339.5 billion) and the 2025 profit\n(+ HUF 237.3 billion). Furthermore, reserves decreased by HUF 43.6 billion, while non-controlling interests are\nHUF 22.7 billion up on the prior-year figure, mainly as a result of the consolidation of the Serbian subsidiaries.\n\n[2] MVM annual report 2025, 17. Employee benefits > Liabilities related to long-term employee benefits\nThe following table shows the present value of defined benefit obligations by maturity:\n(in HUF million) 2025 2024\n0-1 year 5,595 4,324\n1-2 years 3,815 3,026\n3-5 years 2,462 6,540\n6-10 years 3,282 8,735\n11-15 years 1,146 4,152\n16-20 years 741 1,740\n21-25 years 7,193 678\nOver 26 years 9,476 423\nTotal 33,710 29,618\nOf the items recognised in net profit in relation to the defined benefit plan, the current service costs,\nactuarial gains and losses related to benefits not connected to retirement and the effect of\ncurtailment presented as correction of booked expenses are recognised as ‘Staff costs’, while\ni nterest expenses are recognised as ‘Finance costs’.\nActuarial gains and losses on benefits connected to retirement are presented in other\ncomprehensive income.\nThe reporting-year amount deriving from actuarial gains and losses arising upon reduction or\nsettlement of the defined benefit plan and transferred into retained earnings within equity from\naccumulated other comprehensive income recognised previously totalled HUF 103 million (gain\naccounted for previously).\nExpenses recognised in the statement of profit or loss in relation to defined benefit plan (in HUF million) 2025 2024\nStaff costs 6,774 2,929\nFinance costs 1,648 1,716\nTotal 8,422 4,645\nActuarial assumptions\nThe Group used the following basic actuarial assumptions when assessing liabilities related to the\n\n[3] MVM annual report 2025, 28. Financial instruments > Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:\nFinancial liabilities by maturity (principal and interest cash flows) as of 31 December 2025:\nNon-derivative financial liabilities Derivative financial liabilities\nFinancial liabilities Trade payables Transactions not subject to Transactions subject to Total\nCurrent and\n(in HUF million) Other non- and other non- hedge accounting hedge accounting financial\nnon-current\ncurrent financial derivative liabilities\nloans and\nliabilities financial Inflow Outflow Inflow Outflow\nborrowings\nliabilities\nCarrying amount 32,766 1,561,918 462,189 89,427 83,184 2,229,484\nContractual cash flows 42,200 1,920,300 464,130 727,443 818,815 377,317 461,690 2,602,375\n0-1 month - 63,219 310,935 682,606 699,209 41,908 44,528 393,377\n1-12 months - 312,817 153,195 42,201 81,312 298,508 364,455 571,070\n1-2 years 42,088 433,719 - 2,636 6,766 36,901 50,618 493,654\n2-5 years 112 524,475 - - 31,528 - 2,089 558,204\nOver 5 years - 586,070 - - - - - 586,070\n\n[4] MVM annual report 2025, 15. Loans and borrowings > Amount issued Balance Balance\nAmount issued Balance Balance\nDate of\nType Currency Coupon in original\nOf which Of which Of which Of which\nmaturity 31.12.2025 31.12.2024\ncurrency, mn\nnon-current current non-current current\nNKP bond I. HUF 3.25% 55,000 03.09.2031 54,424 54,424 - 54,323 54,323 -\nNKP bond II. HUF 6.25% 15,000 06.03.2026 14,972 - 14,972 - - -\nNKP bond III. HUF 6.50% 25,050 12.09.2027 24,888 24,888 - - - -\nNKP bond IV. HUF 6.75% 14,000 03.10.2028 13,896 13,896 - - - -\nNKP bond V. HUF 6.50% 14,700 07.05.2027 14,613 14,613 - - - -\nEUR bond EUR 0.88% 500 18.11.2027 191,831 191,831 - 203,654 203,654 -\nUSD bond I. USD 7.50% 750 09.06.2028 244,986 244,986 - 293,141 293,141 -\nUSD bond II. USD 6.50% 750 13.03.2031 243,904 243,904 - 291,985 291,985 -\nTotal 803,514 788,542 14,972 843,103 843,103 -\n\n[5] MVM annual report 2025, 15. Loans and borrowings > Loan Borrower Collateral\nUncredit Bank Zrt. (as\nInnovolt Kft. properties, business shares, assets, bank\nagent and 3 banks)\naccount and other receivables of the\ncompany. Amount of principal debt as at\n31 December 2025: HUF 35,074 million.\nCollateral complying with market\nstandards and normal for project\nfinancing: framework mortgage on all\nMBH Bank Nyrt. MVM ZG Tisolar Kft. properties, business shares, assets, bank\naccount and other receivables of the\ncompany. Amount of principal debt as at\n31 December 2025: HUF 9,315 million.\nThe loans of MVM Zrt. are unsecured loan contracts, in which MVM Zrt. does not provide any\ncollateral right to the banks, and therefore it has to comply with standard market covenant clauses\nand financial covenants, the breaching of which may result in the termination of the loan contracts.\n\n[6] MVM annual report 2025, 28. Financial instruments > Gross carrying amount Gross carrying amount\nThe table below shows cost and impairment of non-current loans and receivables by maturity:\n31.12.2025 31.12.2024*\n(in HUF million) Impair- Carrying Impair- Carrying\nCost Cost\nment amount ment amount\nNot past due 8,819 0 8,819 7,641 0 7,641\nPast due - - - - - -\nBetween 1 - 30 days - - - - - -\nBetween 31 - 90 days - - - - - -\nBetween 91 - 180 days - - - - - -\nBetween 181 - 365 days - - - - - -\nOver 1 year - - - - - -\nTotal 8,819 0 8,819 7,641 0 7,641\nChanges of impairment charged on non-current loans and receivables:\nChanges in charged impairment (in HUF million) 2025 2024\nOpening balance at 1 January - 1\nImpairment recognised in the reporting year - -\nImpairment derecognised in the reporting year - -1\nReversal of reporting-year impairment - -\nBalance of impairment account at 31 December 0 0\nIn 2025 and in 2024 the MVM Group measured non-current receivables and assessed impairment\nfor them based on the incurred loss model and the expected credit loss model individually. All such\nimpaired receivables belong to the non-performing stage.\n\n[7] MVM annual report 2025, 28. Financial instruments > Financial liabilities by maturity (principal and interest cash flows) as of 31 December 2024:\nFinancial liabilities by maturity (principal and interest cash flows) as of 31 December 2024:\nNon-derivative financial liabilities Derivative financial liabilities\nFinancial liabilities Trade payables Transactions not subject to Transactions subject to Total\nCurrent and\n(in HUF million) Other non- and other non- hedge accounting hedge accounting financial\nnon-current\ncurrent financial derivative liabilities\nloans and\nliabilities financial Inflow Outflow Inflow Outflow\nborrowings\nliabilities\nCarrying amount 21,329 1,421,253 604,386 65,704 38,238 2,150,910\nContractual cash flows 21,512 1,727,048 604,706 539,594 606,604 45,113 83,872 2,459,035\n0-1 month - 147,509 510,741 513,619 515,137 826 3,590 662,532\n1-12 months - 169,767 93,965 25,786 75,298 38,109 72,202 347,337\n1-2 years 21,437 86,120 - 189 12,547 5,660 7,530 121,785\n2-5 years 74 728,089 - - 3,086 518 550 731,281\nOver 5 years 1 595,563 - - 536 - - 596,100\n\n[8] MVM annual report 2025, 14. Share capital and reserves > Treasury shares\nBased on its Resolution 14/2025 (IV.28.), in 2025 the sole shareholder of MVM Zrt. decided to\ndistribute HUF 339,500 million dividend in cash benefit, of which HUF 213,500 million remaining\nfollowing the payment of the interim dividend was paid to the owner in 2025 H1.\nOn the basis of the interim balance sheet of MVM Zrt. for the period ended 30 June 2025, based\non its Resolution 47/2025 (XI.11.) the sole shareholder of the Company decided to distribute\nHUF 131,500 million interim dividend, which was paid through cash transfer.\nThe Board of Directors of MVM Zrt. proposes to declare HUF 207,500 million dividend from MVM\nZrt.’s free retained earnings supplemented with the profit after tax for 2025 (of which\nHUF 131,500 million was already paid as interim dividend through cash transfer), but the final\namount of the dividend will be decided on by the Ministry of Energy.\nIn April 2025 MVM Zrt. concluded a contract with Pro M Zrt., over which the owner rights are\nexercised by Ministry of Energy, on the sale of the business share of MVM NET Zrt., the wholly\nowned subsidiary of MVM Zrt. The transaction was closed on 30 April 2025. Since the sale was\nconsidered a transaction between jointly controlled entities, the gain or loss on the transaction was\nrecognised in retained earnings within equity.\nAllocated reserve\n\n[9] MVM annual report 2025, 28. Financial instruments > a) Credit risk (counterparty risk)\nMaximum value as at 31 December of assets exposed to credit risk is presented in the following\ntable:\nMaximum credit risk exposure 31.12.2025 31.12.2024\n(in HUF million)\nGross carrying amount Gross carrying amount\nNon-current loans and receivables 8,819 7,641\nDerivative financial assets (non-current) 3,820 35,685\nDerivative financial assets (current) 28,665 198,757\nTrade receivables and other non-derivative financial assets* 887,227 928,527\nRestricted cash 42,151 75,651\nCash and cash equivalents 271,030 297,501\nMaximum credit risk exposure 1,241,712 1,543,762\nExposures secured by collateral 244,844 282,245\nNet credit risk exposure 996,868 1,261,517\n* Comparative data has been adjusted due to a presentation change, see Note II. 8. a).\nCollection policy\nThe Group continuously monitors overdue outstanding receivables and sends reminders to its\npartners in payment default. If the partner fails to pay despite several reminders, the Group uses\nall legal means to ensure recovery of past due receivables to the greatest extent possible.\nIn spite of the market difficulties, in 2025 there was no significant change in the general payment\nbehaviour.\nRating of receivables and impairment\nThe following tables present the amount of impairment allocated on trade receivables and non-\ncurrent loans and receivables by maturity as well as changes to impairment in the reporting year.\n\n[10] MVM annual report 2025, 15. Loans and borrowings > loans liabilities\nlong-term liabilities (net of upfront loan costs) at the end of the reporting period is\nEUR 250 million (HUF 96.35 billion).\n− On 25 March 2021 the Group signed a loan agreement with a consortium consisting of three\nHungarian banks with OTP Bank Nyrt. as the agent, for a total amount of HUF 100 billion.\nThe term of the loan is 10 years; this non-current funding will assist the MVM Group in\nimplementing its business strategy. The loan outstanding at the end of the period totals\nHUF 53.8 billion (net of upfront loan costs), its current portion amounts to HUF 10 billion.\n\n[11] MVM annual report 2025, 15. Loans and borrowings > current loans\nNon-current bank loans\nNominal Nominal Balance Balance\naverage average Year of\nOf which Of which\nType of loan Currency interest interest maturity Of which Of which\n31.12.2025 non- 31.12.2024 non-\nrate rate (31.12.2025) current current\ncurrent current\n(31.12.2025) (31.12.2024)\nLoans with floating\nand fixed interest HUF 6.07% 6.55% 2026-2040 274,118 242,224 31,894 288,375 261,087 27,288\nrates\nLoans with floating\nand fixed interest EUR 2.79% 4.27% 2026-2040 441,741 223,806 217,935 135,009 56,201 78,808\nrates\nBorrowings from\nCZK - - - 45 45 42 37 5\nlocal governments\nTotal 715,904 466,075 249,829 423,426 317,325 106,101\nIssued bonds\n\n[12] MVM annual report 2025, 28. Financial instruments > Financial receivables by maturity (principal and interest cash flows) as of 31 December 2024:\nFinancial receivables by maturity (principal and interest cash flows) as of 31 December 2024:\nNon-derivative financial assets Derivative financial assets\nTotal\nFinancial receivables Trade receivables Transactions not subject Transactions subject to\nNon-current financial\n(in HUF million) and other non- to hedge accounting hedge accounting\nloans and receivables\nderivative financial\nreceivables Inflow Outflow Inflow Outflow\nassets*\nCarrying amount 7,641 880,978 114,441 120,001 1,123,061\nContractual cash flows 7,641 880,978 214,690 98,346 234,116 112,131 1,126,948\n0-1 month - 639,142 87,434 86,549 9,597 6,368 643,256\n1-12 months - 241,836 110,009 11,797 202,003 102,908 439,143\n1-2 years 260 - 15,844 - 21,592 2,855 34,841\n2-5 years 1,631 - 1,403 - 924 - 3,958\nOver 5 years 5,750 - - - - - 5,750\n* Comparative data has been adjusted due to a presentation change, see Note II. 8. a).\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: When does MVM's debt fall due? Maturity table as at end 2025"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:29:19.299723566Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"passage_1\": \"same subject\", \"passage_2\": \"same subject\", \"passage_3\": \"answers\", \"passage_4\": \"answers\", \"passage_5\": \"same subject\", \"passage_6\": \"same subject\", \"passage_7\": \"same subject\", \"passage_8\": \"same subject\", \"passage_9\": \"same subject\", \"passage_10\": \"answers\", \"passage_11\": \"answers\", \"passage_12\": \"same subject\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4811287874,
+    "load_duration": 1552355,
+    "prompt_eval_count": 4920,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 2460877000,
+    "eval_count": 120,
+    "eval_duration": 2317131000
+  }
+}

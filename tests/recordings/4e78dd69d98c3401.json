@@ -1,0 +1,95 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You answer a question from passages of the annual reports of MVM. Use only what the passages say.\n\npassage_1 (MVM annual report 2025, 15. Loans and borrowings > Loan Borrower Collateral):\nLoan covenants\nIn 2024 and 2025 the Group complied with all loan covenants. Based on the loan agreements, the\nratio of adjusted EBITDA to interest expenses must exceed 3, the ratio of net debt to EBITDA must\nbe less than 4.5 and the rate of loans to subsidiaries may not exceed 20% of the group-level\ninterest-bearing liabilities.\n\nQuestion: How close is MVM to its financial covenants, and what are the exact levels?\nAnswer only this part of it: financial covenants; financial covenant levels\nThe rest of the question, such as other companies or figures of the statements, is answered elsewhere. Do not mention it.\n\nFill in, in this order:\n- \"stated\": \"yes\" if the passages state what is asked about financial covenants; financial covenant levels, \"partly\" if they state only some of it, \"no\" if they are only about a similar subject.\n- \"not_stated\": what is asked about financial covenants; financial covenant levels but not stated in the passages, in a few words, or \"\" if nothing is missing.\n- \"findings\": one to three things the passages say that come closest to an answer, the most important first. For each one:\n  - \"passage\": where it stands.\n  - \"quote\": the whole sentence or table row of the passage that says it, copied exactly.\n  - \"sentence\": the same in one short, clear sentence that names MVM. If the quote is about one product, plant, country or segment, say which. Add nothing that the quote does not say, and give a reason only if the quote gives it. Copy numbers exactly. Name a unit or a currency only if the passage does."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "passage": {
+              "const": "passage_1",
+              "title": "Passage",
+              "type": "string"
+            },
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "sentence": {
+              "title": "Sentence",
+              "type": "string"
+            }
+          },
+          "required": [
+            "passage",
+            "quote",
+            "sentence"
+          ],
+          "title": "Finding",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "stated": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "title": "Stated",
+          "type": "string"
+        },
+        "not_stated": {
+          "title": "Not Stated",
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stated",
+        "not_stated",
+        "findings"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:35:20.796500765Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"stated\": \"yes\",\n  \"not_stated\": \"\",\n  \"findings\": [\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"In 2024 and 2025 the Group complied with all loan covenants.\",\n      \"sentence\": \"MVM complied with all loan covenants in 2024 and 2025.\"\n    },\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"the ratio of adjusted EBITDA to interest expenses must exceed 3\",\n      \"sentence\": \"MVM's adjusted EBITDA to interest expenses ratio must exceed 3.\"\n    },\n    {\n      \"passage\": \"passage_1\",\n      \"quote\": \"the ratio of net debt to EBITDA must be less than 4.5\",\n      \"sentence\": \"MVM's net debt to EBITDA ratio must be less than 4.5.\"\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4227523069,
+    "load_duration": 678240,
+    "prompt_eval_count": 442,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 256039000,
+    "eval_count": 213,
+    "eval_duration": 3730743000
+  }
+}

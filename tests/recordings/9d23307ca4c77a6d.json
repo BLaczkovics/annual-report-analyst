@@ -50,19 +50,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:04:34.950013622Z",
+    "created_at": "2026-12-21T21:28:54.221196396Z",
     "message": {
       "role": "assistant",
       "content": "{\n  \"quantity\": \"lines that caused MOL's operating profit to fall in 2025\",\n  \"figure_1\": \"something else\",\n  \"statements\": [1]\n}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 923084149,
-    "load_duration": 751174,
+    "total_duration": 950289940,
+    "load_duration": 1075533,
     "prompt_eval_count": 249,
-    "prompt_eval_cached_count": 248,
-    "prompt_eval_duration": 35370000,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 139101000,
     "eval_count": 42,
-    "eval_duration": 755879000
+    "eval_duration": 710270000
   }
 }

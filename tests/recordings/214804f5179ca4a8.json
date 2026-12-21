@@ -1,0 +1,164 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Question: undrawn committed facilities\nTo look for: undrawn committed facilities\n\nPassages from the annual reports of MVM:\n\n[1] MVM annual report 2025, 5.4. Funding, liquidity risk\n5.4. Funding, liquidity risk\nAs with all companies that finance themselves from the loan and capital markets, the MVM Group is exposed to the\ngeneral sentiment of the international loan and capital markets as well as the risk appetite of financing banks and\ninstitutions when it comes to raising external debt. The availability of debt capital has been unproblematic in recent\nmonths/years.\nAn escalation in the geopolitical situation and the resulting increased volatility on money and capital markets may make\nit more difficult or expensive to raise external funds. The MVM Group currently has an appropriate amount of undrawn\ncredit available, which provides an adequate source of liquidity in case of a sudden increase in financing needs.\n\n[2] MVM annual report 2025, 1. Property, plant and equipment > Commitments to acquire property, plant and equipment\nCommitments to acquire property, plant and equipment\nThe Group had the following commitments to acquire property, plant and equipment as at the\nend of the period under review:\n(in HUF million) 31.12.2025 31.12.2024\nCommitments to acquire property, plant and equipment 483,313 128,303\n\n[3] MVM annual report 2025, 18. Provisions > obligations* obligations\nmainly caused by the fact that liquidation costs were updated in 2025. Business assumptions used\nfor the closure of storage facilities: the expected year of the recultivation is 2035 for\nHajdúszoboszló, Pusztaederics and Kardoskút, while it is 2047 for Zsa na. The total number of wells\nto be liquidated is 246 (2024: 246), which includes active and observation wells.\nIn addition, in 2025 HUF 213 million (2024: HUF 213 million) well recultivation provision was\nrecognised for one well in connection with field abandonment work expected. Furthermore, in 2025\nHUF 1,420 million (2024: HUF 1,534 million) environmental protection provision was recognised in\nrelation to site soil contamination, based on measurements and expert opinions.\nProvision for abandonment and recultivation of natural gas field\nThe provision for the abandonment liability amounts to HUF 41,194 million in 2025.\nShah Deniz is an unincorporated Joint Venture (JV) partnership operated by BP (“Operator”) on\nbehalf of the partners in the Shah Deniz Production Sharing Agreement (“SD PSA”).\nPursuant to section 14.2 of the PSA, the Contracting Parties shall establish a joint escrow account,\nthe so- called “Abandonment Fund”, to finance the abandonment of the SD field. The abandonment\nfund cannot exceed 10% of the total CAPEX. All monies allocated to the fund are considered costs\n\n[4] MVM annual report 2025, 28. Financial instruments > b) Liquidity risk\ncash pool accounts which ensure daily liquidity of the members involved in the cash pool; bank\ncredit facilities are also available for the Group to cover potential unexpected illiquidity. The\navailable financing portfolio provides appropriate conditions to ensure liquidity as well as financial\nflexibility for the Group.\n\n[5] MVM annual report 2025, 18. Provisions > obligations* obligations\nChanges in provisions\n(in HUF million) 2025 2024\nProvisioning (without CO 2 and EEO) 38,604 48,559\nUse of provisions (without CO 2 and EEO) -21,812 -15,495\nRelease of provisions (without CO 2 and EEO) -2,922 -15,584\nChange in provision within liabilities held for sale 19 -\nRecognition and release of provisions (statement of profit or loss)* 13,889 17,480\n*Comparative data has been adjusted due to a presentation change, see Note II. 8. a).\nProvisions for field abandonment and other recultivation and environmental protection obligations\n(in HUF million) 31.12.2025 31.12.2024\nProvision for recultivation of natural gas storage facilities 46,612 36,874\nProvision for abandonment and recultivation of natural gas field 41,194 37,065\nProvision for mine closure and environmental protection liabilities related to Mátra power plant 38,816 37,859\nProvision for recultivation of Óbudai Gázgyár 38,182 35,153\nProvision for long-term handling of liquid radioactive waste 13,912 13,185\nProvision for power plant closure and recultivation at Oroszlány 8,709 8,594\nOther 35 35\nTotal 187,460 168,765\nRecultivation provisions were recognised due to liabilities of the MVM Group arising from legal\nregulations related to environmental protection.\nProvision for recultivation of natural gas storage facilities\nThe provision for the full recultivation of the four storage facilities of the MVM Group\n\n[6] MVM annual report 2025, 3. Significant accounting policies > p) Green certificates\nof the green certificates recorded as assets is measured by the MVM Group — similarly to\ninitial recognition — based on the market price quoted on the active market on the reporting\ndate, and impairment is recognised if necessary.\nRevenue from the sale of green certificates is recognised under ‘Other operating income’, net\nof the carrying amount of the related intangible asset.\nq) Impairment\nFinancial assets\nBased on the new impairment model introduced by IFRS 9, the Group classifies financial\nassets in the amortised cost and the FVOCI debt instruments categories, loan commitments\nand financial guarantee contracts as well as contract assets into one of the following three\nstages, depending on the change in the initial credit quality of the instrument:\n1. Performing (Stage 1);\n2. Underperforming (Stage 2);\n3. Non-performing (Stage 3).\nBased on the model, upon initial recognition of the instruments the Group recognises\nimpairment for losses estimated on the basis of default events expected to occur during the\nnext 12 months. If the credit quality of the instrument deteriorates significantly, the instrument\nis reclassified into Stage 2 (underperforming), and impairment is assessed at the lifetime\nexpected loss. The Group assesses significant deterioration based on ratings assigned by\nrating agencies and its own rating models.\n\n[7] MVM annual report 2025, 16. Other non-current financial liabilities\n16. Other non-current financial liabilities\n(in HUF million)\n2025 2024\nLong-term finance lease (see Note III.33.) 21,875 20,095\nLiabilities due to financial support 1,010 674\nOther non-current liabilities 9,881 560\nTotal 32,766 21 329\nLiabilities due to financial support substantially include contractual commitments undertaken free\nof charge towards foundations by the Group in the context of its corporate social responsibility.\nThe reason behind the increase in other non-current liabilities is that in the reporting year MVMI\nInformatika Zrt. acquired the right of use of the SAP S/4HANA licences necessary for its operations\nunder a deferred payment scheme from SAP Hungary Kft. and as a result, it recognises non-current\nliabilities in an amount of HUF 9,208 million.\n\n[8] MVM annual report 2025, 15. Loans and borrowings > loans liabilities\n- Loans concluded with EIB for a term of 15 years each (maturing in 2027-2040)\n(HUF 91.3 billion) were drawn under the investment credit facility agreements for\nthe financing of the strengthening and expansion of the electricity transmission\nnetwork owned by MAVIR ZRt., the renovation of the storage facilities owned by\nMagyar Földgáztároló Zrt. and network development constructions of MVM Démász\nÁramhálózati Kft. and MVM Émász Áramhálózati Kft. Thus in the reporting year\nHUF 8.01 billion was drawn and HUF 3.53 billion was repaid.\n- The 15-year loan agreement with the International Investment Bank (IIB), taken over\nby the Hungarian Development Bank (MFB) on 30 March 2022 and the 15-year loan\nagreement with the MFB (HUF 49.9 billion), both concluded to finance the gas\nnetwork developme nt projects of MVM Főgáz Kft. and MVM Égáz - Dégáz Zrt., for\nwhich no further drawdowns were made during the reporting year, while\nHUF 2.62 billion was repaid.\n− A currently EUR 400 million multi-currency revolving credit facility agreement for general\ncorporate financing purposes was signed with Bank of China Limited Magyarországi\nFióktelepe on 6 May 2022 then it was modified on 14 October 2024. Taking the drawdow ns\nand repayments made during the reporting period into account, the outstanding amount of\nlong-term liabilities (net of upfront loan costs) at the end of the reporting period is\n\n[9] MVM annual report 2025, 36. Subsequent events and other supplementary information > Refinancing of club loans in HUF and EUR\nRefinancing of club loans in HUF and EUR\nOn 6 March 2026, MVM Zrt. signed a revolving credit facility agreement of EUR 800 million\nwith a consortium of fifteen commercial banks, and also on 6 March 2026, signed a revolving\ncredit facility agreement of HUF 210 billion with a consortium of nine commercial banks.\nThe primary objective of the new financing agreements is to refinance MVM Zrt.’s existing\nrevolving club loans and those maturing in the near future. The combined volume of the two\nloans generates an estimated net funding increase of around HUF 100 billion, and they\ncontinue to support the Group’s financing under favourable conditions. The newly established\ncredit lines serve general corporate financing needs, with a key advantage being their long\nmaturities of between five and seven years. As a result, these funds will be available to the\nMVM Group through 2031-2033, providing the financial stability needed to support day-to-day\noperations and achieve long-term strategic goals.\n\n[10] MVM annual report 2025, 3. Significant accounting policies > u) Contingent assets and liabilities\no the amount of the obligation cannot be estimated reliably.\nA contingent liability may not be disclosed in the Notes either, if an outflow of resources\nembodying economic benefits is only possible rather than probable.\n\n[11] MVM annual report 2025, 28. Financial instruments > b) Liquidity risk\nUnused credit facilities of the Group at the end of the periods under review:\n31.12.2025 31.12.2024\nExpiry Original Original\nCredit facility In HUF In HUF\n(31.12.2025) currency, currency,\nmillion million\nmillion* million*\nEUR credit facility 2026-without expiry 1,822.206 702,278 1,082.926 444,097\nHUF credit facility 2026-2031 736,278 736,278 964,403 964,403\nUSD credit facility 2026 38 12,500 33 13,000\nCZK credit facility 2026-without expiry 2,474 39,394 1,360 22,175\nRON credit facility 2026 9 658 9 717\nMulti-currency credit facility 2026-2027 179,437 179,437 199,724 199,724\n* In the case of the multi-currency credit facility the amount of the credit facility is shown in HUF million in the 'Original currency' column.\n\n[12] MVM annual report 2025, 28. Financial instruments > a) Credit risk (counterparty risk)\na) Credit risk (counterparty risk)\nCredit risk is the risk of financial loss if a customer, supplier or other counterparty fails to meet its\ncontractual obligations in full and/or on time. For the Group this primarily means risk from non-\npayment/non-performance by its commercial and financial partners. The risk arises primarily from\nfinancial - economic factors, such as insolvency of the partner, or for technical - commercial or\nadministrative reasons.\nOn the one hand, because of rising sales volumes and outstanding receivables changing\ndepending on market prices, the electric energy and natural gas market trade debtors, on the other\nhand, banks and investment partners, where the current liquidity surplus of variable amount and\ncomposition is deposited and from which the Group accepts financial collateral, represent\ncounterparty risk for the Group.\n\nGive a verdict for every passage:\n- \"answers\": it states a fact, figure, name, rule or reason that the question asks for\n- \"same subject\": it is about the same matter, but states nothing that is asked for\n- \"unrelated\": it is about something else, even if it uses the same words\n\nIt is possible that no passage answers.\n\nThe question was: undrawn committed facilities"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "passage_1": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 1",
+          "type": "string"
+        },
+        "passage_2": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 2",
+          "type": "string"
+        },
+        "passage_3": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 3",
+          "type": "string"
+        },
+        "passage_4": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 4",
+          "type": "string"
+        },
+        "passage_5": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 5",
+          "type": "string"
+        },
+        "passage_6": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 6",
+          "type": "string"
+        },
+        "passage_7": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 7",
+          "type": "string"
+        },
+        "passage_8": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 8",
+          "type": "string"
+        },
+        "passage_9": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 9",
+          "type": "string"
+        },
+        "passage_10": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 10",
+          "type": "string"
+        },
+        "passage_11": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 11",
+          "type": "string"
+        },
+        "passage_12": {
+          "enum": [
+            "answers",
+            "same subject",
+            "unrelated"
+          ],
+          "title": "Passage 12",
+          "type": "string"
+        }
+      },
+      "required": [
+        "passage_1",
+        "passage_2",
+        "passage_3",
+        "passage_4",
+        "passage_5",
+        "passage_6",
+        "passage_7",
+        "passage_8",
+        "passage_9",
+        "passage_10",
+        "passage_11",
+        "passage_12"
+      ],
+      "title": "Verdicts",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-21T21:30:11.465630342Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"passage_1\": \"answers\",\n  \"passage_2\": \"unrelated\",\n  \"passage_3\": \"unrelated\",\n  \"passage_4\": \"answers\",\n  \"passage_5\": \"unrelated\",\n  \"passage_6\": \"unrelated\",\n  \"passage_7\": \"unrelated\",\n  \"passage_8\": \"answers\",\n  \"passage_9\": \"answers\",\n  \"passage_10\": \"unrelated\",\n  \"passage_11\": \"answers\",\n  \"passage_12\": \"unrelated\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4106529539,
+    "load_duration": 1689620,
+    "prompt_eval_count": 3219,
+    "prompt_eval_cached_count": 3,
+    "prompt_eval_duration": 1579825000,
+    "eval_count": 133,
+    "eval_duration": 2493115000
+  }
+}

@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:28:06.879345152Z",
+    "created_at": "2026-12-21T21:34:00.09415765Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"in 2024 and 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"how does the state compensate MVM for selling energy to households at regulated prices\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"state compensation for regulated energy sales\", \"years\": [2024, 2025]}, {\"asks\": \"how much was booked in 2024 and 2025\", \"kind\": \"figure\", \"company\": \"MVM\", \"name\": \"revenue\", \"years\": [2024, 2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 2660317669,
-    "load_duration": 809223,
+    "total_duration": 2912569708,
+    "load_duration": 965039,
     "prompt_eval_count": 1702,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 41884000,
+    "prompt_eval_duration": 40568000,
     "eval_count": 145,
-    "eval_duration": 2612150000
+    "eval_duration": 2601211000
   }
 }

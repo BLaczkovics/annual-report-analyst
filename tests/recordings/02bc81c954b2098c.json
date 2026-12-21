@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:04:36.366111544Z",
+    "created_at": "2026-12-21T21:28:55.451597347Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"dependence on Russian crude\", \"kind\": \"narrative\", \"company\": \"MOL\", \"topic\": \"dependence on Russian crude\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1269353313,
-    "load_duration": 808426,
+    "total_duration": 1203800544,
+    "load_duration": 1184120,
     "prompt_eval_count": 1685,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 35069000,
+    "prompt_eval_duration": 33144000,
     "eval_count": 62,
-    "eval_duration": 1159259000
+    "eval_duration": 1105630000
   }
 }

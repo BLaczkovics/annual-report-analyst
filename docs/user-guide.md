@@ -17,7 +17,7 @@ Commands run in the folder of the repository.
 | `docker` | only Docker. The first one with `run` builds an image of 2.4 GB. After a change of the code, add `--build` behind `run`. Where the guide says *uses the model*, `docker compose up` has to be running in another window |
 | `uv` or `make` | [uv](https://docs.astral.sh/uv/getting-started/installation/), for the second also the program make, and no model. `make reranker` also needs Docker |
 
-On Windows, use WSL: PowerShell does not know a setting in front of a command, such as `LLM_MODE=replay`. On Linux, the containers write as user 1000. If `id -u` gives another number, give everyone write access to `data/` and `evaluation/tagged/` before you build data.
+On Windows, use WSL for the commands of `uv`, `make` and settings: PowerShell does not know a setting in front of a command, such as `LLM_MODE=replay`. Commands of Docker Compose without a setting in front, such as `docker compose up replay`, also work in PowerShell. On Linux, the containers write as user 1000. If `id -u` gives another number, give everyone write access to `data/` and `evaluation/tagged/` before you build data.
 
 ## Start it
 
@@ -30,9 +30,9 @@ On Windows, use WSL: PowerShell does not know a setting in front of a command, s
 | any machine | `docker compose up` |
 | an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too. Linux needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for it. If the start fails, delete `.env` to go back to the CPU |
 | Ollama on this machine already, with the models `qwen3:8b` and `bge-m3` | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model. To build data, also write `--no-deps` behind `run`, or Compose starts its own Ollama and downloads the models |
-| no wish to download models | `LLM_MODE=replay docker compose up --no-deps app`. It answers from recordings: the five examples on the first page, and other questions the tests use. Any other question stops with *no recording* |
+| no GPU and no wish to download models | `docker compose up replay`, then open <http://localhost:8502>. It answers from recordings, with no model: the five examples and the 20 questions of the evaluation, all on the first page, word for word. Every answer says *Recorded answer*. Any other question is refused, with a note that it needs a model |
 
-Then open <http://localhost:8501>. If the port is taken, put `APP_PORT=8502` before the command. `docker compose down` stops everything and keeps the models.
+Then open <http://localhost:8501>, or 8502 in replay mode. If the port is taken, put `APP_PORT=8503`, or `REPLAY_PORT=8503` for replay, before the command. `docker compose down` stops everything and keeps the models.
 
 On Linux, Ollama on the host has to accept connections from containers: start it with `OLLAMA_HOST=0.0.0.0`, and mind that other machines in the network can then reach it too.
 

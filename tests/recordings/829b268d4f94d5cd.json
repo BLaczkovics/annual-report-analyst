@@ -268,19 +268,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:28:17.053017255Z",
+    "created_at": "2026-12-21T21:35:09.309706937Z",
     "message": {
       "role": "assistant",
       "content": "{\"calculation\": \"free cash flow divided by net debt\", \"results\": [{\"plus\": [{\"line\": \"MVM: free cash flow\", \"year\": 2025}], \"minus\": [], \"divided_by\": [{\"line\": \"MVM: net debt\", \"year\": 2025}]}], \"missing\": []}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 1619242282,
-    "load_duration": 843935,
+    "total_duration": 1677767096,
+    "load_duration": 1491130,
     "prompt_eval_count": 2385,
     "prompt_eval_cached_count": 2353,
-    "prompt_eval_duration": 34951000,
+    "prompt_eval_duration": 34301000,
     "eval_count": 75,
-    "eval_duration": 1419937000
+    "eval_duration": 1417549000
   }
 }

@@ -365,19 +365,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:28:04.208405005Z",
+    "created_at": "2026-12-21T21:33:32.888292803Z",
     "message": {
       "role": "assistant",
-      "content": "{\"period\": \"in 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"driving factors of EBITDA\", \"kind\": \"change\", \"company\": \"MVM\", \"name\": \"ebitda\", \"years\": [2024, 2025]}, {\"asks\": \"split by segment\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"segment breakdown of EBITDA\", \"years\": [2025]}, {\"asks\": \"management's commentary\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"management's view on EBITDA\", \"years\": [2025]}, {\"asks\": \"what the numbers show\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"EBITDA performance versus financials\", \"years\": [2025]}]}"
+      "content": "{\"period\": \"in 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"driving factors of EBITDA\", \"kind\": \"change\", \"company\": \"MVM\", \"name\": \"ebitda\", \"years\": [2024, 2025]}, {\"asks\": \"split by segment\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"EBITDA by segment\", \"years\": [2025]}, {\"asks\": \"management's commentary\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"management's view on EBITDA\", \"years\": [2025]}, {\"asks\": \"what the numbers show\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"EBITDA performance analysis\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 3693190374,
-    "load_duration": 869639,
+    "total_duration": 3953482459,
+    "load_duration": 768963,
     "prompt_eval_count": 1708,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 49166000,
-    "eval_count": 202,
-    "eval_duration": 3637173000
+    "prompt_eval_duration": 43295000,
+    "eval_count": 199,
+    "eval_duration": 3544469000
   }
 }

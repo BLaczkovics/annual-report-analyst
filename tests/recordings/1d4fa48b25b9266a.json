@@ -374,19 +374,19 @@
   },
   "response": {
     "model": "qwen3:8b",
-    "created_at": "2026-12-21T19:27:47.274732783Z",
+    "created_at": "2026-12-21T21:31:13.301948834Z",
     "message": {
       "role": "assistant",
       "content": "{\"period\": \"at end 2025\", \"other_companies\": [], \"steps\": [{\"asks\": \"share of floating-rate debt after swaps\", \"kind\": \"narrative\", \"company\": \"MOL\", \"topic\": \"floating-rate debt after swaps\", \"years\": [2025]}, {\"asks\": \"share of floating-rate debt after swaps\", \"kind\": \"narrative\", \"company\": \"MVM\", \"topic\": \"floating-rate debt after swaps\", \"years\": [2025]}]}"
     },
     "done": true,
     "done_reason": "stop",
-    "total_duration": 2349956956,
-    "load_duration": 932028,
+    "total_duration": 2275699823,
+    "load_duration": 895442,
     "prompt_eval_count": 1691,
     "prompt_eval_cached_count": 1655,
-    "prompt_eval_duration": 36894000,
+    "prompt_eval_duration": 36265000,
     "eval_count": 115,
-    "eval_duration": 2102268000
+    "eval_duration": 2041278000
   }
 }
