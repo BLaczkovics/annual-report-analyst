@@ -510,3 +510,34 @@ def test_figures_are_given_although_the_model_is_gone() -> None:
     plan = written(figure("cash", "cash", company="MOL"), search("reasons for the fall in cash"))
     state = Analyst(Gone(plan), STORE).answer("How much cash did MOL have, and why did it fall?")
     assert "HUF 360,767 million" in state["answer"].text
+
+
+@pytest.mark.req("GR-1", "TL-6")
+def test_name_of_quite_another_line_is_not_taken() -> None:
+    """For "total provisions", which has no name in the app, the model wrote profit before tax."""
+    step = figure("profit_before_tax", "total provisions", 2024, 2025, company="MOL")
+    both = result([line("MOL: Current provisions"), line("MOL: Non-current provisions")])
+    question = "What were MOL's total provisions in 2024 and 2025?"
+    text = ask(question, both, steps=[step])["answer"].text
+    assert "HUF 834,398 million" in text
+    assert "before tax" not in text
+    without = ask(question, steps=[step])  # no line was picked
+    assert kinds(without) == ["narrative"]
+
+
+@pytest.mark.req("GR-1")
+@pytest.mark.parametrize(
+    ("name", "asks"),
+    [
+        ("non_current_assets", "things worth that MOL does not expect to turn into cash"),
+        ("receivables", "money had customers not paid yet"),
+        ("capital_expenditure", "spend on new plants and equipment"),
+        ("total_debt", "gross debt"),
+        ("leverage", "how indebted"),
+    ],
+)
+def test_other_words_for_a_line_stay_that_line(name: str, asks: str) -> None:
+    name = "net_debt_to_ebitda" if name == "leverage" else name
+    state = ask(f"What about MOL, {asks}, 2025?", steps=[figure(name, asks, company="MOL")])
+    (step,) = state["plan"].steps
+    assert name in write([step])[0]
