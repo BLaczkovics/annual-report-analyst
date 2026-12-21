@@ -101,6 +101,7 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
     direction = read.asks_for_a_direction(question) and not asked.meant and not period
     named = read.companies(question, reports.companies)
     meant = named or reports.companies
+    others = _others(question, draft.other_companies, reports.companies)
     worked_out: list[Step] = []
     planned: set[int] = set()
     if picked:
@@ -159,6 +160,8 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
             if not picked:
                 continue
             for part in (lost := calculations.missing(picked, lines)):
+                if part in others:
+                    continue
                 for company in read.companies(part, meant) or meant:
                     yield _search(company, part, asked, reports)
             if not lost and not items:
