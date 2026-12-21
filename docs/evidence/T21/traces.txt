@@ -1,0 +1,70 @@
+Question: What were MOL's total assets in 2025?
+  plan       MOL, total assets, 2025
+  facts      Total assets 2025: HUF 8,193,438 million
+  synthesise chose the figures alone
+  verify     nothing to check
+  answer: MOL's total assets in 2025 were HUF 8,193,438 million (Total assets 2025, MOL annual report 2025, PDF page 199).
+  figures in the answer: 1
+
+Question: Is MVM's debt higher than its equity in 2025?
+  plan       MVM, change of debt to equity, 2024, 2025
+  facts      Equity 2024: HUF 2,169,354 million; Equity 2025: HUF 2,044,070 million
+  facts      Non-current loans and borrowings 2024: HUF 1,160,428 million; Non-current loans and borrowings 2025: HUF 1,254,617 million
+  facts      Current loans and borrowings 2024: HUF 260,825 million; Current loans and borrowings 2025: HUF 307,301 million
+  calculate  Increase in debt to equity 2024 to 2025: 0.11
+  synthesise chose MVM's equity was higher than its total debt in 2025.; not exactly asked for: debt to equity
+  verify     nothing to check
+  answer: No. MVM's equity was higher than its total debt in 2025.
+
+MVM's debt to equity rose by 0.11 (debt to equity, up from 0.66 in 2024 to 0.76 in 2025, MVM annual report 2025, PDF page 9).
+
+- Debt to equity = (long term debt + short term debt) / equity.
+- How MVM draws these lines: long term debt and short term debt (without lease liabilities); equity (includes a revaluation of nuclear assets, while most companies show them at cost).
+  figures in the answer: 1
+
+Question: What legal disputes does MOL report in 2024?
+  plan       MOL, search for "legal disputes", 2024
+  research   searched "What legal disputes does MOL report in 2024?", "legal disputes"; kept 5 of 8 passages: 2024, PDF page 120, 122
+  synthesise the passages state it: yes; 3 quotes
+  verify     every quote is in its passage
+  answer: From the text of MOL's reports, where no sum checks the numbers:
+
+- MOL is involved in an ICSID arbitration case with Croatia, where the verdict was delivered on 5 July 2022. (MOL annual report 2024, PDF page 120)
+- MOL is involved in a dispute with OMV over the calculation of the Final Purchase Price, with OMV claiming an additional EUR 23 million. (MOL annual report 2024, PDF page 122)
+- MOL is involved in a legal dispute with ENERGOPETROL, with a total value of €9 million as principal, €7 million in taxes and contributions, and statutory default interest. (MOL annual report 2024, PDF page 122)
+  figures in the answer: 0
+
+Question: why did mol's operating cash flow fall in 2025
+  plan       MOL, change of operating cash flow, 2024, 2025; MOL, search for "reasons for the fall in operating cash flow", 2025
+  facts      Cash flows from operations 2024: HUF 820,500 million; Cash flows from operations 2025: HUF 976,803 million
+  calculate  Increase in Cash flows from operations 2024 to 2025: HUF 156,303 million (19.0%)
+  research   searched "reasons for the fall in operating cash flow", then "factors affecting cash flow from operations", "decline in operating cash flow causes", "reasons behind reduced operating cash flow"; kept 1 of 16 passages: 2025, PDF page 13
+  synthesise chose the figures alone; the passages state it: no; 3 quotes
+  verify     nothing to check
+  answer: That is not so: MOL's operating cash flow rose from 2024 to 2025.
+
+MOL's operating cash flow rose by HUF 156,303 million (19.0%) (Cash flows from operations, up from HUF 820,500 million in 2024 to HUF 976,803 million in 2025, MOL annual report 2025, PDF page 201).
+
+I found no passage in MOL's reports that answers what you ask about this: reasons for the fall in operating cash flow. The closest: MOL annual report 2025, PDF page 13.
+
+- Effect of single lines on Cash flows from operations of MOL, 2024 to 2025: Increase/(decrease) in trade and other payables HUF +134,429 million; (Increase)/decrease in inventories HUF +79,030 million; (Increase)/decrease in trade and other receivables HUF -61,368 million; Cash flows from operations before changes in working capital HUF +8,140 million; (Increase)/decrease in other assets and liabilities HUF -3,928 million.
+  figures in the answer: 1
+
+Question: Does MOL hold any cryptocurrencies?
+  plan       MOL, search for "cryptocurrencies", 2025
+  research   searched "Does MOL hold any cryptocurrencies?", "cryptocurrencies", then "Digital assets held in portfolio", "Investment in virtual currencies", "Blockchain-based assets reported"; kept 0 of 16 passages
+  synthesise nothing to write
+  verify     nothing to check
+  answer: I found nothing about this in the text of MOL's annual report for 2025: cryptocurrencies.
+  figures in the answer: 0
+
+Question: What was OMV's and MOL's revenue in 2024?
+  plan       MOL, revenue, 2024
+  facts      Net sales 2024: HUF 9,178,677 million
+  synthesise chose the figures alone
+  verify     nothing to check
+  answer: MOL's revenue in 2024 was HUF 9,178,677 million (Net sales 2024, MOL annual report 2025, PDF page 197).
+
+Not in the reports I have: OMV.
+  figures in the answer: 1
+

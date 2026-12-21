@@ -1,0 +1,37 @@
+{
+  "id": "T21",
+  "requirements": [
+    "GR-4",
+    "GR-6",
+    "UI-1",
+    "UI-9"
+  ],
+  "date": "2026-12-21T11:05:38+01:00",
+  "seconds": 52.8,
+  "commit": "a649bc0",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "tools.trace",
+    "What were MOL's total assets in 2025?",
+    "Is MVM's debt higher than its equity in 2025?",
+    "What legal disputes does MOL report in 2024?",
+    "why did mol's operating cash flow fall in 2025",
+    "Does MOL hold any cryptocurrencies?",
+    "What was OMV's and MOL's revenue in 2024?"
+  ],
+  "exit_code": 0,
+  "output": "traces.txt",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

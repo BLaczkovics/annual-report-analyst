@@ -261,6 +261,7 @@ flowchart LR
 - **Done when:** all five question types give an answer, and the share of drafts that break the format is known.
 - **Proof:** traces, one per type; AC-02, AC-05.
 - **Covers:** UI-1 (content) · **Goals:** G07, G12
+- **Status:** done
 
 ### T22 Verify and loop back
 - **Goal:** nothing unsupported reaches the user.

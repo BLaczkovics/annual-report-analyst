@@ -5,9 +5,9 @@
     "TL-1",
     "TL-4"
   ],
-  "date": "2026-12-19T22:47:00+01:00",
-  "seconds": 7.2,
-  "commit": "0d927b8",
+  "date": "2026-12-21T11:06:42+01:00",
+  "seconds": 6.6,
+  "commit": "a649bc0",
   "command": [
     "sh",
     "-c",
@@ -16,8 +16,8 @@
   "exit_code": 0,
   "output": "trace.txt",
   "configuration": {
-    "OLLAMA_BASE_URL": "http://127.0.0.1:11436",
-    "database": "a copy with one failed sum"
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
   },
   "hardware": {
     "cpu": "13th Gen Intel(R) Core(TM) i5-13500",

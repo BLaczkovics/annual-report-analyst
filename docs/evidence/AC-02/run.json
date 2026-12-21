@@ -4,15 +4,13 @@
     "GR-4",
     "TL-2"
   ],
-  "date": "2026-12-19T22:46:50+01:00",
-  "seconds": 10.2,
-  "commit": "0d927b8",
+  "date": "2026-12-21T11:06:31+01:00",
+  "seconds": 10.6,
+  "commit": "a649bc0",
   "command": [
     "uv",
     "run",
     "--no-sync",
-    "env",
-    "LLM_MODE=live",
     "python",
     "-m",
     "tools.trace",
@@ -23,8 +21,8 @@
   "exit_code": 0,
   "output": "trace.txt",
   "configuration": {
-    "OLLAMA_BASE_URL": "http://127.0.0.1:11436",
-    "model": "qwen3:8b"
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
   },
   "hardware": {
     "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
