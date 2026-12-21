@@ -1,4 +1,4 @@
-# 47 searches with the passages that belong in an answer (T20).
+# 75 searches with the passages that belong in an answer (T20, T26).
 #
 # None of the questions is one of the 20 evaluation questions, or close to one.
 #
@@ -666,3 +666,121 @@ everyday:
     partly:
       [mol-2025/notes/229/0, mol-2025/notes/229/3, mol-2025/notes/233/1, mol-2025/notes/236/0,
        mol-2025/notes/237/0, mol-2025/notes/238/1, mol-2025/notes/239/1, mol-2025/notes/219/2]
+
+# Written together with the set above, but not looked at before the search was finished.
+everyday_unseen:
+- number: 115
+  question: What's the bill if MVM doesn't take all the gas it signed up for over the next ten years?
+  company: MVM
+  years: &id002 [2025]
+  look_for: bill for not taking all the gas signed up for
+  fitting: [mvm-2025/notes/177/1]
+  partly: [mvm-2025/notes/177/0, mvm-2025/notes/119/1]
+- number: 116
+  question: What have the banks vouched for on MVM's behalf at end-2024, in which currencies, and did
+    anyone ever draw on it?
+  company: MVM
+  years: &id001 [2024]
+  look_for: what banks have vouched for on MVM's behalf, by currency
+  fitting: [mvm-2024/notes/170/0]
+  partly: []
+- number: 117
+  question: What did MOL's top brass take home in 2024, and how much of it was in stock rather than
+    cash?
+  company: MOL
+  years: *id001
+  look_for: top brass pay, cash and stock
+  fitting: [mol-2024/notes/125/4, mol-2024/notes/125/2, mol-2024/notes/69/2, mol-2024/notes/67/2]
+  partly: [mol-2024/notes/67/1, mol-2024/notes/67/3, mol-2024/notes/69/0, mol-2024/notes/69/1, mol-2024/notes/125/3]
+- number: 118
+  question: How big a raise did MVM give its people in 2024, and from what date?
+  company: MVM
+  years: *id001
+  look_for: raise given to its people
+  fitting: [mvm-2024/notes/126/2]
+  partly: [mvm-2024/commentary/207/0]
+- number: 119
+  question: What rate was MVM paying its banks on average at end-2024, forint versus euro borrowing?
+  company: MVM
+  years: *id001
+  look_for: average rate paid to banks, forint versus euro borrowing
+  fitting: [mvm-2024/notes/106/0]
+  partly: [mvm-2024/notes/106/1, mvm-2024/notes/102/1, mvm-2024/notes/129/0, mvm-2024/notes/147/1, mvm-2024/notes/147/2,
+    mvm-2024/notes/148/0, mvm-2024/notes/148/1, mvm-2024/commentary/237/1]
+- number: 120
+  question: How much has MVM put aside to clean up its old industrial sites and closed pits, site by
+    site? End 2025
+  company: MVM
+  years: *id002
+  look_for: money put aside to clean up old industrial sites and closed pits
+  fitting: [mvm-2025/notes/116/0, mvm-2025/notes/115/1, mvm-2025/notes/117/1, mvm-2025/notes/118/0,
+    mvm-2025/notes/118/2]
+  partly: [mvm-2025/notes/117/0, mvm-2025/notes/115/0, mvm-2025/notes/116/1, mvm-2025/notes/117/2, mvm-2025/notes/118/1,
+    mvm-2025/notes/119/0, mvm-2025/notes/88/2, mvm-2025/notes/39/2, mvm-2025/notes/40/0, mvm-2025/commentary/217/2]
+- number: 121
+  question: 'What''s the deal with the Serbian refiner: what stake is MOL buying, from whom, and when
+    should it be signed?'
+  company: MOL
+  years: *id002
+  look_for: stake in the Serbian refiner, seller and signing date
+  fitting: [mol-2025/notes/271/1]
+  partly: []
+- number: 122
+  question: 'On what terms did MOL take over the technical university: price, instalments, and who keeps
+    funding it?'
+  company: MOL
+  years: *id002
+  look_for: terms of taking over the technical university, price and instalments
+  fitting: [mol-2025/notes/213/2]
+  partly: [mol-2025/notes/213/1]
+- number: 123
+  question: How much of the Croatian business's 2025 profit belongs to the other owners rather than
+    MOL, and what cash did they take out?
+  company: MOL
+  years: *id002
+  look_for: other owners' share of the Croatian business's profit and cash taken out
+  fitting: [mol-2025/notes/241/2]
+  partly: [mol-2025/notes/241/0, mol-2025/notes/241/1, mol-2025/notes/241/3]
+- number: 124
+  question: Which oil and gas prices does MOL pencil in for the coming decades when it checks that its
+    assets are worth what the books say? 2024 and 2025 reports
+  company: MOL
+  years: &id003 [2024, 2025]
+  look_for: oil and gas prices pencilled in for coming decades to check asset values
+  fitting: [mol-2024/notes/85/2, mol-2025/notes/232/1, mol-2025/notes/232/2, mol-2024/notes/85/3]
+  partly: [mol-2024/notes/87/3, mol-2024/notes/58/1, mol-2025/notes/204/0, mol-2025/notes/234/1, mol-2025/notes/234/2,
+    mol-2025/notes/236/1]
+- number: 125
+  question: Which banks are sitting on MOL stock that the company may have to take back, at what price
+    per share and by when? End 2024
+  company: MOL
+  years: *id001
+  look_for: banks holding MOL stock the company may have to take back, price and date
+  fitting: [mol-2024/notes/111/3, mol-2024/notes/112/0, mol-2024/notes/111/2]
+  partly: [mol-2024/notes/106/3, mol-2024/notes/111/0, mol-2024/notes/111/1, mol-2024/notes/112/1, mol-2024/notes/113/1]
+- number: 126
+  question: How much kit had MVM already ordered but not yet taken onto its books at end-2024?
+  company: MVM
+  years: *id001
+  look_for: kit already ordered but not yet on the books
+  fitting: [mvm-2024/notes/71/0]
+  partly: [mvm-2024/notes/97/1, mvm-2024/notes/98/0]
+- number: 127
+  question: How much of MVM's money in the bank is it not free to spend, and what is it tied up for?
+    2024 and 2025
+  company: MVM
+  years: *id003
+  look_for: money in the bank that is tied up and not free to spend
+  fitting: [mvm-2025/notes/101/0, mvm-2024/notes/99/0, mvm-2024/notes/99/1, mvm-2025/commentary/221/0,
+    mvm-2024/commentary/211/0, mvm-2025/notes/136/0, mvm-2025/notes/138/0, mvm-2025/notes/154/0, mvm-2025/notes/159/0,
+    mvm-2024/notes/131/0, mvm-2024/notes/133/0, mvm-2024/notes/148/0, mvm-2024/notes/152/0]
+  partly: [mvm-2025/notes/26/0, mvm-2024/notes/26/1, mvm-2025/notes/45/1, mvm-2024/notes/45/1, mvm-2025/notes/46/0,
+    mvm-2024/notes/46/0, mvm-2025/notes/151/0, mvm-2024/notes/145/0]
+- number: 128
+  question: What's the payment schedule on everything MOL rents, how much falls due within a year of
+    end-2025 and how much only after five years?
+  company: MOL
+  years: *id002
+  look_for: payment schedule on rented assets
+  fitting: [mol-2025/notes/255/1, mol-2025/notes/265/4]
+  partly: [mol-2025/notes/254/1, mol-2025/notes/254/0, mol-2025/notes/255/0, mol-2025/notes/226/3, mol-2025/notes/259/1]

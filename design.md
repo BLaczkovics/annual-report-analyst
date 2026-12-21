@@ -201,11 +201,12 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 **Any other calculation (TL-6, added in T26).** The 32 lines and 19 ratios the planner knows do not cover a question such as "MOL's current and non-current other assets together". `work_out` adds, subtracts and divides any of the about 145 lines of each company, also of both companies or of two years.
 
 - **The model picks lines, nothing else.** In a second call it gets the printed names of all lines, without values, and writes which ones are added, taken away or divided by. The schema lists only lines that exist. The call is made only if the plan needs it.
-- **Code decides whether the lines fit.** A wrong sum looks as sure as a right one. So there is no result if the question has no word for two or more of the lines, if a total stands beside its own part, or if a line is added and taken away again. If one line is not named in the question, the answer says which.
+- **Code decides whether the lines fit.** A wrong sum looks as sure as a right one. So there is no result if the question has no word for two or more of the lines, if something would count twice, such as a total beside its own part, or if lines are only added although the question asks for a share or a difference. If one of several results does not fit, none is given. If one line is not named in the question, the answer says which.
 - **A part that is not a line** (a segment, lease liabilities, the number of employees) stops the calculation. The other figures are given, and the text is searched for the part. Numbers from the text have no check, so they are never calculated with.
-- **Signs.** A payment counts as the amount paid, however the report prints it. Both companies print their net finance cost as a loss, so its sign is turned as well.
+- **Signs.** A payment counts as the amount paid, however the report prints it. The same goes for net finance costs, which both companies print as a loss, and for income that is printed as what it takes off the costs. If a negative number could mean a gain or a loss, there is no result.
 - **One name for each line.** If a label stands in two places, such as MVM's derivative financial assets, its place is added. A line that two statements repeat counts once.
 - **Shown:** the formula, and every line with its value and page. The spreadsheet has it as a formula.
+- **How good it is.** 20 new questions, asked once: 13 right, 2 with only the parts, 3 searched in the text, 2 wrong. Before T26 it was 2 of 20. One of the wrong results had the remark that the question does not name a line, the other had none. So read the formula (`evaluation/sums.yaml`, `docs/evidence/T26-sums/`).
 
 **Hint for a failed sum (ING-12).** For each figure in the failing rule, the value that would make the rule fit is calculated. If it begins with the printed digits and only has more of them, the figure is named in the report. Nothing is corrected.
 
@@ -380,16 +381,18 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 
 **If a model cannot be used** on the way, the search stops with the reason and keeps what it has. The figures of the other steps still reach the answer.
 
-**What was measured** (`docs/evidence/T20/` and `docs/evidence/T20-rerankers/`). 47 labelled searches in `evaluation/passages.yaml`. The prompts were chosen with 27 of them. The other 20 were written afterwards by someone who had not seen the program.
+**What was measured** (`docs/evidence/T20/`, `docs/evidence/T20-rerankers/` and `docs/evidence/T26-search/`). 75 labelled searches in `evaluation/passages.yaml`. The prompts were chosen with 27 of them, 20 were written afterwards by someone who had not seen the program. For T26, 28 more were written in the words an analyst uses, not those of a report: 14 to find the fault, 14 to test the fix.
 
-| Searches | A passage that answers is kept | No answer in the reports: said so |
-|---|---|---|
-| 27 the prompts were chosen with | 19 of 22 | 3 of 5 |
-| 20 unseen | 10 of 10 | 3 of 10 |
+| Searches | A passage that answers is kept: before T26 | now | No answer in the reports, said so: before T26 | now |
+|---|---|---|---|---|
+| 27 the prompts were chosen with | 19 of 22 | 20 of 22 | 4 of 5 | 2 of 5 |
+| 20 written afterwards | 10 of 10 | 10 of 10 | 3 of 10 | 4 of 10 |
+| 14 in everyday words | 9 of 14 | 11 of 14 | – | – |
+| 14 in everyday words, unseen | 10 of 14 | 12 of 14 | – | – |
 
 - **The search finds well, but says "nothing" too rarely.** It keeps what comes close, such as the general text on cyber risk for a question about actual attacks. So the node that writes the answer must not take a kept passage for an answer.
 - **Second pass.** It ran in 7 of the 47 searches, all of them without an answer in the reports, so it found nothing new: six times it confirmed "nothing", once it kept a passage that only comes close. That it can help is shown in AC-07: "What if somebody sues MVM?" finds the note on contingent liabilities only with other words. In `docs/evidence/T20-graph/`, "number of employees" finds the average headcount of MVM the same way.
-- **Queries.** Written by the model, they found no more than the question and the topic as they are. So the first pass does without a model call.
+- **Queries.** On the first 47 searches, queries written by the model found no more than the question itself, so until T26 the first pass did without them. Those questions were worded too much like the reports. In everyday words, they bring 2 more of 14 searches to a passage that answers. The price is one model call and more passages to judge: about 5 s for a search instead of 3 s.
 - **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 83%. They would save only 1 to 2 of about 3 seconds in the model. One model stays (MD-2).
 - **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 10 s a search instead of 0.9 s. Whether MiniLM is worth its time is decided with the load test.
 - **Not fully repeatable.** The same 27 searches in three rounds: 25 were judged the same each time, in 2 one borderline passage changed, despite temperature 0 and a fixed seed. Between whole runs, "said so" was 3 or 4 of 5. So a difference of one search means nothing.
@@ -407,10 +410,11 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 | Question | Normal | Worst case |
 |---|---|---|
 | Figures only | 2 (plan, choose) | 4 |
-| Text only, one company | 3 (plan, grade, read) | 12 (plan 2, rewrite 2, grade 4, read 4) |
-| Both, one company | 4 | 14 |
+| Text only, one company | 4 (plan, rewrite, grade, read), 5 if it asks for an amount | 16 (plan 2, lines 2, rewrite 4, grade 4, read 4) |
+| A calculation of its own | 2 (plan, lines), 3 if there is a choice of what to say | 6 |
+| Both, one company | 5 | 18 |
 
-The worst case counts one repeat for every answer that does not fit its schema, a second pass of the search, and a second draft. The second company adds 2 calls to a search, for grade and read. A question about both companies therefore costs more, and the load test reports it as its own type.
+The worst case counts one repeat for every answer that does not fit its schema, a second pass of the search, and a second draft. The second company adds 3 calls to a search, for rewrite, grade and read. A question about both companies therefore costs more, and the load test reports it as its own type.
 
 ## 9. UI
 

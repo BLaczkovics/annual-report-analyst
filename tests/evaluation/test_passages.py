@@ -17,7 +17,11 @@ from evaluation.passages import NoOrder, Score, Search, searches
 from evaluation.questions import load
 
 DATABASE = Path(__file__).parents[2] / "data" / "analyst.duckdb"
-ALL = [*searches(), *searches("unseen"), *searches("everyday")]
+ALL = [
+    search
+    for name in ("chosen_on", "unseen", "everyday", "everyday_unseen")
+    for search in searches(name)
+]
 
 
 def test_every_label_is_a_passage_of_the_reports_that_are_searched() -> None:
@@ -95,6 +99,7 @@ SMALL = {
     "chosen_on": [labelled("a", "b"), labelled()],
     "unseen": [labelled("c")],
     "everyday": [],
+    "everyday_unseen": [],
 }
 
 

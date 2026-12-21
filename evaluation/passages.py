@@ -28,6 +28,7 @@ SETS = (
     ("Searches the prompts were chosen with", "chosen_on"),
     ("Unseen searches", "unseen"),
     ("In everyday words", "everyday"),
+    ("In everyday words, unseen", "everyday_unseen"),
 )
 
 

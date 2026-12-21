@@ -2,7 +2,7 @@
 
 What you can do, how, what you should see, and where the proof is.
 
-**Use the app:** [start it](#start-it) · [ask for a figure](#ask-for-a-figure) · [ratios and changes](#ask-for-a-ratio-or-a-change) · [search the text](#search-the-text-of-the-reports) · [follow the agent](#follow-what-the-agent-did) · [check a source](#check-a-source) · [spreadsheet](#take-an-answer-into-a-spreadsheet)
+**Use the app:** [start it](#start-it) · [ask for a figure](#ask-for-a-figure) · [ratios, changes and calculations](#ask-for-a-ratio-a-change-or-a-calculation) · [search the text](#search-the-text-of-the-reports) · [follow the agent](#follow-what-the-agent-did) · [check a source](#check-a-source) · [spreadsheet](#take-an-answer-into-a-spreadsheet)
 
 **Add data:** [build the data, or add a report](#build-the-data-or-add-a-report) · [read the statements only](#read-the-statements-of-the-reports)
 
@@ -63,7 +63,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 **Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), and [a figure asked in a real browser](evidence/AC-01/page.png).
 
-## Ask for a ratio or a change
+## Ask for a ratio, a change or a calculation
 
 **What it does.** Calculates ratios and changes from the figures of the statements, never from the text. The model only says what is asked for. For a change, it names the lines behind it.
 
@@ -74,6 +74,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | a ratio | *MVM net debt 2025* | the result, its formula, and the pages of all inputs |
 | a change | *How did MOL's operating profit change in 2025?* | the change, in percent too, and the five lines with the largest effect. The source below the answer lists all of them |
 | a change of a ratio | *Did MOL's net debt go up or down in 2025?* | the same, with the lines behind it where the ratio is an amount |
+| a calculation of your own | *What are MOL's inventories plus receivables minus payables?* | the result, and every line with its value and page |
 | a longer period | *How did MOL's trade payables change since 2023?* | every year, then from end to end. If the company changed a figure in between, the last one is left out, with the reason |
 
 The ratios it knows: operating margin, net margin, current ratio, quick ratio, debt to equity, liabilities to equity, return on equity, operating cash flow to operating profit, effective tax rate, EBITDA, EBITDA margin, net debt, net debt to EBITDA, EBITDA to interest paid, free cash flow, total debt, equity ratio, working capital, and net finance result. The formulas are in `src/analyst/ratios.py`. Companies define some of them differently, so read the formula in the answer before you compare it with a figure from elsewhere.
@@ -84,9 +85,11 @@ The ratios it knows: operating margin, net margin, current ratio, quick ratio, d
 - that a company changed its figures between two years, so that they are not fully comparable
 - which figure is missing or did not pass its checks. Then there is no ratio, because the app never estimates
 
+**A calculation of your own** can add, subtract and divide any lines of the three statements, also of both companies or of two years: *What share of MVM's total assets is goodwill?* The model picks the lines, code calculates. **Check the formula in the answer:** of 20 new questions 13 were right, 5 got no result but the parts or a search, and 2 got a result with wrong lines. Name the lines as the report does, then it works best. If the question does not name one of the lines, the answer says so. A part that is no line of a statement, such as a segment or the number of employees, is searched for in the text and never calculated with.
+
 What the list does not have, such as gross margin or interest cover on EBIT, is searched for in the text and not replaced by something similar.
 
-**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), `tests/unit/test_tools.py`, and [a ratio asked in a real browser](evidence/AC-02-page/page.png).
+**Proof.** [Ratios and changes against calculations made by hand](evidence/T19/calculations.md), [42 calculations in the words of a user](evidence/T26-sums/sums.md), `tests/unit/test_tools.py`, and [a ratio asked in a real browser](evidence/AC-02-page/page.png).
 
 ## Search the text of the reports
 
@@ -99,12 +102,12 @@ What the list does not have, such as gross margin or interest cover on EBIT, is 
 - usually up to three sentences with their pages. They are marked, because no sum checks the numbers in them
 - the words of the report in quotation marks, if the app could not say for sure what a number is, or if its own sentence was wrong twice
 - "These passages answer only a part of this"
-- "I found no passage in MOL's reports that answers what you ask", with the closest pages
+- "I found no passage in MOL's reports that answers what you ask", with the closest quotes or pages
 - "I found nothing about this"
 
 A number in a quoted row of a table can be without its unit, if the table began on an earlier page.
 
-Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. For the other 10, it said "nothing found" only 3 times and otherwise named pages that come close. Asked for the reason of a fall, it can quote reasons for rises in smaller parts of it.
+Read the pages before you rely on them. In a test with 20 new questions, the search found the right page for all 10 that the reports answer. With 14 questions in everyday words it was 12. Where the reports have no answer, it said "nothing found" only 4 times in 10 and otherwise named pages that come close. Asked for the reason of a fall, it can quote reasons for rises in smaller parts of it.
 
 **Proof.** [The comparison of models on labelled searches](evidence/T20/models.md), [an answer with every step type](evidence/AC-03/trace.txt), and `tests/graph/test_writing.py`.
 
@@ -270,6 +273,14 @@ uv run python -m evaluation.calculations
 **What you should see.** `different: 0` in the first line, then a table with both results.
 
 **Proof.** [The table](evidence/T19/calculations.md).
+
+**In the words of a user.** Whether the model picks the right lines for a calculation of your own is tested with 42 questions in `evaluation/sums.yaml`. Rules were added after the `first` set. The `second` was new to them. In Docker, with the app stopped:
+
+```bash
+docker compose run --rm evaluate evaluation.sums second
+```
+
+You see how many results are right or wrong, then every question with the expected and the given result.
 
 ## Read the 20 test questions
 
