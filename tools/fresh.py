@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Sequence
+from pathlib import Path
 
 from tools.repo import ROOT
 
@@ -70,7 +71,7 @@ def main(arguments: Sequence[str]) -> int:
         ["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.strip()
     with tempfile.TemporaryDirectory() as parent:
-        folder = os.path.join(parent, "annual-report-analyst")
+        folder = str(Path(parent) / "annual-report-analyst")
         began = time.perf_counter()
         shown(["git", "clone", "--quiet", "--depth", "1", "--branch", branch, origin, folder], ".")
         try:
