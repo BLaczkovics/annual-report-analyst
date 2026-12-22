@@ -23,6 +23,7 @@ ASSETS = "What were MOL's total assets in 2025?"
 NET_DEBT = "MVM net debt 2025"
 REASON = "How did MVM's revenue change in 2025, and what does management give as the reason?"
 SHEETS = "See the spreadsheet here"
+ALL = "Download all figures as a spreadsheet"
 
 
 def ask(page: AppTest, question: str) -> AppTest:
@@ -144,9 +145,28 @@ def test_source_shows_a_picture_of_each_page_once(page: AppTest) -> None:
 @pytest.mark.req("UI-6")
 def test_answer_with_figures_can_be_downloaded(page: AppTest) -> None:
     ask(page, "test")
-    assert not page.get("download_button")
+    assert downloads(page) == [ALL]
     ask(page, ASSETS)
-    assert len(page.get("download_button")) == 1
+    assert downloads(page) == ["Download as a spreadsheet", ALL]
+
+
+@pytest.mark.req("UI-6", "PK-7")
+def test_all_figures_can_be_downloaded_at_any_time(
+    page: AppTest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In replay mode too. The file is made only for those who click: it takes a few seconds."""
+    built: list[Store] = []
+    monkeypatch.setattr("analyst.ui.comparison.comparison", built.append)
+    page.run(timeout=30)
+    assert downloads(page) == [ALL], "before the first question"
+    ask(page, ASSETS)
+    ask(page, NET_DEBT)
+    assert downloads(page).count(ALL) == 1, "the same button after every answer"
+    assert not built
+
+
+def downloads(page: AppTest) -> list[str]:
+    return [button.proto.label for button in page.get("download_button")]
 
 
 @pytest.mark.req("UI-6")
