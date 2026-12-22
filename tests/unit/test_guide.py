@@ -62,6 +62,15 @@ def test_profile_of_a_service_is_known() -> None:
     assert problems(GOOD.replace("docker compose up", "docker compose --profile replay down")) == []
 
 
+@pytest.mark.req("DOC-1")
+def test_getting_the_repository_is_a_known_command() -> None:
+    address = "https://github.com/BLaczkovics/annual-report-analyst"
+    good = GOOD.replace("make check", f"git clone {address}.git\ncd annual-report-analyst")
+    assert problems(good) == []
+    assert problems(good.replace("cd annual", "cd other-annual")) != []
+    assert problems(good.replace("BLaczkovics", "someone")) != []
+
+
 def test_right_guide_has_no_problem() -> None:
     assert problems(GOOD) == []
     assert commands(GOOD) == ["make check", "docker compose up"]

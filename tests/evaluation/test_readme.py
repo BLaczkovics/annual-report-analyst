@@ -1,0 +1,134 @@
+"""The README: its links and commands exist, and its results are those of the results files."""
+
+import re
+from statistics import median
+
+import pytest
+
+from evaluation.load import percentile, read_rows
+from evaluation.score import RESULTS, read_answers, read_failures, read_points, score
+from tools.guide import broken_links, commands, wrong_commands
+from tools.repo import ROOT
+
+README = ROOT / "README.md"
+RUNS = (RESULTS, RESULTS / "two-slots")  # both after the last change of the rules
+
+
+@pytest.fixture(scope="module")
+def text() -> str:
+    return README.read_text(encoding="utf-8")
+
+
+def spread(values: list[float], form: str = "{:g}") -> str:
+    low, high = (form.format(edge) for edge in (min(values), max(values)))
+    return low if low == high else f"{low} to {high}"
+
+
+@pytest.fixture(scope="module")
+def results() -> dict[str, list[str]]:
+    """For the app and plain RAG: the lowest and the highest value of six runs on two days."""
+    found: dict[str, list[str]] = {}
+    for system in ("agent", "baseline"):
+        figures, points, middle, longest, right = [], [], [], [], []
+        for folder in RUNS:
+            scores = [
+                one
+                for one in score(read_answers(folder), read_points(folder))
+                if one.system == system
+            ]
+            for run in (1, 2, 3):
+                some = [one for one in scores if one.run == run]
+                figures.append(sum(one.found.right_pages for one in some))
+                points.append(sum(one.points or 0 for one in some))
+            middle.append(median(one.seconds for one in scores))
+            longest.append(max(one.seconds for one in scores))
+            whole = {one.question.number for one in scores}
+            right.append(len(whole - {one.question.number for one in scores if not one.is_right}))
+        found.setdefault("figures", []).append(spread(figures))
+        found.setdefault("points", []).append(spread(points))
+        found.setdefault("right", []).append(spread(right))
+        found.setdefault("median", []).append(spread(middle, "{:.0f}"))
+        found.setdefault("longest", []).append(spread(longest, "{:.0f}"))
+        false = {one.question for one in read_failures() if one.system == system and one.untrue}
+        found.setdefault("false", []).append(str(len(false)))
+    return found
+
+
+@pytest.mark.req("DOC-1")
+def test_no_dead_link_and_no_wrong_command(text: str) -> None:
+    assert list(broken_links(text, ROOT)) == []
+    assert wrong_commands(text) == []
+    assert {"docker compose up", "docker compose up replay", "cp docker/gpu.env .env"} <= {
+        *commands(text)
+    }
+
+
+@pytest.mark.req("DOC-1")
+def test_hungarian_summary_comes_first_and_every_part_is_there(text: str) -> None:
+    parts = re.findall(r"^## (.+)$", text, re.M)
+    assert parts[0] == "Röviden magyarul"
+    for part in (
+        "The problem",
+        "Start it",
+        "How it works",
+        "Design decisions",
+        "Results",
+        "Known limits",
+        "Next steps",
+    ):
+        assert part in parts
+
+
+@pytest.mark.req("DOC-1")
+def test_scores_are_those_of_the_evaluation(text: str, results: dict[str, list[str]]) -> None:
+    for name, most, key in (
+        ("Figures right, with a page that proves them", "49", "figures"),
+        ("Points for the explanation, by hand", "40", "points"),
+        ("Questions fully right in all runs of a day", "20", "right"),
+        ("Questions with a false statement about the reports", "20", "false"),
+        ("Seconds for an answer, median", "", "median"),
+        ("Seconds for an answer, longest", "", "longest"),
+    ):
+        assert f"| {name} | {most} | {' | '.join(results[key])} |".replace("|  |", "| |") in text
+
+
+@pytest.mark.req("DOC-1")
+def test_hungarian_summary_has_the_same_scores(text: str, results: dict[str, list[str]]) -> None:
+    summary = text.split("\n## ")[1]
+    for key in ("figures", "points"):
+        for value in results[key]:
+            assert value.replace(" to ", "\u2013") in summary
+
+
+@pytest.mark.req("DOC-1")
+def test_times_are_those_of_the_load_test(text: str) -> None:
+    before, after = (read_rows(RESULTS / name) for name in ("load", "load-two-slots"))
+    for level in (1, 2, 4):
+        old, new = (
+            [row.seconds for row in rows if row.level == level and row.number <= 50]
+            for rows in (before, after)
+        )
+        cells = [percentile(old, 50), percentile(new, 50), percentile(new, 95), max(new)]
+        assert f"| {level} | {' | '.join(f'{cell:.1f}' for cell in cells)} |" in text
+    writing = sum(call.writing for row in before if row.level == 1 for call in row.calls)
+    share = writing / sum(row.seconds for row in before if row.level == 1)
+    assert f"writes for {share:.0%} of the time" in text
+
+
+@pytest.mark.req("DOC-1", "MD-5")
+def test_other_numbers_have_their_source(text: str) -> None:
+    evidence = ROOT / "docs/evidence"
+    assert "all 1,160 figures" in text, "counted in test_extraction.py"
+    sums = (evidence / "T26-sums/sums.md").read_text(encoding="utf-8")
+    assert "| 20 | 13 |" in sums
+    assert "13 of 20" in text
+    assert "hosted" in text, "what a model on one's own machine costs, and what it gives"
+
+
+@pytest.mark.req("DOC-1")
+def test_next_steps_are_the_first_three_improvements(text: str) -> None:
+    rows = (ROOT / "docs/improvements.md").read_text(encoding="utf-8").splitlines()
+    names = [row.split(" | ")[1] for row in rows if re.match(r"\| \d+ \|", row)][:3]
+    steps = text.split("## Next steps")[1]
+    places = [steps.index(name) for name in names]
+    assert places == sorted(places)
