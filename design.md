@@ -282,7 +282,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
 - A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
-- The statements hold full years and their last day (`dates.py`). For a quarter, a month, a day within a year or its beginning no figure is looked up. 31.12.2024 is 2024, and 31.12.2022 is a year without figures.
+- The statements hold full years and their last day (`dates.py`). For a quarter, a month, a day within a year or its beginning no figure is looked up. 31.12.2024 is 2024, and 31.12.2022 is a year without figures. One case stays open: in a question about a reason, such as "why did revenue fall in June 2025?", a month is taken as the time of an event, and the answer is about the whole year, which it names.
 - If the question names no company, figures must be planned for all of them. Otherwise it probably means another company, and the app asks for the name.
 - What the question names and the reports do not have is listed beside the answer.
 
@@ -436,6 +436,10 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 
 - The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example. While a model is still being downloaded, nothing can be asked.
 - A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
+- Streamlit scrolls a page with an input to its end and has no setting against it. A short script (`ui/scroll.py`) keeps the title, and later the last question, at the top until the reader scrolls. It watches the size of the page, not a clock. If Streamlit changes how it builds pages, the script does nothing and the page scrolls to its end again.
+- Below the steps, `ui/path.py` draws the way of the question through the agent, from the compiled graph and never from a list of its own.
+- If the model fails while it writes, the page says so above the answer, with what is shown instead. The log gets the error without the question.
+- Pictures of cited tables are kept in memory by the figures marked on them, at most 100. Without this, each new question drew all pictures of the page again.
 - Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
 - In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and a list offers every recorded question, on the first page and below the answers: the five examples, six in which the agent decides something, and the 20 of the evaluation, good answers and bad. The six are not offered with a model, because their labels tell what the recorded answer shows. A typed question is found whatever its capital letters, spaces and end mark, but every word has to be the same, or the answer would be about another company or year. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
 

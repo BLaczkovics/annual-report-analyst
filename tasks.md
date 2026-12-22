@@ -397,7 +397,7 @@ flowchart LR
 - **Tests:** dates in every usual spelling, parts of a year, the beginning of a year, and whole years that must still be answered. No other question collected so far is read in another way.
 - **Also:** the average of an amount is worked out, another currency is named as missing, and a change that does not fit the rounded values is explained.
 - **Done when:** the real model answers or refuses the questions of the proof as expected, and the answers to the 20 questions keep every word.
-- **Proof:** `docs/evidence/T34/`, `docs/evidence/T32-answers/`.
+- **Proof:** `docs/evidence/T34/`, `docs/evidence/T32-answers/`. Tag `v1.1`, as for T35 to T37.
 - **Covers:** GR-2, GR-6, TL-6 · **Goals:** G05, G08
 
 ### T35 Both companies in one spreadsheet

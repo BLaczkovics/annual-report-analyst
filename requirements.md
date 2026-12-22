@@ -115,7 +115,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **GR-3** State is typed and holds the question, plan, per-step results, retrieved chunks with scores, draft, verification result, loop count and per-node timings.
 - **GR-4** `verify` is code. Every figure in the answer must match one of: a `validated` fact after rounding, an `unchecked` or `restated` fact shown with that label, a ratio tool result, or a number printed in a cited chunk. A `failed` fact never passes. Years, page numbers and list numbering are exempt. Every cited page must belong to a fact or chunk used in the answer.
 - **GR-5** A failed check loops back once, with the failing figures named. If it fails again, the unsupported sentence is removed and the user is told. If its quote is in the report, the quote stands in its place, in quotation marks, and the answer says so.
-- **GR-6** A step with no result is reported as missing. The answer never fills the gap.
+- **GR-6** A step with no result is reported as missing. The answer never fills the gap. A question about a part of a year is refused with the reason, and an amount in another currency is named as missing.
 - **GR-7** Each step declares what it depends on, runs on its own and stores its own result. One failed step does not stop the others.
 
 ## 7. RAG subgraph
@@ -134,7 +134,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **TL-3** `search_reports`: the RAG subgraph.
 - **TL-4** If an input is missing, `unchecked` or `failed`, the tool returns an error naming it. The LLM never calculates.
 - **TL-5** `explain_change`: company, result line or ratio, two years → the lines that make up the result, sorted by how much each one moved it, with pages. The lines come from the structure used for the accounting checks, and their changes add up exactly to the change of the result. Both years come from the same report. The growth from year to year comes with it. It runs in `calculate`, so no node is added.
-- **TL-6** `work_out`: adds, subtracts and divides any lines of the statements, also of several companies or years. The LLM only picks the lines and says which are added, taken away or divided by. The answer shows the formula and every line with its value and page. If a part is not a line, nothing is calculated, and the text is searched for that part.
+- **TL-6** `work_out`: adds, subtracts and divides any lines of the statements, also of several companies or years. The LLM only picks the lines and says which are added, taken away or divided by. The answer shows the formula and every line with its value and page. If a part is not a line, nothing is calculated, and the text is searched for that part. The average of an amount over years is worked out by code, never by the model.
 
 ## 9. Answers and UI
 
