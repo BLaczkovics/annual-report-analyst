@@ -8,7 +8,15 @@ from typing import Any
 import pytest
 
 from tools.repo import commit
-from tools.verification import collect, gaps, read_requirements, read_tasks, render
+from tools.verification import (
+    collect,
+    gaps,
+    outdated,
+    read_kept,
+    read_requirements,
+    read_tasks,
+    render,
+)
 
 REQUIREMENTS = """## 1. Part one
 - **AA-1** The first rule. More text.
@@ -162,6 +170,73 @@ def test_commit_is_the_one_checked_out(tmp_path: Path) -> None:
     assert commit(tmp_path) == head, "the generated page is not a change of the code"
     (tmp_path / "code.py").write_text("a = 2\n")
     assert commit(tmp_path) == f"{head} with uncommitted changes"
+
+
+@pytest.fixture
+def history(tmp_path: Path) -> Any:
+    """Commits a file, and returns the short name of the commit."""
+    subprocess.run(["git", "init", "-q", tmp_path], check=True)
+
+    def add(name: str) -> str:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(path.read_text() + "more\n" if path.exists() else "first\n")
+        who = ["-c", "user.name=a", "-c", "user.email=a@example.org"]
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+        subprocess.run(["git", *who, "commit", "-qm", name], cwd=tmp_path, check=True)
+        return commit(tmp_path)
+
+    return add
+
+
+def prove(root: Path, id_: str, commit_name: str) -> None:
+    folder = root / "docs" / "evidence" / id_
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "run.json").write_text(json.dumps({"id": id_, "commit": commit_name}))
+
+
+@pytest.mark.req("PR-4")
+def test_proof_of_older_code_is_outdated(tmp_path: Path, history: Any) -> None:
+    prove(tmp_path, "AC-01", history("src/app.py"))
+    history("docs/guide.md")
+    assert outdated(tmp_path) == [], "a document changes nothing that was shown"
+    history("src/app.py")
+    assert [line.split(":")[0] for line in outdated(tmp_path)] == ["AC-01"]
+    prove(tmp_path, "AC-01", "1234567")
+    assert len(outdated(tmp_path)) == 1, "a commit that nobody has"
+
+
+@pytest.mark.req("PR-4")
+def test_proof_from_changed_files_is_outdated(tmp_path: Path, history: Any) -> None:
+    prove(tmp_path, "AC-01", f"{history('src/app.py')} with uncommitted changes")
+    assert len(outdated(tmp_path)) == 1
+
+
+@pytest.mark.req("PR-4")
+def test_older_proof_is_kept_only_with_a_reason(tmp_path: Path, history: Any) -> None:
+    prove(tmp_path, "T09", history("src/app.py"))
+    history("src/app.py")
+    kept = tmp_path / "docs" / "evidence" / "kept.yaml"
+    kept.write_text("T09: the choice was made with it\n")
+    assert outdated(tmp_path) == []
+    kept.write_text("T09:\nT10: is not there\n")
+    assert [line.split(":")[0] for line in outdated(tmp_path)] == ["T09", "T10"]
+
+
+@pytest.mark.req("PR-3", "PR-4")
+def test_page_says_why_older_proof_was_kept(project: Project) -> None:
+    page = render(collect(project.root)[0], "abc1234", {"T09": "the choice was made with it"})
+    assert "| [T09](evidence/T09/) | the choice was made with it |" in page
+
+
+@pytest.mark.req("PR-4")
+def test_kept_proof_of_this_project_exists_and_has_a_reason() -> None:
+    root = Path(__file__).parents[2]
+    kept = read_kept(root)
+    assert kept
+    for id_, reason in kept.items():
+        assert (root / "docs" / "evidence" / id_ / "run.json").is_file(), id_
+        assert len(reason.split()) > 5, id_
 
 
 @pytest.mark.req("PR-3")
