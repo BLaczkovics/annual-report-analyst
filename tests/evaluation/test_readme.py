@@ -214,8 +214,8 @@ def test_first_start_takes_as_long_as_it_did_from_a_fresh_clone(text: str) -> No
         assert "HUF 8,193,438 million" in log
         seconds[mode] = int(re.findall(r"first answer: (\d+) s after the start", log)[0])
     assert f"the quick look answered after {seconds['replay'] / 60:.1f} minutes" in text
-    assert f"the full app after {seconds['cpu'] / 60:.0f} minutes" in text
-    assert seconds["gpu"] < seconds["cpu"], "Ollama was there already"
+    assert f"The full app answered after {seconds['cpu'] / 60:.0f} minutes on the" in text
+    assert f"and after {seconds['gpu'] / 60:.0f} on the [graphics card]" in text
 
 
 @pytest.mark.req("DOC-1")

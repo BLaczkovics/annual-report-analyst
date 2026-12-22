@@ -379,6 +379,7 @@ flowchart LR
 - **Done when:** all proof is produced again on the final code, and what cannot be repeated is listed with its reason; `verification.md` has no open row; the last check against the goals is clean.
 - **Proof:** tag `v1.0`.
 - **Covers:** PR-4, WW-6, WW-1, TL-6 · **Goals:** G15, G17, G18, G19
+- **Status:** done
 
 ---
 
