@@ -41,15 +41,17 @@ git clone https://github.com/BLaczkovics/annual-report-analyst.git
 cd annual-report-analyst
 ```
 
+If Git asks for a password that GitHub does not accept, use *Code → Download ZIP* on the GitHub page instead, and unpack it.
+
 | You want to | Command | Then open | Images and models |
 |---|---|---|---|
 | **have a quick look**, with recorded answers and without a model | `docker compose up replay` | <http://localhost:8502> | 0.9 GB |
 | **ask your own questions**, on any machine | `docker compose up` | <http://localhost:8501> | 12.4 GB |
 | **the same, much faster**, with an NVIDIA card of 12 GB | `cp docker/gpu.env .env`, then `docker compose up` | <http://localhost:8501> | 12.4 GB |
 
-- **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). Until the app is built and Ollama is there, the browser cannot connect. Then the page opens and says which models are still missing: ask your first question when that message is gone. Later starts take seconds.
+- **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). Until the app is built and Ollama is there, the browser cannot connect. Then the page opens and says which models are still missing. The examples can be clicked as soon as the models are there. Later starts take seconds.
 - **The first question.** Click one of the five examples on the page, such as *What were MOL's total assets in 2025?*
-- **Quick look.** It answers the five examples and the 20 questions of the evaluation, all on the first page, and refuses anything else. Reload the page to see the list again. Open port 8502, although the terminal shows 8501: that is the port inside the container.
+- **Quick look.** It answers the five examples and the 20 questions of the evaluation, all in a list on the page, and refuses anything else. Open port 8502, although the terminal shows 8501: that is the port inside the container.
 - **Without an NVIDIA card it is slow**, also on a Mac: 20 to 50 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500 ([measured](docs/evidence/T30/first-start.txt)). With an RTX 3060 the first two take 2 to 3 seconds, the last typically 24 ([load test](docs/load-test.md)). The loaded models need about 8 GB of memory, on the card or, without one, in Docker.
 - **To stop it**, press Ctrl+C.
 

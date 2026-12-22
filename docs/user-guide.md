@@ -30,13 +30,13 @@ On Windows, use WSL for the commands of `uv`, `make` and settings: PowerShell do
 | any machine | `docker compose up` |
 | an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too. Linux needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for it. If the start fails, delete `.env` to go back to the CPU |
 | Ollama on this machine already, with the models `qwen3:8b` and `bge-m3` | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model. To build data, also write `--no-deps` behind `run`, or Compose starts its own Ollama and downloads the models |
-| no GPU and no wish to download models | `docker compose up replay`, then open <http://localhost:8502>. It answers from recordings, with no model: the five examples and the 20 questions of the evaluation, all on the first page, word for word. Every answer says *Recorded answer*. Any other question is refused, with a note that it needs a model |
+| no GPU and no wish to download models | `docker compose up replay`, then open <http://localhost:8502>. It answers from recordings, with no model: the five examples and the 20 questions of the evaluation, all in a list on the page, word for word. Every answer says *Recorded answer*. Any other question is refused, with a note that it needs a model |
 
 Then open <http://localhost:8501>, or 8502 in replay mode. If the port is taken, put `APP_PORT=8503`, or `REPLAY_PORT=8503` for replay, before the command. `docker compose down` stops everything and keeps the models. Replay mode is left out by that command: stop it with Ctrl+C, or with `docker compose --profile replay down`.
 
 On Linux, Ollama on the host has to accept connections from containers: start it with `OLLAMA_HOST=0.0.0.0`, and mind that other machines in the network can then reach it too.
 
-**What you should see.** The page opens at once. While models are missing it names them, then it loads them and says whether they run on the GPU. On a GPU the very first start needs about a minute and a half for this, later ones a few seconds. Without a GPU it works, but a long answer takes much longer.
+**What you should see.** The page opens at once. While models are missing it names them, and nothing can be asked. Then it loads them and says whether they run on the GPU. On a GPU the very first start needs about a minute and a half for this, later ones a few seconds. Without a GPU it works, but a long answer takes much longer.
 
 **Proof.** [All ways to start, with times](evidence/T07/start.txt).
 
@@ -491,13 +491,15 @@ To run a command and keep its output as proof, with a name for the folder and th
 uv run python -m tools.evidence AC-00 --req EV-1 -- uv run python -m evaluation.questions
 ```
 
-To see whether someone new gets an answer, from a fresh clone of a branch: it builds without Docker's cache, starts the app with the command of [Start it](#start-it), and clicks the first example. For now only replay mode. It takes a few minutes and removes the clone and its containers afterwards:
+To see whether someone new gets an answer, from a fresh clone of a branch: it builds without Docker's cache, starts the app with the command of [Start it](#start-it), and clicks the first example. `replay` takes a few minutes. `cpu` and `gpu` download the models again, 6.4 GB, and need port 8501, so stop your own copy first with `docker compose stop`. The clone, its containers and its models are removed afterwards:
 
 ```bash
 uv run python -m tools.fresh replay main
+uv run python -m tools.fresh cpu main
+uv run python -m tools.fresh gpu main
 ```
 
-**What you should see.** A folder under `docs/evidence/` with the output and a `run.json`, which holds date, commit, command, configuration and hardware. The fresh start prints each command with its output, then the question, *Recorded answer*, the notice and the answer.
+**What you should see.** A folder under `docs/evidence/` with the output and a `run.json`, which holds date, commit, command, configuration and hardware. The fresh start prints each command with its output, then what the page says about its models, the question, the time and the answer.
 
 **Proof.** `tests/unit/test_verification.py`, `tests/unit/test_evidence.py`, `tests/unit/test_guide.py`, `tests/unit/test_fresh.py`, [the fresh start in replay mode](evidence/AC-10-replay/start.md), and [every command of this guide, run as written](evidence/T24/commands.md).
 

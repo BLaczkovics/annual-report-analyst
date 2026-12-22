@@ -426,10 +426,10 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 4. **Spreadsheet** to download. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
 5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums. If a company changed a figure later, a ratio is shown on both values, each with its inputs.
 
-- The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example.
+- The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example. While a model is still being downloaded, nothing can be asked.
 - A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
 - Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
-- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and the first page offers every recorded question: the five examples and the 20 of the evaluation. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
+- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and a list offers every recorded question, on the first page and below the answers: the five examples and the 20 of the evaluation. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
 
 ## 10. Packaging
 
