@@ -16,7 +16,7 @@ import threading
 import time
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
 from queue import Empty, SimpleQueue
@@ -352,7 +352,8 @@ def graphics_card(
         cells = [cell.strip() for cell in line.split(",")]
         if len(cells) != 3:
             continue  # the last line can be cut off
-        if start <= datetime.strptime(cells[0], "%Y/%m/%d %H:%M:%S.%f").timestamp() <= end:
+        taken = datetime.strptime(cells[0], "%Y/%m/%d %H:%M:%S.%f").replace(tzinfo=UTC)
+        if start <= taken.timestamp() <= end:
             busy.append(float(cells[1]))
             memory.append(float(cells[2]))
     return (sum(busy) / len(busy), max(memory)) if busy else (None, None)
@@ -373,11 +374,21 @@ def report(rows: Sequence[Row], summaries: Sequence[Summary]) -> Iterator[str]:
             for one in summaries
         ),
     )
+    common = set.intersection(*({row.number for row in some} for some in levels.values()))
+    yield f"**Waiting and work, the same {len(common)} queries at every level**"
+    yield ""
+    same = {level: [row for row in some if row.number in common] for level, some in levels.items()}
     yield from _table(
-        "At once | Waiting for the model, median s | Work on the query, median s",
+        "At once | p50 s | Longest s | Waiting for the model, median s | Work, median s",
         (
-            [level, _median(row.waiting for row in some), _median(row.service for row in some)]
-            for level, some in levels.items()
+            [
+                level,
+                _median(row.seconds for row in some),
+                f"{max(row.seconds for row in some):.1f}",
+                _median(row.waiting for row in some),
+                _median(row.service for row in some),
+            ]
+            for level, some in same.items()
         ),
     )
     yield from _table(
@@ -407,9 +418,9 @@ def report(rows: Sequence[Row], summaries: Sequence[Summary]) -> Iterator[str]:
     for level, some in levels.items():
         both = [row for row in some if level != 1 and row.number in alone]
         if both:
-            same = sum(row.answer == alone[row.number] for row in both)
+            equal = sum(row.answer == alone[row.number] for row in both)
             yield (
-                f"At {level} at once, {same} of {len(both)} answers are word for word those of"
+                f"At {level} at once, {equal} of {len(both)} answers are word for word those of"
                 " one at a time."
             )
     yield ""

@@ -10,6 +10,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 import pytest
+
+from analyst.config import Settings
+from analyst.graph.build import Event
+from analyst.llm import InvalidAnswer
+from analyst.plans import Draft, Formula
+from analyst.rag.graph import Queries
 from evaluation.load import (
     KINDS,
     ModelCall,
@@ -25,12 +31,6 @@ from evaluation.load import (
     run_level,
     warm_up,
 )
-
-from analyst.config import Settings
-from analyst.graph.build import Event
-from analyst.llm import InvalidAnswer
-from analyst.plans import Draft, Formula
-from analyst.rag.graph import Queries
 from evaluation.questions import load as evaluation_questions
 
 READING, WRITING = 0.02, 0.06
