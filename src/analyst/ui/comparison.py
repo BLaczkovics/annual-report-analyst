@@ -193,7 +193,7 @@ class _Comparison(Writer):
             yield f"{company} {years}: no such line in its statements"
         yield from result.errors
         for remark in dict.fromkeys(fact.remark for fact in result.facts if fact.remark):
-            yield f"{company}: {remark}"
+            yield remark if remark.startswith(company) else f"{company}: {remark}"
         if any(fact.status == "unchecked" for fact in result.facts):
             yield f"{company}: no sum in the report checks this line"
         for fact in result.facts:
