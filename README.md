@@ -4,30 +4,37 @@ Ask questions about the annual reports of two energy groups, MOL and MVM. Every 
 
 ![A question is asked, the steps run, and the answer comes with its sources](docs/evidence/AC-03-page/answer.gif)
 
+*In real time, on an RTX 3060. This answer needed a second draft and took 34 seconds; a figure takes about 2.*
+
 ## Röviden magyarul
 
-**Mire való?** Kérdezni lehet a MOL és az MVM 2024-es és 2025-ös éves jelentéséről. A program kikeresi vagy kiszámolja a számokat, és mindegyiknél megadja, a PDF melyik oldalán található. A szöveges magyarázatokat a jelentésből vett, ellenőrzött idézetekre alapozza. Hitelelemzőknek és könyvvizsgálóknak készült, akiknek minden számról meg kell tudniuk mutatni, honnan származik. Minden a saját gépen fut, nyílt forráskódú modellekkel.
+**Mire való?** Angol nyelven lehet kérdezni a MOL és az MVM 2024-es és 2025-ös éves jelentéséről, és a válasz is angol. A program kikeresi vagy kiszámolja a számokat, és minden felhasznált számnál megadja, hogy a PDF melyik oldalán található. A szöveges magyarázatokat a jelentésből vett, ellenőrzött idézetekre alapozza. Hitelelemzőknek és könyvvizsgálóknak készült, akiknek minden számról meg kell tudniuk mutatni, honnan származik. Minden a saját gépen fut, nyílt forráskódú modellekkel.
 
 **Mennyire jó?**
 
-- A mérlegekből, eredménykimutatásokból és cash flow-kimutatásokból kiolvasott mind az 1160 szám egyezik azzal, amit a cégek a hivatalos, géppel olvasható jelentésükben közöltek.
-- 20 nehéz elemzői kérdésnél a 49 szükséges számból 21–24 volt helyes, egy egyszerű RAG-rendszernél 15–16. A magyarázatokra 40-ből 15–17 pontot kapott, az egyszerű RAG 7–10-et.
-- Ilyen nehéz kérdésekre ez még nem elég: 20-ból 5 válasz volt teljesen jó, és 5-ben téves állítás is szerepelt. A szövegből vett válaszokat ezért mindig ellenőrizni kell a megadott oldalon.
-- Videokártyával egy számot kb. 2, egy magyarázatot kb. 16–20 másodperc alatt ad meg.
+- Mind az 1160 szám, amelyet a program a mérlegekből, eredménykimutatásokból és cash flow-kimutatásokból kiolvasott, egyezik azzal, amit a cégek a hivatalos, géppel olvasható jelentésükben közöltek.
+- 20 nehéz elemzői kérdésnél a 49 szükséges számból 21–24 volt helyes, egy egyszerű RAG-rendszernél (egy keresés, egy modellhívás) 15–16. A magyarázatokra 40-ből 15–17 pontot kapott, az egyszerű RAG 7–10-et. Ezek hat futás legkisebb és legnagyobb értékei.
+- Ilyen nehéz kérdésekre ez még nem elég: 20-ból 5 válasz volt teljesen jó (ebből 4 helyesen azt mondta, hogy a jelentésekben nincs rá válasz), és 5-ben téves állítás is szerepelt. A szövegből vett válaszokat ezért mindig ellenőrizni kell a megadott oldalon.
+- Videokártyával egy számot kb. 2, egy magyarázatot jellemzően 16–20 másodperc alatt ad meg, nehéz kérdésnél akár 40 másodperc is lehet.
 
-**Hogyan indul?** Docker kell hozzá. Kipróbáláshoz elég a `docker compose up replay`: ez modell nélkül, felvett válaszokkal működik a <http://localhost:8502> címen. A teljes program a `docker compose up` paranccsal indul a <http://localhost:8501> címen, és első alkalommal 6,4 GB modellt tölt le. A részletek angolul következnek.
+**Hogyan indul?** Git és Docker kell hozzá.
+
+- **Kipróbáláshoz** elég a `docker compose up replay`. Ez modell nélkül, előre rögzített válaszokkal működik a <http://localhost:8502> címen, és csak az ott felsorolt 25 kérdésre válaszol.
+- **A teljes program** a `docker compose up` paranccsal indul a <http://localhost:8501> címen. Kb. 12,4 GB helyet foglal, ebből 6,4 GB a két modell, amelyet az első induláskor tölt le. Videokártya nélkül is működik, de jóval lassabban. 12 GB-os NVIDIA-kártyához az első indítás előtt ki kell adni a `cp docker/gpu.env .env` parancsot.
+
+A részletek angolul következnek.
 
 ## The problem
 
-A credit analyst gets annual reports as PDF files, the ones used here with 293 to 597 pages, and has to answer questions such as *Did the operating margin improve, and what does management say caused it?* Every figure in the credit note has to be defended, so **a plausible wrong number is worse than no answer**. An auditor who checks whether figures are plausible has the same need. Reports of private companies often exist only as PDF, and sending confidential ones to an outside service can be a problem.
+A credit analyst gets annual reports as PDF files, the ones used here with 293 to 597 pages, and has to answer questions such as *Did the operating margin improve, and what does management say caused it?* Every figure in the credit note has to be defended, so **a plausible wrong number is worse than no answer**. An auditor who checks whether figures are plausible has the same need. Reports of private companies often exist only as PDF, and sending confidential ones to an outside service can be a problem. MOL and MVM also publish their figures in a machine-readable form (XBRL). That is why they were chosen: it is an independent answer key for what was read from the PDF. The app itself never uses it.
 
-**Why an agent, and not one search and one call of a model?** The question above needs two figures from two statements for each year, a calculation, a search of the text, and a check that the text fits the numbers. Plain RAG does no arithmetic and no checking. Whether the extra work pays off was measured, not assumed: see the [results](#results).
+**Why an agent, and not one search and one call of a model?** The question above needs two figures from two statements for each year, a calculation, a search of the text, and a check that the text fits the numbers. One search and one call, called plain RAG here (retrieval-augmented generation), does no arithmetic and no checking. Whether the extra work pays off was measured, not assumed: see the [results](#results).
 
 How such people work, which tools exist and what those leave open is in [users and existing tools](docs/users.md). That page is desk research. No analyst has used this app yet.
 
 ## Start it
 
-You need Docker with Compose, and nothing else.
+You need Git, and Docker with Compose (Docker Engine 25 or newer). For an NVIDIA card, Linux also needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
 ```bash
 git clone https://github.com/BLaczkovics/annual-report-analyst.git
@@ -37,16 +44,16 @@ cd annual-report-analyst
 | You want to | Command | Then open | Images and models |
 |---|---|---|---|
 | **have a quick look**, with recorded answers and without a model | `docker compose up replay` | <http://localhost:8502> | 0.9 GB |
-| **ask your own questions**, on any machine | `docker compose up` | <http://localhost:8501> | 12.5 GB |
-| **the same, much faster**, with an NVIDIA card of 12 GB | `cp docker/gpu.env .env`, then `docker compose up` | <http://localhost:8501> | 12.5 GB |
+| **ask your own questions**, on any machine | `docker compose up` | <http://localhost:8501> | 12.4 GB |
+| **the same, much faster**, with an NVIDIA card of 12 GB | `cp docker/gpu.env .env`, then `docker compose up` | <http://localhost:8501> | 12.4 GB |
 
-- **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). The page opens before the models are there and says what is missing. Later starts take seconds.
+- **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). Until the app is built and Ollama is there, the browser cannot connect. Then the page opens and says which models are still missing: ask your first question when that message is gone. Later starts take seconds.
 - **The first question.** Click one of the five examples on the page, such as *What were MOL's total assets in 2025?*
-- **Quick look.** It answers the five examples and the 20 questions of the evaluation, all on the first page. It says that they are recorded, and refuses anything else.
-- **Without a graphics card it is slow:** 20 to 47 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500. With an RTX 3060 it is 2 to 3 seconds and about 24.
+- **Quick look.** It answers the five examples and the 20 questions of the evaluation, all on the first page, and refuses anything else. Reload the page to see the list again. Open port 8502, although the terminal shows 8501: that is the port inside the container.
+- **Without an NVIDIA card it is slow**, also on a Mac: 20 to 45 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500. With an RTX 3060 it is 2 to 3 seconds, and typically 24 ([measured](docs/evidence/T30/first-start.txt)). The loaded models need about 8 GB of memory, on the card or, without one, in Docker.
 - **To stop it**, press Ctrl+C.
 
-If a port is taken, if Ollama already runs on your machine, or if the graphics card is not found: [all ways to start](docs/user-guide.md#start-it). Everything else a person can do is in the [user guide](docs/user-guide.md).
+If a port is taken, if you want to use the Ollama you already have, or if the graphics card is not found: [all ways to start](docs/user-guide.md#start-it). On Windows, the commands above work in PowerShell. Commands that begin with a setting, such as `APP_PORT=8503`, need WSL. Everything else a person can do is in the [user guide](docs/user-guide.md).
 
 ## How it works
 
@@ -74,21 +81,21 @@ flowchart LR
 
 | Step | What it does | Model? |
 |---|---|---|
-| `plan` | splits the question into steps: which figure, ratio, change or topic, for which company and years. Code corrects what the question says otherwise | yes |
+| `plan` | splits the question into steps: which figure, ratio, change or topic, for which company and years. Code corrects the plan where the question says something else | yes |
 | `facts` | looks figures up in the checked statements | no |
 | `calculate` | works out ratios, changes, and calculations the user describes | no |
 | `research` | searches the text of the reports: other words for the question, search by meaning and by words, ranking, a verdict on each passage, and a second try if nothing fits | yes |
 | `synthesise` | picks which prepared statements answer the question, and quotes passages | yes |
-| `verify` | checks every sentence against its quote. A wrong one goes back once, then it is left out | no |
+| `verify` | checks every sentence about the text against its quote. A wrong one goes back once. If it fails again, the quote alone is shown, or nothing if the report does not have the quote either | no |
 
 - **The path is chosen for each question.** A single figure takes four steps, a question about a reason can take more than ten. Every condition looks only at the state, so it can be tested without a model.
-- **The state keeps every result:** plan, figures with page and checks, passages with scores and verdicts, drafts, rejected sentences. The page shows all of it.
+- **The state keeps every result:** plan, figures with page and checks, passages with scores and verdicts, rejected sentences. The page shows all of it.
 - **The tools:** a lookup in the statements, a calculator with formulas, the search, and a spreadsheet of the answer with working formulas.
 - **The search is a module of its own.** It knows nothing of the main graph and [can be used alone](docs/user-guide.md#test-the-search-module).
 
-**The data.** The four PDF files are read once, in a separate step, and the result is in the repository. The statements become figures with page and position, and are added up: a total that does not match its lines sends the table to a second parser. The text of the management reports and the notes becomes passages with vectors. A new report needs an entry in a list, and [no change of the code](docs/user-guide.md#build-the-data-or-add-a-report) as long as its statements are laid out in a similar way.
+**The data.** The four PDF files are read once, in a separate step, and the result is in the repository. The statements become figures with page and position, and are added up. Two parsers read them: where a total does not match its lines, the reading with more correct sums is kept. The text of the management reports and the notes becomes passages with vectors. A new report needs an entry in a list, and a new company also a file that says how its statements add up. The code [stays as it is](docs/user-guide.md#build-the-data-or-add-a-report) as long as the statements are laid out in a similar way.
 
-The full design, with sources, is in [design.md](design.md).
+**Built with** Python and LangGraph, Streamlit for the page, Docling and pdfplumber for the PDF files, DuckDB for the data, and Ollama for the models. The full design, with sources, is in [design.md](design.md).
 
 ## Design decisions
 
@@ -97,31 +104,32 @@ The full design, with sources, is in [design.md](design.md).
 | **The model never writes a figure of the statements.** It points to a result, and code writes value, unit and page | a number that is not typed cannot be mistyped | sentences about figures sound uniform |
 | **Quotes are checked word for word**, sentences by rules | an invented source is caught, and so are many wrong numbers and causes | right sentences are rejected too, and a second draft takes time |
 | **Figures and text are kept apart.** Only figures of the statements count as checked | a sum can prove a statement, but not a sentence | tables in the notes are only quoted |
+| **LangGraph for the workflow**, not a loop of our own | paths that depend on the state, a graph inside a graph, and a report of every step while it runs are ready-made | one more library with rules of its own |
 | **DuckDB for figures and vectors**, in one file | about 1,800 passages need no vector database, and anyone who clones the repository has the same data | not made for thousands of reports |
 | **No separate API.** Page, evaluation and load test call the same class | the limit is the model, not the web server | a second client would need one |
 | **One language model for all steps** | a second one costs memory on the card, and smaller ones found fewer passages | the short steps are slower than they could be |
-| **A small reranker on the processor** | leaves the graphics card to the language model | about 8% of the time |
+| **A small reranker on the processor** | leaves the graphics card to the language model. A large one found an answer in 31 of 32 searches instead of 30, but took 10 seconds instead of 0.9 | about 8% of the time for a small gain: without any reranker it is 29 of 32 |
 
-**The model: `qwen3:8b`** with 4-bit weights in Ollama, and `bge-m3` for the vectors. Three open models of this size were tested on this project's own prompts. `qwen3:8b` and `ministral-3:8b` were equally good, and `qwen3:8b` was slightly faster ([comparison](docs/evidence/T09/models.txt)).
+**The model: `qwen3:8b`** with 4-bit weights in Ollama, and `bge-m3` for the vectors. Both fit on a card with 12 GB together. Three open models of this size were tested on this project's own prompts: `qwen3:8b` and `ministral-3:8b` got 39 of 51 right, `granite4.2:8b` 27. By a rule set before the test, the tie went to the faster one, with 1.2 against 1.3 seconds for a call. So the choice is a narrow one ([comparison](docs/evidence/T09/models.txt)).
 
 **What this gives up against a large hosted model, and what it gains.** No hosted model was measured here, so the first column is a judgement, except where a number is given.
 
 | Given up | Gained |
 |---|---|
 | **Quality:** weaker plans and explanations. Many rules in the code exist because the small model makes mistakes | **Cost:** no fee for a question |
-| **Context:** 8,192 tokens at a time, so at most 12 passages for each search, not a whole report | **Privacy:** no question and no report leaves the computer |
-| **Several people at once:** two requests at a time | **Repeatability:** the model cannot change unnoticed. Its answers are nearly the same each time, not always |
-| **Speed:** 53 tokens a second, so 16 to 20 seconds for an explanation | **Independence:** no outside service has to be up, or to keep its prices |
+| **Context:** 8,192 tokens at a time, so at most 12 passages in one call, not a whole report | **Privacy:** no question and no report leaves the computer |
+| **Several people at once:** two requests at a time on the graphics card, one without it | **Repeatability:** model, libraries and images are pinned, so nothing changes unnoticed. The words can still differ: a day later, 8 of the 20 questions got another text, because an answer also depends on what the server handled before |
+| **Speed:** 53 tokens a second, so typically 16 to 20 seconds for an explanation, and up to about 40 for a hard question | **Independence:** no outside service has to be up, or to keep its prices |
 
 ## Results
 
 ### Are the figures read correctly?
 
-**Yes: all 1,160 figures** of the statements in the four reports are the ones the companies tagged themselves in their official XBRL filings. The first parser alone got 1,145 right. The sums showed which tables had to be read again, without knowing the right figures ([comparison](docs/evidence/T16/comparison.md)).
+**Yes: all 1,160 figures** of the statements in the four reports are the ones the companies tagged themselves in their official machine-readable filings. The first parser alone got 1,145 right. The sums showed which tables had to be read again, without knowing the right figures ([comparison](docs/evidence/T16/comparison.md)). The program was built with these four reports. On one it had never seen, 278 of 284 figures were right at the first try, and the checks held back the other 6 ([unseen report](docs/evidence/T16/unseen.md)).
 
 ### Are the answers good?
 
-**Better than plain RAG, and not yet good enough for hard questions.** The 20 questions are ones a credit analyst might ask, chosen before the system was finished. Plain RAG has the same models and reports, but one search and one call. The numbers are the lowest and highest of six runs on two days:
+**Better than plain RAG, and not yet good enough for hard questions.** The 20 questions were written by a language model in the role of a credit analyst, before the app was finished. Plain RAG has the same language model, vectors and reports, but no reranker, and only one search and one call. The numbers are the lowest and highest of six runs, three on each of two days:
 
 | | Possible | The app | Plain RAG |
 |---|--:|--:|--:|
@@ -132,17 +140,20 @@ The full design, with sources, is in [design.md](design.md).
 | Seconds for an answer, median | | 21 to 22 | 4 |
 | Seconds for an answer, longest | | 38 to 41 | 11 to 13 |
 
-- **Figures from the statements are its strength.** Where it has to search the text, it is weak: the most frequent cause of a failure is a table that the search did not find.
+- **Fully right is rare.** Four of the app's 5, and all 3 of plain RAG, rightly say that the reports do not have the answer. The app's fifth has figures, but is no fair test, because after an earlier trial the app was given a name for the line it asks for.
+- **Is the agent worth it? For comparisons and ratios from the statements, yes:** 10 of 15 figures against 5, in about 5 seconds. **For what has to be searched in the text, not yet:** on the other 15 questions 11 to 14 of 34 against 10 to 11, and it takes about five times as long. These are five and 15 questions, so they show a direction, not a rate.
+- **Why answers fail:** in 13 of the 20 questions the model left out, misread or invented something, and in 8 the search missed a passage that was needed, often a table.
 - **It makes false statements less often**, but it does make them. The usual kind is a right figure for the wrong thing, such as one part given as the whole. So open the page before you use an answer from the text.
-- **Is the agent worth it? For figures, ratios and comparisons, yes. For the text alone, not yet:** there it finds little or nothing more than plain RAG, and takes about five times as long.
-- **Calculations nobody prepared it for:** 13 of 20 right, 2 wrong, and for the others it gives the parts or passages ([proof](docs/evidence/T26-sums/sums.md)).
-- **Differences of up to three points mean nothing.** Plain RAG moved that much from one day to the next without any change. The rules were also improved after a first evaluation, whose results were 19 figures against 14 and 13 points against 11.
+- **The check of the sentences helps, but is no guarantee.** On three sets of sentences it had not seen, it caught 196 of 251 wrong ones, and also stopped 94 of 274 right ones ([details](design.md#6-main-graph)).
+- **Calculations nobody prepared it for:** 13 of 20 right, 2 wrong. For the other 5 it found no result: for 2 it gives only the parts, and for 3 it would search the text ([proof](docs/evidence/T26-sums/sums.md)).
+- **These questions are no longer new to the app.** Its rules were changed after a first evaluation, which had 19 figures against 14, 13 points against 11, and false statements in 3 questions against 10. It now has a few more figures and points, but also more false statements, and takes 21 seconds instead of 13.
+- **Differences of up to three points or figures mean nothing.** Plain RAG moved that much from one day to the next, although only a setting of the model server had changed.
 
 Method, every question, every failure with its cause, and the limits: [evaluation](docs/evaluation.md).
 
 ### How fast is it, and what limits it?
 
-200 different questions on an NVIDIA RTX 3060 with 12 GB. At first the model worked on one request at a time, now on two. The table shows the 50 questions that were asked at every level, in seconds:
+200 different questions on an NVIDIA RTX 3060 with 12 GB. At first the model worked on one request at a time, now on two. The table shows the 50 questions that were asked at every level, in seconds. p95 means that 95% of the answers took no longer:
 
 | People at once | Median before | Median now | p95 now | Longest now |
 |--:|--:|--:|--:|--:|
@@ -163,13 +174,14 @@ Times for each step and kind of question, and what was tried and rejected: [load
 - **Each question stands alone.** A follow-up such as *and for MVM?* does not work.
 - **It searches when it should refuse.** *Write a poem about MOL* takes 15 seconds and ends with "I found nothing".
 - **No advice and no forecasts.** It does not know share prices, ratings or anything after the reports.
+- **It is not shown that it saves time.** To check one figure of the statements, one person who knows the app needed 28 seconds with it, and 27 with the PDF alone ([test](docs/evaluation.md#checking-time)). What the app adds is the page and the marked line.
 - **The evaluation is small**, and one person who knows the project scored the explanations.
 
 ## Next steps
 
-1. **Find a table by its rows, not only by the words around it**: the most frequent cause of a failed answer is a table that the search did not find.
-2. **Check that a figure taken from a passage stands for the same year and thing as in the sentence**: this is the most frequent kind of false statement.
-3. **Let the model name the number of a sentence instead of copying it as a quote**: it makes explanations faster, and a quote can no longer be wrong or cut off.
+1. **Check that a figure taken from a passage stands for the same year and thing as in the sentence**: three of the app's five false statements are of this kind, and a plausible wrong figure is worse than none.
+2. **Find a table by its rows, not only by the words around it**: in 8 of the 20 questions the search missed a passage that was needed, and in about half of these it was a table.
+3. **Let the model name the number of a sentence instead of copying it as a quote**: explanations come faster, and a quote can no longer be wrong or cut off.
 
 All ideas, with their use and a way to measure them: [improvements](docs/improvements.md).
 
@@ -180,7 +192,7 @@ All ideas, with their use and a way to measure them: [improvements](docs/improve
 | [`src/analyst/`](src/analyst/) | the app: `graph/` the agent, `rag/` the search, `ui/` the page |
 | [`ingest/`](ingest/) | from the PDF files to the database |
 | [`evaluation/`](evaluation/) | questions, plain RAG, scoring, load test, and all raw results |
-| [`tests/`](tests/) | run without a model, from recorded answers: `make check` |
+| [`tests/`](tests/) | run without a model, from recorded answers: `make check`, which needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and make |
 | [`docs/verification.md`](docs/verification.md) | every requirement with its test, its proof and the result |
 | [`requirements.md`](requirements.md), [`design.md`](design.md), [`tasks.md`](tasks.md) | what was planned, why, and in which order it was built |
 

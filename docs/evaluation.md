@@ -1,6 +1,6 @@
 # Evaluation: how good are the answers, and is the agent worth its time?
 
-**T26 made the app better at calculations it was not built for, not at these 20 questions, and it made it slower.** After T26 the app has 21 to 23 of 49 figures instead of 19, and 15 to 16 points instead of 13. Plain RAG, whose only change was the removal of six empty passages, moved by as much: 2 figures more, 4 points fewer. So 20 questions cannot tell this gain from chance. The answers take 21 seconds instead of 12.6. The most frequent cause, a passage that was not found, still touches 8 questions instead of 10. The app made 5 false statements instead of 3.
+**T26 made the app better at calculations it was not built for, not at these 20 questions, and it made it slower.** After T26 the app has 21 to 23 of 49 figures instead of 19, and 15 to 16 points instead of 13. Plain RAG, whose only change was the removal of six empty passages, moved by as much: 2 figures more, 4 points fewer. So 20 questions cannot tell this gain from chance. The answers take 21 seconds instead of 12.6. A passage that was not found was the most frequent cause and now touches 8 questions instead of 10. Now the most frequent one is that the model left out, misread or invented something: 13 questions instead of 6. The app made 5 false statements instead of 3.
 
 Of 20 calculations that nobody had prepared it for, it now gets 13 right, and 2 before ([proof](evidence/T26-sums/sums.md)). These are not among the 20 questions below.
 
@@ -36,7 +36,7 @@ Same questions, same rules, three runs of each system on 21 December, commit `be
 | Left out by design | 4 | 6 | 0 | 0 |
 | On a page the app does not read | 1 | 1 | 1 | 1 |
 
-What was dropped before now reaches the model. So the cause moved from "dropped" to "the model left out or misread". The search is better on everyday words ([design.md](../design.md), 12 instead of 10 of 14 unseen searches), but tables are still not found: the maturity table and the table by segment were missed again.
+What was dropped before now reaches the model. So the cause moved from "dropped" to "the model left out or misread". The search is better on everyday words ([design.md](../design.md), 12 instead of 10 of 14 unseen searches), but tables are still a problem: the table by segment was missed again, and the maturity table was found, but its amounts were left out.
 
 **Points.** The same person scored the 36 changed answers from a sheet that hid the systems. The 7 unchanged answers kept their points. One answer that was nearly the same as in the first round got 0 again, to match. The cross-check by three judges agrees on 39 of 43 different answers, against 32 of 41 the first time.
 
@@ -47,7 +47,7 @@ What was dropped before now reaches the model. So the cause moved from "dropped"
 **What should change next**
 
 1. Speed: let the model name a sentence by its number instead of copying it as a quote ([load test](load-test.md#what-was-tried-or-looked-at-and-not-done)).
-2. Tables: find a table by its rows, not only by its words. This touches the most questions and takes longer.
+2. Tables: find a table by its rows, not only by its words. A passage that was not found touches 8 questions, and in about half of them it was a table.
 3. Writing: a check that a figure from a passage stands for the same year and thing as in the sentence. Three of the five false statements are of this kind.
 
 ## The first evaluation, before T26
