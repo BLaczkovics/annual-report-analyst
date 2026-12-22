@@ -171,3 +171,12 @@ def test_replay_mode_starts_with_one_command() -> None:
     assert "depends_on" not in replay, "no model, no Ollama"
     assert replay["ports"] == ["127.0.0.1:${REPLAY_PORT:-8502}:8501"]
     assert "./tests/recordings:/app/tests/recordings:ro" in replay["volumes"]
+
+
+@pytest.mark.req("LT-5", "MD-3")
+def test_graphics_card_works_on_two_requests_at_once() -> None:
+    """Measured: questions wait for the only slot. The processor gets no second one."""
+    processor = compose("docker-compose.yml")["services"]["ollama"]["environment"]
+    card = compose("docker-compose.gpu.yml")["services"]["ollama"]["environment"]
+    assert processor["OLLAMA_NUM_PARALLEL"] == "1"
+    assert card == {"OLLAMA_NUM_PARALLEL": "${OLLAMA_NUM_PARALLEL:-2}"}, "1 repeats the first test"

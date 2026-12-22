@@ -2,6 +2,7 @@
 
     python -m evaluation.score        the last evaluation, and the first one beside it
     python -m evaluation.score first  only the first one, of 21 December 2026, before T26
+    python -m evaluation.score two-slots  the run after the load test
 
 The folder results/ holds answers.jsonl, written by evaluation.answers, and points.yaml with the
 points for the explanations. Both systems are read in the same way, from the text of the answer
@@ -412,11 +413,13 @@ def read_failures(folder: Path = RESULTS) -> list[Failure]:
 
 
 def main() -> int:
-    folder = FIRST if sys.argv[1:] == ["first"] else RESULTS
+    folder = RESULTS.joinpath(*sys.argv[1:])
     points = read_points(folder)
     scores = score(read_answers(folder), points)
-    lines = [*report(scores), *compared(points), *why(read_failures(folder))]
-    if folder != FIRST:
+    lines = [*report(scores), *compared(points)]
+    if (folder / "failures.yaml").exists():
+        lines += why(read_failures(folder))
+    if folder == RESULTS:
         lines += before_and_after(score(read_answers(FIRST), read_points(FIRST)), scores)
     print("\n".join(lines))
     return 0

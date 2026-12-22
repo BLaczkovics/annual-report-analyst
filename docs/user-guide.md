@@ -306,13 +306,15 @@ uv run python -m evaluation.questions
 uv run python -m evaluation.score
 ```
 
-The last table puts the first evaluation beside the last one. `evaluation.score first` shows the first one alone. Its answers, points and causes are in `evaluation/results/first/`.
+The last table puts the first evaluation beside the last one. `evaluation.score first` shows the first one alone. Its answers, points and causes are in `evaluation/results/first/`. `evaluation.score two-slots` shows the run after the [load test](load-test.md#quality-after-the-change).
 
 To get new answers, which uses the model, stop the app first with `docker compose stop app`, because an open page loads its own model every five seconds. New answers replace the stored ones, and their explanations have to be scored again.
 
 ```bash
 docker compose run --rm evaluate evaluation.answers
 ```
+
+With a name, such as `evaluation.answers two-slots`, they go to a folder of their own in `evaluation/results/` and replace nothing.
 
 To put a question of your own to the plain system:
 
@@ -329,6 +331,48 @@ uv run python -m evaluation.timing --lines
 **What you should see.** While it runs, one line for each answer with its time, about 25 minutes in all on an RTX 3060. The scoring prints both systems side by side: figures, pages, points and times, then each question with its three runs.
 
 **Proof.** `tests/evaluation/test_score.py`, `tests/evaluation/test_baseline.py`, and the stored answers in `evaluation/results/`.
+
+## Test the speed
+
+**What it does.** Puts 200 different questions to the app and measures every step of each answer. Then it asks the first 50 again, two and four at a time, to see what happens when several people ask at once. Waiting for the model is counted apart from work on the answer.
+
+**How to operate it.** Stop the app with `docker compose stop app`, and do nothing else with the graphics card. The numbers are how many ask at once, and how many questions:
+
+```bash
+docker compose run --rm evaluate evaluation.load run load 1 200
+```
+
+```bash
+docker compose run --rm evaluate evaluation.load run load 2 50
+```
+
+```bash
+docker compose run --rm evaluate evaluation.load run load 4 50
+```
+
+To measure the use of an NVIDIA card too, start this in a second terminal first. It ends by itself after an hour:
+
+```bash
+docker compose exec ollama timeout 3600 nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 > evaluation/results/load/gpu.csv
+```
+
+For the tables, which need no model:
+
+```bash
+uv run python -m evaluation.load report load
+```
+
+To put two tests side by side, here before and after the second slot:
+
+```bash
+uv run python -m evaluation.load compare load load-two-slots
+```
+
+To repeat the first test with one slot, write `OLLAMA_NUM_PARALLEL=1` into `.env` and start Ollama again with `docker compose up`. With less than 12 GB on the card, leave it there.
+
+**What you should see.** One line for each answer with its time and the time that is left, about 40 minutes in all on an RTX 3060. The report has the times for each level, step, call to the model and kind of question. New results replace the stored ones in `evaluation/results/load/`.
+
+**Proof.** [What was measured](load-test.md) and `tests/evaluation/test_load.py`.
 
 ## Compare plans
 

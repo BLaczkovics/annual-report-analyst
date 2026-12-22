@@ -323,6 +323,7 @@ flowchart LR
 - **Done (21 December):** `docker compose up replay` starts it; the 5 examples and the 20 evaluation questions are answered from recordings, each one tested. A fresh clone, built with an empty builder, gave its first answer after 97 s.
 - **Proof:** replay part of AC-10 (`docs/evidence/AC-10-replay/`).
 - **Covers:** PK-7 · **Goals:** G11, G18
+- **Status:** done
 
 ---
 
@@ -333,16 +334,20 @@ flowchart LR
 - **Needs:** T26; evaluation settings unchanged.
 - **Tests:** the runner on a fake model with known delays gives the right percentiles and waiting times.
 - **Done when:** 200 different queries ran, at one and at higher concurrency, without unexplained errors.
-- **Proof:** raw results and table (AC-12, first half).
+- **Done (22 December):** 200 different queries one at a time, the first 50 of them again at two and at four at once, 300 answers without an error. Not 200 at every level: the same work is done at each, only the waiting changes.
+- **Proof:** raw results and table (AC-12, first half), `docs/load-test.md`.
 - **Covers:** LT-1, LT-2, LT-3, LT-4 · **Goals:** G16
+- **Status:** done
 
 ### T29 Bottleneck and optimisation
 - **Goal:** explain the latency and show that the explanation is right.
 - **Needs:** T28.
 - **Tests:** the evaluation again after the change, to see whether quality moved.
 - **Done when:** the bottleneck is named from the numbers; one or two proposals are written; at least one is measured before and after on the same queries.
+- **Done (22 December):** the bottleneck is the language model, which writes for 70% of the time and had one slot. Two slots on a graphics card: median 10.4 → 3.5 s with two at once, 22.3 → 13.1 s with four, the same alone. Asked again, the 20 questions show no change in quality. All points are by hand, 17 of them for new texts. Not solved: one person alone waits as long as before. The second proposal, for that, is number 21 in `docs/improvements.md`.
 - **Proof:** AC-12 complete; tag `m5-performance`.
 - **Covers:** LT-5 · **Goals:** G16
+- **Status:** done
 
 ---
 

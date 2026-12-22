@@ -252,6 +252,19 @@ def test_points_by_hand_count_and_the_judges_are_shown_beside_them() -> None:
 
 
 @pytest.mark.req("EV-7")
+@pytest.mark.req("LT-5")
+def test_answers_with_two_slots_are_scored_as_the_load_test_says() -> None:
+    folder = RESULTS / "two-slots"
+    points = read_points(folder)
+    answers = read_answers(folder)
+    given = {(p.system, p.run, p.question) for p in points}
+    assert given == {(e["system"], e["run"], e["question"]) for e in answers}
+    assert all(p.reason for p in points)
+    lines = [*report(score(answers, points))]
+    assert "| Figures with a page that proves them | 49 | 24 | 15 |" in lines
+    assert "| Points for the explanation | 40 | 16 to 17 | 10 |" in lines
+
+
 @FOLDERS
 def test_every_stored_answer_has_points_and_a_reason(folder: Path) -> None:
     points = read_points(folder)

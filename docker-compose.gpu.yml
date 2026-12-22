@@ -1,6 +1,8 @@
 # Kept apart, because a GPU reservation makes Compose fail on a machine without an NVIDIA GPU.
 services:
   ollama:
+    environment:
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2} # docs/load-test.md; 1 needs 1.2 GB less
     deploy:
       resources:
         reservations:

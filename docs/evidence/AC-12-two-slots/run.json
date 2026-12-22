@@ -1,0 +1,32 @@
+{
+  "id": "AC-12-two-slots",
+  "requirements": [
+    "LT-5"
+  ],
+  "date": "2026-12-22T14:16:06+01:00",
+  "seconds": 1.8,
+  "commit": "82dff38",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.load",
+    "compare",
+    "load",
+    "load-two-slots"
+  ],
+  "exit_code": 0,
+  "output": "before-and-after.md",
+  "configuration": {
+    "model": "qwen3:8b",
+    "slots": "1,2",
+    "measured_on": "8cb4eae,8bb8346"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

@@ -43,10 +43,13 @@ class Call:
     text: str
     seconds: float  # as seen from here, waiting included; 0 when replayed
     first_token_seconds: float  # waiting, loading and reading the prompt; 0 when replayed
-    model_seconds: float  # as reported by Ollama
+    model_seconds: float  # work on this request, as reported by Ollama: loading, reading, writing
     prompt_tokens: int
     output_tokens: int
     replayed: bool
+    waiting_seconds: float = 0  # in the queue of Ollama, while it works for others
+    reading_seconds: float = 0  # the prompt
+    loading_seconds: float = 0  # the model into memory
 
 
 class InvalidAnswer(LLMError):
@@ -176,15 +179,24 @@ class LLM:
             if self.settings.mode == "record":
                 keep(path, request, response)
 
+        loading, reading, writing = (
+            response.get(part, 0) / 1e9
+            for part in ("load_duration", "prompt_eval_duration", "eval_duration")
+        )
+        work = loading + reading + writing
         call = Call(
             key=key,
             text=response["message"]["content"],
             seconds=seconds,
-            first_token_seconds=max(0.0, seconds - response["eval_duration"] / 1e9),
-            model_seconds=response["total_duration"] / 1e9,
+            first_token_seconds=max(0.0, seconds - writing),
+            model_seconds=work,
             prompt_tokens=response.get("prompt_eval_count", 0),
             output_tokens=response["eval_count"],
             replayed=self.settings.mode == "replay",
+            # The total of Ollama begins when a request arrives, not when the work on it begins.
+            waiting_seconds=max(0.0, response["total_duration"] / 1e9 - work),
+            reading_seconds=reading,
+            loading_seconds=loading,
         )
         if response["done_reason"] == "length":
             raise InvalidAnswer(f"answer cut off after {call.output_tokens} tokens", (call,))

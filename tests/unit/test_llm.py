@@ -32,6 +32,7 @@ class StandIn:
         self.requests: list[dict[str, Any]] = []
         self.done_reason = "stop"
         self.writing_seconds = 0.0
+        self.times: dict[str, float] = {}
         self.delay = 0.0
         self.models: dict[str, list[dict[str, Any]]] = {"/api/tags": [], "/api/ps": []}
         self.status = 200
@@ -66,10 +67,11 @@ class StandIn:
             "message": {"role": "assistant", "content": self.texts.pop(0)},
             "done_reason": self.done_reason,
             "total_duration": 2_500_000_000,
+            "prompt_eval_duration": (2.5 - self.writing_seconds) * 1e9,
             "eval_duration": self.writing_seconds * 1e9,
             "prompt_eval_count": 40,
             "eval_count": 12,
-        }
+        } | self.times
 
 
 @pytest.fixture
@@ -198,6 +200,18 @@ def test_time_to_the_first_token_leaves_out_the_writing(ollama: StandIn, tmp_pat
     (call,) = llm("live", tmp_path, ollama.url).complete("Greet.").calls
     assert call.seconds >= 0.1
     assert call.first_token_seconds == pytest.approx(call.seconds - 0.06)
+
+
+@pytest.mark.req("LT-3")
+def test_waiting_for_other_questions_is_no_work_of_the_model(
+    ollama: StandIn, tmp_path: Path
+) -> None:
+    """Measured on 22 December: the total that Ollama gives includes the time in its queue."""
+    ollama.texts, ollama.delay = ["Hello."], 0.01
+    ollama.times = {"load_duration": 1e8, "prompt_eval_duration": 4e8, "eval_duration": 5e8}
+    (call,) = llm("live", tmp_path, ollama.url).complete("Greet.").calls
+    assert call.model_seconds == pytest.approx(1.0)
+    assert call.waiting_seconds == pytest.approx(1.5), "2.5 s in all"
 
 
 @pytest.mark.req("MD-3")

@@ -188,7 +188,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 
 ## 13. Load test
 
-- **LT-1** 200 queries on the reference machine in the evaluated configuration. At 50 queries, p99 is simply the slowest one.
+- **LT-1** 200 queries on the reference machine in the evaluated configuration. The higher levels of LT-3 repeat the first 50. At 50 queries, p99 is simply the slowest one.
 - **LT-2** Queries are distinct (templates over company, year, line item and topic) so caching does not flatter the result. Warm-up queries are excluded.
 - **LT-3** Runs at concurrency 1, then at two higher levels. Service time and queueing time are reported separately.
 - **LT-4** Metrics: p50, p95, p99, maximum, error count, throughput, time to first token; the same per node and per question type; GPU memory and utilisation.
