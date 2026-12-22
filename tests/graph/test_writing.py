@@ -286,8 +286,9 @@ def test_month_that_may_be_the_time_of_an_event_is_said_not_to_be_the_period(que
     analyst = Analyst(Scripted(written(revenue)), STORE, Found())
     text = analyst.answer(question)["answer"].text
     assert "HUF 8,696,283 million" in text
-    assert "The figures are for full years, not for June 2025." in text
-    assert "for full years" not in analyst.answer("MOL's revenue in 2025")["answer"].text
+    assert "The figures are for full years and their last day, not for June 2025." in text
+    for whole in ("MOL's revenue", "Explain MOL's revenue from 1 January 2025 to the end of"):
+        assert "for full years" not in analyst.answer(f"{whole} 2025")["answer"].text
 
 
 @pytest.mark.req("GR-6")

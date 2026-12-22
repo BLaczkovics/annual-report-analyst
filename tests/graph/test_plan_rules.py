@@ -526,6 +526,34 @@ def test_what_flows_begins_in_january_whatever_else_is_named(asked: str) -> None
     assert steps == ["fact MOL capital_expenditure 2024 2025"]
 
 
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How did MOL's cash change from 1 January 2024 to 31 December 2025 after the dividends?",
+        "How much did MOL's cash rise from 1 January 2024 to 31 December 2025, and its capex?",
+        "How did MOL's cash develop since January 2024, and did it repay any debt?",
+    ],
+)
+def test_change_of_a_balance_keeps_its_beginning_beside_a_flow(question: str) -> None:
+    steps, _ = planned(question, draft("change MOL cash 2024 2025", "2024 and 2025"))
+    assert steps == ["change MOL cash 2023 2024 2025"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "MOL's net debt in 2025 after the sale of assets in June 2025",
+        "What effect did the sale of assets in June 2025 have on MOL's net debt in 2025?",
+        "How did the drop in sales in March 2025 affect MOL's net debt?",
+    ],
+)
+def test_event_that_is_an_amount_does_not_take_the_figure_away(question: str) -> None:
+    steps, text = planned(question, draft("figure MOL net_debt 2025", "2025"))
+    assert (steps, text) == (["ratio MOL net_debt 2025"], "")
+
+
 class Other(Store):
     """The same database, as if it held other reports."""
 
