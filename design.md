@@ -436,7 +436,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 - The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example. While a model is still being downloaded, nothing can be asked.
 - A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
 - Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
-- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and a list offers every recorded question, on the first page and below the answers: the five examples and the 20 of the evaluation. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
+- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and a list offers every recorded question, on the first page and below the answers: the five examples, six in which the agent decides something, and the 20 of the evaluation, good answers and bad. The six are not offered with a model, because their labels tell what the recorded answer shows. A typed question is found whatever its capital letters, spaces and end mark, but every word has to be the same, or the answer would be about another company or year. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
 
 ## 10. Packaging
 

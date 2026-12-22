@@ -61,8 +61,8 @@ EVALUATION = (
 RECORDED = (*(question for _, question in (*EXAMPLES, *DECISIONS)), *EVALUATION)
 _APOSTROPHES = str.maketrans(dict.fromkeys("\u2018\u2019\u02bc\u00b4`", "'"))
 CANNOT = (
-    "I cannot answer questions about other companies or years, about quarters, forecasts, share"
-    " prices or credit ratings, and I give no advice on investments. I look up and calculate"
+    "I cannot answer questions about other companies or years, about parts of a year, forecasts,"
+    " share prices or credit ratings, and I give no advice on investments. I look up and calculate"
     " figures of the balance sheet, the income statement and the cash flow statement. What stands"
     " only in the notes or in the commentary, I search for and quote."
 )

@@ -409,7 +409,7 @@ flowchart LR
 - **Covers:** UI-6, ING-11 · **Goals:** G12
 
 ### T36 A quick look that shows more
-- **Goal:** someone without a graphics card sees the app decide something: correct a wrong premise, refuse, search again.
+- **Goal:** someone without a graphics card sees the app decide something: search again, correct a sentence, refuse.
 - **Needs:** T27.
 - **Tests:** every offered question has its recorded answer, and a missing question mark does not matter.
 - **Done when:** the page offers them apart from the 20 questions of the evaluation, which stay complete.
