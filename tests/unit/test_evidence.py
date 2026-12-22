@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.evidence import hardware, parse, record
+from tools.evidence import CRASH, hardware, parse, record
 from tools.repo import ROOT
 
 
@@ -73,3 +73,19 @@ def test_hardware_is_unknown_where_linux_does_not_say_it(monkeypatch: pytest.Mon
 
     monkeypatch.setattr(Path, "read_text", missing)
     assert hardware()["memory"] == "unknown"
+
+
+@pytest.mark.req("PR-2")
+def test_crash_that_the_command_hides_is_a_failed_run(tmp_path: Path) -> None:
+    """The last command of a loop ended well, and the crash before it was stored as a success."""
+    command = ["sh", "-c", f"{sys.executable} -c 'raise ValueError'; echo done"]
+    assert record("AC-07", command, ["RAG-1"], {}, tmp_path) == 1
+    assert json.loads((tmp_path / "AC-07" / "run.json").read_text())["exit_code"] == 1
+
+
+@pytest.mark.req("PR-2")
+def test_no_stored_proof_holds_a_crash() -> None:
+    root = Path(__file__).parents[2] / "docs" / "evidence"
+    texts = [path for path in root.glob("*/*") if path.suffix in (".md", ".txt")]
+    assert len(texts) > 40
+    assert [str(p) for p in texts if CRASH in p.read_text(encoding="utf-8")] == []
