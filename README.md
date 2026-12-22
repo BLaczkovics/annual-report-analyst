@@ -186,7 +186,7 @@ Times for each step and kind of question, and what was tried and rejected: [load
 
 ## Next steps
 
-1. **Check that a figure taken from a passage stands for the same year and thing as in the sentence**: three of the six questions with a false statement had one of this kind, and a plausible wrong figure is worse than none.
+1. **Check that a figure taken from a passage stands for the same year and thing as in the sentence**: three of the six questions with a false statement had one of this kind, and a plausible wrong figure is worse than none. A first try with rules stopped 46 instead of 45 of 64 new wrong sentences and was [not adopted](docs/improvements.md#tried-rules-for-number-20).
 2. **Find a table by its rows, not only by the words around it**: in 8 of the 20 questions the search missed a passage that was needed, and in about half of these it was a table.
 3. **Let the model name the number of a sentence instead of copying it as a quote**: explanations come faster, and a quote can no longer be wrong or cut off.
 

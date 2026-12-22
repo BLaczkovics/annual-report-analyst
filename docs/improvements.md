@@ -8,7 +8,7 @@ Sorted by value, the most useful first. The first three come from the evaluation
 
 | No. | Improvement | What gets better | How we would know | Why it takes longer than 30 minutes |
 |---|---|---|---|---|
-| 20 | Check that a figure taken from a passage stands for the same year and thing as in the sentence | On 21 and 22 December together, six questions had a false statement. Three of them give a figure from the right passage for the wrong thing, such as a change against 2024 as the amount of 2025, or the figure of one part as that of a whole division | false statements in the 20 questions, and right sentences that are stopped | needs to know what each figure in a passage stands for, which today only the statements have |
+| 20 | Check that a figure taken from a passage stands for the same year and thing as in the sentence | On 21 and 22 December together, six questions had a false statement. Three of them give a figure from the right passage for the wrong thing, such as a change against 2024 as the amount of 2025, or the figure of one part as that of a whole division | false statements in the 20 questions, and right sentences that are stopped | needs to know what each figure in a passage stands for, which today only the statements have. [Rules alone were tried](#tried-rules-for-number-20) and did not help enough |
 | 19 | Find a table by its rows, not only by the words around it | A passage that was needed was not found in 8 of 20 questions, and in about half of them it was a table, such as the one of capital expenditure by segment (`docs/evaluation.md`) | questions in `evaluation/passages.yaml` whose answer is a table, before and after | a second index of row labels, and all searches measured again |
 | 21 | Let the model name the number of a sentence instead of copying it as a quote | Answers from the text come faster, and a quote can no longer be wrong or cut off. Writing quotes and sentences is the slowest call, and 41% of what it writes is the quotes | the load test on the same questions: about 2 of 16 seconds less for an explanation. The points of the 20 questions, scored by hand again | every answer about the text changes, so all of them have to be scored again |
 | 1 | Check the meaning of a sentence with a second model | The verifier compares words and numbers. A fact added in ordinary words can pass, such as "five-year" before "loan", and so can a cause given for something else | the sets of sentences in `evaluation/`, and a new one: how many wrong ones are found that code misses, and how many right ones are stopped | adds a model call to every answer about text, so evaluation and load test have to run again, and the sets that exist are used up |
@@ -30,3 +30,19 @@ Sorted by value, the most useful first. The first three come from the evaluation
 | 16 | Talk to a credit analyst and an auditor | The users in `docs/users.md` are assumptions | which statements there turn out wrong | depends on other people |
 | 17 | Read the adjusted balances for the beginning of a year from the notes | MVM printed new figures for 1 January 2024 in its report for 2025. With them, its current ratio for 2023 is 1.27 instead of 1.21. Today the app only warns that the years are not fully comparable | MVM's figures for 2023, 2024 and 2025 on the same basis | a new kind of table, with two versions of each column and its own checks |
 | 18 | Time a real job: fill a table with 30 figures of two companies, once with the app and its spreadsheet, once from the PDFs | For single figures no time saved was shown (`docs/evaluation.md`). Many figures at once is where an analyst could gain | minutes and wrong figures of both ways, by people who did not build the app | needs several people who know neither the app nor the reports |
+
+## Tried: rules for number 20
+
+On 22 December, rules were added to the check of sentences. They use the title of the section (whose figure is it?), the text above a list (is it a change against the year before?) and the words right behind a figure (is it the neighbour's?). They were not adopted.
+
+| Sentences | Without the rules | With them |
+|---|--:|--:|
+| Wrong ones stopped, of 64 that the rules had not seen | 45 | 46 |
+| Right ones stopped by mistake, of 79 in the same set | 26 | 26 |
+| Answers to the 20 questions that change | | 2 (questions 15 and 18) |
+
+- **What they do:** they stop the three false statements they were made for, in questions 2, 15 and 18.
+- **Why they were not adopted:** on new sentences they find almost nothing more. The evaluation would look better, because it has the questions the rules were made for, and the app would hardly be.
+- **What follows:** the words around a figure are too varied for rules. The next try should store with each figure of a passage what it stands for, when the reports are read, or ask a second model (number 1).
+
+An earlier set of 144 sentences, written before the rules were known, gave 43 without and 44 with a first version. The rules were then extended with it, so only the second set counts. The sentences were written by a language model and judged by a second one that did not know which were meant to be wrong. The code, both sets and the results are on the branch `figure-meaning`.
