@@ -2,7 +2,9 @@
 
 **Half of all questions are answered in 2.6 seconds, the ones about the text in 16 to 24.** Almost all of the time is the language model writing. The model works on one request at a time, so with four people asking at once the work on a question stays the same and the waiting is added: the median goes from 2.6 to 22.3 seconds. All 300 answers came without an error.
 
-Measured on 22 December 2026, commit `8cb4eae`, with the settings of the [evaluation](evaluation.md): `qwen3:8b` and `bge-m3` in Ollama with one slot, reranker on the processor, NVIDIA RTX 3060 with 12 GB, Intel i5-13500. [All tables](evidence/AC-12/tables.md) · [raw results](../evaluation/results/load/) · [how to repeat it](user-guide.md#test-the-speed)
+**One change was made because of this.** On a graphics card, the model now works on two requests at once. With two people the median falls from 10.4 to 3.5 seconds, with four from 22.3 to 13.1. For one person alone nothing gets faster: [what was changed](#what-was-changed).
+
+First measured on 22 December 2026, commit `8cb4eae`, with the settings of the [evaluation](evaluation.md): `qwen3:8b` and `bge-m3` in Ollama with one slot (a slot works on one request), reranker on the processor, NVIDIA RTX 3060 with 12 GB, Intel i5-13500. [All tables](evidence/AC-12/tables.md) · [raw results](../evaluation/results/load/) · [how to repeat it](user-guide.md#test-the-speed)
 
 ## What was asked
 
@@ -68,9 +70,59 @@ One question at a time, all 200:
 | Change and its reason | 20 | 24.1 | 28.5 | 31.1 |
 | Not in the reports | 10 | 0.8 | 15.7 | 15.7 |
 
+## The bottleneck
+
+**One language model that writes 53 tokens a second, one request at a time.** The numbers say so in three ways:
+
+1. Writing takes 70% of the time of an answer. Everything that is not the model takes about 10%, most of it the reranker.
+2. With more people, the work on a question does not change, only the waiting for the model does: 0.4, 6.1 and 19.8 seconds.
+3. If it is the single slot that short questions wait for, a second slot must shorten the waiting, even though each request is then written more slowly. That was tested.
+
+## What was changed
+
+**Two slots instead of one** on a graphics card (`OLLAMA_NUM_PARALLEL` in `docker-compose.gpu.yml`). Nothing else changed: same prompts, same rules, same models. The same 50 questions, commit `8bb8346` ([table](evidence/AC-12-two-slots/before-and-after.md)):
+
+| At once | p50 s | p95 s | Longest s | Waiting for the model, median s | Work, median s | Answers a minute | Memory of the card, at most |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 2.6 → 2.6 | 27.0 → 25.4 | 27.6 → 27.0 | 0.4 → 0.3 | 2.4 → 2.4 | 6.7 → 6.8 | 7.9 → 9.0 GB |
+| 2 | 10.4 → 3.5 | 41.5 → 37.9 | 46.1 → 41.1 | 6.1 → 0.3 | 2.4 → 3.3 | 7.3 → 9.9 | 7.9 → 9.9 GB |
+| 4 | 22.3 → 13.1 | 63.2 → 51.8 | 73.8 → 65.7 | 19.8 → 9.5 | 2.4 → 4.0 | 7.7 → 10.2 | 7.9 → 10.0 GB |
+
+- **The explanation holds.** The waiting falls, the work on each question gets slower, and there are about a third more answers a minute.
+- **Short questions gain most.** With two at once a figure takes 2.4 seconds instead of 8.9, because it no longer waits behind an explanation. An explanation takes 22.4 instead of 26.8.
+- **Alone, nothing changes.** Whoever asks alone still waits about 16 to 20 seconds for an explanation.
+- **A card with less than 12 GB** should keep one slot: write `OLLAMA_NUM_PARALLEL=1` into `.env`. Without a graphics card there is only one anyway.
+
+**Four slots were not taken.** On 16 recorded requests from four threads, two slots gave 17% more a minute and four gave 31%. But four need 10.4 GB before the model for the search is loaded, which leaves too little of 12 GB.
+
+### Quality after the change
+
+The [20 questions of the evaluation](evaluation.md) were asked again with two slots, three runs, one question at a time ([answers](../evaluation/results/two-slots/)):
+
+| | Possible | App, one slot | App, two slots | Plain RAG, one slot | Plain RAG, two slots |
+|---|--:|--:|--:|--:|--:|
+| Figures right, with a page that proves them | 49 | 21 to 23 | 24 | 16 | 15 |
+| Points for the explanation | 40 | 15 to 16 | 16 to 17* | 7 | 8* |
+| Seconds for an answer, median | | 21.1 | 22.1 | 3.9 | 4.0 |
+
+\* **Not all scored by hand.** 25 of 42 different answers have a text that was scored before, and keep their points. The other 17 have the points of three runs of a larger language model, which saw neither the systems nor the change, and agreed on 16 of the 17. Points of this kind differ from those by hand on about one answer in ten. False statements were not counted again.
+
+**No sign that the quality moved.** The differences are as small as those between runs.
+
+**Most of the new texts do not come from the second slot.** In 8 questions, the app wrote something else than on 21 December. Asked once more with one slot, 5 of the 8 gave the text of the two slots, 2 the old one and 1 a third. So the answer to a question depends on what the server handled before, also at temperature 0 with a fixed seed.
+
+## What was tried or looked at, and not done
+
+| Idea | What it would save | Why not |
+|---|---|---|
+| Shorter names for the verdicts on passages | 0.7 s of 2.4 s for each search | On 18 recorded searches, 36 of 216 verdicts changed, and 11 of 62 passages that answer were lost |
+| No second draft | up to 13% of all time | In 6 of 9 recorded questions the second draft added a correct sentence that the reader sees |
+| Reranker reads each passage alone | about 0.9 s a search | The order of the passages changes, so every answer about the text would have to be scored again. On the [list of improvements](improvements.md), number 22 |
+| **The model names a sentence by its number, and code copies the quote** | about 2 of 16 s for an explanation | The best next step for one person alone: 41% of what the model writes in its slowest call is copied quotes. It changes every answer about the text, so all have to be scored again. Number 21 |
+
 ## What to keep in mind
 
 - **The median depends on the mix.** Half of these questions ask for a figure, a ratio or a change. The 20 questions of the evaluation are mostly about the text, so their median is 21 seconds.
-- **The answers were not scored here.** With others at the same time, 5 and 4 of 50 were worded differently from the answer alone, all of them explanations. The settings are the same, and small differences like this also occur between runs of the same question.
+- **The answers were not scored here.** With others at the same time, 5 and 4 of 50 were worded differently from the answer alone, all of them about the text. Between two runs alone it was 6 of 50.
 - **"Write a poem about MOL" takes 15 seconds.** It is not refused at once, but searched for in the report, and then the app says that it found nothing.
 - The time until the page shows an answer in the browser is not included.

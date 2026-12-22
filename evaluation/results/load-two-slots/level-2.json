@@ -1,0 +1,9 @@
+{
+  "level": 2,
+  "queries": 50,
+  "errors": 0,
+  "seconds": 304.08,
+  "started": 1797942870.6866581,
+  "gpu_busy": null,
+  "gpu_memory": null
+}

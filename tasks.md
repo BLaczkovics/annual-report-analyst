@@ -344,8 +344,10 @@ flowchart LR
 - **Needs:** T28.
 - **Tests:** the evaluation again after the change, to see whether quality moved.
 - **Done when:** the bottleneck is named from the numbers; one or two proposals are written; at least one is measured before and after on the same queries.
+- **Done (22 December):** the bottleneck is the language model, which writes for 70% of the time and had one slot. Two slots on a graphics card: median 10.4 → 3.5 s with two at once, 22.3 → 13.1 s with four, the same alone. Asked again, the 20 questions show no change in quality. 17 of the 42 different answers have points from a larger language model, not by hand. Not solved: one person alone waits as long as before. The second proposal, for that, is number 21 in `docs/improvements.md`.
 - **Proof:** AC-12 complete; tag `m5-performance`.
 - **Covers:** LT-5 · **Goals:** G16
+- **Status:** done
 
 ---
 

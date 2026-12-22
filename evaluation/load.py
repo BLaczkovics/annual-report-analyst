@@ -439,8 +439,7 @@ def compare(before: Sequence[Row], after: Sequence[Row]) -> Iterator[str]:
         old, new = ({r.number: r for r in rows if r.level == level} for rows in (before, after))
         pairs[level] = [(old[number], new[number]) for number in sorted(old.keys() & new.keys())]
     yield from _table(
-        "At once | Queries | p50 s | p95 s | Longest s | Waiting, median s | Answers a minute"
-        " | Same answer",
+        "At once | Queries | p50 s | p95 s | Longest s | Waiting, median s | Same answer",
         (
             [
                 level,
@@ -448,7 +447,7 @@ def compare(before: Sequence[Row], after: Sequence[Row]) -> Iterator[str]:
                 *(
                     f"{old} → {new}"
                     for old, new in zip(
-                        *(_measures(level, side) for side in zip(*both, strict=True)), strict=True
+                        *(_measures(side) for side in zip(*both, strict=True)), strict=True
                     )
                 ),
                 f"{sum(old.answer == new.answer for old, new in both)} of {len(both)}",
@@ -472,13 +471,9 @@ def compare(before: Sequence[Row], after: Sequence[Row]) -> Iterator[str]:
     )
 
 
-def _measures(level: int, rows: Sequence[Row]) -> list[str]:
-    seconds = [row.seconds for row in rows]
-    waiting = _median(row.waiting for row in rows)
-    # All workers are busy until the end, so the test takes the sum of their times by their number.
-    a_minute = 60 * len(rows) * level / sum(seconds)
-    p50, p95, _, longest = _spread(seconds)
-    return [p50, p95, longest, waiting, f"{a_minute:.1f}"]
+def _measures(rows: Sequence[Row]) -> list[str]:
+    p50, p95, _, longest = _spread(row.seconds for row in rows)
+    return [p50, p95, longest, _median(row.waiting for row in rows)]
 
 
 def _by_step(level: int, rows: Sequence[Row]) -> Iterator[str]:

@@ -314,6 +314,8 @@ To get new answers, which uses the model, stop the app first with `docker compos
 docker compose run --rm evaluate evaluation.answers
 ```
 
+With a name, such as `evaluation.answers two-slots`, they go to a folder of their own in `evaluation/results/` and replace nothing.
+
 To put a question of your own to the plain system:
 
 ```bash
@@ -359,6 +361,14 @@ For the tables, which need no model:
 ```bash
 uv run python -m evaluation.load report load
 ```
+
+To put two tests side by side, here before and after the second slot:
+
+```bash
+uv run python -m evaluation.load compare load load-two-slots
+```
+
+To repeat the first test with one slot, write `OLLAMA_NUM_PARALLEL=1` into `.env` and start Ollama again with `docker compose up`. With less than 12 GB on the card, leave it there.
 
 **What you should see.** One line for each answer with its time and the time that is left, about 40 minutes in all on an RTX 3060. The report has the times for each level, step, call to the model and kind of question. New results replace the stored ones in `evaluation/results/load/`.
 

@@ -21,7 +21,7 @@ Same questions, same rules, three runs of each system on 21 December, commit `be
 
 **What got worse.** Three new false statements, each from a passage the model now had and misread. In question 6, one run calls the Rijeka upgrade growth-related, which the report does not say. In question 15, the change against 2024 is given as the effect of working capital in 2025, the trap of this question. In question 13, one run says that the bridge goes to EBITDA, where it goes to operating profit. Question 4 lost its point, and 16 a figure. Questions 6 and 10 now differ between runs.
 
-**Why it is slower.** The search writes queries with the model for each company, and the model judges 12 passages instead of 8. The model writes about 40% more. On single searches this cost 2 seconds. In whole answers it is 8. Finding and removing such a cost is the subject of LT-5.
+**Why it is slower.** The search writes queries with the model for each company, and the model judges 12 passages instead of 8. The model writes about 40% more. On single searches this cost 2 seconds. In whole answers it is 8. What limits the speed is in the [load test](load-test.md).
 
 **Why answers failed**, by the number of questions a cause touches ([failures.yaml](../evaluation/results/failures.yaml))
 
@@ -40,11 +40,13 @@ What was dropped before now reaches the model. So the cause moved from "dropped"
 
 **Points.** The same person scored the 36 changed answers from a sheet that hid the systems. The 7 unchanged answers kept their points. One answer that was nearly the same as in the first round got 0 again, to match. The cross-check by three judges agrees on 39 of 43 different answers, against 32 of 41 the first time.
 
+**The ranges are too narrow.** Three runs in the same order repeat each other. A day later, 8 of the 20 questions got a different text, with 24 figures and about 16 to 17 points ([load test](load-test.md#quality-after-the-change)). So a difference of one or two points or figures means nothing.
+
 **This evaluation is not blind.** Questions 3, 12 and 15 had shown failures in the first one, and rules were changed after that. They were changed for all questions and tested with others, but whoever changed them had seen these three. The first evaluation and the unseen sets of T26 are blind.
 
 **What should change next**
 
-1. Speed: write queries only where the words of the question are not those of a report, or judge fewer passages (LT-5).
+1. Speed: let the model name a sentence by its number instead of copying it as a quote ([load test](load-test.md#what-was-tried-or-looked-at-and-not-done)).
 2. Tables: find a table by its rows, not only by its words. This touches the most questions and takes longer.
 3. Writing: a check that a figure from a passage stands for the same year and thing as in the sentence. Three of the five false statements are of this kind.
 
@@ -188,7 +190,7 @@ What it does show: whoever already has the number can check it in the PDF in abo
 
 ### What this does not show
 
-- **Three runs are no measure of chance.** Both systems use temperature 0 and a fixed seed, so they gave the same scores each time, and only one answer changed its words. How much another seed would change was not measured.
+- **Three runs are no measure of chance.** Both systems use temperature 0 and a fixed seed, so they gave the same scores each time, and only one answer changed its words. How much another seed would change was not measured. Later it turned out that the three runs were alike also because they asked everything in the same order: the answers depend on what the server handled before. On 22 December, 24 of 60 answers of the app had other words than the day before, in 8 of the 20 questions ([load test](load-test.md#quality-after-the-change)). The figures and points moved by one or two.
 - **Twenty questions show kinds of errors, not a rate.** One question more or less is 5 percentage points.
 - **Question 14 is no fair test.** After an earlier trial of the planner, the app was given a name for exactly the line this question asks for. Without it, the app has 15 of 45 figures and plain RAG 11. Its answer has every point because it names the difference in tax, but its first sentences compare the lines as printed: they put MVM above MOL in 2024, and on a common basis MOL was higher.
 - **One person scored the explanations, and knows the project.** The sheet hid the systems, but the app's style can give it away. The totals for figures, false statements and the cross-check were known to the person before the points were handed in.

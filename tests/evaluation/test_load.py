@@ -231,9 +231,6 @@ def test_before_and_after_are_compared_on_the_same_queries() -> None:
     after = [row(1, 1, 9.0, 0), row(2, 1, 9.0, 0, "other")]
     after += [row(1, 2, 12.0, 2), row(2, 2, 18.0, 5)]
     lines = [*compare(before, after)]
-    assert "| 1 | 2 | 9.0 → 9.0 | 9.0 → 9.0 | 9.0 → 9.0 | 0.0 → 0.0 | 6.7 → 6.7 | 1 of 2 |" in lines
-    assert (
-        "| 2 | 2 | 20.0 → 12.0 | 40.0 → 18.0 | 40.0 → 18.0 | 10.0 → 2.0 | 4.0 → 8.0 | 2 of 2 |"
-        in lines
-    )
+    assert "| 1 | 2 | 9.0 → 9.0 | 9.0 → 9.0 | 9.0 → 9.0 | 0.0 → 0.0 | 1 of 2 |" in lines
+    assert "| 2 | 2 | 20.0 → 12.0 | 40.0 → 18.0 | 40.0 → 18.0 | 10.0 → 2.0 | 2 of 2 |" in lines
     assert "| 2 | figure | 2 | 20.0 → 12.0 |" in lines, "a mix hides which kind gains"

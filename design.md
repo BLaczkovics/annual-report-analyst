@@ -394,14 +394,14 @@ The main graph calls it through `search_reports`, which maps a step to the subgr
 - **Second pass.** Before T26 it ran in 7 of the 47 searches, all of them without an answer in the reports, and once it found a note that the first pass had missed. Since the first pass searches in the words of a report, no trial shows a gain: in 9 of the 47 and in further searches it only confirmed "nothing". It costs about 5 s then. It stays as a second look before the app says "not in the reports".
 - **Queries.** On the first 47 searches, queries written by the model found no more than the question itself, so until T26 the first pass did without them. Those questions were worded too much like the reports. In everyday words, they bring 2 more of 14 searches to a passage that answers. The price is one model call and more passages to judge: about 5 s for a search instead of 3 s.
 - **Small models.** `granite4.2:3b` and `qwen3:1.7b` keep about half of the fitting passages of the first set, the main model 83%. They would save only 1 to 2 of about 3 seconds in the model. One model stays (MD-2).
-- **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 10 s a search instead of 0.9 s. Whether MiniLM is worth its time is decided with the load test.
+- **Reranker.** Its gain is small: 30 of 32 searches with it, 29 without. The large one finds one more, for about 10 s a search instead of 0.9 s. The load test decided that MiniLM stays: it takes 8% of the time, and leaving it out would change every answer about the text.
 - **Not fully repeatable.** The same 27 searches in three rounds: 25 were judged the same each time, in 2 one borderline passage changed, despite temperature 0 and a fixed seed. Between whole runs, "said so" was 3 or 4 of 5. So a difference of one search means nothing.
 
 ## 8. LLM access
 
 - One function: `complete(prompt, schema=None) -> str | BaseModel`. Nothing else talks to Ollama.
 - Structured output uses Ollama's `format` with a JSON schema [6]. The result is always validated again with Pydantic, because a reported bug made Ollama ignore `format` for one model family with thinking off [7]. The model test covers this case.
-- Thinking off, temperature 0, fixed seed, context length pinned. This makes answers nearly, not completely, repeatable: the same request gave "financial metric" or "financial ratio", depending on what the server had handled before. The evaluation therefore runs three times.
+- Thinking off, temperature 0, fixed seed, context length pinned. This makes answers nearly, not completely, repeatable: the same request gave "financial metric" or "financial ratio", depending on what the server had handled before. The evaluation therefore runs three times. That is not enough to see it, because the order is the same each time: a day later, 8 of 20 questions got another text (`docs/load-test.md`).
 - Modes: `live`; `record` writes each response to `tests/recordings`; `replay` reads it back. The key is a hash of the whole request: model, messages, schema and options. Changing any of them makes the old recording invalid, and the test says so.
 - An answer that does not fit the schema is sent back once together with the reason. Repeating the same prompt would not help, because temperature 0 and a fixed seed give the same answer again. An answer cut off at the token limit is reported, not retried.
 
@@ -473,7 +473,7 @@ Scoring is by code for figure and page. The explanation gets 0 to 2 points by ha
 
 **Load.** 200 queries from templates, in a fixed mixed order. The first 50 are asked again at 2 and 4 at once, because one slot does the same work at every level and only the waiting changes. Each worker is a thread with a graph and a client of its own, and takes the next query when it has an answer. The store and the reranker are shared, as in the app. The total time that Ollama returns begins when a request arrives, so it includes its queue. Waiting is therefore that total minus loading, reading and writing. Output: one line per query with its steps and calls, and tables. Same settings as the evaluation.
 
-**Optimisation candidates, to be chosen from measurements:** shorten the context; write shorter verdicts; keep a common beginning of the prompts, which the model reads only once; raise parallel slots if memory allows.
+**Bottleneck and optimisation.** The model writes for 70% of the time, one request at a time. On a graphics card Ollama now has two slots: with two people at once the median fell from 10.4 to 3.5 s, alone it stayed the same. Shorter verdicts and leaving out the second draft were measured and rejected. The largest gain left for one person is to let the model point at a sentence instead of copying it. All numbers are in `docs/load-test.md`.
 
 ## 12. Where this is most likely to go wrong
 
