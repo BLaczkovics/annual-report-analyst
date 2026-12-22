@@ -24,6 +24,7 @@ from evaluation.load import (
     Row,
     Summary,
     Watched,
+    compare,
     graphics_card,
     percentile,
     queries,
@@ -222,3 +223,17 @@ def test_report_has_every_measure() -> None:
     assert "| 1 | 90% | 8,000 MiB |" in text
     assert "| 2 | not measured | not measured |" in text
     assert "At 2 at once, 2 of 3 answers are word for word those of one at a time." in text
+
+
+@pytest.mark.req("LT-5")
+def test_before_and_after_are_compared_on_the_same_queries() -> None:
+    before = [row(n, 1, 9.0, 0) for n in (1, 2, 3)] + [row(1, 2, 20.0, 10), row(2, 2, 40.0, 30)]
+    after = [row(1, 1, 9.0, 0), row(2, 1, 9.0, 0, "other")]
+    after += [row(1, 2, 12.0, 2), row(2, 2, 18.0, 5)]
+    lines = [*compare(before, after)]
+    assert "| 1 | 2 | 9.0 → 9.0 | 9.0 → 9.0 | 9.0 → 9.0 | 0.0 → 0.0 | 6.7 → 6.7 | 1 of 2 |" in lines
+    assert (
+        "| 2 | 2 | 20.0 → 12.0 | 40.0 → 18.0 | 40.0 → 18.0 | 10.0 → 2.0 | 4.0 → 8.0 | 2 of 2 |"
+        in lines
+    )
+    assert "| 2 | figure | 2 | 20.0 → 12.0 |" in lines, "a mix hides which kind gains"
