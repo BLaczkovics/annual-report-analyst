@@ -12,8 +12,8 @@ from analyst.ui.describe import describe, describe_search
 
 NO_RECORDING = (
     "This question has no recorded answer. Without a model, the app can answer only the recorded"
-    " questions, word for word: they are in the list below. To ask anything else, start it with a"
-    " model: `docker compose up`."
+    " questions: they are in the list below. Capital letters and the mark at the end do not matter,"
+    " but every word does. To ask anything else, start it with a model: `docker compose up`."
 )
 
 

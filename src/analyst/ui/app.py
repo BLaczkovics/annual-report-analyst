@@ -12,7 +12,7 @@ from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from analyst.ui.show import show_answer, show_passages
-from analyst.ui.start import CANNOT, DECISIONS, EVALUATION, EXAMPLES, coverage
+from analyst.ui.start import CANNOT, DECISIONS, EVALUATION, EXAMPLES, as_recorded, coverage
 from analyst.ui.turn import Turn
 
 
@@ -173,7 +173,10 @@ st.session_state.drawn_waiting = is_waiting
 question = typed or st.session_state.pop("asked", None)
 if question:
     start.empty()
-    turn = Turn(question, recorded=llm.settings.mode == "replay")
+    is_replay = llm.settings.mode == "replay"
+    if is_replay:  # the page and the file show the wording that was answered
+        question = as_recorded(question)
+    turn = Turn(question, recorded=is_replay)
     history.append(turn)  # before it is answered: a question in between ends this run
     run(turn)
     st.rerun()  # draws the finished turn as it will stay

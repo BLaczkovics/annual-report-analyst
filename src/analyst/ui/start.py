@@ -59,6 +59,7 @@ EVALUATION = (
 )
 # What replay mode can answer.
 RECORDED = (*(question for _, question in (*EXAMPLES, *DECISIONS)), *EVALUATION)
+_APOSTROPHES = str.maketrans(dict.fromkeys("\u2018\u2019\u02bc\u00b4`", "'"))
 CANNOT = (
     "I cannot answer questions about other companies or years, about quarters, forecasts, share"
     " prices or credit ratings, and I give no advice on investments. I look up and calculate"
@@ -74,3 +75,20 @@ def coverage(reports: Mapping[str, Sequence[int]], figures: Mapping[str, Sequenc
         texts = (", ".join(map(str, found)) for found in (figures[company], years))
         lines.append(f"| {company} | {' | '.join(texts)} |")
     return "\n".join(lines)
+
+
+def _bare(question: str) -> str:
+    """The question without what only the hand decides: case, spaces, marks at the end."""
+    words = question.translate(_APOSTROPHES).casefold().split()
+    return " ".join(words).rstrip("?!. ")
+
+
+_BARE = {_bare(question): question for question in RECORDED}
+
+
+def as_recorded(question: str) -> str:
+    """The recorded wording of a question, or the question itself if it is not a recorded one.
+
+    Every word has to be the same. A similar question may be about another company or year.
+    """
+    return _BARE.get(_bare(question), question)
