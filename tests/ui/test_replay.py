@@ -8,7 +8,7 @@ from analyst.llm import LLM
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
-from analyst.ui.start import DECISIONS, EVALUATION, EXAMPLES, RECORDED
+from analyst.ui.start import DECISIONS, EVALUATION, EXAMPLES, RECORDED, as_recorded
 from analyst.ui.turn import Turn
 from evaluation.questions import load
 from tests.ui.test_app import open_page
@@ -103,3 +103,73 @@ def test_only_a_recorded_answer_is_called_recorded() -> None:
     assert Turn("q", seconds=2, is_finished=True).label == "Done in 2.0 s"
     recorded = Turn("q", seconds=2, is_finished=True, recorded=True)
     assert recorded.label == "Recorded answer, replayed in 2.0 s"
+
+
+@pytest.mark.req("PK-7")
+def test_recorded_question_is_found_however_it_is_typed() -> None:
+    for question in RECORDED:
+        bare = question.rstrip("?.")
+        for typed in (
+            question,
+            bare,
+            f"{bare} ?",
+            f"{bare}!",
+            question.lower(),
+            question.upper(),
+            question.replace("'", "\N{RIGHT SINGLE QUOTATION MARK}"),
+            f"  {question.replace(' ', '  ')}\n",
+            question.replace(" ", "\N{NO-BREAK SPACE}"),
+        ):
+            assert as_recorded(typed) == question
+
+
+@pytest.mark.req("PK-7")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What were MOL's total assets in 2024?",
+        "What were MVM's total assets in 2025?",
+        "What were MOL total assets in 2025?",
+        "What were MOL's total assets in 2025 and 2024?",
+        "Is MOL's debt higher than its equity in 2025?",
+        "MVM net debt end 2025?",
+        "Should I buy MVM shares?",
+        "?",
+        "",
+    ],
+)
+def test_question_with_another_word_is_not_a_recorded_one(question: str) -> None:
+    """Company and year must be the same, so nothing that is only similar is taken."""
+    assert as_recorded(question) == question
+    assert question not in RECORDED
+
+
+@pytest.mark.req("PK-7")
+def test_question_typed_in_another_way_is_answered_and_shown_as_recorded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = open_page(monkeypatch, "replay")
+    typed = " what were MOL\N{RIGHT SINGLE QUOTATION MARK}s  total assets in 2025"
+    page.chat_input[0].set_value(typed).run(timeout=30)
+    assert not page.exception and not page.error
+    assert page.chat_message[0].markdown[0].value == EXAMPLES[0][1]
+    assert "HUF 8,193,438 million" in "\n".join(element.value for element in page.markdown)
+
+
+@pytest.mark.req("PK-7")
+def test_recorded_answer_of_another_year_is_never_given(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "replay")
+    question = "what does MOL say about its dependence on Russian crude? 2024"
+    page.chat_input[0].set_value(question).run(timeout=30)
+    assert page.chat_message[0].markdown[0].value == question
+    (error,) = [box.value for box in page.error]
+    assert error.startswith("This question has no recorded answer.")
+    assert "every word" in error
+
+
+@pytest.mark.req("PK-7")
+def test_question_to_a_model_stays_as_it_was_typed(monkeypatch: pytest.MonkeyPatch) -> None:
+    page = open_page(monkeypatch, "live", 1.0, 1.0)
+    typed = "what were MOL's total assets in 2025"
+    page.chat_input[0].set_value(typed).run(timeout=30)
+    assert page.chat_message[0].markdown[0].value == typed
