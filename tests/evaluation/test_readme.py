@@ -1,6 +1,7 @@
 """The README: its links and commands exist, and its results are those of the results files."""
 
 import re
+import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from itertools import product
@@ -215,6 +216,19 @@ def test_first_start_takes_as_long_as_it_did_from_a_fresh_clone(text: str) -> No
     assert f"the quick look answered after {seconds['replay'] / 60:.1f} minutes" in text
     assert f"the full app after {seconds['cpu'] / 60:.0f} minutes" in text
     assert seconds["gpu"] < seconds["cpu"], "Ollama was there already"
+
+
+@pytest.mark.req("DOC-1")
+def test_licence_is_the_same_everywhere_and_leaves_the_reports_out(text: str) -> None:
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert licence.startswith("MIT License\n")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["license"] == "MIT"
+    part = text.split("\n## License\n")[1]
+    assert "[MIT license](LICENSE)" in part
+    assert "does not cover" in part
+    for folder in ("data/", "tests/recordings/", "evaluation/", "docs/evidence/"):
+        assert f"`{folder}`" in part, "holds words or pictures of the reports"
 
 
 @pytest.mark.req("DOC-1")
