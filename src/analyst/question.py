@@ -9,6 +9,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from analyst import dates
+
 _FULL = re.compile(  # not the amount in "HUF 2000 million"
     r"(?<![\d.,])(?<!HUF )(?<!EUR )(?<!USD )((?:19|20)\d\d)"
     r"(?!\d|[.,]\d|\s*(?:%|(?:percent|thousand|million|billion|mn|bn|HUF|EUR|USD)\b))",
@@ -38,13 +40,6 @@ _PEOPLE = re.compile(
     re.IGNORECASE,
 )
 _OPEN = re.compile(r"\b(?:since|from|after)\s+(?:FY\s?)?(\d{4})", re.IGNORECASE)
-_PART_OF_A_YEAR = re.compile(
-    r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|half[- ]year|(?:first|second) half"
-    # "A quarter of the assets" is a share, "a quarter of 2025" is a part of a year.
-    r"|quarter(?:ly|(?! of)|(?<!\ba quarter)(?<!\bone quarter)"
-    r"|(?= of (?:the )?(?:financial |fiscal )?(?:year|FY|20\d\d))))(?![a-z])",
-    re.IGNORECASE,
-)
 _ADVICE = re.compile(
     r"\b(?:should|buy|sell|invest|recommend|will|predict|forecast|today|tomorrow|now|next)\b",
     re.IGNORECASE,
@@ -61,7 +56,13 @@ _YES_OR_NO = re.compile(
     re.IGNORECASE,
 )
 _OPEN_ANSWER = re.compile(r"\b(?:or|which|how|what|why|who|when|where)\b", re.IGNORECASE)
-_AVERAGE = r"\b(?:average|(?:the|a)\s+mean|median|cagr)"
+_AVERAGE = r"\b(?:average|avg|(?:the|a)\s+mean|median|cagr)"
+_CURRENCIES = {
+    "EUR": r"EUR|euros?|€",
+    "USD": r"USD|(?:US )?dollars?|US\$|\$",
+    "HUF": r"HUF|forints?",
+}
+_SCALE = r"(?:thousands?|millions?|billions?|mn|bn|m)"
 _OF_IT = r"(?:annual|yearly|of|for|the|its|value|level|[\w-]+['’]s|20\d\d)"  # noqa: RUF001
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
 _OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
@@ -115,8 +116,9 @@ class Years:
 
 
 def years(question: str, latest: int) -> Years:
-    """Find 2024, FY24, 2024/25, 2024-25, "from 2023 to 2025" and "since 2023"."""
-    text = _SHORT.sub(lambda m: " ".join(f"20{y}" for y in m.groups() if y), question)
+    """Find 2024, FY24, 2024/25, 2024-25, "from 2023 to 2025", "since 2023" and dates."""
+    text = dates.in_words(question)
+    text = _SHORT.sub(lambda m: " ".join(f"20{y}" for y in m.groups() if y), text)
     text = _SECOND.sub(_in_full, text)
     named = [int(year) for year in _FULL.findall(text)]
     meant = set(named)
@@ -150,11 +152,6 @@ def asks_for_people(question: str) -> bool:
 def names_a_period(question: str, period: str) -> bool:
     """Say whether words for a period, as the model quotes them, are in the question."""
     return bool((_words(period) - _NO_PERIOD) & _words(question))
-
-
-def parts_of_a_year(question: str) -> list[str]:
-    """Find quarters and half-years. The statements hold full years only."""
-    return _PART_OF_A_YEAR.findall(question)
 
 
 def companies(question: str, known: Iterable[str]) -> list[str]:
@@ -236,12 +233,32 @@ def is_yes_or_no(question: str) -> bool:
     return bool(_YES_OR_NO.search(question)) and not _OPEN_ANSWER.search(question)
 
 
-def asks_for_an_average(question: str, names: Iterable[str]) -> bool:
-    """Say whether it is an average of this line, which the app does not work out."""
+def other_currency(question: str, own: str) -> bool:
+    """Say whether it wants amounts in another currency than the one of the report."""
+    return any(
+        re.search(
+            rf"\b(?:in|to|into)\s+(?:{_SCALE}\s+(?:of\s+)?)?(?:{signs})(?!\w)"
+            rf"|(?<!\d\s)(?<!\w)(?:{signs})\s*{_SCALE}\b",
+            question,
+            re.IGNORECASE,
+        )
+        for currency, signs in _CURRENCIES.items()
+        if currency != own
+    )
+
+
+def asks_for_a_mean(question: str) -> bool:
+    """Say whether an average is the sum divided by the number, and no median or growth rate."""
+    return not re.search(r"\b(?:median|cagr|weighted)\b", question, re.IGNORECASE)
+
+
+def asks_for_an_average(question: str, names: Iterable[str], company: str = "") -> bool:
+    """Say whether it is an average of this line."""
     line = rf"(?:{'|'.join(map(re.escape, names))})"
-    before = rf"{_AVERAGE}\s+(?:{_OF_IT}\s+)*{line}\b"
+    owner = rf"(?:{re.escape(company)}\s+)?" if company else ""
+    before = rf"{_AVERAGE}\s+(?:{_OF_IT}\s+)*{owner}{line}\b"
     years = r"(?:(?:in|for|from|over)\s+)?(?:20\d\d(?:\s*(?:-|–|to|and)\s*20\d\d)?[\s,]*)?"  # noqa: RUF001
-    after = rf"{line}[\s,]*{years}average\b(?!\s+(?!(?:of|for|over|in)\b)\w)"
+    after = rf"{line}[\s,]*{years}(?:average|avg)\b(?!\s+(?!(?:of|for|over|in)\b)\w)"
     return bool(re.search(rf"{before}|{after}", question, re.IGNORECASE))
 
 
@@ -267,7 +284,7 @@ def is_told(name: str, question: str, texts: Iterable[str], latest: int) -> bool
     figure somebody asked for of another company, an earlier year or a quarter.
     """
     is_past = name.isdigit() and int(name) <= latest
-    if is_past or parts_of_a_year(name) or name in owners(question):
+    if is_past or dates.parts_of_a_year(name) or name in owners(question):
         return False
     return any(_pattern(name).search(text) for text in texts)
 
