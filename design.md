@@ -449,7 +449,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 - `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation, and `docker/gpu.env`, copied to `.env`, adds that file to every command. With `-f` on one command only, the next one started Ollama again on the CPU.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
 - `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. `docker compose up replay` starts the app alone with recorded answers.
-- The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 86 s until the models are ready, every later one 4 s.
+- The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start about 90 s until the models are ready, every later one 4 s.
 - Images are pinned by digest. For models, Ollama offers only the tag, so the ID is compared after the download, and a different one gives a warning.
 - The app's port is open to this machine only, Ollama's not at all. Streamlit's usage statistics are turned off.
 - The reference machine has no Ollama outside Docker. The host case is tested against an Ollama container that publishes its port on the host.
