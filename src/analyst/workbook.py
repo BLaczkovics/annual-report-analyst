@@ -15,6 +15,7 @@ from analyst.types import SCALE_NAMES, Answer, Calculation, Change, Fact, Findin
 _WIDTHS = {"Line as printed": 44, "Sentence": 60, "Words of the report": 60, "Report": 24}
 _BY_NAME = {words(name): definition for name, definition in RATIOS.items()}
 _UNITS = {"percent": "%", "times": "times"}
+_LINK = re.compile(r"(?<!\\)\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)")  # in markdown
 
 
 def workbook(question: str, answer: Answer) -> bytes:
@@ -38,6 +39,8 @@ class _Writer:
         self._book = book
         self._bold = book.add_format({"bold": True, "bottom": 1})
         self._wrap = book.add_format({"text_wrap": True, "valign": "top"})
+        self._bold_right = book.add_format({"bold": True, "bottom": 1, "align": "right"})
+        self._wrap_right = book.add_format({"text_wrap": True, "valign": "top", "align": "right"})
         self._formats = {
             "HUF": book.add_format({"num_format": "#,##0"}),
             "exact": book.add_format({"num_format": "#,##0.00"}),
@@ -48,13 +51,42 @@ class _Writer:
         self._cells: dict[str, str] = {}  # where each printed figure stands
 
     def write_front(self, question: str, answer: Answer) -> None:
+        """The answer with a row for each paragraph, and its tables as cells.
+
+        Their figures stay as the answer writes them, with remarks. The next sheet has the numbers.
+        """
         front = self._book.add_worksheet("Answer")
+        front.ignore_errors({"number_stored_as_text": "A1:XFD1048576"})
         front.set_column(0, 0, 12)
-        front.set_column(1, 1, 110, self._wrap)
-        front.write_string("A1", "Question")
-        front.write_string("B1", question)
-        front.write_string("A2", "Answer")
-        front.write_string("B2", re.sub(r"\\(.)", r"\1", answer.text))  # without markdown escapes
+        front.set_column(1, 1, 80)
+        front.set_column(2, 9, 20)
+        front.write_string("A1", "Question", self._wrap)
+        front.write_string("B1", question, self._wrap)
+        front.write_string("A2", "Answer", self._wrap)
+        row = 1
+        for block in answer.text.split("\n\n"):
+            lines = block.splitlines()
+            if len(lines) > 1 and lines[1].startswith("|--"):
+                row = max(row, 2)  # not beside the word "Answer"
+                self._table(front, row, lines)
+                lines.pop(1)  # is no row of the file
+            else:
+                for number, line in enumerate(lines, row):
+                    front.write_string(number, 1, _readable(line), self._wrap)
+            row += len(lines) + 1
+
+    def _table(self, front: Any, first: int, lines: Sequence[str]) -> None:
+        head, marks, *rest = [
+            re.split(r"(?<!\\)\|", line.removeprefix("|").removesuffix("|")) for line in lines
+        ]
+        right = {column for column, mark in enumerate(marks) if mark.endswith(":")}
+        for row, cells in enumerate([head, *rest], first):
+            for column, cell in enumerate(cells):
+                bold, wrap = self._bold, self._wrap
+                if column in right:
+                    bold, wrap = self._bold_right, self._wrap_right
+                look = wrap if row > first else bold
+                front.write_string(row, column, _readable(cell.strip()), look)
 
     def write_sheets(self, answer: Answer) -> None:
         if facts := behind(answer.figures):
@@ -205,6 +237,14 @@ class _Writer:
             sheet.write_number(row, 4, passage.page_pdf, self._wrap)
             sheet.write_string(row, 5, "not checked by sums", self._wrap)
             sheet.write_url(row, 6, passage.link, string="open the page")
+
+
+def _readable(markdown: str) -> str:
+    """A line of an answer without the signs of markdown."""
+    text = _LINK.sub(r"\1 (\2)", markdown)
+    if text.startswith("- "):
+        text = f"\N{BULLET} {text[2:]}"
+    return re.sub(r"\\(.)", r"\1", text)
 
 
 def _first(fact: Fact) -> str:

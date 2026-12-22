@@ -15,7 +15,7 @@ from analyst.compose import about_figures, below
 from analyst.ratios import RATIOS, Ratio
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
-from analyst.types import Answer, Finding, Passage
+from analyst.types import Answer, Figure, Finding, Passage
 from analyst.workbook import workbook
 
 STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
@@ -235,7 +235,7 @@ def front(text: str) -> list[list[Any]]:
 @pytest.mark.req("UI-6")
 def test_table_of_an_answer_is_a_table_in_the_file() -> None:
     items = ("total_assets", "equity", "cash")
-    figures = [
+    figures: list[Figure] = [
         *(f for c in STORE.companies for i in items for f in lookup_fact(STORE, c, i, YEARS).facts),
         *explain_change(STORE, "MOL", "cash", YEARS).changes,
     ]
@@ -248,7 +248,7 @@ def test_table_of_an_answer_is_a_table_in_the_file() -> None:
         "MOL", "total assets, HUF million", "7,703,125", "8,474,001", "8,193,438",
     ]  # fmt: skip
     assert cells[start + 4][3] == "5,704,646 (restated, first published as 5,975,709)"
-    assert ["Company", "Change in", "2023 to 2024", "2024 to 2025", "2023 to 2025"] in cells
+    assert ["Company", "Change in", "2023 to 2024", "2023 to 2025", "2024 to 2025"] in cells
     assert ["Sources:"] in cells
     (source,) = [row for row in cells if row and row[0].startswith("\N{BULLET} MOL, total assets")]
     assert "PDF page 53 (2023)" in source[0]
