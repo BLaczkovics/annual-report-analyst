@@ -132,11 +132,13 @@ Read the pages before you rely on them. In a test with 20 new questions, the sea
 | synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
 | verify | whether every quote is in its passage, and whether the quote supports the sentence: number, year, sign, unit, direction, cause. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 
+Below the steps, a picture shows all ways through the agent. The ones your question took are bold, with a number if it took one more than once. The line under it says the same in words.
+
 If the model fails while it writes, a note above the answer says so, and what is shown instead. Figures and calculations do not need it.
 
 For each passage there are two scores and a verdict. *Answers* is kept, *same subject* and *unrelated* are dropped. Similarity says how close the meaning is, the reranker how well the passage fits the question. Compare the scores only within one search.
 
-**Proof.** [The steps and passages of one question](evidence/T23/page.png), `tests/graph/test_watch.py`, `tests/ui/test_answers.py`, and `tests/ui/test_model_fails.py`.
+**Proof.** [The steps and passages of one question](evidence/T23/page.png), `tests/graph/test_watch.py`, `tests/ui/test_answers.py`, `tests/ui/test_path.py`, and `tests/ui/test_model_fails.py`.
 
 ## Check a source
 

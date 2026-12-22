@@ -11,7 +11,7 @@ from analyst.llm import LLM, LLMError
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
-from analyst.ui import scroll
+from analyst.ui import path, scroll
 from analyst.ui.comparison import offer_all_figures
 from analyst.ui.show import show_answer, show_passages
 from analyst.ui.start import CANNOT, DECISIONS, EVALUATION, EXAMPLES, as_recorded, coverage
@@ -70,6 +70,15 @@ def show_question(turn: Turn, number: int) -> None:
         st.chat_message("user").markdown(plain(turn.question))
 
 
+def show_path(turn: Turn) -> None:
+    """The way through the graph of the agent, below the steps."""
+    if len(turn.path) > 1:
+        words = path.in_words(turn.path)
+        ways = [(edge.source, edge.target) for edge in analyst.picture().edges]
+        st.graphviz_chart(path.dot(ways, turn.path), alt=words)
+        st.caption(f"The way of this question: {words}. Thin and grey: the other ways it can go.")
+
+
 def show(turn: Turn, number: int) -> None:
     """Draw a turn that has ended. The live one has the same parts in the same places."""
     show_question(turn, number)
@@ -78,6 +87,7 @@ def show(turn: Turn, number: int) -> None:
         with st.status(turn.label, state="complete" if is_whole else "error"):
             for step in turn.steps:
                 st.markdown(step)
+            show_path(turn)
         if turn.error:
             st.error(turn.error)
         for search in turn.searches:

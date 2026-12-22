@@ -4,6 +4,8 @@ import logging
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from langgraph.graph import END, START
+
 from analyst.compose import plain
 from analyst.graph.build import Analyst
 from analyst.llm import LLMError, NotRecorded
@@ -21,6 +23,7 @@ NO_RECORDING = (
 class Turn:
     question: str
     steps: list[str] = field(default_factory=list)  # one line for each, as markdown
+    path: list[str] = field(default_factory=list)  # the nodes in their order, without the search
     seconds: float = 0
     searches: list[SearchResult] = field(default_factory=list)
     answer: Answer | None = None
@@ -43,9 +46,12 @@ class Turn:
     def run(self, analyst: Analyst) -> Iterator[str]:
         """Answer the question. Yields the name of each step that begins."""
         failed = ""  # in any draft: the second one does not repeat everything
+        self.path.append(START)
         try:
             for event in analyst.watch(self.question):
                 if event.state is None or event.seconds is None:
+                    if not event.inside:
+                        self.path.append(event.node)
                     yield event.node
                     continue
                 if event.inside:
@@ -75,4 +81,6 @@ class Turn:
         except Exception as error:  # the question and its steps stay on the page
             logging.exception("The question could not be answered")
             self.error, self.answer = plain(f"{type(error).__name__}: {error}"), None
+        if self.answer:
+            self.path.append(END)
         self.is_finished = True
