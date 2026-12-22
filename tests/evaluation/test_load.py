@@ -5,7 +5,7 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import suppress
-from datetime import datetime
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -160,7 +160,7 @@ def test_graphics_card_is_judged_by_the_samples_of_the_level_only() -> None:
         "2026/12/22 11:00:09.000, 5, 9000",
         "2026/12/22 11:0",
     ]
-    start = datetime(2026, 12, 22, 11, 0, 1).timestamp()
+    start = datetime(2026, 12, 22, 11, 0, 1, tzinfo=UTC).timestamp()  # the clock of a container
     assert graphics_card(lines, start, start + 2) == (90, 7100)
     assert graphics_card(lines, start + 100, start + 200) == (None, None)
 
@@ -205,18 +205,20 @@ def row(number: int, level: int, seconds: float, waiting: float, answer: str = "
 
 @pytest.mark.req("LT-3", "LT-4")
 def test_report_has_every_measure() -> None:
-    rows = [row(n, 1, 2.0 + n, 0) for n in (1, 2, 3)]
+    rows = [row(n, 1, seconds, 0) for n, seconds in enumerate((3.0, 4.0, 5.0, 99.0), 1)]
     rows += [row(n, 2, 12.0 + n, 10, "x" if n < 3 else "other") for n in (1, 2, 3)]
     summaries = [
-        Summary(level=1, queries=3, errors=0, seconds=12, gpu_busy=90, gpu_memory=8000),
+        Summary(level=1, queries=4, errors=0, seconds=111, gpu_busy=90, gpu_memory=8000),
         Summary(level=2, queries=3, errors=0, seconds=30),
     ]
     text = "\n".join(report(rows, summaries))
-    assert "| 1 | 3 | 0 | 4.0 | 5.0 | 5.0 | 5.0 | 15.0 |" in text, (
+    assert "| 1 | 4 | 0 | 4.0 | 99.0 | 99.0 | 99.0 | 2.2 |" in text, (
         "p50, p95, p99, longest, an hour"[:0]
     )
     assert "| 2 | 3 | 0 | 14.0 | 15.0 | 15.0 | 15.0 | 6.0 |" in text
-    assert "| 2 | 10.0 | 4.0 |" in text, "median of waiting and of service"
+    assert "the same 3 queries at every level" in text, "level 1 has one more"
+    assert "| 1 | 4.0 | 5.0 | 0.0 | 4.0 |" in text, "median, longest, waiting, work"
+    assert "| 2 | 14.0 | 15.0 | 10.0 | 4.0 |" in text
     assert "| 1 | 90% | 8,000 MiB |" in text
     assert "| 2 | not measured | not measured |" in text
     assert "At 2 at once, 2 of 3 answers are word for word those of one at a time." in text
