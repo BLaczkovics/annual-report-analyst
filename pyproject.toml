@@ -3,6 +3,7 @@ name = "annual-report-analyst"
 version = "0.1.0"
 description = "Answers questions about annual reports, with a checked source for every figure"
 requires-python = ">=3.12,<3.13"
+license = "MIT"
 # Dependencies are added by the step that first needs them.
 dependencies = [
     "duckdb>=2.0.1,<3",

@@ -198,4 +198,6 @@ All ideas, with their use and a way to measure them: [improvements](docs/improve
 | [`docs/verification.md`](docs/verification.md) | every requirement with its test, its proof and the result |
 | [`requirements.md`](requirements.md), [`design.md`](design.md), [`tasks.md`](tasks.md) | what was planned, why, and in which order it was built |
 
-The reports belong to MOL and MVM. The PDF files are not in this repository: [`ingest/manifest.yaml`](ingest/manifest.yaml) links to them.
+## License
+
+The code and the documents of this project are under the [MIT license](LICENSE). It does not cover the annual reports, which belong to MOL and MVM. Their PDF files are not in this repository: [`ingest/manifest.yaml`](ingest/manifest.yaml) links to them. Text, figures and pictures of single pages from them are in `data/`, `tests/recordings/`, `tests/ingest/`, `evaluation/` and `docs/evidence/`, so that the app and its tests work without a download. The models are not in this repository either, and have licenses of their own.
