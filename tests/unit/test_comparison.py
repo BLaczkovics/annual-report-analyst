@@ -10,11 +10,11 @@ import duckdb
 import openpyxl
 import pytest
 
-from analyst.ratios import RATIOS, words
+from analyst.ratios import RATIOS
 from analyst.store import Store
 from analyst.tools import compute_ratio, lookup_fact
 from analyst.types import Calculation, Fact, Item, StepResult
-from analyst.ui.comparison import comparison
+from analyst.ui.comparison import comparison, title
 from tests.unit.test_workbook import result, rows
 
 DATA = Path(__file__).parents[2] / "data" / "analyst.duckdb"
@@ -81,8 +81,8 @@ def remark(book: openpyxl.Workbook, cell: Any) -> str:
 
 
 def app(store: Store, name: str, company: str, year: int) -> StepResult:
-    ratios = {words(ratio): ratio for ratio in RATIOS}
-    lines = {words(item): item for item in get_args(Item)}
+    ratios = {title(ratio): ratio for ratio in RATIOS}
+    lines = {title(item): item for item in get_args(Item)}
     small = next(key for key in (*ratios, *lines) if key.casefold() == name.casefold())
     if small in ratios:
         return compute_ratio(store, company, ratios[small], [year])
@@ -99,7 +99,7 @@ def printed(figure: Fact | Calculation) -> float:
 @pytest.mark.req("UI-6")
 def test_every_line_and_ratio_has_a_column_for_each_company_and_year(store: Store) -> None:
     found = [(name.casefold(), company, year) for name, company, year, _ in cells(opened(store))]
-    names = [words(name).casefold() for name in (*get_args(Item), *RATIOS)]
+    names = [title(name).casefold() for name in (*get_args(Item), *RATIOS)]
     columns = [(c, year) for c in store.companies for year in store.figure_years[c]]
     assert sorted(found) == sorted((name, *column) for name in names for column in columns)
 
@@ -207,14 +207,14 @@ def test_definitions_have_every_formula_and_remark(store: Store) -> None:
         for row in rows(opened(store), "Definitions")
     }
     for name, ratio in RATIOS.items():
-        text = words(name)
+        text = title(name)
         assert ratio.formula in found[text[0].upper() + text[1:], ""]
     assert "income tax is above zero" in found["Effective tax rate", ""]
     for company in store.companies:
         for item in get_args(Item):
             for fact in lookup_fact(store, company, item, store.years).facts:
                 if fact.remark:
-                    text = words(item)
+                    text = title(item)
                     assert fact.remark in found[text[0].upper() + text[1:], company]
 
 

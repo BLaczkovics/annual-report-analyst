@@ -42,6 +42,14 @@ _READING = {
 }
 
 
+_WRITTEN = {  # as a statement has it
+    "property plant equipment": "property, plant and equipment",
+    "non current": "non-current",
+    "long term": "long-term",
+    "short term": "short-term",
+}
+
+
 def offer_all_figures(store: Store, below_answers: bool = False) -> None:
     """The button for the file, which is only made for those who click it."""
     if not below_answers:
@@ -119,7 +127,7 @@ class _Comparison(Writer):
         for found in ratios:
             for ratio in (ratio for one in found.values() for ratio in one.calculations):
                 facts |= {fact.id: fact for fact in ratio.inputs if fact.id not in facts}
-        names = [_title(fact.key) for fact in facts.values()]
+        names = [title(fact.key) for fact in facts.values()]
         sheet = self.figures([*facts.values()], "Sources", names)
         sheet.set_column(0, 0, 36)
         sheet.set_column(2, 2, 62)
@@ -155,7 +163,7 @@ class _Comparison(Writer):
         figures = {(figure.company, figure.year): figure for figure in given}
         unit = _units(given)
         self._unit_width = max(self._unit_width, len(unit) + 2)
-        sheet.write_string(row, 0, _title(name))
+        sheet.write_string(row, 0, title(name))
         sheet.write_string(row, 1, unit)
         for column, place in enumerate(self._columns, _FIRST):
             if figure := figures.get(place):
@@ -225,11 +233,11 @@ class _Comparison(Writer):
         rows = [("This file", name, "", meaning) for name, meaning in _READING.items()]
         for name, ratio in RATIOS.items():
             only = "".join(f", only if {words(item)} is above zero" for item in ratio.above_zero)
-            rows.append(("Ratio", _title(name), "", f"{ratio.formula}{only}"))
+            rows.append(("Ratio", title(name), "", f"{ratio.formula}{only}"))
         for item, found in lines.items():
             for company, result in found.items():
                 remarks = dict.fromkeys(fact.remark for fact in result.facts if fact.remark)
-                rows += [("Line", _title(item), company, remark) for remark in remarks if remark]
+                rows += [("Line", title(item), company, remark) for remark in remarks if remark]
         for row, texts in enumerate(rows, 1):
             for column, text in enumerate(texts):
                 sheet.write_string(row, column, text, self.wrap)
@@ -287,6 +295,8 @@ def _units(figures: Sequence[Fact | Calculation]) -> str:
     return ", ".join(f"{unit} ({', '.join(companies)})" for unit, companies in units.items())
 
 
-def _title(name: str) -> str:
+def title(name: str) -> str:
     text = words(name)
+    for plain, written in _WRITTEN.items():
+        text = text.replace(plain, written)
     return text[0].upper() + text[1:]
