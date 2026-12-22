@@ -146,11 +146,11 @@ For each passage there are two scores and a verdict. *Answers* is kept, *same su
 
 ## Take an answer into a spreadsheet
 
-**What it does.** Writes an answer into an `.xlsx` file, with ratios and changes as formulas.
+**What it does.** Writes an answer into an `.xlsx` file, with ratios and changes as formulas. The page can show the same tables.
 
-**How to operate it.** Click *Download as a spreadsheet* below the answer.
+**How to operate it.** Click *Download as a spreadsheet* below the answer. To look at it first, open *See the spreadsheet here*.
 
-**What you should see.** A file with up to five sheets:
+**What you should see.** A file with up to five sheets. The page shows all of them except the first:
 
 | Sheet | Content |
 |---|---|
@@ -160,7 +160,7 @@ For each passage there are two scores and a verdict. *Answers* is kept, *same su
 | Lines behind a change | the lines that moved a result, with their effect |
 | Quotes | sentences from the text with the words of the report, marked as not checked by sums |
 
-**Proof.** [The file of one answer](evidence/AC-02-page/answer.xlsx) and `tests/unit/test_workbook.py`.
+**Proof.** [The file of one answer](evidence/AC-02-page/answer.xlsx), `tests/unit/test_workbook.py` and `tests/unit/test_preview.py`.
 
 ## Build the data, or add a report
 

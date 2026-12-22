@@ -143,7 +143,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **UI-3** RAG panel: rewritten query, chunks with scores, which were kept and which were dropped.
 - **UI-4** Ratio answers show formula and inputs.
 - **UI-5** The cited table region is shown as an image.
-- **UI-6** An answer can be downloaded as a spreadsheet: every figure with company, year, page and status, and ratios as formulas on those figures.
+- **UI-6** An answer can be downloaded as a spreadsheet: every figure with company, year, page and status, and ratios as formulas on those figures. The page shows the same tables.
 - **UI-7** Each source links to its page in the original PDF on the publisher's site.
 - **UI-8** Before the first question, the page names the companies and years it knows, shows one example for each kind of question, and says what it cannot answer.
 - **UI-9** A figure quoted from a passage is marked as quoted and not checked by sums, so it cannot be mistaken for a checked one.

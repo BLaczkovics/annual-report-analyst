@@ -156,9 +156,10 @@ def test_spreadsheet_can_be_seen_without_downloading_it(page: AppTest) -> None:
     ask(page, NET_DEBT)
     (box,) = [box for box in page.expander if box.label == SHEETS]
     assert [tab.label for tab in box.tabs] == ["Figures", "Calculations"]
-    figures, results = (tab.markdown[0].value for tab in box.tabs)
-    assert "| Company | Line as printed | Year | Value | Unit |" in figures
-    assert "| net debt |" in results
+    figures, results = (tab.dataframe[0].value for tab in box.tabs)
+    assert [*figures["Value"]] == ["1,254,617", "307,301", "271,030"]
+    assert [*results["Result of"]] == ["net debt"]
+    assert [*results["Result"]] == ["1,290,888"]
 
 
 @pytest.mark.req("UI-2")
@@ -175,6 +176,7 @@ def test_years_of_one_line_share_a_box(page: AppTest) -> None:
     ask(page, "Total assets, equity and cash of MOL and MVM since 2023")
     assert "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |" in words(page)
     assert [box.label for box in page.expander[:-1]] == [
+        SHEETS,
         "Total assets, MOL: 2023, 2024, 2025",
         "Total equity, MOL: 2023, 2024, 2025",
         "Cash and cash equivalents, MOL: 2023, 2024, 2025",
@@ -182,7 +184,7 @@ def test_years_of_one_line_share_a_box(page: AppTest) -> None:
         "Equity, MVM: 2023, 2024, 2025",
         "Cash and cash equivalents, MVM: 2023, 2024, 2025",
     ]
-    assert images(page.expander[0]) == 2, "2024 and 2025 stand on one page"
+    assert images(page.expander[1]) == 2, "2024 and 2025 stand on one page"
 
 
 def draw_boxes(company: str, name: str, years: list[int]) -> None:
@@ -324,7 +326,8 @@ def test_steps_appear_while_the_answer_is_written_and_nothing_old_twice(
     assert new.label == "Working: facts"
     assert [line.value.split("**")[1] for line in new.markdown] == ["plan"]
     assert [box.label for box in page.expander] == [
-        "Total assets, MOL, 2025: HUF 8,193,438 million"
+        SHEETS,
+        "Total assets, MOL, 2025: HUF 8,193,438 million",
     ]
     questions = [m.markdown[0].value for m in page.chat_message if m.name == "user"]
     assert questions == [ASSETS, NET_DEBT]

@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from itertools import groupby
 from pathlib import Path
+from typing import Any
 
 import streamlit as st
 
@@ -22,6 +23,7 @@ from analyst.types import (
     money,
 )
 from analyst.ui.describe import check_line
+from analyst.ui.preview import preview
 from analyst.workbook import workbook
 
 PREVIEW = 300  # characters of a passage
@@ -140,6 +142,20 @@ def _passage(passage: Passage) -> str:
     return f"**{fate}**: {where}, {', '.join(scores)}\n\n> {plain(text)}"
 
 
+def show_sheets(answer: Answer) -> None:
+    """What the file holds, without downloading it."""
+    sheets = preview(answer)
+    with st.expander("See the spreadsheet here"):
+        for tab, table in zip(st.tabs([*sheets]), sheets.values(), strict=True):
+            look: dict[str, Any] = {
+                name: st.column_config.TextColumn(alignment="right") for name in table.numbers
+            }
+            look["Link"] = st.column_config.LinkColumn(display_text="open the page")
+            rows = [dict(zip(table.columns, row, strict=True)) for row in table.rows]
+            tab.dataframe(rows, hide_index=True, column_config=look)
+        st.caption("In the file, results are formulas on the figures.")
+
+
 def show_answer(answer: Answer, question: str, key: str, pages: Path) -> None:
     st.markdown(answer.text)
     if answer.figures or answer.findings:
@@ -150,6 +166,7 @@ def show_answer(answer: Answer, question: str, key: str, pages: Path) -> None:
             key=key,
             on_click="ignore",
         )
+        show_sheets(answer)
     show_figures(answer.figures, pages)
     for finding in answer.findings:
         show_quote(finding)

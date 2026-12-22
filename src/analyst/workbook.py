@@ -21,9 +21,16 @@ def workbook(question: str, answer: Answer) -> bytes:
     buffer = BytesIO()
     # Text of a report that begins with "=" must not become a formula.
     book = xlsxwriter.Workbook(buffer, {"in_memory": True, "strings_to_formulas": False})
-    _Writer(book).write(question, answer)
+    writer = _Writer(book)
+    writer.write_front(question, answer)
+    writer.write_sheets(answer)
     book.close()
     return buffer.getvalue()
+
+
+def write_sheets(book: Any, answer: Answer) -> None:
+    """The sheets behind the first one. The book can also be one that is shown on the page."""
+    _Writer(book).write_sheets(answer)
 
 
 class _Writer:
@@ -40,7 +47,7 @@ class _Writer:
         }
         self._cells: dict[str, str] = {}  # where each printed figure stands
 
-    def write(self, question: str, answer: Answer) -> None:
+    def write_front(self, question: str, answer: Answer) -> None:
         front = self._book.add_worksheet("Answer")
         front.set_column(0, 0, 12)
         front.set_column(1, 1, 110, self._wrap)
@@ -48,6 +55,8 @@ class _Writer:
         front.write_string("B1", question)
         front.write_string("A2", "Answer")
         front.write_string("B2", re.sub(r"\\(.)", r"\1", answer.text))  # without markdown escapes
+
+    def write_sheets(self, answer: Answer) -> None:
         if facts := behind(answer.figures):
             self._figures(facts)
         results = [figure for figure in answer.figures if not isinstance(figure, Fact)]
