@@ -48,7 +48,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ![The page before the first question](evidence/AC-01/start.png)
 
-**What you should see.** First the steps, then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. More than four figures come as a table with a column for each year, changes in a second one, and the sources below.
+**What you should see.** First the steps, then the answer. Your question stays at the top of the window until you scroll. The answer begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. More than four figures come as a table with a column for each year, changes in a second one, and the sources below.
 
 | If you | the app |
 |---|---|
@@ -63,7 +63,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | ask for euros or dollars | says that it does not convert, and gives the amount as printed |
 | name no company | gives the figure for both, or asks you to name one |
 
-**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), and [a figure asked in a real browser](evidence/AC-01/page.png).
+**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), [a figure asked in a real browser](evidence/AC-01/page.png), and [a script that looks where the page stands](evidence/T33/top.py).
 
 ## Ask for a ratio, a change or a calculation
 

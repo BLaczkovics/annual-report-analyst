@@ -11,6 +11,7 @@ from analyst.llm import LLM, LLMError
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
+from analyst.ui import scroll
 from analyst.ui.comparison import offer_all_figures
 from analyst.ui.show import show_answer, show_passages
 from analyst.ui.start import CANNOT, DECISIONS, EVALUATION, EXAMPLES, as_recorded, coverage
@@ -64,9 +65,14 @@ def show_models(llm: LLM) -> None:
         st.success("Models are loaded on the GPU.")
 
 
-def show(turn: Turn, key: str) -> None:
+def show_question(turn: Turn, number: int) -> None:
+    with st.container(key=scroll.name(number)):
+        st.chat_message("user").markdown(plain(turn.question))
+
+
+def show(turn: Turn, number: int) -> None:
     """Draw a turn that has ended. The live one has the same parts in the same places."""
-    st.chat_message("user").markdown(plain(turn.question))
+    show_question(turn, number)
     with st.chat_message("assistant"):
         is_whole = turn.is_finished and not turn.error
         with st.status(turn.label, state="complete" if is_whole else "error"):
@@ -77,12 +83,12 @@ def show(turn: Turn, key: str) -> None:
         for search in turn.searches:
             show_passages(search)
         if turn.answer:
-            show_answer(turn.answer, turn.question, key, PAGES)
+            show_answer(turn.answer, turn.question, f"download-{number}", PAGES)
 
 
-def run(turn: Turn) -> None:
+def run(turn: Turn, number: int) -> None:
     """Answer a question, and show each step as it happens."""
-    st.chat_message("user").markdown(plain(turn.question))
+    show_question(turn, number)
     with st.chat_message("assistant"), st.status("Working", expanded=True) as status:
         shown = 0
         for node in turn.run(analyst):
@@ -165,9 +171,12 @@ else:
         st.warning(f"The text of the reports cannot be searched. {error}")
 
 history: list[Turn] = st.session_state.setdefault("history", [])
+top = st.empty()
+with top:
+    scroll.hold(len(history))
 start = st.empty()  # keeps its place, so nothing of it stays on the page while it is replaced
-for number, turn in enumerate(history):
-    show(turn, key=f"download-{number}")
+for number, turn in enumerate(history, 1):
+    show(turn, number)
 
 is_waiting = st.session_state.get("is_waiting", False)
 typed = st.chat_input(EXAMPLES[0][1], disabled=is_waiting)
@@ -180,7 +189,9 @@ if question:
         question = as_recorded(question)
     turn = Turn(question, recorded=is_replay)
     history.append(turn)  # before it is answered: a question in between ends this run
-    run(turn)
+    with top:
+        scroll.hold(len(history))
+    run(turn, len(history))
     st.rerun()  # draws the finished turn as it will stay
 elif not history:
     with start.container():
