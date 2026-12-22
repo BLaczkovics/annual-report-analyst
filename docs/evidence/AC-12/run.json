@@ -1,0 +1,34 @@
+{
+  "id": "AC-12",
+  "requirements": [
+    "LT-1",
+    "LT-2",
+    "LT-3",
+    "LT-4"
+  ],
+  "date": "2026-12-22T13:09:05+01:00",
+  "seconds": 1.8,
+  "commit": "86f5e2c",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.load",
+    "report",
+    "load"
+  ],
+  "exit_code": 0,
+  "output": "tables.md",
+  "configuration": {
+    "model": "qwen3:8b",
+    "levels": "1,2,4",
+    "measured_on": "8cb4eae"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
