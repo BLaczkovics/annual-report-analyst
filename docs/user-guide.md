@@ -55,7 +55,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | name no year | takes the latest |
 | take something for granted that is not so | says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* |
 | ask for something it has only in a similar form | says that it has no figure for exactly this, and gives the closest |
-| ask for an average of an amount | works it out from the figures of the single years, and shows them. Not for ratios, medians and growth rates: it says so |
+| ask for an average of an amount | works it out from the figures of the single years, and shows them. Not for ratios, medians and growth rates, for figures that no sum checks, or if the question has several periods: it says so |
 | ask for a figure that a company changed in its next report | gives the newer value, and says what was published first |
 | name a company or a year it has no figures for | names what is missing, or asks you to name the company |
 | ask for a part of a year, such as *9M 2025*, *in March* or *at 30 June 2025* | says that the statements have full years and their last day only, and gives no figure. For *why did it fall in June 2025?* it gives the change of the year, and says that it is not for June |
