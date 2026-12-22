@@ -42,6 +42,19 @@ _PLACES = tuple(
         "Azerbaijani?", "Bulgarian?", "Turk(?:ey|ish)", "Kazakh(?:stan)?",
     )
 )  # fmt: skip
+_DIVISION = re.compile(r"\s*(?:business )?division\b", re.IGNORECASE)
+_NO_PART = stems("electric electricity energy natural gas power activity business other indicators")
+_ACTIVITY = re.compile(r"^[A-Z][a-z]+(?: [a-z]+){1,5}$", re.MULTILINE)  # a heading inside a passage
+_BULLET = re.compile(r"\s*(?:•|o\s)")
+_MOVES_CASH = re.compile(  # "reduced the cash flow by", but not "the cash flow was reduced"
+    r"\b(?:reduc|decreas|increas|lower|rais|improv|boost|add|cut)\w*\s(?:[\w’']+\s){0,4}?cash\b",  # noqa: RUF001
+    re.IGNORECASE,
+)
+_COMPARED = re.compile(
+    r"\b(?:compar\w+|than|versus|vs|against|year[- ]on[- ]year|(?:previous|prior|preceding)"
+    r"[- ](?:year|period)|(?:year|period) (?:before|earlier))\b",
+    re.IGNORECASE,
+)
 _CLAUSE = re.compile(r"[;.]\s+(?=[A-Z•])|,?\s+\b(?:while|whereas|alongside)\b")
 _LONGEST_NAME = 80  # letters: a longer line with one number is running text
 
@@ -72,6 +85,8 @@ def _in_general(finding: Finding) -> Iterator[str]:
     if (word := wording.MEANING.search(sentence)) and not wording.MEANING.search(quote):
         yield f"{word[0]!r} adds a meaning that the quote does not have"
     yield from _segment(finding)
+    yield from _narrower(finding)
+    yield from _part_of_a_change(finding)
     yield from _cause(finding)
     said = [one for one in _PLACES if one.search(sentence)]
     if (
@@ -106,24 +121,37 @@ def _segment(finding: Finding) -> Iterator[str]:
         about = re.search(rf"\b{segment}\b", f"{finding.quote} {passage.section}", re.IGNORECASE)
         if about and not said and not is_named:
             yield f"this is about {segment}"
-    yield from _narrower(finding, is_named=bool(said or is_named))
 
 
-def _narrower(finding: Finding, is_named: bool) -> Iterator[str]:
-    """ "EBITDA from renewables was up" became "the EBITDA of the group was up"."""
+def _narrower(finding: Finding) -> Iterator[str]:
+    """ "Sales of the wholesale division rose" became "MVM's sales rose"."""
     sentence, passage = finding.sentence, finding.passage
-    group = rf"\b{passage.company}(?: group)?['’]s\b|\b{passage.company} Group\b"  # noqa: RUF001
-    division = re.search(r"\b(\w+) (?:business )?division\b", passage.section)
-    is_named = is_named or any(place.search(sentence) for place in _PLACES)
-    if not division or is_named or not re.search(group, sentence, re.IGNORECASE):
+    path = [re.sub(r"^[\d.]+\s*", "", one) for one in passage.section.split(" > ")]
+    division = next((one for one in path if _DIVISION.search(one)), "")
+    is_measure = _OF_A_SEGMENT.search(sentence)
+    has_money = any(one.currency or (is_measure and not one.percent) for one in amounts(sentence))
+    if not division or not has_money or any(place.search(sentence) for place in _PLACES):
         return
-    label, values = tables.cells(finding.quote)
-    about = stems(label)
-    if not values and (printed := amounts(finding.quote)):
-        about = prose.near(finding.quote, printed[0], printed)
-    about -= _GENERAL | stems(passage.company) | {"activ", "busin"}
-    if division[1].casefold() not in sentence.casefold() and not about & stems(sentence):
-        yield f"this is about {division[1]}"
+    said, name = stems(sentence), _DIVISION.sub("", division)
+    whole = stems(name)
+    part = stems(path[-1]) - _NO_PART - whole if path[-1] != division else set()
+    is_of_group = re.search(rf"\b{passage.company}\b|\bthe group\b", sentence, re.IGNORECASE)
+    activities = stems(" ".join(_ACTIVITY.findall(passage.text))) - _NO_PART
+    if is_of_group and not said & (whole | part | activities):
+        yield f"this is about {name}"
+    elif part & stems(finding.quote) and not said & part and is_measure:
+        yield f"this is about {path[-1]}"
+
+
+def _part_of_a_change(finding: Finding) -> Iterator[str]:
+    """ "Cash flow is 737 down, because inventories reduced it by 185": 185 is no amount of 2025."""
+    sentence, lines = finding.sentence, finding.passage.text.splitlines()
+    here = first_line(finding)
+    if not (_MOVES_CASH.search(sentence) and amounts(sentence) and _BULLET.match(lines[here])):
+        return
+    lead = " ".join(lines[:here]).split("•")[0]
+    if _COMPARED.search(lead) and not _COMPARED.search(sentence):
+        yield "the list explains a change against the year before: say what it is compared with"
 
 
 def _cause(finding: Finding) -> Iterator[str]:

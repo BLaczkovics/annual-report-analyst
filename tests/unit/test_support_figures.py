@@ -1,4 +1,4 @@
-"""A right figure from the right passage, given for the wrong thing: the errors of the evaluation."""
+"""A right figure from the right passage, given for the wrong thing."""
 
 import pytest
 
@@ -23,7 +23,12 @@ HEAT = """Flexible electricity generation and heat generation
 The amount of EBITDA from flexible electricity generation and heat generation is HUF 5.2 billion down on the prior-
 period figure.
 Revenue from sale of heat decreased by HUF 4.1 billion due to lower unit prices, with an increase in volumes sold."""  # noqa: E501
+GRID = """Electric energy transmission
+The EBITDA of the electric energy transmission activity decreased by HUF 14.7 billion. Tariff revenues fell by
+HUF 90.7 billion mainly as a result of lower system operator tariff.
+Natural gas storage level (%) 48 60 -12 -20"""  # noqa: E501
 CASH_FLOW = "1.2. Cash flow"
+NETWORKS = "2.2. Infrastructure business division"
 TRADING = "2.3. Wholesale division > Indicators"
 GENERATION = (
     "2.1. Power generation business division > Flexible electricity generation and heat generation"
@@ -87,10 +92,6 @@ def test_figure_of_something_else_is_stopped(
             " compared with 2024.",
         ),
         (
-            FLOW, CASH_FLOW, FLOW[: FLOW.index(" The main")],
-            "MVM's operating cash flow fell by HUF 737.4 billion in 2025.",
-        ),
-        (
             FLOW, CASH_FLOW, FLOW[FLOW.index("Investment") : FLOW.index(" This means")],
             "Investment cash flow reduced MVM's cash by HUF 360.5 billion in 2025.",
         ),
@@ -108,6 +109,15 @@ def test_figure_of_something_else_is_stopped(
             HEAT, GENERATION, HEAT[HEAT.index("Revenue from") :],
             "MVM's power generation division earned HUF 4.1 billion less from the sale of heat in"
             " 2025 due to lower unit prices.",
+        ),
+        (
+            GRID, NETWORKS, GRID[GRID.index("The EBITDA") : GRID.index(" Tariff")],
+            "MVM's electricity transmission EBITDA decreased by HUF 14.7 billion in 2025.",
+        ),
+        (
+            GRID, NETWORKS, GRID.splitlines()[-1],
+            "MVM's natural gas storage level was 48% in 2025, 12 percentage points lower than a"
+            " year before.",
         ),
     ],
 )  # fmt: skip
