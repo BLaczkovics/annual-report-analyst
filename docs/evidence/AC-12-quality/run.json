@@ -1,0 +1,30 @@
+{
+  "id": "AC-12-quality",
+  "requirements": [
+    "LT-5"
+  ],
+  "date": "2026-12-22T14:30:06+01:00",
+  "seconds": 0.3,
+  "commit": "3a04f43",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.score",
+    "two-slots"
+  ],
+  "exit_code": 0,
+  "output": "scores.md",
+  "configuration": {
+    "model": "qwen3:8b",
+    "slots": "2",
+    "measured_on": "8bb8346"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
