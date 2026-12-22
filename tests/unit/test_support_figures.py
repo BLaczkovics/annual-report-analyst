@@ -131,8 +131,8 @@ UNITS = """Total investments in the Downstream business unit reached HUF 316 bil
 In 2025, Upstream continued to be a key cash flow contributor of the MOL Group, with HUF 288.9bn (USD 792mn) simplified free cash flow generated.
 Upstream and Downstream together invested HUF 400 billion."""  # noqa: E501
 RENT = (
-    "In the period concerned HUF 177 million income from rental and HUF 229 million direct operating"
-    " expenses arose in relation to the investment properties of the Group."
+    "In the period concerned HUF 177 million income from rental and HUF 229 million direct"
+    " operating expenses arose in relation to the investment properties of the Group."
 )
 FEES = (
     "The amount recognised in profit or loss for 2025 for investment property is HUF 1,349 million"
@@ -171,6 +171,11 @@ def test_figure_of_the_neighbour_is_stopped(
         (RENT, RENT, "Direct operating expenses of MVM's investment properties were HUF 229"
          " million."),
         (FEES, FEES, "MOL's investment property brought HUF 3,582 million of rental income."),
+        (
+            UNITS, UNITS.splitlines()[1],
+            "MOL's exploration and production generated HUF 288.9 billion of simplified free cash"
+            " flow.",
+        ),
     ],
 )  # fmt: skip
 def test_figure_with_its_own_name_passes(text: str, quote: str, sentence: str) -> None:

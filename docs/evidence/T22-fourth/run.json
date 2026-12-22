@@ -1,0 +1,25 @@
+{
+  "id": "T22-fourth",
+  "requirements": [
+    "GR-4"
+  ],
+  "date": "2026-12-22T20:19:03+01:00",
+  "seconds": 0.7,
+  "commit": "c2886f7 with uncommitted changes",
+  "command": [
+    "env",
+    "PYTHONPATH=src:.",
+    "python",
+    "-m",
+    "evaluation.sentences",
+    "fourth"
+  ],
+  "exit_code": 0,
+  "output": "sentences.md",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

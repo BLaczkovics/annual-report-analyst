@@ -18,6 +18,13 @@ from analyst.wording import stems
 _MOL_SEGMENTS = (
     "Upstream", "Downstream", "Gas Midstream", "Consumer Services", "Circular Economy Services",
 )  # fmt: skip
+_ALSO = {  # other words for the same segment
+    "Upstream": "Upstream|exploration|production|E&P",
+    "Downstream": "Downstream|refin|petrochemical",
+    "Gas Midstream": "Midstream|gas transmission|FGSZ",
+    "Consumer Services": "Consumer|retail|service station|filling station",
+    "Circular Economy Services": "Circular|waste",
+}
 _MVM_DIVISIONS = ("Wholesale", "Retail", "Generation", "Infrastructure", "International")
 _OF_A_SEGMENT = re.compile(
     r"\bEBITDA\b|\bEBIT\b|operating profit|\bcapex\b|capital expenditure|revenue", re.IGNORECASE
@@ -44,6 +51,7 @@ _PLACES = tuple(
 )  # fmt: skip
 _DIVISION = re.compile(r"\s*(?:business )?division\b", re.IGNORECASE)
 _NO_PART = stems("electric electricity energy natural gas power activity business other indicators")
+_BECAUSE_OF = re.compile(r"\b(?:due|driven|because|thanks|support\w*|result\w*|offset\w*)\b", re.I)
 _ACTIVITY = re.compile(r"^[A-Z][a-z]+(?: [a-z]+){1,5}$", re.MULTILINE)  # a heading inside a passage
 _BULLET = re.compile(r"\s*(?:•|o\s)")
 _MOVES_CASH = re.compile(  # "reduced the cash flow by", but not "the cash flow was reduced"
@@ -85,6 +93,7 @@ def _in_general(finding: Finding) -> Iterator[str]:
     if (word := wording.MEANING.search(sentence)) and not wording.MEANING.search(quote):
         yield f"{word[0]!r} adds a meaning that the quote does not have"
     yield from _segment(finding)
+    yield from _of_one_segment(finding)
     yield from _narrower(finding)
     yield from _part_of_a_change(finding)
     yield from _cause(finding)
@@ -121,6 +130,20 @@ def _segment(finding: Finding) -> Iterator[str]:
         about = re.search(rf"\b{segment}\b", f"{finding.quote} {passage.section}", re.IGNORECASE)
         if about and not said and not is_named:
             yield f"this is about {segment}"
+
+
+def _of_one_segment(finding: Finding) -> Iterator[str]:
+    """ "Investments in Downstream reached 316" became "the investments of the MOL Group"."""
+    sentence, quote = finding.sentence, finding.quote
+    if finding.passage.company != "MOL" or len(tables.cells(quote)[1]) > 1:
+        return
+    for claimed in amounts(sentence):
+        front = [quote[: one.start] for one in amounts(quote) if one.number == claimed.number]
+        if not claimed.currency or len(front) != 1 or _BECAUSE_OF.search(front[0]):
+            continue
+        named = [one for one in _MOL_SEGMENTS if re.search(rf"\b{one}\b", front[0], re.I)]
+        if len(named) == 1 and not re.search(rf"\b(?:{_ALSO[named[0]]})", sentence, re.I):
+            yield f"this is about {named[0]}"
 
 
 def _narrower(finding: Finding) -> Iterator[str]:

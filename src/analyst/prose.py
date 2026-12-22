@@ -72,6 +72,8 @@ def problems(finding: Finding) -> Iterator[str]:
         is_settled = said and [said] == [_year_in(quote, one, printed) for one in same]
         if len(same) == 1 and not is_settled:
             yield from _something_else(sentence, a, claimed, quote, same[0], printed)
+        if len(same) == len(claimed) == 1:
+            yield from _neighbour(sentence, a, quote, same[0], printed)
     yield from _dates(finding, sentence, quote)
     yield from against_itself(sentence, claimed)
     yield from _direction(sentence, quote, printed, year)
@@ -239,6 +241,25 @@ def _something_else(
         others = near(quote, other, printed)
         if own - others and said & (others - own) and not said & (own - others):
             yield f"{a.digits} is said of something else in the quote"
+
+
+def _neighbour(
+    sentence: str, a: Amount, quote: str, same: Amount, printed: Sequence[Amount]
+) -> Iterator[str]:
+    """ "177 income from rental and 229 expenses" became "a rental income of 229"."""
+    said, own = stems(sentence), _name_behind(quote, same)
+    for other in printed:
+        name = _name_behind(quote, other)
+        is_other = other.currency == same.currency and other.number != same.number
+        if is_other and name - own and own - name and name <= said and not (own - name) & said:
+            yield f"{a.digits} is said of something else in the quote"
+
+
+def _name_behind(text: str, a: Amount) -> set[str]:
+    """What a number counts, if that follows at once: "HUF 177 million income from rental"."""
+    word = r"(?!(?:and|in|for|to|at|as)\b)[a-z]+"
+    found = re.match(rf"\s*{word}(?:\s{word}){{1,2}}", text[a.end :])
+    return stems(found[0]) - _MOVES if found else set()
 
 
 def near(text: str, a: Amount, others: Sequence[Amount]) -> set[str]:
