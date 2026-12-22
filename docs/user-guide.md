@@ -2,7 +2,7 @@
 
 What you can do, how, what you should see, and where the proof is.
 
-**Use the app:** [start it](#start-it) · [ask for a figure](#ask-for-a-figure) · [ratios, changes and calculations](#ask-for-a-ratio-a-change-or-a-calculation) · [search the text](#search-the-text-of-the-reports) · [follow the agent](#follow-what-the-agent-did) · [check a source](#check-a-source) · [spreadsheet](#take-an-answer-into-a-spreadsheet)
+**Use the app:** [start it](#start-it) · [ask for a figure](#ask-for-a-figure) · [ratios, changes and calculations](#ask-for-a-ratio-a-change-or-a-calculation) · [search the text](#search-the-text-of-the-reports) · [follow the agent](#follow-what-the-agent-did) · [check a source](#check-a-source) · [spreadsheet](#take-an-answer-into-a-spreadsheet) · [all figures in one spreadsheet](#take-all-figures-into-a-spreadsheet)
 
 **Add data:** [build the data, or add a report](#build-the-data-or-add-a-report) · [read the statements only](#read-the-statements-of-the-reports)
 
@@ -156,13 +156,31 @@ For each passage there are two scores and a verdict. *Answers* is kept, *same su
 
 | Sheet | Content |
 |---|---|
-| Answer | the question and the answer |
+| Answer | the question and the answer. A table in it is a table here too |
 | Figures | every printed figure with company, year, unit, report, page, status and link. If a company changed a figure later, it says which value came first |
 | Calculations | ratios and changes as formulas on the figures, so you can follow them, or change a figure and see the effect |
 | Lines behind a change | the lines that moved a result, with their effect |
 | Quotes | sentences from the text with the words of the report, marked as not checked by sums |
 
 **Proof.** [The file of one answer](evidence/AC-02-page/answer.xlsx), `tests/unit/test_workbook.py` and `tests/unit/test_preview.py`.
+
+## Take all figures into a spreadsheet
+
+**What it does.** Writes all lines the app can look up, and all ratios it can calculate, into one `.xlsx` file: a row for each, and a column for each company and year. No model is involved, so it also works in replay mode and while the models are still being downloaded.
+
+**How to operate it.** Click *Download all figures as a spreadsheet*, below the examples on the empty page or below the last answer. The first click takes about two seconds, because the file is only made then.
+
+**What you should see.** A file with three sheets:
+
+| Sheet | Content |
+|---|---|
+| Comparison | the balance sheet, the income statement, the cash flow statement and the ratios. Printed figures are blue, and a click opens their page in the PDF. Ratios are formulas on them. Yellow means that the company changed the figure in a later report, grey that there is none. The last column gives the reason, and says what a line has in it that the other company's may not |
+| Sources | every figure with the line as printed, report, page, status and link, and what was published first if the company changed it |
+| Definitions | the formula of each ratio, how each company draws its lines, and what each status means |
+
+The figures and ratios are the ones the app gives in an answer. Payments are negative, as the reports print them, and the formulas count the amount. If you change a figure, the ratios follow, but a formula does not check whether the result still means something. Another company or year in the data gets its own columns.
+
+**Proof.** `tests/unit/test_comparison.py` compares every figure and ratio with the app, and `tests/ui/test_answers.py`.
 
 ## Build the data, or add a report
 
