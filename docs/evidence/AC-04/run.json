@@ -3,9 +3,9 @@
   "requirements": [
     "GR-2"
   ],
-  "date": "2026-12-18T13:27:20+01:00",
-  "seconds": 1.8,
-  "commit": "02c061d",
+  "date": "2026-12-22T18:46:23+01:00",
+  "seconds": 2.2,
+  "commit": "9cc1d12",
   "command": [
     "uv",
     "run",
@@ -24,8 +24,7 @@
   "exit_code": 0,
   "output": "refusals.txt",
   "configuration": {
-    "LLM_MODE": "replay",
-    "LLM_MODEL": "qwen3:8b"
+    "LLM_MODE": "replay"
   },
   "hardware": {
     "cpu": "13th Gen Intel(R) Core(TM) i5-13500",

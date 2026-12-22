@@ -1,0 +1,54 @@
+{
+  "request": {
+    "model": "qwen3:8b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You write queries for a search in the annual reports of MVM for 2025. The search finds passages by meaning and by exact words.\n\nQuestion: What if somebody sues MVM?\n\nWrite three queries. Each has three to eight words that would stand in the heading or the text of a passage that answers the question. People ask in everyday words, so use the terms of accounting standards and the name of the note, table or chapter where an annual report says this. Leave out the company and the year."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 8192,
+      "num_predict": 1024
+    },
+    "format": {
+      "properties": {
+        "queries": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Queries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "queries"
+      ],
+      "title": "Queries",
+      "type": "object"
+    }
+  },
+  "response": {
+    "model": "qwen3:8b",
+    "created_at": "2026-12-22T17:36:23.252555294Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"queries\": [\"Legal Claims and Litigation\", \"Contingent Liabilities Overview\", \"Potential Lawsuits and Exposure\"]}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 540881248,
+    "load_duration": 669960,
+    "prompt_eval_count": 122,
+    "prompt_eval_cached_count": 4,
+    "prompt_eval_duration": 94489000,
+    "eval_count": 26,
+    "eval_duration": 432756000
+  }
+}

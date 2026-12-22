@@ -55,8 +55,8 @@ def test_example_is_asked_with_a_click_and_the_first_page_goes(page: AppTest) ->
     assert not page.exception
     assert page.chat_message[0].markdown[0].value == EXAMPLES[0][1]
     assert "HUF 8,193,438 million" in words(page)
-    assert not page.button
     assert "cannot" not in words(page)
+    assert EXAMPLES[0][0] not in words(page), "no kinds of questions beside an answer"
 
 
 @pytest.mark.req("UI-8", "PK-7")
@@ -161,7 +161,7 @@ def test_error_stays_with_its_question(page: AppTest) -> None:
 def test_years_of_one_line_share_a_box(page: AppTest) -> None:
     ask(page, "Total assets, equity and cash of MOL and MVM since 2023")
     assert "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |" in words(page)
-    assert [box.label for box in page.expander] == [
+    assert [box.label for box in page.expander[:-1]] == [
         "Total assets, MOL: 2023, 2024, 2025",
         "Total equity, MOL: 2023, 2024, 2025",
         "Cash and cash equivalents, MOL: 2023, 2024, 2025",

@@ -225,6 +225,14 @@ def test_states_tell_missing_loaded_and_partly_loaded_models_apart(
     assert client.states() == (ModelState("a:8b", True, 0.75), ModelState("b:latest", True, None))
 
 
+def test_model_named_without_its_tag_is_found(ollama: StandIn, tmp_path: Path) -> None:
+    """Ollama itself reads a short name as the latest one, and lists it with the tag."""
+    client = llm("live", tmp_path, ollama.url, model="a", embedding_model="b")
+    ollama.models["/api/tags"] = [{"name": "a:latest"}, {"name": "b:latest"}]
+    ollama.models["/api/ps"] = [{"name": "a:latest", "size": 4, "size_vram": 4}]
+    assert client.states() == (ModelState("a", True, 1.0), ModelState("b", True, None))
+
+
 def test_loading_already_reads_and_writes_text(ollama: StandIn, tmp_path: Path) -> None:
     """Otherwise the first question would wait for the GPU code to be compiled."""
     ollama.texts = ["", ""]

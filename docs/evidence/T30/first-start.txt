@@ -1,0 +1,20 @@
+=== Sizes on the disk, in GB
+image of the app: 0.9
+image of Ollama: 5.1
+models: 6.4
+NAME             ID              SIZE      MODIFIED   
+qwen3:8b         500a1f067a9f    5.2 GB    5 days ago    
+bge-m3:latest    790764642607    1.2 GB    5 days ago    
+=== Without a graphics card
+models loaded after 20 s
+  qwen3:8b: 0% on a graphics card
+  bge-m3:latest: 0% on a graphics card
+figure: 45 s (plan 37, facts 0, synthesise 7, verify 0)
+  What were MOL's total assets in 2025?
+  MOL's total assets in 2025 were HUF 8,193,438 million (Total assets 2025, MOL annual report 2025, PDF page 199).
+change: 20 s (plan 10, facts 0, calculate 0, synthesise 9, verify 0)
+  How did MOL's operating profit change in 2025?
+  MOL's operating profit fell by HUF 148,384 million (25.4%) (Profit from operation, down from HUF 584,872 million in 2024 to HUF 436,488 million in 2025, MOL annual report 2025, PDF page 197).
+reason: 182 s (plan 15, facts 0, calculate 0, research 93, synthesise 74, verify 0)
+  How did MVM's revenue change in 2025, and what does management give as the reason?
+  MVM's revenue fell by HUF 719,682 million (15.9%) (Sales revenue, down from HUF 4,533,736 million in 2024 to HUF 3,814,054 million in 2025, MVM annual report 2025, PDF page 10).

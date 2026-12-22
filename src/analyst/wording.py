@@ -71,8 +71,9 @@ _RANGE = re.compile(
     re.IGNORECASE,
 )
 MONTH = re.compile(
-    r"\b(?:January|February|March|April|May|June|July|August|September|October|November)\b"
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b"
 )
+YEAR_END = re.compile(r"\b(?:31(?:st)?(?: of)?|(?:the )?end of) December\b", re.IGNORECASE)
 _LIMIT_WITH_NOT = re.compile(
     r"\b(?:not|no|cannot)\s+(?:to |be |fall |have )*(?:more|less|fewer|higher|lower|greater|later"
     r"|earlier|exceed\w*|above|below)\b",

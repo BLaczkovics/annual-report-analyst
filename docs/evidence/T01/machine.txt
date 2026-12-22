@@ -1,4 +1,4 @@
-Recorded: 2026-12-17T15:20:35+01:00
+Recorded: 2026-12-22T18:32:32+01:00
 
 $ uname -r; . /etc/os-release; echo "$PRETTY_NAME"
 6.18.58.1-microsoft-standard-WSL2
@@ -16,27 +16,27 @@ Windows-verzió: 10.0.26300.10251
 $ nproc; free -g | head -2
 20
                total        used        free      shared  buff/cache   available
-Mem:              15           2           0           0          13          13
+Mem:              15           3           3           0           9          12
 
 $ df -h / /mnt/c | cat
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sdd       1007G   44G  913G   5% /
-C:\             953G  840G  114G  89% /mnt/c
+/dev/sdd       1007G   48G  909G   5% /
+C:\             953G  916G   38G  97% /mnt/c
 
 $ nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv
 name, driver_version, memory.total [MiB], memory.used [MiB]
-NVIDIA GeForce RTX 3060, 617.42, 12288 MiB, 1723 MiB
+NVIDIA GeForce RTX 3060, 617.42, 12288 MiB, 1337 MiB
 
 $ docker version --format "client {{.Client.Version}}, server {{.Server.Version}}"; docker compose version
 client 28.0.4, server 29.10.2
 Docker Compose version v5.8.1
 
 $ docker info --format "memory {{.MemTotal}}, cpus {{.NCPU}}"
-memory 16634458112, cpus 20
+memory 16634437632, cpus 20
 
 $ docker run --rm --gpus all ubuntu:24.04 nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv
 name, memory.total [MiB], memory.used [MiB]
-NVIDIA GeForce RTX 3060, 12288 MiB, 1723 MiB
+NVIDIA GeForce RTX 3060, 12288 MiB, 1328 MiB
 
 $ powershell.exe -NoProfile -Command "if (Get-Command ollama -ErrorAction SilentlyContinue) { ollama --version } else { \"ollama: not installed on Windows\" }"
 ollama: not installed on Windows

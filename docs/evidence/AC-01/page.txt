@@ -10,13 +10,13 @@ What were MOL's total assets in 2025?
 smart_toy
 check
 
-Done in 2.2 s
+Done in 2.9 s
 
-plan (1.5 s): MOL, total assets, 2025
+plan (1.8 s): MOL, total assets, 2025
 
 facts (0.0 s): MOL, total assets, 2025 → Total assets 2025: HUF 8,193,438 million
 
-synthesise (0.6 s): chose the figures alone
+synthesise (1.1 s): chose the figures alone
 
 verify (0.0 s): nothing to check
 

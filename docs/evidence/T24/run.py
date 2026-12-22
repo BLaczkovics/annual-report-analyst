@@ -1,4 +1,4 @@
-"""Runs every command of the user guide as it is written there, and says what came out.
+"""Runs the commands of the user guide as they are written there, and says what came out.
 
     PYTHONPATH=. uv run python docs/evidence/T24/run.py
 
@@ -49,11 +49,17 @@ ROWS = [
         f"{IN_DOCKER} evaluation.passages rerankers models/ms-marco-minilm-l6",
         "docker compose exec ollama ollama pull qwen3:1.7b",
         f"{IN_DOCKER} evaluation.models qwen3:8b",
+        f'{IN_DOCKER} evaluation.baseline "What were MOL\'s total assets in 2025?"',
+        f"{IN_DOCKER} evaluation.sums second",
     ],
     [
         "uv run python -m evaluation.questions",
         "uv run python -m evaluation.sentences third",
         "uv run python -m evaluation.calculations",
+        "uv run python -m evaluation.score",
+        "uv run python -m evaluation.timing --lines",
+        "uv run python -m evaluation.load report load",
+        "uv run python -m evaluation.load compare load load-two-slots",
         "LLM_MODE=replay uv run python -m evaluation.plans evaluation",
         f"{IN_DOCKER} evaluation.extraction",
         f"{IN_DOCKER} evaluation.xbrl",
@@ -65,12 +71,14 @@ ROWS = [
     ],
 ]
 STARTS = [
+    "docker compose stop",
     "docker compose down",
     "cp docker/gpu.env .env",
     "docker compose up",
     "docker compose up --build",
     "LLM_SEED=8 docker compose up",
-    "LLM_MODE=replay docker compose up --no-deps app",
+    "docker compose up replay",
+    "docker compose --profile replay down",
 ]
 # With an Ollama on this machine, here a container that publishes its port.
 WITH_OLLAMA = [
@@ -79,6 +87,23 @@ WITH_OLLAMA = [
     "LLM_MODE=record uv run pytest -k real_model",
 ]
 LAST = ["uv run python -m tools.evidence AC-00 --req EV-1 -- uv run python -m evaluation.questions"]
+
+LOAD = f"{IN_DOCKER} evaluation.load run load"
+REPLACES = (
+    "replaces stored results that points by hand or the documents belong to; its own proof is"
+)
+NOT_RUN = {
+    f"{IN_DOCKER} evaluation.answers": f"{REPLACES} AC-11",
+    f"{LOAD} 1 200": f"{REPLACES} AC-12",
+    f"{LOAD} 2 50": f"{REPLACES} AC-12",
+    f"{LOAD} 4 50": f"{REPLACES} AC-12",
+    "docker compose exec ollama timeout 3600 nvidia-smi"
+    " --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1"
+    " > evaluation/results/load/gpu.csv": f"{REPLACES} AC-12",
+    "uv run python -m tools.fresh replay main": "needs a clone of main; its own proof is AC-10",
+    "uv run python -m tools.fresh cpu main": "needs a clone of main; its own proof is AC-10",
+    "uv run python -m tools.fresh gpu main": "needs a clone of main; its own proof is AC-10",
+}
 
 EXPECTED = {FINAL: 1}  # before the release, something is always open
 ORDER = [*FIRST, *(command for row in ROWS for command in row), *STARTS, *WITH_OLLAMA, *LAST]
@@ -98,7 +123,8 @@ def run(command: str) -> tuple[str, int, float]:
         )
         try:
             if " compose up" in command:
-                code = use_page(process, output.fileno())
+                replay = command.endswith(" replay")
+                code = use_page(process, output.fileno(), *(("replay", 8502) if replay else ()))
             else:
                 code = process.wait(1500)
         finally:  # as with Ctrl+C. What it changes can only be put back once it has ended
@@ -111,20 +137,22 @@ def run(command: str) -> tuple[str, int, float]:
     return command, code, seconds
 
 
-def use_page(process: subprocess.Popen[bytes], output: int) -> int:
+def use_page(
+    process: subprocess.Popen[bytes], output: int, service: str = "app", port: int = 8501
+) -> int:
     """Wait for the page and ask a question on it."""
     for _ in range(300):
         if process.poll() is not None:
             return process.returncode or 1  # it should have kept running
         try:
-            urllib.request.urlopen("http://localhost:8501/_stcore/health", timeout=2).close()
+            urllib.request.urlopen(f"http://localhost:{port}/_stcore/health", timeout=2).close()
             break
         except OSError:
             time.sleep(1)
     else:
         return 1
     with (ROOT / "docs/evidence/T24/ask.py").open("rb") as question:
-        ask = ["docker", "compose", "exec", "-T", "app", "python", "-"]
+        ask = ["docker", "compose", "exec", "-T", service, "python", "-"]
         return subprocess.run(
             ask, cwd=ROOT, stdin=question, stdout=output, stderr=output, timeout=300
         ).returncode
@@ -163,7 +191,7 @@ def put_back(before: dict[Path, bytes]) -> str:
 
 def main() -> int:
     text = (ROOT / GUIDE).read_text(encoding="utf-8")
-    if differing := set(commands(text)) ^ set(ORDER):
+    if differing := set(commands(text)) ^ {*ORDER, *NOT_RUN}:
         sys.exit("Only in the guide or only in this script:\n" + "\n".join(sorted(differing)))
     if EXAMPLE.exists():
         sys.exit(f"{EXAMPLE} is there already, and the last command would write into it")
@@ -199,6 +227,9 @@ def main() -> int:
         last = next((line.strip() for line in reversed(log.splitlines()) if line.strip()), "")
         shown = last.replace("|", "\\|")[:140]
         print(f"| `{command}` | {code} | {seconds:.0f} | {shown} |")
+    print("\n| Command that was not run here | Why |\n|---|---|")
+    for command, reason in NOT_RUN.items():
+        print(f"| `{command}` | {reason} |")
     print(f"\nData and recordings after reading all reports again: {read_again}")
     print(f"\nAfter recording again: {recorded}")
     return bool(wrong)

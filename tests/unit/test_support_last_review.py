@@ -148,6 +148,21 @@ def test_long_sentence_keeps_its_not() -> None:
     assert whole_sentence(text.replace("does not", "does"), "expect to pay a penalty.") != text
 
 
+@pytest.mark.req("GR-4", "WW-3")
+@pytest.mark.parametrize(
+    ("sentence", "stopped"),
+    [
+        ("The tender was opened in December 2025.", True),
+        ("The tender was opened in May 2025.", True),
+        ("At 31 December 2025, the tender was open.", False),  # the end of the year of the report
+        ("At the end of December 2025, the tender was open.", False),
+    ],
+)
+def test_december_is_checked_like_other_months(sentence: str, stopped: bool) -> None:
+    quote = "The tender was open at the end of 2025."
+    assert ("is not in the quote" in str(problem(finding(quote, quote, sentence)))) is stopped
+
+
 @pytest.mark.req("GR-4")
 def test_bullets_are_sentences_of_their_own() -> None:
     text = "MOL has not applied:\no IFRS 18 Presentation (effective 2027);\no IFRS 19 Disclosures."

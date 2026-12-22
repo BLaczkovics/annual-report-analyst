@@ -200,6 +200,15 @@ def test_longest_plan_stays_within_the_limit_of_the_graph() -> None:
     assert len(nodes) + 2 < MAX_NODES, "there is room for writing once more"
 
 
+@pytest.mark.req("GR-1", "GR-3")
+def test_graph_can_be_drawn_with_all_its_ways(analyst: Analyst) -> None:
+    drawn = {(edge.source, edge.target) for edge in analyst.picture().edges}
+    steps = ["facts", "calculate", "research"]
+    ways = {(node, to) for node in ["plan", *steps] for to in [*steps, "synthesise"]}
+    ways |= {("__start__", "plan"), ("plan", "__end__"), ("synthesise", "verify")}
+    assert drawn == ways | {("verify", "synthesise"), ("verify", "__end__")}
+
+
 def test_same_step_twice_runs_once() -> None:
     ratio = {"asks": "", "kind": "figure", "company": "MOL", "name": "net_debt", "years": [2025]}
     cash = ratio | {"name": "cash"}

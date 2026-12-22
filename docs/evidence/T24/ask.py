@@ -11,4 +11,4 @@ for step in page.status[-1].markdown:
     print(step.value)
 print(page.expander[-1].label if page.expander else "no answer")
 print("The page answered:", page.status[-1].label)
-sys.exit(not page.status[-1].label.startswith("Done in"))
+sys.exit(not page.status[-1].label.startswith(("Done in", "Recorded answer")))

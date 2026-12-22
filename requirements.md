@@ -9,7 +9,7 @@ Next document: `design.md`.
 
 **Need.** Every figure must be traceable to a page and must be right. A plausible wrong number is worse than no answer.
 
-**Why not plain RAG.** A question like the one above needs two figures from two statements, a calculation, a search of the commentary, and a check that the text agrees with the numbers. One retrieval pass followed by one LLM call does none of the arithmetic and none of the checking. Single-figure lookups do not need an agent, and the graph sends them down a short path.
+**Why not plain RAG.** A question like the one above needs two figures for each year, a calculation, a search of the commentary, and a check that the text agrees with the numbers. One retrieval pass followed by one LLM call does none of the arithmetic and none of the checking. Single-figure lookups do not need an agent, and the graph sends them down a short path.
 
 **Why parse PDFs when XBRL exists.** Listed issuers publish tagged filings, but most annual reports an analyst handles (private companies, subsidiaries, older years) exist only as PDF. ESEF issuers are used here because their tagged filings give an independent answer key to measure PDF extraction against. The chatbot never reads the XBRL.
 
@@ -19,7 +19,7 @@ Next document: `design.md`.
 |---|---|---|
 | D1 | The main graph has five nodes: `plan`, `facts`, `calculate`, `synthesise`, `verify`. The RAG subgraph is called from it. Routing is done by conditional edges. | Each node does one job that can be tested alone. Retrieval is a module of its own, so it is a subgraph and not a sixth node. |
 | D2 | Companies: MOL and MVM, FY2024 and FY2025. Fallback for MVM: Magyar Telekom. | Two groups in the same industry can be compared, and four reports can be checked by hand. |
-| D3 | The processed data (DuckDB file, vector index) is committed. The PDFs are not. | Anyone can start the app and get the same answers without running ingestion. |
+| D3 | The processed data (one DuckDB file with figures, passages and their vectors) is committed. The PDFs are not. | Anyone can start the app and get the same answers without running ingestion. |
 | D4 | The statement of changes in equity is out of scope. | It is a matrix, not a list of lines, and needs a parser of its own. |
 | D5 | A plain-RAG baseline answers the same question set. | Without a comparison, the benefit of an agent is only a claim. |
 
@@ -77,7 +77,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **ING-1** Docling converts the selected pages on CPU and returns tables and text with page and bounding box.
 - **ING-2** Each table cell that holds a figure becomes one typed fact: company, report year, statement, label as printed, canonical line item, period, value, currency, scale, sign as printed, PDF page, printed page, bounding box, parser, status.
 - **ING-3** Numbers are normalised by code, not by an LLM: parentheses and minus variants, thousands separators, dashes for nil, scale taken from the table header, note-reference columns dropped.
-- **ING-4** Canonical line items come from a hand-reviewed mapping table of about 20 items. Unmapped lines are kept under their printed label.
+- **ING-4** Canonical line items come from a hand-reviewed mapping table of 32 items. Unmapped lines are kept under their printed label.
 - **ING-5** Accounting checks: subtotals; assets = liabilities + equity; a cash reconciliation written per company, because the statements differ (MOL counts exchange differences as part of the change and lists overdrafts separately); FY2024 figures against the FY2024 column in the FY2025 report.
 - **ING-6** Status rules:
 
@@ -104,9 +104,9 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 
   | Node | Job | LLM |
   |---|---|---|
-  | `plan` | classify the question; split it into typed steps (`fact`, `ratio`, `narrative`), or reject it as out of scope | yes |
+  | `plan` | classify the question; split it into typed steps (`fact`, `ratio`, `change`, `calculation`, `narrative`), or reject it as out of scope | yes |
   | `facts` | run `fact` steps with `lookup_fact`, including the inputs a ratio needs | no |
-  | `calculate` | run `ratio` steps with `compute_ratio` | no |
+  | `calculate` | run `ratio` steps with `compute_ratio`, `change` steps with `explain_change` and `calculation` steps with `work_out` | no |
   | `synthesise` | write the answer from collected results only | yes |
   | `verify` | check figures and citations | no |
   | `research` (subgraph) | run `narrative` steps | yes |
@@ -206,7 +206,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 - **PR-1** Every requirement is tied to a test, an acceptance case with stored proof, or a named manual check. CI fails if one has none.
 - **PR-2** Acceptance cases are run by a command and store their proof with date, commit, command, configuration and hardware.
 - **PR-3** A generated page lists every requirement with its test, proof and result.
-- **PR-4** All proof is produced again on the released commit.
+- **PR-4** All proof is produced again on the released code. What cannot be repeated is listed with its reason (`docs/evidence/kept.yaml`).
 - **DOC-2** A user guide covers everything a person can do: what it does, how to operate it, what to expect, and where the proof is.
 - **DOC-1** README in English, opening with a short Hungarian summary: what it does, main results, how to start it. Contents: problem, architecture diagram, design decisions and trade-offs, evaluation and load results, known limits, run instructions.
 

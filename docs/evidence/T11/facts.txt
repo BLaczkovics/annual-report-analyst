@@ -1,3 +1,8 @@
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  45%|████▍     | 344/770 [00:00<00:00, 3431.19it/s]
+Loading weights:  90%|█████████ | 695/770 [00:00<00:00, 3474.58it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3468.65it/s]
 mol-2024 income_statement: 64 figures, 0 problems
 mol-2024 other_comprehensive_income: 50 figures, 4 problems
     page 52: 'Profit/(Loss) for the year' stands at another height than (40,893)
@@ -6,7 +11,7 @@ mol-2024 other_comprehensive_income: 50 figures, 4 problems
     page 52: Profit/(Loss) for the year: no figure for 2023, although the row has others
 mol-2024 balance_sheet: 80 figures, 0 problems
 mol-2024 cash_flow: 90 figures, 0 problems
-mol-2024: 25 s
+mol-2024: 27 s
 mol-2025 income_statement: 64 figures, 0 problems
 mol-2025 other_comprehensive_income: 50 figures, 0 problems
 mol-2025 balance_sheet: 80 figures, 0 problems
@@ -25,7 +30,7 @@ mvm-2025 balance_sheet: 86 figures, 2 problems
     page 9: Liabilities Total equity and liabilities: cannot read '3,673,036 5,717,106' for 2025
     page 9: Liabilities Total equity and liabilities: cannot read '3,535,292 5,704,646' for 2024
 mvm-2025 cash_flow: 138 figures, 0 problems
-mvm-2025: 19 s
+mvm-2025: 18 s
 1152 figures
 
 | No. | Report | PDF page | Line | Year | Figure |

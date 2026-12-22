@@ -4,13 +4,18 @@
     "ING-13",
     "ING-7"
   ],
-  "date": "2026-12-17T20:39:29+01:00",
-  "seconds": 93.6,
-  "commit": "5303891 with uncommitted changes",
+  "date": "2026-12-22T18:59:23+01:00",
+  "seconds": 204.8,
+  "commit": "dd22b6e",
   "command": [
-    "python",
-    "-m",
-    "ingest.run"
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "-T",
+    "-e",
+    "ANALYST_DATABASE=/tmp/analyst.duckdb",
+    "ingest"
   ],
   "exit_code": 0,
   "output": "reading.md",

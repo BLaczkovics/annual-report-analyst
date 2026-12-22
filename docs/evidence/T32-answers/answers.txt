@@ -1,0 +1,2 @@
+20 questions, code of 8bb8346 and of this commit.
+Answers with other words: 0

@@ -22,12 +22,24 @@ def connect() -> tuple[LLM, Reranker, Store, Analyst]:
     return llm, reranker, store, Analyst(llm, store, Searcher(llm, reranker, store))
 
 
+def lock(is_waiting: bool) -> None:
+    """Allow no question while a model is not even downloaded.
+
+    The page is built anew only if it already stands there the other way round. While it is being
+    built, the examples and the input come after this, and a question just typed must not get lost.
+    """
+    st.session_state.is_waiting = is_waiting
+    if st.session_state.get("drawn_waiting", is_waiting) != is_waiting:
+        st.rerun()
+
+
 @st.fragment(run_every=5)
 def show_models(llm: LLM) -> None:
     """Say whether the models can be used, and load them if they are not loaded yet."""
     try:
         states = llm.states()
         if missing := [state.name for state in states if not state.installed]:
+            lock(True)
             st.info(
                 f"Waiting for {' and '.join(missing)}. The first start downloads 6.4 GB;"
                 " `docker compose logs -f models` shows how far it is."
@@ -38,8 +50,10 @@ def show_models(llm: LLM) -> None:
                 llm.load()
             states = llm.states()
     except LLMError as error:
+        lock(False)  # the server can come back at any time
         st.error(str(error))
         return
+    lock(False)
     slow = [state.name for state in states if (state.gpu_share or 0) < 1]
     if slow:
         st.warning(f"{' and '.join(slow)}: not completely on a GPU, so answers take much longer.")
@@ -76,7 +90,12 @@ def run(turn: Turn) -> None:
 
 
 def ask_button(question: str) -> None:
-    st.button(question, on_click=st.session_state.update, args=({"asked": question},))
+    st.button(
+        question,
+        on_click=st.session_state.update,
+        args=({"asked": question},),
+        disabled=st.session_state.get("is_waiting", False),
+    )
 
 
 def show_start(store: Store, replay: bool) -> None:
@@ -105,10 +124,11 @@ llm, reranker, store, analyst = connect()
 PAGES = llm.settings.database.parent / "pages"
 if llm.settings.mode == "replay":
     st.info(
-        "Replay mode: answers are recorded, no model is running. Only the questions on the first"
+        "Replay mode: answers are recorded, no model is running. Only the questions offered on this"
         " page can be answered. No published result comes from this mode."
     )
 else:
+    st.session_state.pop("drawn_waiting", None)
     show_models(llm)
     try:
         reranker.load()  # does nothing the second time
@@ -120,7 +140,10 @@ start = st.empty()  # keeps its place, so nothing of it stays on the page while 
 for number, turn in enumerate(history):
     show(turn, key=f"download-{number}")
 
-question = st.chat_input(EXAMPLES[0][1]) or st.session_state.pop("asked", None)
+is_waiting = st.session_state.get("is_waiting", False)
+typed = st.chat_input(EXAMPLES[0][1], disabled=is_waiting)
+st.session_state.drawn_waiting = is_waiting
+question = typed or st.session_state.pop("asked", None)
 if question:
     start.empty()
     turn = Turn(question, recorded=llm.settings.mode == "replay")
@@ -130,3 +153,7 @@ if question:
 elif not history:
     with start.container():
         show_start(store, replay=llm.settings.mode == "replay")
+elif llm.settings.mode == "replay":
+    with st.expander("All recorded questions"):
+        for recorded in RECORDED:
+            ask_button(recorded)

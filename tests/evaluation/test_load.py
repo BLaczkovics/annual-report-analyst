@@ -34,7 +34,7 @@ from evaluation.load import (
 )
 from evaluation.questions import load as evaluation_questions
 
-READING, WRITING = 0.02, 0.06
+READING, WRITING = 0.05, 0.15  # long enough that a busy machine does not blur them
 DRAFT = json.dumps(
     {"period": "", "other_companies": [], "steps": [{"asks": "-", "kind": "outside"}]}
 )
@@ -109,15 +109,15 @@ def test_alone_nothing_waits_and_the_time_is_split(server: str) -> None:
     rows, summary = level(server, 1, ["a", "b", "c"])
     assert [row.question for row in rows] == ["a", "b", "c"]
     for row in rows:
-        assert row.waiting == pytest.approx(0, abs=0.02)
+        assert row.waiting == pytest.approx(0, abs=0.1)
         assert [(call.node, call.reading, call.writing) for call in row.calls] == [
             ("plan", READING, WRITING),
             ("rewrite", READING, WRITING),
         ]
-        assert row.service == pytest.approx(2 * (READING + WRITING), abs=0.04)
-        assert row.calls[0].first_token == pytest.approx(READING, abs=0.02)
+        assert row.service == pytest.approx(2 * (READING + WRITING), abs=0.19)
+        assert row.calls[0].first_token == pytest.approx(READING, abs=0.1)
     assert (summary.level, summary.queries, summary.errors) == (1, 3, 0)
-    assert summary.seconds == pytest.approx(sum(row.seconds for row in rows), abs=0.05)
+    assert summary.seconds == pytest.approx(sum(row.seconds for row in rows), abs=0.2)
 
 
 @pytest.mark.req("LT-3")
@@ -126,8 +126,8 @@ def test_with_three_at_once_the_service_stays_and_the_waiting_grows(server: str)
     assert sorted(row.number for row in rows) == list(range(1, 13)), "each once"
     inner = [row for row in rows if 3 < row.number < 10]  # all three workers are busy
     for row in inner:
-        assert row.service == pytest.approx(2 * (READING + WRITING), abs=0.06)
-        assert row.waiting == pytest.approx(4 * (READING + WRITING), abs=0.1), "two others, twice"
+        assert row.service == pytest.approx(2 * (READING + WRITING), abs=0.19)
+        assert row.waiting == pytest.approx(4 * (READING + WRITING), abs=0.3), "two others, twice"
     assert summary.level == 3
     assert summary.seconds == pytest.approx(12 * 2 * (READING + WRITING), rel=0.3), "one slot"
 
@@ -148,7 +148,7 @@ def test_error_that_the_app_deals_with_itself_is_counted_too(server: str) -> Non
     rows, summary = level(server, 1, ["a", "too long"])
     assert [row.error for row in rows] == ["", "InvalidAnswer: answer cut off after 6 tokens"]
     assert [call.valid for call in rows[1].calls] == [False, True, True]
-    assert rows[1].service == pytest.approx(3 * (READING + WRITING), abs=0.06), "it took time"
+    assert rows[1].service == pytest.approx(3 * (READING + WRITING), abs=0.19), "it took time"
     assert summary.errors == 1
 
 

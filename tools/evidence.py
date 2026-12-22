@@ -20,6 +20,8 @@ from typing import Any
 
 from tools.repo import ROOT, commit
 
+# A loop in a shell goes on after a crash and can still end well.
+CRASH = "Traceback (most recent call last)"
 SETTINGS = ("ANALYST_", "LLM_", "OLLAMA_")
 
 
@@ -66,6 +68,7 @@ def record(
     result = subprocess.run(
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=ROOT
     )
+    exit_code = result.returncode or int(CRASH in result.stdout)
     target = folder / case
     target.mkdir(parents=True, exist_ok=True)
     (target / output_name).write_text(without_folders(result.stdout), encoding="utf-8")
@@ -77,14 +80,14 @@ def record(
         "seconds": round((datetime.now().astimezone() - started).total_seconds(), 1),
         "commit": commit(),
         "command": command,
-        "exit_code": result.returncode,
+        "exit_code": exit_code,
         "output": output_name,
         "configuration": environment | config,
         "hardware": hardware(),
     }
     text = json.dumps(run, indent=2, ensure_ascii=False) + "\n"
     (target / "run.json").write_text(without_folders(text), encoding="utf-8")
-    return result.returncode
+    return exit_code
 
 
 def parse(argv: list[str]) -> argparse.Namespace:

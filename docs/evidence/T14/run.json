@@ -4,10 +4,13 @@
     "ING-8",
     "RAG-6"
   ],
-  "date": "2026-12-17T21:52:02+01:00",
-  "seconds": 2.5,
-  "commit": "b1d9551",
+  "date": "2026-12-22T18:39:48+01:00",
+  "seconds": 13.1,
+  "commit": "9cc1d12",
   "command": [
+    "uv",
+    "run",
+    "--no-sync",
     "python",
     "-m",
     "evaluation.search"
@@ -15,7 +18,7 @@
   "exit_code": 0,
   "output": "searches.md",
   "configuration": {
-    "OLLAMA_BASE_URL": "http://127.0.0.1:11437",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436",
     "embedding": "bge-m3:latest",
     "first": "20"
   },

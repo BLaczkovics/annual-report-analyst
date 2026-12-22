@@ -1,0 +1,26 @@
+{
+  "id": "T32-fixes",
+  "requirements": [
+    "WW-1"
+  ],
+  "date": "2026-12-22T19:10:59+01:00",
+  "seconds": 396.8,
+  "commit": "c548adb",
+  "command": [
+    "env",
+    "PYTHONPATH=.",
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "docs/evidence/T32-fixes/fixes.py"
+  ],
+  "exit_code": 0,
+  "output": "fixes.md",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

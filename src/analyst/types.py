@@ -194,10 +194,13 @@ class Change(BaseModel):
 
     @property
     def _sizes(self) -> tuple[Decimal, Decimal] | None:
-        """Both values as amounts that can grow or shrink, if the line has such a meaning."""
+        """Both values as amounts that can grow or shrink, if the line has such a meaning.
+
+        It has none if a loss became a gain, or an expense an income.
+        """
         old, new = self.old.value, self.new.value
         if any(isinstance(end, Fact) and end.is_turned for end in (self.old, self.new)):
-            return abs(old), abs(new)
+            return (abs(old), abs(new)) if old * new >= 0 else None
         if self.unit != "money":
             return old, new
         return (old, new) if min(old, new) >= 0 else None

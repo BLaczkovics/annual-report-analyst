@@ -20,6 +20,7 @@ import yaml
 from tools.repo import ROOT
 
 GUIDE = Path("docs/user-guide.md")
+REPOSITORY = "https://github.com/BLaczkovics/annual-report-analyst"
 PARTS = ("What it does", "How to operate it", "What you should see", "Proof")
 _BLOCK = re.compile(r"^```bash\n(.*?)^```", re.M | re.S)
 _CODE = re.compile(r"`([^`\n]+)`")
@@ -56,8 +57,13 @@ def problems(text: str, root: Path = ROOT, folder: str = "docs") -> list[str]:
         is_path = re.fullmatch(r"[\w.-]+/[\w./-]*", name) is not None
         if is_path and not (root / name).exists() and not _is_ignored(root, name):
             found.append(f"no such file: {name}")
-    return found + [f"{command}: {wrong}" for command in commands(text)
-                    if (wrong := _wrong(shlex.split(command), root))]  # fmt: skip
+    return found + wrong_commands(text, root)
+
+
+def wrong_commands(text: str, root: Path = ROOT) -> list[str]:
+    """Every command that cannot work as it is written, with the reason."""
+    return [f"{command}: {wrong}" for command in commands(text)
+            if (wrong := _wrong(shlex.split(command), root))]  # fmt: skip
 
 
 def _missing_parts(text: str) -> Iterator[str]:
@@ -104,6 +110,11 @@ def _wrong(words: list[str], root: Path) -> str | None:
         given.append(words[0])
         words = words[1:]
     match words:
+        case ["git", "clone", address]:
+            return None if address == f"{REPOSITORY}.git" else f"not this repository: {address}"
+        case ["cd", folder]:
+            name = REPOSITORY.rsplit("/", 1)[1]
+            return None if folder == name else f"cloning makes no such folder: {folder}"
         case ["cp", source, _]:
             return None if (root / source).exists() else f"no such file: {source}"
         case ["make", target]:

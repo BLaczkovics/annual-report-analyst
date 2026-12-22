@@ -1,46 +1,61 @@
-mol-2024: tables, 42.1 s
-mol-2024: second reading, 0.8 s
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  36%|███▌      | 279/770 [00:00<00:00, 2783.84it/s]
+Loading weights:  72%|███████▏  | 558/770 [00:00<00:00, 2328.32it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 2713.40it/s]
+mol-2024: tables, 34.4 s
+mol-2024: second reading, 0.5 s
 mol-2024: checks, 0.0 s
-mol-2024: passages, 16.0 s
-mol-2024: vectors, 10.0 s
-mol-2025: tables, 21.4 s
-mol-2025: second reading, 0.7 s
+mol-2024: passages, 13.6 s
+mol-2024: vectors, 8.3 s
+mol-2025: tables, 19.7 s
+mol-2025: second reading, 0.6 s
 mol-2025: checks, 0.0 s
-mol-2025: passages, 21.1 s
-mol-2025: vectors, 8.0 s
-mvm-2024: tables, 20.2 s
-mvm-2024: second reading, 0.9 s
+mol-2025: passages, 20.1 s
+mol-2025: vectors, 9.2 s
+mvm-2024: tables, 18.5 s
+mvm-2024: second reading, 0.6 s
 mvm-2024: checks, 0.0 s
-mvm-2024: passages, 15.8 s
-mvm-2024: vectors, 9.6 s
+mvm-2024: passages, 15.6 s
+mvm-2024: vectors, 10.0 s
 mol-2024: unchanged
 mol-2025: unchanged
 mvm-2024: unchanged
-mvm-2025: tables, 23.8 s
-mvm-2025: second reading, 2.1 s
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  46%|████▋     | 358/770 [00:00<00:00, 3578.29it/s]
+Loading weights:  93%|█████████▎| 716/770 [00:00<00:00, 3406.85it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3616.48it/s]
+mvm-2025: tables, 21.1 s
+mvm-2025: second reading, 1.7 s
 mvm-2025: checks, 0.0 s
-mvm-2025: passages, 20.0 s
-mvm-2025: vectors, 10.3 s
-mol-2024: tables, 23.9 s
-mol-2024: second reading, 0.5 s
+mvm-2025: passages, 19.7 s
+mvm-2025: vectors, 10.8 s
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  47%|████▋     | 365/770 [00:00<00:00, 3630.92it/s]
+Loading weights:  95%|█████████▍| 729/770 [00:00<00:00, 3595.59it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3703.59it/s]
+mol-2024: tables, 20.9 s
+mol-2024: second reading, 0.8 s
 mol-2024: checks, 0.0 s
-mol-2024: passages, 14.4 s
-mol-2024: vectors, 8.2 s
-mol-2025: tables, 19.6 s
-mol-2025: second reading, 0.9 s
+mol-2024: passages, 13.8 s
+mol-2024: vectors, 8.9 s
+mol-2025: tables, 19.4 s
+mol-2025: second reading, 0.7 s
 mol-2025: checks, 0.0 s
-mol-2025: passages, 20.8 s
-mol-2025: vectors, 8.1 s
-mvm-2024: tables, 19.3 s
+mol-2025: passages, 21.5 s
+mol-2025: vectors, 8.4 s
+mvm-2024: tables, 19.6 s
 mvm-2024: second reading, 0.6 s
 mvm-2024: checks, 0.0 s
-mvm-2024: passages, 16.2 s
-mvm-2024: vectors, 9.8 s
-mvm-2025: tables, 19.2 s
-mvm-2025: second reading, 1.8 s
+mvm-2024: passages, 15.1 s
+mvm-2024: vectors, 10.0 s
+mvm-2025: tables, 19.5 s
+mvm-2025: second reading, 1.7 s
 mvm-2025: checks, 0.0 s
-mvm-2025: passages, 20.3 s
-mvm-2025: vectors, 10.4 s
+mvm-2025: passages, 20.1 s
+mvm-2025: vectors, 10.6 s
 ## The only change between the first and the second run
 
 ```diff
@@ -102,6 +117,10 @@ mol-2024, mol-2025, mvm-2024: unchanged, not read again
 | **all** |  | 1160 | 1100 | 28 | 32 | 0 | 332 | 0 | 0 |
 
 ## Wrong, or impossible because a line was not read
+
+none
+
+## Printed differently in two statements
 
 none
 
@@ -168,12 +187,12 @@ none
 
 | Report | Stage | Pages | Seconds | per page |
 |---|---|---|---|---|
-| mvm-2025 | tables | 5 | 23.8 | 4.77 |
-| mvm-2025 | second reading | 5 | 2.1 | 0.42 |
+| mvm-2025 | tables | 5 | 21.1 | 4.21 |
+| mvm-2025 | second reading | 5 | 1.7 | 0.34 |
 | mvm-2025 | checks | 5 | 0.0 | 0.00 |
-| mvm-2025 | passages | 213 | 20.0 | 0.09 |
-| mvm-2025 | vectors | 213 | 10.3 | 0.05 |
-| **all** | | | 56.2 | |
+| mvm-2025 | passages | 213 | 19.7 | 0.09 |
+| mvm-2025 | vectors | 213 | 10.8 | 0.05 |
+| **all** | | | 53.3 | |
 
 ## Compared with one run that reads all reports from scratch
 

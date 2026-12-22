@@ -1,0 +1,4 @@
+page opened: Waiting for qwen3:8b and bge-m3:latest. The first start downloads 6.4 GB; docker compose logs -f models shows how far it is.
+the examples and the input are locked
+unlocked by itself 1128 s later, without a reload
+the page says: qwen3:8b and bge-m3:latest: not completely on a GPU, so answers take much longer.

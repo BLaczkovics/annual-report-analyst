@@ -180,3 +180,20 @@ def test_graphics_card_works_on_two_requests_at_once() -> None:
     card = compose("docker-compose.gpu.yml")["services"]["ollama"]["environment"]
     assert processor["OLLAMA_NUM_PARALLEL"] == "1"
     assert card == {"OLLAMA_NUM_PARALLEL": "${OLLAMA_NUM_PARALLEL:-2}"}, "1 repeats the first test"
+
+
+@pytest.mark.req("PK-4", "PK-6")
+def test_download_that_breaks_off_goes_on_by_itself() -> None:
+    """Nothing can be asked before the models are there, so a lost connection must not end it."""
+    assert compose("docker-compose.yml")["services"]["models"]["restart"] == "on-failure"
+
+
+@pytest.mark.req("PK-6")
+def test_app_can_read_its_files_whatever_modes_the_clone_has() -> None:
+    """With a strict umask a clone is readable for its owner only, and COPY keeps that."""
+    text = (ROOT / "Dockerfile").read_text("utf-8")
+    for start in ("FROM base AS reader", "FROM base AS app"):
+        stage = text.split(start)[1].split("\nFROM ")[0]
+        copied = [line for line in stage.splitlines() if re.match(r"COPY (?!--from)", line)]
+        assert copied
+        assert all(line.startswith("COPY --chown=analyst ") for line in copied)

@@ -104,6 +104,21 @@ def planned(question: str, written: Draft, store: Store = STORE) -> tuple[list[s
             draft("figure MVM cash 2024 2025", "2024/25"),
             ["fact MVM cash 2024 2025"],
         ),
+        (
+            "How did MVM's revenue change in 2024-25?",
+            draft("change MVM revenue 2024 2025", "2024-25"),
+            ["change MVM revenue 2024 2025"],
+        ),
+        (
+            "MVM cash FY24–25",  # noqa: RUF001
+            draft("figure MVM cash 2024 2025", "FY24-25"),
+            ["fact MVM cash 2024 2025"],
+        ),
+        (
+            "MOL cash on 2024-12-31",
+            draft("figure MOL cash 2024", "2024-12-31"),
+            ["fact MOL cash 2024"],
+        ),
         # No year, so the latest one, unless words name a period.
         ("cash MOL", draft("figure MOL cash 2023 2024 2025", "none"), ["fact MOL cash 2025"]),
         (
@@ -301,6 +316,16 @@ def test_question_is_refused_with_the_reason(question: str, written: Draft, text
             draft("figure MOL cash 2023 2024 2025", "since 2019", "OMV"),
             ["OMV", "2019"],
         ),
+        (
+            "Is a quarter of MOL's total assets equity?",
+            draft("figure MOL equity 2025", ""),
+            [],
+        ),
+        (
+            "If HUF 2000 million were paid out, how much of MOL's cash in 2025 would be left?",
+            draft("figure MOL cash 2025", "in 2025"),
+            [],
+        ),
     ],
 )
 def test_what_is_missing_is_named_beside_the_answer(
@@ -309,6 +334,14 @@ def test_what_is_missing_is_named_beside_the_answer(
     state, _ = nodes(Planner(written), STORE).plan({"question": question})
     assert "answer" not in state
     assert state["plan"].not_covered == missing
+
+
+@pytest.mark.req("GR-2", "GR-6")
+@pytest.mark.parametrize("period", ["in the third quarter of 2025", "for a quarter of 2025"])
+def test_figure_for_a_quarter_is_refused(period: str) -> None:
+    planner = Planner(draft("figure MOL cash 2025", "2025"))
+    state, _ = nodes(planner, STORE).plan({"question": f"MOL's cash {period}"})
+    assert (state["plan"].refusal, state["plan"].not_covered) == ("not_covered", ["quarter"])
 
 
 class Other(Store):

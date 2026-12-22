@@ -7,19 +7,18 @@
     "RAG-4",
     "RAG-5"
   ],
-  "date": "2026-12-20T15:16:27+01:00",
-  "seconds": 4.6,
-  "commit": "c10d204",
+  "date": "2026-12-22T18:46:23+01:00",
+  "seconds": 4.4,
+  "commit": "9cc1d12",
   "command": [
     "sh",
     "-c",
-    "for x in \"What if somebody sues MVM?|MVM\" \"Does MOL hold any cryptocurrencies?|MOL\"; do echo \"## ${x%|*}\"; echo; uv run --no-sync python -m analyst.rag \"${x%|*}\" \"${x#*|}\" 2025; echo; done"
+    "set -e; for x in \"What if somebody sues MVM?|MVM\" \"Does MOL hold any cryptocurrencies?|MOL\"; do echo \"## ${x%|*}\"; echo; uv run --no-sync python -m analyst.rag \"${x%|*}\" \"${x#*|}\" 2025; echo; done"
   ],
   "exit_code": 0,
   "output": "traces.md",
   "configuration": {
-    "LLM_MODE": "replay",
-    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+    "LLM_MODE": "replay"
   },
   "hardware": {
     "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
