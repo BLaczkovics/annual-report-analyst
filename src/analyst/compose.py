@@ -1,7 +1,7 @@
 """Puts the answer together. The model has chosen and quoted; code writes every figure."""
 
 import re
-from collections.abc import Collection, Iterator, Sequence
+from collections.abc import Iterator, Sequence
 from decimal import Decimal
 
 from analyst import question as read
@@ -102,17 +102,15 @@ def _averages(question: str, figures: Sequence[Figure]) -> str:
     Figures that no sum checks are not calculated with.
     """
     lines: dict[tuple[str, str], dict[int, Fact | Calculation]] = {}
-    names: dict[tuple[str, str], Collection[str]] = {}
     for figure in figures:
         ends = (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
         if read.asks_for_an_average(question, all_names(figure), figure.company):
             lines.setdefault((figure.company, name(figure)), {}).update({e.year: e for e in ends})
-            names[figure.company, name(figure)] = all_names(figure)
     sentences = []
     for (company, what), by_year in lines.items():
-        asked = read.years_to_average(question, names[company, what], company, max(by_year))
-        if asked is None:
-            return ""
+        asked = read.years_to_average(question, max(by_year))
+        if asked is None or any(min(by_year) < y < max(by_year) for y in asked - by_year.keys()):
+            return ""  # it is not clear which years are meant, or one between them is missing
         years = sorted(year for year in by_year if not asked or year in asked)
         found = [by_year[year] for year in years]
         if len(found) < 2 or any(figure.unit != "money" for figure in found):

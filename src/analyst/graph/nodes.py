@@ -447,7 +447,9 @@ class Nodes:
             reason = FULL_YEARS if {*missing} & {*parts_of_a_year(question)} else ""
             parts.append(plain(f"Not in the reports I have: {'; '.join(missing)}.{reason}"))
         if figures and (months := months_beside_an_event(question)):
-            parts.append(f"The figures are for full years, not for {' or '.join(months)}.")
+            parts.append(
+                f"The figures are for full years and their last day, not for {' or '.join(months)}."
+            )
         if plan.full:
             parts.append(FULL)
         parts += below([*figures, *added])

@@ -17,7 +17,7 @@ _YEAR = r"(?:['’]?\d\d|(?:19|20)\d\d)(?!\d)"  # noqa: RUF001
 _THE_YEAR = r"(?:the )?(?:financial |fiscal )?(?:year|period|FY\s?\d\d|20\d\d)"
 _DAY = r"\d{1,2}(?:st|nd|rd|th)?"
 _NOT_THE_LAST = r"(?:[1-9]|[12]\d|30)(?:st|nd|rd|th)?"  # days of December
-_TO = r"\s*(?:to|until|till|through|and|-|–)\s*"  # noqa: RUF001
+_TO = r"\s*(?:(?:up\s+)?to|until|till|through|and|-|–)\s*"  # noqa: RUF001
 
 # How dates are written
 _DAY_FIRST = re.compile(r"(?<![\d.,])(\d{1,2})([./-])\s?(\d{1,2})\2\s?((?:19|20)?\d\d)(?!\d)\.?")
@@ -47,7 +47,8 @@ _FIRST_DAY = re.compile(
 # Periods that are a whole year, or run from its beginning
 _WHOLE_YEAR = re.compile(
     rf"\b(?:0?1(?:st)?\s+)?jan(?:uary)?(?:\s+1(?:st)?\b,?)?(?:\s+20\d\d)?{_TO}"
-    r"(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+)?dec(?:ember)?\b"
+    r"(?:(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+)?dec(?:ember)?\b"
+    r"|(?:the\s+)?end\s+of\s+(?:the\s+(?:financial\s+|fiscal\s+)?year|20\d\d)\b)"
     rf"|\b(?:the\s+)?(?:beginning|start)(?:\s+of\s+[\w ]{{2,20}}?)?{_TO}(?:the\s+)?end\b"
     r"|\b(?:since|from)\s+(?:the\s+)?(?:beginning|start)\s+of\b"
     r"|\bsince\s+(?:0?1(?:st)?\s+)?jan(?:uary)?\b(?:\s+1(?:st)?\b,?)?"
@@ -115,10 +116,21 @@ _FLOWS = re.compile(  # in the course of a year, whatever else the question name
     rf"{_MOVED.pattern}|\b(?:capex|capital expenditures?|depreciation|dividends?|cash flows?)\b",
     re.IGNORECASE,
 )
+_BALANCE = r"(?:cash|debt|(?:fixed |total )?assets|liabilities|equity|borrowings|loans|inventories)"
+_CHANGE = (
+    r"(?:chang|develop|evolv|mov|ris|rose|grow|grew|increas|fall|fell|declin|decreas|drop|reduc)\w*"
+)
+_BALANCE_CHANGES = re.compile(  # then it begins with the year before, whatever flow is named too
+    rf"(?<!\bon )(?<!\bof )(?<!fixed )\b{_BALANCE}\s+(?:position\s+)?{_CHANGE}"
+    rf"|\b{_CHANGE}\s+(?:in|of)\s+(?:[\w'’]+\s+){{0,3}}?{_BALANCE}\b(?! flow)",  # noqa: RUF001
+    re.IGNORECASE,
+)
 _WHY = re.compile(r"\b(?:why|reasons?|explain\w*|dr[io]ve\w*)\b", re.IGNORECASE)
 _AMOUNT_IN_A_MONTH = re.compile(  # an event does not change which month is asked for
     rf"\b(?:{_RESULT}|cash|debt|equity|assets|capex)\s+(?:in|for|during)\s+"
-    rf"((?:{_DAY}\s+(?:of\s+)?)?{_MONTH}(?:\s+{_YEAR})?)",
+    rf"((?:{_DAY}\s+(?:of\s+)?)?{_MONTH}(?:\s+(?:of\s+)?{_YEAR})?)"
+    # "The sale of assets in June 2025 affected ..." is the event itself
+    rf"(?!(?:\s+(?:of\s+)?{_YEAR})?\s+(?:(?:ha[sd]|have)\s+)?(?:affect\w*|on\s+(?!\d)))",
     re.IGNORECASE,
 )
 _EVENT = re.compile(  # a month in such a question can be the time of an event
@@ -154,7 +166,8 @@ def as_years(question: str) -> str:
     So the change of cash since January 2024 begins with the figure of 2023.
     """
     text = in_words(question)
-    before = 1 if _ON_A_DAY.search(text) and not _FLOWS.search(text) else 0
+    is_balance = _BALANCE_CHANGES.search(text) or not _FLOWS.search(text)
+    before = 1 if _ON_A_DAY.search(text) and is_balance else 0
     text = _FIRST_DAY.sub(lambda m: f"{m[1]} {int(m[2]) - before}", text)
     return _LAST_DAY.sub("", text)
 
@@ -167,7 +180,12 @@ def parts_of_a_year(question: str) -> list[str]:
     found = [match[0] for match in _PART.finditer(text)]
     if _EVENT.search(text):
         if not _WHY.search(text):
-            found += [match[1] for match in _AMOUNT_IN_A_MONTH.finditer(text)]
+            found += [
+                match[1]
+                for match in _AMOUNT_IN_A_MONTH.finditer(text)
+                # Beside a year of its own, the month can be the time of the event
+                if not re.search(r"\b20\d\d\b", text[: match.start(1)] + text[match.end(1) :])
+            ]
         found += [match[1] for match in _ON_A_DATE.finditer(text) if match[1] not in found]
     else:
         found += [match[0].strip() for match in _IN_A_MONTH.finditer(text)]
