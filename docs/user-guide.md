@@ -63,7 +63,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | ask for euros or dollars | says that it does not convert, and gives the amount as printed |
 | name no company | gives the figure for both, or asks you to name one |
 
-**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), [a figure asked in a real browser](evidence/AC-01/page.png), and [a script that looks where the page stands](evidence/T33/top.py).
+**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), [a figure asked in a real browser](evidence/AC-01/page.png), and [a script that looks where the page stands](evidence/T37/top.py).
 
 ## Ask for a ratio, a change or a calculation
 

@@ -1,4 +1,4 @@
-"""The page is told where to begin. `docs/evidence/T33/top.py` looks at it in a real browser."""
+"""The page is told where to begin. `docs/evidence/T37/top.py` looks at it in a real browser."""
 
 import pytest
 from streamlit.testing.v1 import AppTest

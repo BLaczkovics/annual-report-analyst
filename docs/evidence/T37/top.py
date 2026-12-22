@@ -1,7 +1,7 @@
 """Look in a browser where the page stands: when it opens, after answers, and after scrolling.
 
 uvx playwright install --with-deps chromium-headless-shell
-uv run --no-project --with playwright python docs/evidence/T33/top.py [ADDRESS]
+uv run --no-project --with playwright python docs/evidence/T37/top.py [ADDRESS]
 
 The address is http://localhost:8501 if none is given. The questions are recorded ones, so the app
 can also run in replay mode. Ends with 1 if the title or a question is not visible at 1366 x 768.
