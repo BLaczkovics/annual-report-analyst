@@ -1,6 +1,7 @@
 """The README: its links and commands exist, and its results are those of the results files."""
 
 import re
+from collections.abc import Sequence
 from statistics import median
 
 import pytest
@@ -19,7 +20,7 @@ def text() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def spread(values: list[float], form: str = "{:g}") -> str:
+def spread(values: Sequence[float], form: str = "{:g}") -> str:
     low, high = (form.format(edge) for edge in (min(values), max(values)))
     return low if low == high else f"{low} to {high}"
 
