@@ -67,6 +67,7 @@ class StandIn:
             "message": {"role": "assistant", "content": self.texts.pop(0)},
             "done_reason": self.done_reason,
             "total_duration": 2_500_000_000,
+            "prompt_eval_duration": (2.5 - self.writing_seconds) * 1e9,
             "eval_duration": self.writing_seconds * 1e9,
             "prompt_eval_count": 40,
             "eval_count": 12,
