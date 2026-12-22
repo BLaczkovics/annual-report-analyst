@@ -1,4 +1,4 @@
-75 commits announce a failing test. In 75 of them tests failed that pass in a later commit.
+77 commits announce a failing test. In 77 of them tests failed that pass in a later commit.
 
 | Commit | What the test asks for | Failed | Pass from | Note |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@
 | `482771d` | Failing tests: forms of amounts and pages, and answers that are right to say no (T25) | 16 | `f77210a` | 1 renamed or removed since |
 | `7c57de1` | Failing tests: calculations with any lines, known lines before the text, years in words (T26) | 24 | `7a2d84b` |  |
 | `6d4f85c` | Failing tests: the first search also uses the words of a report (T26) | 3 | `d919c9b` |  |
-| `a88df9e` | Failing tests: useful quotes are shown, no header-only passages for the plain RAG (T26) | 9 | `c548adb` |  |
+| `a88df9e` | Failing tests: useful quotes are shown, no header-only passages for the plain RAG (T26) | 9 | `8fae87b` |  |
 | `9d8ceef` | Failing test: the name of a ratio is that ratio (T26) | 9 | `2dcd608` |  |
 | `e9b83f6` | Failing test: the line in the words of the question is taken (T26) | 2 | `747eeca` |  |
 | `618567f` | Failing tests: comparisons and averages are no calculation (T26) | 5 | `fdb0e7a` |  |
@@ -77,3 +77,5 @@
 | `c179d50` | Failing tests: 2024-25 read as one year, a changed sign, missing names, December, drawing the graph (T32) | 9 | `ee50b47` |  |
 | `595b293` | Failing tests: proof of older code is found, and kept only with a reason (T32) | 1 | `497e8ae` | 1 of them whole files that need new code |
 | `e7a64c5` | Failing tests: a crash that a command hides is stored as a success (T32) | 1 | `b1284cf` | 1 of them whole files that need new code |
+| `bee00bb` | Failing tests: the spreadsheet can be seen on the page | 1 | `8f31ec3` | 1 of them whole files that need new code |
+| `5d9a7e1` | Failing tests: a change of the page concerns only the proofs of the page | 3 | `c98ba8e` |  |
