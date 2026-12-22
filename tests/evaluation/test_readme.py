@@ -205,6 +205,18 @@ def test_sizes_and_times_without_a_graphics_card_are_as_measured(text: str) -> N
     assert f"about {seconds['reason'] / 60:.0f} minutes for a question with a reason" in text
 
 
+@pytest.mark.req("PK-6")
+def test_first_start_takes_as_long_as_it_did_from_a_fresh_clone(text: str) -> None:
+    seconds = {}
+    for mode in ("replay", "cpu", "gpu"):
+        log = (ROOT / f"docs/evidence/AC-10-{mode}/start.md").read_text(encoding="utf-8")
+        assert "HUF 8,193,438 million" in log
+        seconds[mode] = int(re.findall(r"first answer: (\d+) s after the start", log)[0])
+    assert f"The quick look answered after {seconds['replay'] / 60:.1f} minutes" in text
+    assert f"the full app after {seconds['cpu'] / 60:.0f} minutes" in text
+    assert seconds["gpu"] < seconds["cpu"], "Ollama was there already"
+
+
 @pytest.mark.req("DOC-1")
 def test_next_steps_are_the_first_three_improvements(text: str) -> None:
     rows = (ROOT / "docs/improvements.md").read_text(encoding="utf-8").splitlines()
