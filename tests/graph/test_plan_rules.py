@@ -381,6 +381,13 @@ def test_figure_for_a_quarter_is_refused(period: str) -> None:
         ("average revenue per month in 2025", "per month"),
         ("cash generated in December 2025", "December 2025"),
         ("cash on Dec 30, 2025", "Dec 30, 2025"),
+        ("cash after the dividend at 30 June 2025", "30 June 2025"),
+        ("cash 2025 June", "2025 June"),
+        ("revenue in summer 2025", "summer"),
+        ("revenue 6 mths 2025", "6 mths"),
+        ("March revenue 2025", "March revenue"),
+        ("interim profit 2025", "interim profit"),
+        ("weekly revenue 2025", "weekly"),
     ],
 )
 def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
@@ -415,11 +422,13 @@ def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
         "debt due within 12 months of 31 December 2024",
         "debt due within 6 months of the reporting date 2024",
         "revenue in 2024 despite the October 2024 fire",
-        "net profit for 2024, as published in March 2025",
+        "net profit for 2024, as published in March",
         "cash 2024, and is it above HUF 819M",
         "cash 31.12.24",
         "revenue YE 31 December 2024",
         "revenue 01-Jan-2024 to 31-Dec-2024",
+        "revenue for the year ending in December 2024",
+        "cash Dec 24",
     ],
 )
 def test_end_of_a_year_and_a_whole_year_are_no_part_of_it(asked: str) -> None:
