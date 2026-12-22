@@ -1,5 +1,7 @@
 """The Streamlit page."""
 
+from collections.abc import Sequence
+
 import streamlit as st
 
 from analyst.compose import plain
@@ -10,7 +12,7 @@ from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
 from analyst.ui.show import show_answer, show_passages
-from analyst.ui.start import CANNOT, EXAMPLES, RECORDED, coverage
+from analyst.ui.start import CANNOT, DECISIONS, EVALUATION, EXAMPLES, coverage
 from analyst.ui.turn import Turn
 
 
@@ -98,24 +100,49 @@ def ask_button(question: str) -> None:
     )
 
 
+def offer(questions: Sequence[tuple[str, str]]) -> None:
+    """One row for each question, with what it shows in front."""
+    for kind, question in questions:
+        what, button = st.columns([1, 3], vertical_alignment="center")
+        what.markdown(f"**{kind}**")
+        with button:
+            ask_button(question)
+
+
 def show_start(store: Store, replay: bool) -> None:
     st.markdown("I answer questions about these annual reports:")
     st.markdown(coverage(store.reports, store.figure_years))
     st.markdown("Every figure comes with its page and the sums that confirm it. For example:")
-    examples = len(EXAMPLES)
-    for kind, example in EXAMPLES:
-        what, button = st.columns([1, 3], vertical_alignment="center")
-        what.markdown(f"**{kind}**")
-        with button:
-            ask_button(example)
+    offer(EXAMPLES)
     if replay:
         st.markdown(
-            f"Without a model, I can also answer the {len(RECORDED) - examples} questions of the"
-            " evaluation, from recorded answers. Other questions need a model."
+            "In others I have to decide something: search again, correct a sentence, refuse. These"
+            " were chosen because they show it well, not to tell how often an answer is good:"
         )
-        for question in RECORDED[examples:]:
-            ask_button(question)
+        offer(DECISIONS)
+        with st.expander(
+            f"The {len(EVALUATION)} questions of the evaluation, with good and bad answers"
+        ):
+            st.markdown(
+                "These are hard. They were chosen by a rule fixed beforehand, and all of them are"
+                " here. `docs/evaluation.md` says how the answers were scored."
+            )
+            for question in EVALUATION:
+                ask_button(question)
     st.markdown(CANNOT)
+
+
+def show_recorded() -> None:
+    """The same questions below the answers, so that nobody has to go back for the next one."""
+    with st.expander("All recorded questions"):
+        for title, questions in (
+            ("Examples", [question for _, question in EXAMPLES]),
+            ("Chosen to show a decision", [question for _, question in DECISIONS]),
+            ("The evaluation, with good and bad answers", EVALUATION),
+        ):
+            st.markdown(f"**{title}**")
+            for question in questions:
+                ask_button(question)
 
 
 st.set_page_config(page_title="Annual Report Analyst")
@@ -154,6 +181,4 @@ elif not history:
     with start.container():
         show_start(store, replay=llm.settings.mode == "replay")
 elif llm.settings.mode == "replay":
-    with st.expander("All recorded questions"):
-        for recorded in RECORDED:
-            ask_button(recorded)
+    show_recorded()

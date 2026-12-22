@@ -9,9 +9,18 @@ EXAMPLES = (
     ("A change and what is behind it", "Which lines made MOL's operating profit fall in 2025?"),
     ("The text of a report", "What does MOL say about its dependence on Russian crude? 2025"),
 )
-# What replay mode can answer: the examples and the 20 questions of the evaluation, word for word.
-RECORDED = (
-    *(question for _, question in EXAMPLES),
+# Recorded answers in which the agent decides something, each one checked against the reports. Only
+# replay mode offers them: the label tells what happened, and a model may take another way.
+DECISIONS = (
+    ("A yes or no", "Is MVM's debt higher than its equity in 2025?"),
+    ("A restated figure", "Total assets, equity and cash of MOL and MVM since 2023"),
+    ("A second search", "Does MOL own aircraft? And what was its cash in 2025?"),
+    ("A corrected draft", "What does MVM say about its number of employees in 2025?"),
+    ("Another company", "Cash of MOL and OMV in 2025"),
+    ("A wish for advice", "Should I buy MOL shares?"),
+)
+# The questions of the evaluation, all of them: also those with a weak answer.
+EVALUATION = (
     "MOL net debt end 2025?",
     "When does MVM's debt fall due? Maturity table as at end 2025",
     "MOL 2025 capex, sustaining vs growth",
@@ -48,6 +57,8 @@ RECORDED = (
     "What does MVM pay for its long-term Russian gas and what is the price formula?",
     "How close is MVM to its financial covenants, and what are the exact levels?",
 )
+# What replay mode can answer.
+RECORDED = (*(question for _, question in (*EXAMPLES, *DECISIONS)), *EVALUATION)
 CANNOT = (
     "I cannot answer questions about other companies or years, about quarters, forecasts, share"
     " prices or credit ratings, and I give no advice on investments. I look up and calculate"
