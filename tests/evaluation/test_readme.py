@@ -108,24 +108,32 @@ def test_causes_are_those_that_were_counted(text: str) -> None:
 
 
 @pytest.mark.req("DOC-1")
-def test_comparisons_and_the_other_questions_are_counted_apart(text: str) -> None:
-    kind = "comparison or ratio"
+def test_answers_from_the_statements_alone_are_counted_apart(text: str) -> None:
+    """The kind of a question does not say it: two comparisons had to be searched in the text."""
     found: dict[tuple[str, bool], list[float]] = defaultdict(list)
+    needed: dict[bool, set[int]] = defaultdict(set)
     for folder in RUNS:
-        scores = score(read_answers(folder), read_points(folder))
-        for system, run in product(("agent", "baseline"), (1, 2, 3)):
-            for is_kind in (True, False):
-                some = [
-                    one
-                    for one in scores
-                    if (one.system, one.run) == (system, run)
-                    and (one.question.kind == kind) == is_kind
-                ]
-                found[system, is_kind].append(sum(one.found.right_pages for one in some))
-    app, plain = spread(found["agent", True]), spread(found["baseline", True])
-    assert f"{app} of 15 figures against {plain}" in text
+        answers = read_answers(folder)
+        searched = {
+            answer["question"]
+            for answer in answers
+            if answer["system"] == "agent" and "research: " in str(answer["steps"])
+        }
+        scores = score(answers, read_points(folder))
+        for system, run, is_searched in product(("agent", "baseline"), (1, 2, 3), (True, False)):
+            some = [
+                one
+                for one in scores
+                if (one.system, one.run) == (system, run)
+                and (one.question.number in searched) == is_searched
+            ]
+            found[system, is_searched].append(sum(one.found.right_pages for one in some))
+            needed[is_searched].add(sum(len(one.found.needed) for one in some))
+    assert needed == {True: {37}, False: {12}}
     app, plain = spread(found["agent", False]), spread(found["baseline", False])
-    assert f"{app} of 34 against {plain}" in text
+    assert f"{app} of 12 figures against {plain}" in text
+    app, plain = spread(found["agent", True]), spread(found["baseline", True])
+    assert f"{app} of 37 against {plain}" in text
 
 
 @pytest.mark.req("DOC-1")
@@ -192,8 +200,8 @@ def test_sizes_and_times_without_a_graphics_card_are_as_measured(text: str) -> N
     assert f"Ollama ({sizes['image of Ollama']} GB on disk)" in text
     assert f"| {sum(sizes.values()):.1f} GB |" in text
     seconds = {kind: int(value) for kind, value in re.findall(r"^(\w+): (\d+) s", measured, re.M)}
-    low, high = sorted((seconds["figure"], seconds["change"]))
-    assert f"{low} to {high} seconds for a figure or a change" in text
+    low, high = sorted((seconds["figure"], seconds["change"]))  # to the next ten seconds
+    assert f"{low // 10 * 10} to {-(-high // 10) * 10} seconds for a figure or a change" in text
     assert f"about {seconds['reason'] / 60:.0f} minutes for a question with a reason" in text
 
 
