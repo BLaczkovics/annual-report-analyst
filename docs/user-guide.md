@@ -348,10 +348,10 @@ docker compose run --rm evaluate evaluation.load run load 2 50
 docker compose run --rm evaluate evaluation.load run load 4 50
 ```
 
-To measure the use of an NVIDIA card too, start this in a second terminal first, and end it with Ctrl+C afterwards:
+To measure the use of an NVIDIA card too, start this in a second terminal first. It ends by itself after an hour:
 
 ```bash
-docker compose run --rm -T --no-deps --entrypoint nvidia-smi ollama --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 > evaluation/results/load/gpu.csv
+docker compose exec ollama timeout 3600 nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 > evaluation/results/load/gpu.csv
 ```
 
 For the tables, which need no model:

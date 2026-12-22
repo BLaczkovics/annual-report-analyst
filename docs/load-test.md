@@ -20,13 +20,13 @@ The first 50 were asked again, two and four at a time. With 50 questions, p99 is
 
 The same 50 questions at every level:
 
-| At once | p50 s | Longest s | Waiting for the model, median s | Work, median s | Graphics card in use | Its memory, at most |
-|--:|--:|--:|--:|--:|--:|--:|
-| 1 | 2.6 | 27.6 | 0.4 | 2.4 | 81% | 7,860 MiB |
-| 2 | 10.4 | 46.1 | 6.1 | 2.4 | 87% | 7,855 MiB |
-| 4 | 22.3 | 73.8 | 19.8 | 2.4 | 90% | 7,854 MiB |
+| At once | p50 s | Longest s | Waiting for the model, median s | Work, median s | Answers a minute | Graphics card in use | Its memory, at most |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 2.6 | 27.6 | 0.4 | 2.4 | 6.7 | 81% | 7,860 MiB |
+| 2 | 10.4 | 46.1 | 6.1 | 2.4 | 7.3 | 87% | 7,855 MiB |
+| 4 | 22.3 | 73.8 | 19.8 | 2.4 | 7.7 | 90% | 7,854 MiB |
 
-- **Four at once give 10% more answers a minute, not four times as many.** The gain comes from steps that do not need the model, such as the reranker, which now overlap with the work of the model for others.
+- **Four at once give 14% more answers a minute, not four times as many.** The gain probably comes from steps that do not need the model, such as the reranker. They now overlap with the work of the model for others.
 - **A simple question suffers most.** A figure takes 2.0 s alone. With four at once its median is 13.2 s, because it waits behind the explanations of others.
 - **The waiting when nobody else asks**, about 0.1 s a call, is Ollama's own preparation. It reports it in its total, but not as loading, reading or writing.
 - Use and memory of the card are for the whole card, one sample a second. The card use at level 1 is over all 200 questions.
