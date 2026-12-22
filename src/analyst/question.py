@@ -57,6 +57,11 @@ _YES_OR_NO = re.compile(
 )
 _OPEN_ANSWER = re.compile(r"\b(?:or|which|how|what|why|who|when|where)\b", re.IGNORECASE)
 _AVERAGE = r"\b(?:average|avg|(?:the|a)\s+mean|median|cagr)"
+_NO_MEAN = re.compile(  # another kind of average, or one beside something else
+    r"\b(?:median|cagr|weighted|grow\w*|chang\w+|increas\w+|decreas\w+|turnover|days|return on"
+    r"|per(?!\s+(?:share|year|annum))|above|below|exceed\w*|compare\w*|versus|vs|than)\b",
+    re.IGNORECASE,
+)
 _CURRENCIES = {
     "EUR": r"EUR|euros?|€",
     "USD": r"USD|(?:US )?dollars?|US\$|\$",
@@ -117,7 +122,7 @@ class Years:
 
 def years(question: str, latest: int) -> Years:
     """Find 2024, FY24, 2024/25, 2024-25, "from 2023 to 2025", "since 2023" and dates."""
-    text = dates.in_words(question)
+    text = dates.as_years(question)
     text = _SHORT.sub(lambda m: " ".join(f"20{y}" for y in m.groups() if y), text)
     text = _SECOND.sub(_in_full, text)
     named = [int(year) for year in _FULL.findall(text)]
@@ -238,7 +243,7 @@ def other_currency(question: str, own: str) -> bool:
     return any(
         re.search(
             rf"\b(?:in|to|into)\s+(?:{_SCALE}\s+(?:of\s+)?)?(?:{signs})(?!\w)"
-            rf"|(?<!\d\s)(?<!\w)(?:{signs})\s*{_SCALE}\b",
+            rf"|(?:(?<!\d\s)|(?<=\b20\d\d\s))(?<!\w)(?:{signs})\s*{_SCALE}\b",
             question,
             re.IGNORECASE,
         )
@@ -249,7 +254,7 @@ def other_currency(question: str, own: str) -> bool:
 
 def asks_for_a_mean(question: str) -> bool:
     """Say whether an average is the sum divided by the number, and no median or growth rate."""
-    return not re.search(r"\b(?:median|cagr|weighted)\b", question, re.IGNORECASE)
+    return not _NO_MEAN.search(question)
 
 
 def asks_for_an_average(question: str, names: Iterable[str], company: str = "") -> bool:

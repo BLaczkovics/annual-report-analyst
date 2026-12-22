@@ -14,44 +14,81 @@ _MONTH = (  # without December, whose end is the end of the year
     r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?)\b\.?"
 )
 _YEAR = r"(?:['’]?\d\d|(?:19|20)\d\d)(?!\d)"  # noqa: RUF001
+_THE_YEAR = r"(?:the )?(?:financial |fiscal )?(?:year|period|FY\s?\d\d|20\d\d)"
 _DAY = r"\d{1,2}(?:st|nd|rd|th)?"
-_DAY_FIRST = re.compile(r"(?<![\d.,])(\d{1,2})([./-])\s?(\d{1,2})\2\s?((?:19|20)\d\d)(?![\d])\.?")
+_NOT_THE_LAST = r"(?:[1-9]|[12]\d|30)(?:st|nd|rd|th)?"  # days of December
+_TO = r"\s*(?:to|until|till|through|and|-|–)\s*"  # noqa: RUF001
+
+# How dates are written
+_DAY_FIRST = re.compile(r"(?<![\d.,])(\d{1,2})([./-])\s?(\d{1,2})\2\s?((?:19|20)?\d\d)(?!\d)\.?")
 _YEAR_FIRST = re.compile(r"(?<![\d.,])((?:19|20)\d\d)([./-])\s?(\d{1,2})\2\s?(\d{1,2})(?!\d)\.?")
-_YEAR_END = re.compile(r"\b(?:YE\s?|Dec(?:ember)?[-\s]?(?=['’])|Dec-)['’]?(\d\d)(?!\d)", re.I)  # noqa: RUF001
+_WITH_HYPHENS = re.compile(r"\b(\d{1,2})-([A-Za-z]{3,9})-(?:20)?(\d\d)\b")
 _TO_A_DATE = re.compile(
     rf"(?<=\d)\s*[-–]\s*(?=\d{{1,2}} (?:{'|'.join(_MONTHS)}) \d{{4}})"  # noqa: RUF001
 )
-_LIST = re.compile(r"\b((?:19|20)\d\d),(?=(?:19|20)\d\d\b)")
-_TO = r"\s*(?:to|until|till|through|and|-|–)\s*"  # noqa: RUF001
-_WHOLE_YEAR = re.compile(
-    rf"\b(?:1(?:st)?\s+)?jan(?:uary)?(?:\s+1(?:st)?\b,?)?(?:\s+20\d\d)?{_TO}"
-    r"(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+)?dec(?:ember)?\b"
-    rf"|\b(?:the\s+)?(?:beginning|start)(?:\s+of\s+[\w ]{{2,20}}?)?{_TO}(?:the\s+)?end\b"
-    r"|\bsince\s+(?:the\s+)?(?:beginning|start)\s+of\b"
-    r"|\bsince\s+(?:1(?:st)?\s+)?jan(?:uary)?\b(?:\s+1(?:st)?\b,?)?",
+_YEAR_END = re.compile(  # not "Dec-31"
+    r"\b(?:YE\s?|Dec(?:ember)?[-\s]?(?=['’])|Dec-)['’]?([0-2]\d)(?!\d)",  # noqa: RUF001
     re.IGNORECASE,
 )
-_COUNT = r"(?:[1-9]|1[01]|one|two|three|four|five|six|seven|eight|nine|ten|eleven)"
+_LIST = re.compile(r"\b((?:19|20)\d\d),(?=(?:19|20)\d\d\b)")
+_LAST_DAY = re.compile(
+    r"\b(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+(?:of\s+)?)?dec(?:ember)?\s+(?:31(?:st)?,?\s+)?"
+    r"(?=20\d\d)|\b(?:the\s+)?end\s+of\s+(?=20\d\d)",
+    re.IGNORECASE,
+)
+_FIRST_DAY = re.compile(
+    r"\b(since|from|between)\s+(?:(?:the\s+)?(?:beginning|start)\s+of\s+"
+    r"|(?:0?1(?:st)?\s+)?jan(?:uary)?\s+(?:1(?:st)?,?\s+)?)(20\d\d)",
+    re.IGNORECASE,
+)
+
+# Periods that are a whole year, or run from its beginning
+_WHOLE_YEAR = re.compile(
+    rf"\b(?:0?1(?:st)?\s+)?jan(?:uary)?(?:\s+1(?:st)?\b,?)?(?:\s+20\d\d)?{_TO}"
+    r"(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+)?dec(?:ember)?\b"
+    rf"|\b(?:the\s+)?(?:beginning|start)(?:\s+of\s+[\w ]{{2,20}}?)?{_TO}(?:the\s+)?end\b"
+    r"|\b(?:since|from)\s+(?:the\s+)?(?:beginning|start)\s+of\b"
+    r"|\bsince\s+(?:0?1(?:st)?\s+)?jan(?:uary)?\b(?:\s+1(?:st)?\b,?)?",
+    re.IGNORECASE,
+)
+_CLOSING = re.compile(r"\b(?:end|closing|year[- ]end)\b", re.IGNORECASE)
+_OPENING = re.compile(
+    rf"\bopening\b|\b(?:beginning|start) of {_THE_YEAR}\b",
+    re.IGNORECASE,
+)
+
+_COUNT = r"(?<![\d.,])(?:[1-9]|1[01]|one|two|three|four|five|six|seven|eight|nine|ten|eleven)"
+_RESULT = (
+    r"(?:revenues?|sales|(?:net |operating )?(?:profit|income|loss|results?)|EBIT(?:DA)?|earnings)"
+)
 _PART = re.compile(
-    r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|half[- ]year|(?:first|second) half"
+    r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|HY\s?\d\d|half[- ]year(?:ly)?|semi[- ]?annual"
+    r"|(?:first|second) half|(?:first|last)\s+(?:two|three|2|3)\s+quarters"
     # "A quarter of the assets" is a share, "a quarter of 2025" is a part of a year.
     r"|quarter(?:ly|(?! of)|(?<!\ba quarter)(?<!\bone quarter)"
     r"|(?= of (?:the )?(?:financial |fiscal )?(?:year|FY|20\d\d)))"
     rf"|(?:first|last|past|latest|final)\s+{_COUNT}\s+months"
-    # "Due within six months" is about a payment, not about a period of the statements.
-    rf"|{_COUNT}[- ]months?(?=\s+(?:of|to|ended|ending|until|figures?|results?|revenue|20\d\d))"
-    r"|(?<!HUF )(?<!EUR )(?<!USD )[369]M(?!\s*(?:HUF|EUR|USD))"
-    r"|year[- ]to[- ]date|YTD|monthly|mid[- ]?(?:year|20\d\d)"
-    r"|(?:beginning|start) of (?:the )?(?:financial |fiscal )?(?:year|FY\s?\d\d|20\d\d)"
+    # "Due within six months of the date" is about a payment, not about a period.
+    rf"|{_COUNT}[- ]months?(?=\s+(?:of {_THE_YEAR}|(?:to|until)(?!\s+(?:maturity|run))|ended|ending"
+    rf"|period|figures?|cash|{_RESULT}|20\d\d))"
+    r"|(?<!HUF )(?<!EUR )(?<!USD )(?<![\d.,€$])[369]M"
+    r"(?!\s*(?:HUF|EUR|USD|forints?|euros?|dollars?))"
+    r"|year[- ]to[- ]date|YTD|monthly|(?:per|by|each|every) month"
+    r"|(?:mid|early|late|(?:in the )?middle of)[- ]?(?:the )?(?:year|20\d\d)"
+    rf"|(?:{'|'.join(m for m in _MONTHS if m not in ('March', 'May'))})(?: 20\d\d)? {_RESULT}"
+    r"|(?<!\d)20\d\d[-/.](?:0[1-9]|1[01])(?![\d./-])"
+    r"|(?<![\d./-])(?:0?[1-9]|1[01])/20\d\d"
+    rf"|(?:beginning|start) of {_THE_YEAR}"
     r"|opening (?:balances?|cash|debt|net debt|equity|(?:total )?assets))(?![a-z])",
     re.IGNORECASE,
 )
 _IN_A_MONTH = re.compile(
-    rf"(?<![\w-])(?:(?:{_DAY}\s+(?:of\s+)?)?{_MONTH}(?:\s+{_DAY}(?!\d),?)?[\s-]?(?:of\s+)?{_YEAR}"
+    rf"(?<!\w)(?:(?:{_DAY}\s+(?:of\s+)?)?{_MONTH}(?:\s+{_DAY}(?!\d),?)?[\s-]?(?:of\s+)?{_YEAR}"
     rf"|{_DAY}\s+(?:of\s+)?{_MONTH}(?!\s+(?:be|have|not)\b)"
-    rf"|(?:(?<=\bin )|(?<=\bof )|(?<=\bby )|(?<=\bfor )|(?<=\bend )|(?<=\buntil )|(?<=\bduring ))"
-    rf"{_MONTH}"
-    r"|(?:[1-9]|[12]\d|30)(?:st|nd|rd|th)?\s+(?:of\s+)?dec(?:ember)?\b(?:\s+20\d\d)?)",
+    r"|(?:(?<=\bin )|(?<=\bto )|(?<=\bof )|(?<=\bby )|(?<=\bfor )|(?<=\bend )|(?<=\buntil )"
+    rf"|(?<=\bduring )){_MONTH}"
+    rf"|{_NOT_THE_LAST}\s+(?:of\s+)?dec(?:ember)?\b(?:\s+20\d\d)?"
+    rf"|dec(?:ember)?\s+{_NOT_THE_LAST},?\s+20\d\d)",
     re.IGNORECASE,
 )
 _IN_DECEMBER = re.compile(
@@ -62,8 +99,11 @@ _ON_A_DAY = re.compile(  # lines of the balance sheet, which stand at the end of
     r"|payables?|provisions?|leverage|gearing)\b(?! flow)",
     re.IGNORECASE,
 )
-_WHY = re.compile(  # a month in such a question can be the time of an event
-    r"\b(?:why|reasons?|explain\w*|caus\w+|dr[io]ve\w*|because|after|following|effect|impact)\b",
+_MOVED = re.compile(r"\b(?:generat\w+|repa[iy]\w*|spen[dt]\w*|return on)\b", re.IGNORECASE)
+_EVENT = re.compile(  # a month in such a question can be the time of an event
+    r"\b(?:why|reasons?|explain\w*|caus\w+|dr[io]ve\w*|because|effect|impact|affect\w*|despite"
+    r"|following|publish\w*|approv\w+|announc\w+|releas\w+|decision|due|matur\w+"
+    r"|after(?!\s+(?:tax|taxes|interest|minorit\w+|dividends?|the end|\d)\b))\b",
     re.IGNORECASE,
 )
 
@@ -72,6 +112,7 @@ def in_words(question: str) -> str:
     """Write 31.12.2024, 2024-12-31 and 12/31/2024 as 31 December 2024, and YE24 as 2024."""
     text = _DAY_FIRST.sub(lambda m: _date(int(m[1]), int(m[3]), m[4]) or m[0], question)
     text = _YEAR_FIRST.sub(lambda m: _date(int(m[4]), int(m[3]), m[1]) or m[0], text)
+    text = _WITH_HYPHENS.sub(r"\1 \2 20\3", text)
     text = _TO_A_DATE.sub(" to ", text)  # "2024 - 31" would be read as 2024 to 2031
     text = _YEAR_END.sub(r"December 20\1", text)
     return _LIST.sub(r"\1, ", text)
@@ -80,15 +121,30 @@ def in_words(question: str) -> str:
 def _date(day: int, month: int, year: str) -> str:
     if month > 12:  # the American order
         day, month = month, day
-    return f"{day} {_MONTHS[month - 1]} {year}" if 1 <= month <= 12 and 1 <= day <= 31 else ""
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return ""
+    return f"{day} {_MONTHS[month - 1]} {year if len(year) == 4 else f'20{year}'}"
+
+
+def as_years(question: str) -> str:
+    """Leave only the year of its last day. For a balance, a year begins where the last one ended.
+
+    So the change of cash since January 2024 begins with the figure of 2023.
+    """
+    text = in_words(question)
+    before = 1 if _ON_A_DAY.search(text) else 0
+    text = _FIRST_DAY.sub(lambda m: f"{m[1]} {int(m[2]) - before}", text)
+    return _LAST_DAY.sub("", text)
 
 
 def parts_of_a_year(question: str) -> list[str]:
     """Find quarters, months, days within a year and its beginning, in the words of the question."""
     text = _WHOLE_YEAR.sub(" ", in_words(question))
+    if _CLOSING.search(text):  # the end of a year beside its beginning: two figures it has
+        text = _OPENING.sub(" ", text)
     found = [match[0] for match in _PART.finditer(text)]
-    if not _WHY.search(text):
+    if not _EVENT.search(text):
         found += [match[0].strip() for match in _IN_A_MONTH.finditer(text)]
-        if not _ON_A_DAY.search(text):
+        if not _ON_A_DAY.search(text) or _MOVED.search(text):
             found += [match[1] for match in _IN_DECEMBER.finditer(text)]
     return found
