@@ -32,8 +32,8 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-grou
 FROM base AS reader
 RUN apt-get update && apt-get install --yes --no-install-recommends fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
-COPY src ./src
-COPY ingest ./ingest
+COPY --chown=analyst src ./src
+COPY --chown=analyst ingest ./ingest
 USER analyst
 # Docling downloads its own models here, about 500 MB. Compose keeps them in a volume.
 ENV TQDM_DISABLE=1
@@ -46,7 +46,7 @@ ENTRYPOINT ["python", "-m", "ingest.run"]
 # docker compose run --rm evaluate evaluation.extraction
 FROM reader AS evaluate
 COPY --from=build-evaluate /venv /venv
-COPY evaluation ./evaluation
+COPY --chown=analyst evaluation ./evaluation
 COPY --from=reranker / ./models/ms-marco-minilm-l6/
 ENTRYPOINT ["python", "-m"]
 
@@ -58,9 +58,10 @@ ENV STREAMLIT_SERVER_HEADLESS=true \
     STREAMLIT_BROWSER_SERVER_ADDRESS=localhost \
     STREAMLIT_CLIENT_TOOLBAR_MODE=viewer
 COPY --from=build /venv /venv
-COPY src ./src
-COPY data/analyst.duckdb ./data/
-COPY data/pages ./data/pages/
+# With an owner: the files of a clone can be readable for nobody else, and COPY keeps that.
+COPY --chown=analyst src ./src
+COPY --chown=analyst data/analyst.duckdb ./data/
+COPY --chown=analyst data/pages ./data/pages/
 COPY --from=reranker / ./models/ms-marco-minilm-l6/
 USER analyst
 EXPOSE 8501

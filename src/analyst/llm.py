@@ -119,8 +119,12 @@ class LLM:
             model["name"]: model["size_vram"] / model["size"]
             for model in self._send("GET", "/api/ps")["models"]
         }
-        names = (self.settings.model, self.settings.embedding_model)
-        return tuple(ModelState(name, name in installed, loaded.get(name)) for name in names)
+        states = []
+        for name in (self.settings.model, self.settings.embedding_model):
+            has_tag = ":" in name.rsplit("/", 1)[-1]
+            listed = name if has_tag else f"{name}:latest"  # as Ollama itself reads it
+            states.append(ModelState(name, listed in installed, loaded.get(listed)))
+        return tuple(states)
 
     def load(self) -> None:
         """Load both models, so that the first question does not have to wait for it.

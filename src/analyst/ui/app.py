@@ -22,17 +22,24 @@ def connect() -> tuple[LLM, Reranker, Store, Analyst]:
     return llm, reranker, store, Analyst(llm, store, Searcher(llm, reranker, store))
 
 
+def lock(is_waiting: bool) -> None:
+    """Allow no question while a model is not even downloaded.
+
+    The page is built anew only if it already stands there the other way round. While it is being
+    built, the examples and the input come after this, and a question just typed must not get lost.
+    """
+    st.session_state.is_waiting = is_waiting
+    if st.session_state.get("drawn_waiting", is_waiting) != is_waiting:
+        st.rerun()
+
+
 @st.fragment(run_every=5)
 def show_models(llm: LLM) -> None:
-    """Say whether the models can be used, and load them if they are not loaded yet.
-
-    While one is not even downloaded, nothing can be asked. This part looks again every few
-    seconds, and builds the whole page anew once the models are there.
-    """
+    """Say whether the models can be used, and load them if they are not loaded yet."""
     try:
         states = llm.states()
         if missing := [state.name for state in states if not state.installed]:
-            st.session_state.is_waiting = True
+            lock(True)
             st.info(
                 f"Waiting for {' and '.join(missing)}. The first start downloads 6.4 GB;"
                 " `docker compose logs -f models` shows how far it is."
@@ -43,10 +50,10 @@ def show_models(llm: LLM) -> None:
                 llm.load()
             states = llm.states()
     except LLMError as error:
+        lock(False)  # the server can come back at any time
         st.error(str(error))
         return
-    if st.session_state.pop("is_waiting", False):
-        st.rerun()
+    lock(False)
     slow = [state.name for state in states if (state.gpu_share or 0) < 1]
     if slow:
         st.warning(f"{' and '.join(slow)}: not completely on a GPU, so answers take much longer.")
@@ -121,6 +128,7 @@ if llm.settings.mode == "replay":
         " page can be answered. No published result comes from this mode."
     )
 else:
+    st.session_state.pop("drawn_waiting", None)
     show_models(llm)
     try:
         reranker.load()  # does nothing the second time
@@ -134,6 +142,7 @@ for number, turn in enumerate(history):
 
 is_waiting = st.session_state.get("is_waiting", False)
 typed = st.chat_input(EXAMPLES[0][1], disabled=is_waiting)
+st.session_state.drawn_waiting = is_waiting
 question = typed or st.session_state.pop("asked", None)
 if question:
     start.empty()

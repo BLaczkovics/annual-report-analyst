@@ -3,14 +3,15 @@
     python -m tools.fresh replay|cpu|gpu BRANCH
 
 Clones a pushed branch from GitHub into a new folder, and starts it with the commands of the README,
-without any setting of this machine. It is built with an empty builder of its own, so that every
-package is downloaded, and it gets an empty volume, so that the models are downloaded too (6.4 GB,
-not in replay mode). Then it waits until the page can be used and clicks the first example.
-Prints each command and what came of it. At the end the containers, the volume with the models, the
-builder and the folder are removed. The image stays, under the name the README builds.
+without the variables this machine has for the app, Ollama or Compose. It is built with an empty
+builder of its own, so that every package is downloaded, and it gets an empty volume, so that the
+models are downloaded too (6.4 GB, not in replay mode). Then it opens the address that the README
+gives, waits until the models are there, and clicks the first example, with Streamlit's own test
+browser inside the container. Prints each command and what came of it. At the end everything is
+removed, and an app image that was there before has its name back.
 
-The ports 8501 and 8502 have to be free. Images that are there already are not downloaded again;
-the first lines say which.
+What it cannot show: Git uses the login of this machine. Images that are there already are not
+downloaded again; the first lines say which. The ports 8501 and 8502 have to be free.
 """
 
 import os
@@ -20,10 +21,13 @@ import tempfile
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from urllib.request import urlopen
 
 from tools.guide import REPOSITORY
 
 SOURCE = f"{REPOSITORY}.git"
+IMAGE = "annual-report-analyst-app"
+PAGES = {"replay": "http://localhost:8502", "app": "http://localhost:8501"}
 # What the README says for each way to start: the commands, and the service that has the page.
 MODES = {
     "replay": ([["docker", "compose", "up", "--detach", "replay"]], "replay"),
@@ -63,7 +67,10 @@ page = page.button[0].click().run(timeout=900)
 print("Question:", question)
 print("Status:", page.status[0].label)
 steps = len(page.status[0].markdown)  # the steps stand first, in their box
-print("Answer:", page.chat_message[1].markdown[steps].value)
+answer = page.chat_message[1].markdown[steps].value
+print("Answer:", answer)
+if "HUF 8,193,438 million" not in answer:
+    raise SystemExit("not the expected answer")
 """
 
 
@@ -73,13 +80,26 @@ def settings() -> dict[str, str]:
     return mine | {"COMPOSE_PROJECT_NAME": PROJECT}
 
 
-def shown(command: Sequence[str], folder: str) -> None:
+def shown(command: Sequence[str], folder: str) -> str:
     """Run a command in the clone and print it, with the end of what it gives."""
     print("$", " ".join(command), flush=True)
     result = subprocess.run(command, cwd=folder, env=settings(), capture_output=True, text=True)
     print((result.stdout + result.stderr).strip()[-3000:], flush=True)
     if result.returncode:
         raise SystemExit(f"failed with exit code {result.returncode}")
+    return result.stdout.strip()
+
+
+def leftovers() -> list[str]:
+    """What another run has here: it may still be going on, or its models may be complete."""
+    found = shown(["docker", "ps", "--all", "--format", "{{.Names}}"], ".").splitlines()
+    found += shown(["docker", "volume", "ls", "--quiet"], ".").splitlines()
+    return [n for n in found if BUILDER in n or n.startswith((f"{PROJECT}-", f"{PROJECT}_"))]
+
+
+def image() -> str:
+    """The id of the app image, or nothing. Every copy of the repository uses the same name."""
+    return shown(["docker", "images", "--quiet", "--no-trunc", IMAGE], ".")
 
 
 def ask(service: str, folder: str) -> None:
@@ -129,7 +149,9 @@ def main(arguments: Sequence[str]) -> int:
     with tempfile.TemporaryDirectory() as parent:
         folder = str(Path(parent) / "annual-report-analyst")
         shown(["docker", "images", "--format", "{{.Repository}} {{.Size}}"], ".")
-        shown(["docker", "volume", "ls", "--quiet", "--filter", f"name={PROJECT}_"], ".")
+        if found := leftovers():
+            raise SystemExit(f"left by another run, or in use by it: {', '.join(found)}")
+        before = image()
         began = time.perf_counter()
 
         def passed(what: str) -> None:
@@ -146,12 +168,23 @@ def main(arguments: Sequence[str]) -> int:
             for command in commands:
                 shown(command, folder)
             healthy(service, folder)
+            with urlopen(PAGES[service], timeout=30) as page:
+                print(f"{PAGES[service]}: {page.status}", flush=True)
             passed("page opens")
             ask(service, folder)
             passed("first answer")
+        except BaseException:  # the reason would go with the containers
+            subprocess.run(
+                ["docker", "compose", "logs", "--tail", "60"], cwd=folder, env=settings()
+            )
+            raise
         finally:
             shown(stop(), folder)
             shown(["docker", "buildx", "rm", "--force", BUILDER], folder)
+            built = image()
+            if before and built != before:
+                shown(["docker", "image", "tag", before, IMAGE], ".")
+                shown(["docker", "image", "rm", built], ".")
     return 0
 
 
