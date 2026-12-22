@@ -1,8 +1,9 @@
 """Put the 20 questions to the agent and to the baseline, three times each (EV-6, EV-8).
 
-    python -m evaluation.answers
+    python -m evaluation.answers                   writes results/answers.jsonl
+    python -m evaluation.answers two-slots         writes results/two-slots/answers.jsonl
 
-Writes results/answers.jsonl, one line for each answer, with its times and what led to it.
+One line for each answer, with its times and what led to it. The points belong to the first file.
 Takes about 25 minutes on an RTX 3060. Stop the app first: an open page loads its own model every
 five seconds. If a model had to be loaded during a run, the run is marked and does not count.
 """
@@ -104,13 +105,14 @@ def run(
 
 
 def main() -> int:
-    RESULTS.mkdir(exist_ok=True)
+    results = RESULTS.joinpath(*sys.argv[1:])
+    results.mkdir(parents=True, exist_ok=True)
     settings = Settings.from_env()
     llm = Watched(settings)
     if settings.mode != "replay":
         llm.load()
     loaded = 0
-    with (RESULTS / FILE).open("w", encoding="utf-8") as file:
+    with (results / FILE).open("w", encoding="utf-8") as file:
         for entry in run(llm, Store(settings.database), load(), RUNS):
             file.write(json.dumps(entry, ensure_ascii=False) + "\n")
             file.flush()

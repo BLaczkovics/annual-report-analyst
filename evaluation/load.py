@@ -3,9 +3,11 @@
     python -m evaluation.load run load 1 200       200 queries, one at a time
     python -m evaluation.load run load 2 50        the first 50 of them, two at a time
     python -m evaluation.load report load          the tables
+    python -m evaluation.load compare load load-two-slots       before and after a change
 
-The results are in results/load. Each worker asks its next question when it has an answer. Stop the
-app first. The user guide says how to measure the graphics card at the same time.
+The results are in results/load, or in another folder that is named instead. Each worker asks its
+next question when it has an answer. Stop the app first. The user guide says how to measure the
+graphics card at the same time.
 """
 
 import json
@@ -429,6 +431,56 @@ def report(rows: Sequence[Row], summaries: Sequence[Summary]) -> Iterator[str]:
             yield f"- {row.level} at once, query {row.number}, {row.question} {row.error}"
 
 
+def compare(before: Sequence[Row], after: Sequence[Row]) -> Iterator[str]:
+    """The same queries before and after a change, level by level."""
+    levels = sorted({row.level for row in before} & {row.level for row in after})
+    pairs = {}
+    for level in levels:
+        old, new = ({r.number: r for r in rows if r.level == level} for rows in (before, after))
+        pairs[level] = [(old[number], new[number]) for number in sorted(old.keys() & new.keys())]
+    yield from _table(
+        "At once | Queries | p50 s | p95 s | Longest s | Waiting, median s | Answers a minute"
+        " | Same answer",
+        (
+            [
+                level,
+                len(both),
+                *(
+                    f"{old} → {new}"
+                    for old, new in zip(
+                        *(_measures(level, side) for side in zip(*both, strict=True)), strict=True
+                    )
+                ),
+                f"{sum(old.answer == new.answer for old, new in both)} of {len(both)}",
+            ]
+            for level, both in pairs.items()
+        ),
+    )
+    yield from _table(
+        "At once | Kind | Queries | p50 s",
+        (
+            [
+                level,
+                kind,
+                len(some),
+                " → ".join(_median(r.seconds for r in side) for side in zip(*some, strict=True)),
+            ]
+            for level, both in pairs.items()
+            for kind in KINDS
+            if (some := [pair for pair in both if pair[0].kind == kind])
+        ),
+    )
+
+
+def _measures(level: int, rows: Sequence[Row]) -> list[str]:
+    seconds = [row.seconds for row in rows]
+    waiting = _median(row.waiting for row in rows)
+    # All workers are busy until the end, so the test takes the sum of their times by their number.
+    a_minute = 60 * len(rows) * level / sum(seconds)
+    p50, p95, _, longest = _spread(seconds)
+    return [p50, p95, longest, waiting, f"{a_minute:.1f}"]
+
+
 def _by_step(level: int, rows: Sequence[Row]) -> Iterator[str]:
     """The search has steps of its own. They are listed instead of it."""
     times: dict[str, list[float]] = defaultdict(list)
@@ -540,17 +592,24 @@ def run(folder: Path, level: int, count: int) -> int:
     return 0
 
 
+def read_rows(folder: Path) -> list[Row]:
+    rows = [
+        Row.model_validate_json(line)
+        for file in folder.glob("queries-*.jsonl")
+        for line in file.read_text(encoding="utf-8").splitlines()
+    ]
+    return sorted(rows, key=lambda row: (row.level, row.number))
+
+
 def tables(folder: Path) -> Iterator[str]:
     samples = folder / GRAPHICS_CARD
     lines = samples.read_text().splitlines() if samples.exists() else []
-    summaries, rows = [], []
+    summaries = []
     for file in sorted(folder.glob("level-*.json")):
         one = Summary.model_validate(json.loads(file.read_text()))
         one.gpu_busy, one.gpu_memory = graphics_card(lines, one.started, one.started + one.seconds)
         summaries.append(one)
-        kept = (folder / f"queries-{one.level}.jsonl").read_text(encoding="utf-8")
-        rows += [Row.model_validate_json(line) for line in kept.splitlines()]
-    return report(sorted(rows, key=lambda row: (row.level, row.number)), summaries)
+    return report(read_rows(folder), summaries)
 
 
 def main(arguments: Sequence[str]) -> int:
@@ -559,6 +618,9 @@ def main(arguments: Sequence[str]) -> int:
             return run(RESULTS / folder, int(level), int(count))
         case ["report", folder]:
             print("\n".join(tables(RESULTS / folder)))
+            return 0
+        case ["compare", before, after]:
+            print("\n".join(compare(read_rows(RESULTS / before), read_rows(RESULTS / after))))
             return 0
     print(__doc__)
     return 2
