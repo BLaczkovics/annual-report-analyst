@@ -177,6 +177,7 @@ Times for each step and kind of question, and what was tried and rejected: [load
 ## Known limits
 
 - **Two companies, two reports each**, in English. Figures are there for 2023 to 2025. Changes in equity, parent companies and sustainability reports are left out.
+- **Full years only.** For nine months, a quarter or a day in June it gives no figure. For *why did it fall in June 2025?* it gives the change of the year, and says so.
 - **Figures in the notes are not checked.** They are quoted, and the answer says that no sum checks them.
 - **Each question stands alone.** A follow-up such as *and for MVM?* does not work.
 - **It searches when it should refuse.** *Write a poem about MOL* takes 15 seconds and ends with "I found nothing".

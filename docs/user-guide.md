@@ -58,7 +58,7 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | ask for an average of an amount | works it out from the figures of the single years, and shows them. Not for ratios, medians and growth rates: it says so |
 | ask for a figure that a company changed in its next report | gives the newer value, and says what was published first |
 | name a company or a year it has no figures for | names what is missing, or asks you to name the company |
-| ask for a part of a year, such as *9M 2025*, *in March* or *at 30 June 2025* | says that the statements have full years and their last day only, and gives no figure |
+| ask for a part of a year, such as *9M 2025*, *in March* or *at 30 June 2025* | says that the statements have full years and their last day only, and gives no figure. For *why did it fall in June 2025?* it gives the change of the year, and says that it is not for June |
 | write a date, such as *31.12.2024* or *YE24* | takes the year that ends then |
 | ask for euros or dollars | says that it does not convert, and gives the amount as printed |
 | name no company | gives the figure for both, or asks you to name one |

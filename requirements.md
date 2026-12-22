@@ -115,7 +115,7 @@ MOL and MVM are both energy groups, so cross-company questions are meaningful. M
 - **GR-3** State is typed and holds the question, plan, per-step results, retrieved chunks with scores, draft, verification result, loop count and per-node timings.
 - **GR-4** `verify` is code. Every figure in the answer must match one of: a `validated` fact after rounding, an `unchecked` or `restated` fact shown with that label, a ratio tool result, or a number printed in a cited chunk. A `failed` fact never passes. Years, page numbers and list numbering are exempt. Every cited page must belong to a fact or chunk used in the answer.
 - **GR-5** A failed check loops back once, with the failing figures named. If it fails again, the unsupported sentence is removed and the user is told. If its quote is in the report, the quote stands in its place, in quotation marks, and the answer says so.
-- **GR-6** A step with no result is reported as missing. The answer never fills the gap. A question about a part of a year is refused with the reason, and an amount in another currency is named as missing.
+- **GR-6** A step with no result is reported as missing. The answer never fills the gap. A figure for a part of a year is refused with the reason. If a month may be the time of an event, the answer says that its figures are for full years, and an amount in another currency is named as missing.
 - **GR-7** Each step declares what it depends on, runs on its own and stores its own result. One failed step does not stop the others.
 
 ## 7. RAG subgraph

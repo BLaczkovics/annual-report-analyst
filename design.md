@@ -79,7 +79,9 @@ src/analyst/
   pictures.py      cuts the cited table out of the picture of its page and marks the figure
   workbook.py      an answer as a spreadsheet, with ratios as formulas
   ui/              Streamlit: app.py, start.py (first page), turn.py (a question and its steps),
-                   show.py (answer, sources, passages), describe.py (a step in one line)
+                   show.py (answer, sources, passages), describe.py (a step in one line),
+                   preview.py (the spreadsheet on the page), comparison.py (all figures in one
+                   file), path.py (the way through the agent), scroll.py (what stays in sight)
 ingest/
   manifest.yaml    files, checksums, page ranges
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
@@ -282,7 +284,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
 - A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
-- The statements hold full years and their last day (`dates.py`). For a quarter, a month, a day within a year or its beginning no figure is looked up. 31.12.2024 is 2024, and 31.12.2022 is a year without figures. One case stays open: in a question about a reason, such as "why did revenue fall in June 2025?", a month is taken as the time of an event, and the answer is about the whole year, which it names.
+- The statements hold full years and their last day (`dates.py`). For a quarter, a month, a day within a year or its beginning no figure is looked up. 31.12.2024 is 2024, and 31.12.2022 is a year without figures. In a question with a word for a reason or an event (why, after, despite, following), a month can be the time of the event. If it does not stand directly behind the amount, the figures of the year are given, with a line that they are not for that month.
 - If the question names no company, figures must be planned for all of them. Otherwise it probably means another company, and the app asks for the name.
 - What the question names and the reports do not have is listed beside the answer.
 
@@ -632,6 +634,7 @@ UI behaviour itself is tested with Streamlit's own test tool, without a browser.
 | `m4-evaluation` | UI complete, user guide, 20 questions, baseline | AC-11 |
 | `m5-performance` | load test, optimisation | AC-12 |
 | `v1.0` | README, all evidence produced again, fresh-clone test | all |
+| `v1.1` | no figure of another period, all figures in one spreadsheet, a page that is easier to follow | all again except AC-10 with a model |
 
 **A step is done when** it meets the five conditions at the top of `tasks.md`.
 
