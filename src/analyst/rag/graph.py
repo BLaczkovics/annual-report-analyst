@@ -23,7 +23,7 @@ from analyst.types import Grade, Passage, SearchResult
 PASSES = 2
 QUERIES = 3  # the most that the language model writes for the second pass
 CANDIDATES = 20  # passages for each query and year that the reranker reads
-KEPT = 12  # passages that the language model judges, all in one call
+KEPT = 12  # passages for each pass that the language model judges, all in one call
 
 
 class SearchState(TypedDict, total=False):

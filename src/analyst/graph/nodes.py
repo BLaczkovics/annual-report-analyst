@@ -27,7 +27,7 @@ from analyst.plans import (
     plan_for,
     tasks,
 )
-from analyst.question import asks_for_nothing, companies, contains
+from analyst.question import asks_for_nothing, companies, is_told
 from analyst.rag.graph import Searcher
 from analyst.settle import Reports, needs_lines, settle
 from analyst.statements import name, statements
@@ -431,10 +431,9 @@ class Nodes:
             parts.append(REMOVED)
         parts += [plain(error) for result in results.values() for error in result.errors]
         searched = [p.text for r in results.values() if r.search for p in r.search.found]
-        # A name that no report is about can still stand in a passage.
-        missing = [n for n in plan.not_covered if not any(contains(t, n) for t in searched)] + [
-            line for result in results.values() for line in result.missing
-        ]
+        question, latest = state["question"], max(self._store.years)
+        missing = [n for n in plan.not_covered if not is_told(n, question, searched, latest)]
+        missing += [line for result in results.values() for line in result.missing]
         if missing:
             parts.append(plain(f"Not in the reports I have: {'; '.join(missing)}."))
         if plan.full:

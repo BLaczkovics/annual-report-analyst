@@ -164,7 +164,8 @@ def _additions(finding: Finding) -> Iterator[str]:
         if said and not re.search(rf"\b(?:{word}|{digit})\b", around):
             yield f"{word!r} is not in the quote"
     known_months = set(wording.MONTH.findall(f"{section} {finding.passage.text}"))
-    for month in set(wording.MONTH.findall(sentence)) - known_months:
+    # A year of the reports ends on 31 December, also where the quote only names the year.
+    for month in set(wording.MONTH.findall(wording.YEAR_END.sub("", sentence))) - known_months:
         yield f"{month} is not in the quote"
     known = stems(f"{around} {finding.passage.company}")
     clauses = re.split(

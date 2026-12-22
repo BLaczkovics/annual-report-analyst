@@ -9,9 +9,16 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
-_FULL = re.compile(r"(?<![\d.,])((?:19|20)\d\d)(?!\d|[.,]\d)")
-_SECOND = re.compile(r"(20)(\d\d)\s*/\s*(\d\d)(?!\d)")  # 2024/25
-_SHORT = re.compile(r"\bFY\s?'?(\d\d)(?:\s*/\s*(\d\d))?(?!\d)", re.IGNORECASE)  # FY24, FY24/25
+_FULL = re.compile(  # not the amount in "HUF 2000 million"
+    r"(?<![\d.,])(?<!HUF )(?<!EUR )(?<!USD )((?:19|20)\d\d)"
+    r"(?!\d|[.,]\d|\s*(?:%|(?:percent|thousand|million|billion|mn|bn|HUF|EUR|USD)\b))",
+    re.IGNORECASE,
+)
+_SECOND = re.compile(r"(?<!\d)(20)(\d\d)\s*([/–-])\s*(\d\d)(?![\d-])")  # 2024/25, 2024-25  # noqa: RUF001
+_SHORT = re.compile(  # FY24, FY24/25, FY24-25
+    r"\bFY\s?'?(\d\d)(?:\s*[/–-]\s*(\d\d))?(?!\d)",  # noqa: RUF001
+    re.IGNORECASE,
+)
 _RANGE = re.compile(
     r"(\d{4})\s*(?:(?:to|until|till|through|-|–)|(?<=between \d{4} )and)\s*(\d{4})",  # noqa: RUF001
     re.IGNORECASE,
@@ -32,8 +39,10 @@ _PEOPLE = re.compile(
 )
 _OPEN = re.compile(r"\b(?:since|from|after)\s+(?:FY\s?)?(\d{4})", re.IGNORECASE)
 _PART_OF_A_YEAR = re.compile(
-    r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|quarter(?:ly)?|half[- ]year"
-    r"|(?:first|second) half)(?![a-z])",
+    r"(?<![a-z])(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H|half[- ]year|(?:first|second) half"
+    # "A quarter of the assets" is a share, "a quarter of 2025" is a part of a year.
+    r"|quarter(?:ly|(?! of)|(?<!\ba quarter)(?<!\bone quarter)"
+    r"|(?= of (?:the )?(?:financial |fiscal )?(?:year|FY|20\d\d))))(?![a-z])",
     re.IGNORECASE,
 )
 _ADVICE = re.compile(
@@ -106,9 +115,9 @@ class Years:
 
 
 def years(question: str, latest: int) -> Years:
-    """Find 2024, FY24, 2024/25, "from 2023 to 2025" and "since 2023"."""
+    """Find 2024, FY24, 2024/25, 2024-25, "from 2023 to 2025" and "since 2023"."""
     text = _SHORT.sub(lambda m: " ".join(f"20{y}" for y in m.groups() if y), question)
-    text = _SECOND.sub(r"\1\2 \1\3", text)
+    text = _SECOND.sub(_in_full, text)
     named = [int(year) for year in _FULL.findall(text)]
     meant = set(named)
     for first, last in _RANGE.findall(text):
@@ -119,6 +128,14 @@ def years(question: str, latest: int) -> Years:
         count = 3 if (last[1] or last[2] or "").casefold() in ("three", "3") else 2
         meant = set(range(latest - count + 1, latest + 1))
     return Years(tuple(dict.fromkeys(named)), frozenset(meant))
+
+
+def _in_full(years: re.Match[str]) -> str:
+    """Write 2024-25 as 2024-2025. A smaller second number is a month, as in 2024-12."""
+    century, first, sign, second = years.groups()
+    if sign != "/" and second <= first:
+        return years[0]
+    return f"{century}{first}{' ' if sign == '/' else '-'}{century}{second}"
 
 
 def means_every_year(question: str) -> bool:
@@ -241,6 +258,18 @@ def asks_for_advice(question: str) -> bool:
 
 def contains(question: str, words: str) -> bool:
     return bool(words.strip()) and words.casefold() in question.casefold()
+
+
+def is_told(name: str, question: str, texts: Iterable[str], latest: int) -> bool:
+    """Say whether texts of the reports can answer for a name that no report is about.
+
+    They can for a deal with another company or a plan for a later year. They do not hold the
+    figure somebody asked for of another company, an earlier year or a quarter.
+    """
+    is_past = name.isdigit() and int(name) <= latest
+    if is_past or parts_of_a_year(name) or name in owners(question):
+        return False
+    return any(_pattern(name).search(text) for text in texts)
 
 
 def _pattern(name: str) -> re.Pattern[str]:

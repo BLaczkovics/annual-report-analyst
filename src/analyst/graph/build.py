@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from langchain_core.runnables import RunnableConfig
-from langgraph.graph import START, StateGraph
+from langchain_core.runnables.graph import Graph
+from langgraph.graph import END, START, StateGraph
 from langgraph.types import StreamMode
 
 from analyst.graph.nodes import Nodes, timed
@@ -19,8 +20,11 @@ from analyst.rag.rerank import Reranker
 from analyst.ratios import RATIOS
 from analyst.store import Store
 
-# The longest way through the graph: every step is a ratio with the most inputs.
-MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.values())) + 80
+# Every line of a formula is looked up on its own: at most 4 results with 13 lines (plans.py), and
+# some room for the same lines in another year.
+FORMULA = 80
+# The longest way through the graph: every step is a ratio with the most inputs, and a formula.
+MAX_NODES = 10 + MAX_STEPS * (1 + max(len(ratio.inputs) for ratio in RATIOS.values())) + FORMULA
 
 
 @dataclass(frozen=True)
@@ -50,11 +54,18 @@ class Analyst:
         ):
             graph.add_node(node.__name__, cast(Any, timed(node)))
         graph.add_edge(START, "plan")
-        for name in ("plan", "facts", "calculate", "research"):
-            graph.add_conditional_edges(name, next_node)
+        # The targets are named so that LangGraph can draw the graph.
+        steps = ["facts", "calculate", "research"]
+        graph.add_conditional_edges("plan", next_node, [*steps, "synthesise", END])
+        for name in steps:
+            graph.add_conditional_edges(name, next_node, [*steps, "synthesise"])
         graph.add_edge("synthesise", "verify")
-        graph.add_conditional_edges("verify", after_verify)
+        graph.add_conditional_edges("verify", after_verify, ["synthesise", END])
         self._graph = graph.compile()
+
+    def picture(self) -> Graph:
+        """The nodes and all ways between them, for example for `draw_mermaid()`."""
+        return self._graph.get_graph()
 
     def stream(self, question: str) -> Iterator[tuple[str, State]]:
         """Yield the name of each node when it is done, with the state after it."""

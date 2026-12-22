@@ -24,7 +24,9 @@ from analyst.store import Store
 from analyst.types import Passage
 
 STATEMENTS = Path(__file__).with_name("statement_pages.json")
-KEPT = 8  # passages in the prompt, as many as the agent lets its model judge
+# Passages in the prompt. The agent judged 8 for each pass too, and judges 12 since T26. A new run
+# of this baseline would need new points by hand.
+KEPT = 8
 REPORTS = [("MOL", 2024), ("MOL", 2025), ("MVM", 2024), ("MVM", 2025)]
 
 PROMPT = """\

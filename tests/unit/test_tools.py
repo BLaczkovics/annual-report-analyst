@@ -324,7 +324,10 @@ def test_expense_that_became_an_income_has_no_percentage(store: Store) -> None:
         for fact in store._facts("WHERE f.label = 'Total finance expense, net' ORDER BY f.year", [])
     }
     found = Change(old=by_year[2024], new=by_year[2025])
-    assert (found.old.value / MILLION, found.new.value / MILLION) == (-66_916, 22_396)
+    assert (found.old.value / MILLION, found.new.value / MILLION) == (
+        Decimal(-66_916),
+        Decimal(22_396),
+    )
     assert (found.share, found.direction) == (None, None)
     assert found.growth / MILLION == 89_312, "the table says the same as the sentence"
     assert found.amount == "HUF +89,312 million"
