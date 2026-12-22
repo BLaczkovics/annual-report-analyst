@@ -102,12 +102,18 @@ The [20 questions of the evaluation](evaluation.md) were asked again with two sl
 | | Possible | App, one slot | App, two slots | Plain RAG, one slot | Plain RAG, two slots |
 |---|--:|--:|--:|--:|--:|
 | Figures right, with a page that proves them | 49 | 21 to 23 | 24 | 16 | 15 |
-| Points for the explanation | 40 | 15 to 16 | 16 to 17* | 7 | 8* |
+| Points for the explanation, by hand | 40 | 15 to 16 | 16 to 17 | 7 | 10 |
+| Questions fully right in all three runs | 20 | 5 | 5 | 3 | 3 |
+| Questions with a false statement about the reports | 20 | 5 | 5 | 9 | 9 |
 | Seconds for an answer, median | | 21.1 | 22.1 | 3.9 | 4.0 |
 
-\* **Not all scored by hand.** 25 of 42 different answers have a text that was scored before, and keep their points. The other 17 have the points of three runs of a larger language model, which saw neither the systems nor the change, and agreed on 16 of the 17. Points of this kind differ from those by hand on about one answer in ten. False statements were not counted again.
+[The scores](evidence/AC-12-quality/scores.md), also with `python -m evaluation.score two-slots`.
 
-**No sign that the quality moved.** The differences are as small as those between runs.
+**No sign that the quality moved.** Plain RAG gained most, 3 points, although nothing was changed in it. So the point more for the app says nothing either.
+
+**How it was scored.** 25 of the 42 different answers have a text that was scored before, and keep their points. The other 17 were scored by the same person, from a sheet that hid the systems. The person already knew the total that three judges, runs of a larger language model, had given the app, but not their points for any answer. Person and judges agree on 15 of the 17.
+
+**The false statements are of the same kind as before:** a figure of one part is given as that of the whole. New for the app is question 2: it gives a fall of 5.2 billion as that of MVM's power generation, but this is flexible electricity and heat generation only (p. 229). The division fell by 13.4 billion (p. 226). Question 13 no longer has one. Plain RAG gives MOL's EBITDA of 2024, 1,091.3 billion, as that of 2025.
 
 **Most of the new texts do not come from the second slot.** In 8 questions, the app wrote something else than on 21 December. Asked once more with one slot, 5 of the 8 gave the text of the two slots, 2 the old one and 1 a third. So the answer to a question depends on what the server handled before, also at temperature 0 with a fixed seed.
 

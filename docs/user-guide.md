@@ -306,7 +306,7 @@ uv run python -m evaluation.questions
 uv run python -m evaluation.score
 ```
 
-The last table puts the first evaluation beside the last one. `evaluation.score first` shows the first one alone. Its answers, points and causes are in `evaluation/results/first/`.
+The last table puts the first evaluation beside the last one. `evaluation.score first` shows the first one alone. Its answers, points and causes are in `evaluation/results/first/`. `evaluation.score two-slots` shows the run after the [load test](load-test.md#quality-after-the-change).
 
 To get new answers, which uses the model, stop the app first with `docker compose stop app`, because an open page loads its own model every five seconds. New answers replace the stored ones, and their explanations have to be scored again.
 
