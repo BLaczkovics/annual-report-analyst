@@ -12,7 +12,7 @@ Ask questions about the annual reports of two energy groups, MOL and MVM. Every 
 
 **Mennyire jó?**
 
-- Mind az 1160 szám, amelyet a program a mérlegekből, eredménykimutatásokból és cash flow-kimutatásokból kiolvasott, egyezik azzal, amit a cégek a hivatalos, géppel olvasható jelentésükben közöltek.
+- Mind az 1160 szám, amelyet a program a négy jelentés pénzügyi kimutatásaiból kiolvasott, egyezik azzal, amit a cégek a hivatalos, géppel olvasható jelentésükben közöltek.
 - 20 nehéz elemzői kérdésnél a 49 szükséges számból 21–24 volt helyes, egy egyszerű RAG-rendszernél (egy keresés, egy modellhívás) 15–16. A magyarázatokra 40-ből 15–17 pontot kapott, az egyszerű RAG 7–10-et. Ezek hat futás legkisebb és legnagyobb értékei.
 - Ilyen nehéz kérdésekre ez még nem elég: 20-ból 5 válasz volt teljesen jó (ebből 4 helyesen azt mondta, hogy a jelentésekben nincs rá válasz), és 5-ben téves állítás is szerepelt. A szövegből vett válaszokat ezért mindig ellenőrizni kell a megadott oldalon.
 - Videokártyával egy számot kb. 2, egy magyarázatot jellemzően 16–20 másodperc alatt ad meg, nehéz kérdésnél akár 40 másodperc is lehet.
@@ -28,7 +28,7 @@ A részletek angolul következnek.
 
 A credit analyst gets annual reports as PDF files, the ones used here with 293 to 597 pages, and has to answer questions such as *Did the operating margin improve, and what does management say caused it?* Every figure in the credit note has to be defended, so **a plausible wrong number is worse than no answer**. An auditor who checks whether figures are plausible has the same need. Reports of private companies often exist only as PDF, and sending confidential ones to an outside service can be a problem. MOL and MVM also publish their figures in a machine-readable form (XBRL). That is why they were chosen: it is an independent answer key for what was read from the PDF. The app itself never uses it.
 
-**Why an agent, and not one search and one call of a model?** The question above needs two figures from two statements for each year, a calculation, a search of the text, and a check that the text fits the numbers. One search and one call, called plain RAG here (retrieval-augmented generation), does no arithmetic and no checking. Whether the extra work pays off was measured, not assumed: see the [results](#results).
+**Why an agent, and not one search and one call of a model?** The question above needs two figures for each year, a calculation, a search of the text, and a check that the text fits the numbers. One search and one call, called plain RAG here (retrieval-augmented generation), does no arithmetic and no checking. Whether the extra work pays off was measured, not assumed: see the [results](#results).
 
 How such people work, which tools exist and what those leave open is in [users and existing tools](docs/users.md). That page is desk research. No analyst has used this app yet.
 
@@ -50,7 +50,7 @@ cd annual-report-analyst
 - **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). Until the app is built and Ollama is there, the browser cannot connect. Then the page opens and says which models are still missing: ask your first question when that message is gone. Later starts take seconds.
 - **The first question.** Click one of the five examples on the page, such as *What were MOL's total assets in 2025?*
 - **Quick look.** It answers the five examples and the 20 questions of the evaluation, all on the first page, and refuses anything else. Reload the page to see the list again. Open port 8502, although the terminal shows 8501: that is the port inside the container.
-- **Without an NVIDIA card it is slow**, also on a Mac: 20 to 45 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500. With an RTX 3060 it is 2 to 3 seconds, and typically 24 ([measured](docs/evidence/T30/first-start.txt)). The loaded models need about 8 GB of memory, on the card or, without one, in Docker.
+- **Without an NVIDIA card it is slow**, also on a Mac: 20 to 50 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500 ([measured](docs/evidence/T30/first-start.txt)). With an RTX 3060 the first two take 2 to 3 seconds, the last typically 24 ([load test](docs/load-test.md)). The loaded models need about 8 GB of memory, on the card or, without one, in Docker.
 - **To stop it**, press Ctrl+C.
 
 If a port is taken, if you want to use the Ollama you already have, or if the graphics card is not found: [all ways to start](docs/user-guide.md#start-it). On Windows, the commands above work in PowerShell. Commands that begin with a setting, such as `APP_PORT=8503`, need WSL. Everything else a person can do is in the [user guide](docs/user-guide.md).
@@ -88,7 +88,7 @@ flowchart LR
 | `synthesise` | picks which prepared statements answer the question, and quotes passages | yes |
 | `verify` | checks every sentence about the text against its quote. A wrong one goes back once. If it fails again, the quote alone is shown, or nothing if the report does not have the quote either | no |
 
-- **The path is chosen for each question.** A single figure takes four steps, a question about a reason can take more than ten. Every condition looks only at the state, so it can be tested without a model.
+- **The path is chosen for each question.** A single figure takes four steps, a question about a reason can take more than ten. Every condition looks only at the state, so it can be tested without a model. A step that fails does not stop the others: the answer names what is missing.
 - **The state keeps every result:** plan, figures with page and checks, passages with scores and verdicts, rejected sentences. The page shows all of it.
 - **The tools:** a lookup in the statements, a calculator with formulas, the search, and a spreadsheet of the answer with working formulas.
 - **The search is a module of its own.** It knows nothing of the main graph and [can be used alone](docs/user-guide.md#test-the-search-module).
@@ -125,7 +125,7 @@ flowchart LR
 
 ### Are the figures read correctly?
 
-**Yes: all 1,160 figures** of the statements in the four reports are the ones the companies tagged themselves in their official machine-readable filings. The first parser alone got 1,145 right. The sums showed which tables had to be read again, without knowing the right figures ([comparison](docs/evidence/T16/comparison.md)). The program was built with these four reports. On one it had never seen, 278 of 284 figures were right at the first try, and the checks held back the other 6 ([unseen report](docs/evidence/T16/unseen.md)).
+**Yes: all 1,160 figures** of the statements in the four reports are the ones the companies tagged themselves in their official machine-readable filings. The first parser alone got 1,145 right. The sums showed which tables had to be read again, without knowing the right figures ([comparison](docs/evidence/T16/comparison.md)). The program was built with these four reports. On one it had never seen, 278 of 284 figures were right at the first try. The checks held back the other 6, and 6 right ones too ([unseen report](docs/evidence/T16/unseen.md)).
 
 ### Are the answers good?
 
@@ -141,9 +141,9 @@ flowchart LR
 | Seconds for an answer, longest | | 38 to 41 | 11 to 13 |
 
 - **Fully right is rare.** Four of the app's 5, and all 3 of plain RAG, rightly say that the reports do not have the answer. The app's fifth has figures, but is no fair test, because after an earlier trial the app was given a name for the line it asks for.
-- **Is the agent worth it? For comparisons and ratios from the statements, yes:** 10 of 15 figures against 5, in about 5 seconds. **For what has to be searched in the text, not yet:** on the other 15 questions 11 to 14 of 34 against 10 to 11, and it takes about five times as long. These are five and 15 questions, so they show a direction, not a rate.
+- **Is the agent worth it? For what the statements alone can answer, yes:** 10 of 12 figures against 5, in 2 to 5 seconds. **For what has to be searched in the text, not yet:** on the other 16 questions 11 to 14 of 37 against 10 to 11, and it takes about six times as long. These are four and 16 questions, so they show a direction, not a rate.
 - **Why answers fail:** in 13 of the 20 questions the model left out, misread or invented something, and in 8 the search missed a passage that was needed, often a table.
-- **It makes false statements less often**, but it does make them. The usual kind is a right figure for the wrong thing, such as one part given as the whole. So open the page before you use an answer from the text.
+- **It makes false statements less often**, but it does make them. Over the two days they touched six questions, and in three of these a right figure stood for the wrong thing, such as one part given as the whole. So open the page before you use an answer from the text.
 - **The check of the sentences helps, but is no guarantee.** On three sets of sentences it had not seen, it caught 196 of 251 wrong ones, and also stopped 94 of 274 right ones ([details](design.md#6-main-graph)).
 - **Calculations nobody prepared it for:** 13 of 20 right, 2 wrong. For the other 5 it found no result: for 2 it gives only the parts, and for 3 it would search the text ([proof](docs/evidence/T26-sums/sums.md)).
 - **These questions are no longer new to the app.** Its rules were changed after a first evaluation, which had 19 figures against 14, 13 points against 11, and false statements in 3 questions against 10. It now has a few more figures and points, but also more false statements, and takes 21 seconds instead of 13.
@@ -174,12 +174,12 @@ Times for each step and kind of question, and what was tried and rejected: [load
 - **Each question stands alone.** A follow-up such as *and for MVM?* does not work.
 - **It searches when it should refuse.** *Write a poem about MOL* takes 15 seconds and ends with "I found nothing".
 - **No advice and no forecasts.** It does not know share prices, ratings or anything after the reports.
-- **It is not shown that it saves time.** To check one figure of the statements, one person who knows the app needed 28 seconds with it, and 27 with the PDF alone ([test](docs/evaluation.md#checking-time)). What the app adds is the page and the marked line.
+- **It is not shown that it saves time.** To find a figure of the statements, one person who knows the app needed 28 seconds with it, and 27 with the PDF alone, but missed one of five there ([test](docs/evaluation.md#checking-time)). What the app adds is the page and the marked line.
 - **The evaluation is small**, and one person who knows the project scored the explanations.
 
 ## Next steps
 
-1. **Check that a figure taken from a passage stands for the same year and thing as in the sentence**: three of the app's five false statements are of this kind, and a plausible wrong figure is worse than none.
+1. **Check that a figure taken from a passage stands for the same year and thing as in the sentence**: three of the six questions with a false statement had one of this kind, and a plausible wrong figure is worse than none.
 2. **Find a table by its rows, not only by the words around it**: in 8 of the 20 questions the search missed a passage that was needed, and in about half of these it was a table.
 3. **Let the model name the number of a sentence instead of copying it as a quote**: explanations come faster, and a quote can no longer be wrong or cut off.
 

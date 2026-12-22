@@ -358,13 +358,15 @@ flowchart LR
 - **Needs:** T16, T24, T29.
 - **Tests:** links, commands and quoted numbers are checked against the results files.
 - **Done when:** problem and reasons, architecture, decisions, model trade-offs, results with conclusions, limits and start-up are covered, with the Hungarian summary first.
-- **Proof:** the README, read once against the project goals line by line.
+- **Proof:** the README, read once against the project goals line by line: `docs/evidence/T30/goals.md`.
 - **Covers:** DOC-1, MD-5, PK-4 (sizes) · **Goals:** G01, G02, G11, G17
+- **Status:** done
 
 ### T31 Fresh clone
 - **Goal:** it works for someone who has only the link.
 - **Needs:** T27, T30.
 - **Tests:** CPU, GPU and replay, each from an empty folder, following only the README.
+- **Added in T30:** while the models are still downloading, the page already offers the examples, and a click ends in an error. In replay mode, the list of questions is gone after the first answer.
 - **Done when:** all three reach a first answer. Anything that had to be known in addition is now in the README.
 - **Proof:** AC-10.
 - **Covers:** PK-6 · **Goals:** G18

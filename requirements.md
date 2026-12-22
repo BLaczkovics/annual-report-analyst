@@ -9,7 +9,7 @@ Next document: `design.md`.
 
 **Need.** Every figure must be traceable to a page and must be right. A plausible wrong number is worse than no answer.
 
-**Why not plain RAG.** A question like the one above needs two figures from two statements, a calculation, a search of the commentary, and a check that the text agrees with the numbers. One retrieval pass followed by one LLM call does none of the arithmetic and none of the checking. Single-figure lookups do not need an agent, and the graph sends them down a short path.
+**Why not plain RAG.** A question like the one above needs two figures for each year, a calculation, a search of the commentary, and a check that the text agrees with the numbers. One retrieval pass followed by one LLM call does none of the arithmetic and none of the checking. Single-figure lookups do not need an agent, and the graph sends them down a short path.
 
 **Why parse PDFs when XBRL exists.** Listed issuers publish tagged filings, but most annual reports an analyst handles (private companies, subsidiaries, older years) exist only as PDF. ESEF issuers are used here because their tagged filings give an independent answer key to measure PDF extraction against. The chatbot never reads the XBRL.
 

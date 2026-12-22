@@ -48,7 +48,7 @@ What was dropped before now reaches the model. So the cause moved from "dropped"
 
 1. Speed: let the model name a sentence by its number instead of copying it as a quote ([load test](load-test.md#what-was-tried-or-looked-at-and-not-done)).
 2. Tables: find a table by its rows, not only by its words. A passage that was not found touches 8 questions, and in about half of them it was a table.
-3. Writing: a check that a figure from a passage stands for the same year and thing as in the sentence. Three of the five false statements are of this kind.
+3. Writing: a check that a figure from a passage stands for the same year and thing as in the sentence. Two of the five false statements are of this kind, and a third came a day later.
 
 ## The first evaluation, before T26
 
