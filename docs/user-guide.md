@@ -298,7 +298,7 @@ uv run python -m evaluation.questions
 
 ## Test the answers
 
-**What it does.** Puts the 20 questions to the app and to a plain RAG system, three times each. The plain one has the same reports and models, but only one search and one call of the model. The figures and pages of all answers are scored by code. The explanations were scored by hand against a written rubric, from a sheet that hides which system wrote an answer. The points are in `evaluation/results/points.yaml`, each with its reason and, as a cross-check, the points of a larger language model.
+**What it does.** Puts the 20 questions to the app and to a plain RAG system, three times each. The plain one has the same reports, language model and vectors, but no reranker, and only one search with 8 passages and one call of the model. The figures and pages of all answers are scored by code. The explanations were scored by hand against a written rubric, from a sheet that hides which system wrote an answer. The points are in `evaluation/results/points.yaml`, each with its reason and, as a cross-check, the points of a larger language model.
 
 **How to operate it.** To score the stored answers again, which needs no model:
 
@@ -473,7 +473,7 @@ docker compose run --rm evaluate evaluation.models qwen3:8b
 make page
 ```
 
-To see whether anything is missing, and what is still open, after `make check` or `make page`:
+To see whether anything is missing or still open, and whether a proof is older than the code, after `make check` or `make page`. Proof that cannot be made again is listed with its reason in `docs/evidence/kept.yaml`:
 
 ```bash
 uv run python -m tools.verification --final

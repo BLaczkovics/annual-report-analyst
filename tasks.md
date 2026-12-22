@@ -1,6 +1,6 @@
 # Tasks: Annual Report Analyst
 
-Status: draft 2, 17 December 2026, corrected after T01 and T02. Breaks `design.md` into steps that can each be judged finished or not.
+Status: kept up to date until the release on 23 December 2026. Breaks `design.md` into steps that can each be judged finished or not.
 Requirement IDs are in `requirements.md`. G-numbers are the project goals, listed there in section 3. AC-numbers are the acceptance cases in `design.md`, section 18.
 
 ## How to judge whether a task is done
@@ -11,7 +11,7 @@ A task is **done** when all five are true. Four out of five is *not done*.
 2. The tests under *Tests* exist, carry their requirement ID and pass in CI, not only on one machine.
 3. The proof is in the repository and was produced by a command.
 4. The user guide covers it, if a person can see or operate it.
-5. The decision log is up to date, and the commit names the task.
+5. The decisions in `requirements.md` and `design.md` are up to date, and the commit names the task.
 
 **M0 comes before CI and the user guide exist.** For T01 to T03, condition 2 is replaced by commands whose output is stored as proof. The checksum test of T02 becomes a permanent test in T04.
 
@@ -83,7 +83,7 @@ flowchart LR
 - **Goal:** no known error is left in the design when coding starts.
 - **Needs:** T01, T02.
 - **Tests:** none.
-- **Done when:** every item in section 17 of the design is answered; corrections are made and logged; **the design is approved**.
+- **Done when:** every item in section 17 of the design is answered; corrections are made; **the design is approved**.
 - **Proof:** commit and tag `m0-design`.
 - **Covers:** WW-6 · **Goals:** G01
 - **Status:** done
@@ -142,7 +142,7 @@ flowchart LR
 - **Needs:** T06, T07; about 15 test prompts for planning and for writing with references; the three models downloaded the night before (16.6 GB).
 - **Tests:** the test script runs on recorded answers.
 - **Done when:** the three candidates are compared on valid plans, references followed and tokens per second; the chosen one runs fully on the GPU together with bge-m3; settings are pinned.
-- **Proof:** results table, `ollama ps` output.
+- **Proof:** [results table](docs/evidence/T09/models.txt), [`ollama ps` output](docs/evidence/T09/ollama-ps.txt).
 - **Covers:** MD-1, MD-3, PK-5 (models) · **Goals:** G10, G11
 - **Status:** done
 
@@ -164,7 +164,7 @@ flowchart LR
 - **Needs:** T10, manifest.
 - **Tests:** saved tables, one per layout; period, scale, page and box are right; a statement over two pages; a label that occurs twice; a label that stands at another height than its figures is reported.
 - **Done when:** all statements of one report are parsed and 20 figures chosen at random match the PDF by eye.
-- **Proof:** the list of 20 with page and result.
+- **Proof:** [the list of 20 with page and result](docs/evidence/T11/check-by-eye.md).
 - **Covers:** CO-3, ING-1, ING-2 · **Goals:** G09
 - **Status:** done. 19 of the 20 were right when checked by eye. The label of figure 8 was repaired in T13.
 
@@ -312,8 +312,8 @@ flowchart LR
 - **Done when:** the most frequent cause is fixed, and the evaluation is run again. The first result stays in the history.
 - **Not met (21 December):** the evaluation was run again and the first result is kept, but the most frequent cause is not fixed. A passage that was not found still touches 8 questions of the app instead of 10. Tables are still missed. The answers got slower (21 s instead of 12.6) and have 5 false statements instead of 3. See `docs/evaluation.md`.
 - **Closed (21 December) with this condition not met**, by decision: fixing the search for tables takes longer than the half day of T26, and the time of the answers belongs to LT-5.
-- **Proof:** before and after table; tag `m4-evaluation`.
-- **Covers:** WW-1, TL-6 · **Goals:** G15
+- **Proof:** before and after table; tag `m4-evaluation`. TL-6 and WW-1 are shown on their own in T32, because this task is not done.
+- **Covers:** none · **Goals:** G15
 
 ### T27 Replay mode
 - **Goal:** someone without a GPU or time for downloads can still see it work.
@@ -376,15 +376,15 @@ flowchart LR
 - **Goal:** what is claimed matches what is released.
 - **Needs:** all others.
 - **Tests:** everything.
-- **Done when:** all proof is produced again on the final commit; `verification.md` has no open row; the last check against the goals is clean.
+- **Done when:** all proof is produced again on the final code, and what cannot be repeated is listed with its reason; `verification.md` has no open row; the last check against the goals is clean.
 - **Proof:** tag `v1.0`.
-- **Covers:** PR-4, WW-6 · **Goals:** G17, G18, G19
+- **Covers:** PR-4, WW-6, WW-1, TL-6 · **Goals:** G15, G17, G18, G19
 
 ---
 
 ## Check after each milestone
 
-Read the project goals again. Then answer in writing, in the decision log:
+Read the project goals again. Then answer in writing, in notes that are not published:
 
 1. **Coverage:** which goals does this milestone serve, and is each one visible in the result?
 2. **Direction:** does it still serve the main purpose, a figure one can trust with its page, and an explanation that fits it?
@@ -410,8 +410,8 @@ The plan aims at the complete product, and `v1.0` is that product, not a first v
 |---|---|
 | Any time | An idea is written down at once with its use and a way to measure it. Its time is estimated, and the rule below decides where it goes |
 | After each task | One question: *if time were no limit, what would make this part better?* "Nothing" is a valid answer |
-| After each milestone | Use the product like the analyst in `requirements.md`, then go through failed questions, new weak points in the decision log and anything that was annoying to use. Add, merge, delete and sort the entries |
-| When an idea turns out to be needed, or small after all | It becomes a requirement with a task, by a decision in the log |
+| After each milestone | Use the product like the analyst in `requirements.md`, then go through failed questions, new weak points and anything that was annoying to use. Add, merge, delete and sort the entries |
+| When an idea turns out to be needed, or small after all | It becomes a requirement with a task |
 | After `v1.0` | The list is worked through from the top. The README names the first three as next steps |
 
 **Project or improvement.** The estimate covers everything: code, tests, documents, checking by hand, runs of the evaluation or the load test, and waiting for a person or a download.

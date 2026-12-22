@@ -1,0 +1,9 @@
+# Proof that was not made again for the release, with the reason (PR-4).
+T09: The language model was chosen with this comparison on 17 December. It has not changed since.
+T20: The one model for all steps was chosen with this comparison on 20 December. It has not changed since.
+T20-rerankers: The reranker was chosen with this comparison on 20 December. It has not changed since.
+T22: First run on sentences the checks had not seen. That can happen only once. T32-sentences has the same sentences with the released code.
+T22-second: The same with a second set of sentences.
+T22-third: The same with a third set of sentences.
+T26-search: First run on searches that had not been seen. That can happen only once.
+T26-sums: First run on calculations that had not been seen. That can happen only once. T32-sums has the same questions with the released code.

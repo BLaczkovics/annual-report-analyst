@@ -2,7 +2,8 @@
 
     python -m tools.verification            write docs/verification.md
     python -m tools.verification --check    fail if there is a gap or the page is out of date
-    python -m tools.verification --final    as --check, and nothing may be open
+    python -m tools.verification --final    as --check, nothing may be open, and no proof may be
+                                            older than the code, except those in kept.yaml
 
 A requirement is open until every task that covers it is marked done in tasks.md. From then on it
 needs a passing test, stored proof of a successful run, or a manual check that was carried out.
@@ -11,7 +12,9 @@ needs a passing test, stored proof of a successful run, or a manual check that w
 import argparse
 import json
 import re
+import subprocess
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -21,6 +24,9 @@ import yaml
 from tools.repo import ROOT, commit
 
 PAGE = Path("docs/verification.md")
+KEPT = Path("docs/evidence/kept.yaml")  # proof that cannot be repeated, with the reason
+# What an app or a result is made of. A change of anything else leaves the proof as it was.
+CODE = ("src", "ingest", "evaluation", "data", "docker", "*Dockerfile*", "*.yml", "uv.lock")
 ID = re.compile(r"\b[A-Z]{2,3}-\d+\b")
 
 
@@ -146,7 +152,33 @@ def gaps(requirements: list[Requirement], final: bool = False) -> list[str]:
     return found
 
 
-def render(requirements: list[Requirement], commit_name: str) -> str:
+def read_kept(root: Path) -> dict[str, str]:
+    path = root / KEPT
+    found = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    return {id_: reason or "" for id_, reason in (found or {}).items()}
+
+
+def outdated(root: Path) -> list[str]:
+    """Proof that was made with other code than the one that is here."""
+    kept, found = read_kept(root), []
+    runs = {
+        path.parent.name: json.loads(path.read_text(encoding="utf-8"))["commit"]
+        for path in sorted((root / "docs" / "evidence").glob("*/run.json"))
+    }
+    for id_, made_with in runs.items():
+        if id_ in kept:
+            if not kept[id_]:
+                found.append(f"{id_}: {KEPT} gives no reason")
+            continue
+        diff = ["git", "diff", "--quiet", made_with, "HEAD", "--", *CODE]
+        if " " in made_with or subprocess.run(diff, cwd=root, capture_output=True).returncode:
+            found.append(f"{id_}: made with other code, {made_with}")
+    return found + [f"{id_}: in {KEPT}, but there is no such proof" for id_ in kept - runs.keys()]
+
+
+def render(
+    requirements: list[Requirement], commit_name: str, kept: Mapping[str, str] | None = None
+) -> str:
     results = [r.result for r in requirements]
     lines = [
         "# Verification",
@@ -184,6 +216,10 @@ def render(requirements: list[Requirement], commit_name: str) -> str:
             f"| {r.id} | {text} | {', '.join(r.tasks)} | {tests} | {'<br>'.join(proof)}"
             f" | {r.result} | {commits} |"
         )
+    if kept:
+        lines += ["", "## Proof that was not made again for the release", "", "| Proof | Why |"]
+        lines += ["|---|---|"]
+        lines += [f"| [{id_}](evidence/{id_}/) | {reason} |" for id_, reason in kept.items()]
     return "\n".join(lines) + "\n"
 
 
@@ -199,7 +235,9 @@ def main() -> int:
 
     requirements, problems = collect(ROOT)
     problems += gaps(requirements, final=args.final)
-    page = render(requirements, commit())
+    if args.final:
+        problems += outdated(ROOT)
+    page = render(requirements, commit(), read_kept(ROOT))
     path = ROOT / PAGE
     if not (args.check or args.final):
         path.write_text(page, encoding="utf-8")
