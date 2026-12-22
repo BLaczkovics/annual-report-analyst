@@ -55,8 +55,8 @@ def test_example_is_asked_with_a_click_and_the_first_page_goes(page: AppTest) ->
     assert not page.exception
     assert page.chat_message[0].markdown[0].value == EXAMPLES[0][1]
     assert "HUF 8,193,438 million" in words(page)
-    assert not page.button
     assert "cannot" not in words(page)
+    assert EXAMPLES[0][0] not in words(page), "no kinds of questions beside an answer"
 
 
 @pytest.mark.req("UI-8", "PK-7")

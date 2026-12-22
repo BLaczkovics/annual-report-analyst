@@ -43,6 +43,24 @@ def test_missing_model_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "Waiting for model-1." in open_page(monkeypatch, "live", None, "missing").info[0].value
 
 
+@pytest.mark.req("UI-8", "PK-6")
+def test_nothing_can_be_asked_until_the_models_are_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A question in the minutes of the first download could only end in an error."""
+    page = open_page(monkeypatch, "live", 1.0, "missing")
+    assert [button.disabled for button in page.button] == [True] * len(EXAMPLES)
+    assert page.chat_input[0].disabled
+    ready = (ModelState("model-0", True, 1.0), ModelState("model-1", True, 1.0))
+    monkeypatch.setattr(LLM, "states", lambda self: ready)
+    page.run(timeout=20)
+    assert not any(button.disabled for button in page.button)
+    assert not page.chat_input[0].disabled
+
+
+def test_missing_server_does_not_lock_the_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    """It can come back at any time, and an error of the server stands beside its question."""
+    assert not open_page(monkeypatch, "live").chat_input[0].disabled
+
+
 def test_models_are_loaded_when_the_page_opens(monkeypatch: pytest.MonkeyPatch) -> None:
     loaded = []
     monkeypatch.setattr(LLM, "load", lambda self: loaded.append(True))
@@ -136,7 +154,7 @@ def test_question_without_a_recording_is_refused_clearly(monkeypatch: pytest.Mon
     assert not page.exception
     (error,) = [box.value for box in page.error]
     assert error.startswith("This question has no recorded answer.")
-    assert "the questions on the first page" in error
+    assert "the recorded questions" in error
     assert ".json" not in error and "LLM_MODE" not in error, "no file names for a visitor"
 
 
@@ -145,6 +163,20 @@ def test_recorded_questions_are_offered_on_the_first_page(monkeypatch: pytest.Mo
     page = open_page(monkeypatch, "replay")
     offered = [button.label for button in page.button]
     assert offered == list(RECORDED)
+
+
+@pytest.mark.req("PK-7")
+def test_recorded_questions_stay_within_reach_after_an_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = open_page(monkeypatch, "replay")
+    page.button[0].click().run(timeout=20)
+    assert page.expander[-1].label == "All recorded questions"
+    assert [button.label for button in page.expander[-1].button] == list(RECORDED)
+    page.expander[-1].button[1].click().run(timeout=20)
+    assert not page.exception
+    assert [box.markdown[0].value for box in page.chat_message[::2]] == list(RECORDED[:2])
+    assert len(page.button) == len(RECORDED), "the list stands there once"
 
 
 @pytest.mark.req("PK-7")
