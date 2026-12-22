@@ -69,6 +69,37 @@ def test_what_is_printed_is_the_answer_not_a_step() -> None:
     assert "Status: Recorded answer" in found
 
 
+@pytest.mark.req("PK-6")
+def test_refusal_is_no_first_answer() -> None:
+    """The model may fail to plan, and the app then says so in a normal answer."""
+    broken = ASK.replace("page.chat_message[1].markdown[steps].value", '"I could not make a plan."')
+    assert broken != ASK
+    env = os.environ | {"LLM_MODE": "replay"}
+    result = subprocess.run(
+        [sys.executable, "-c", broken], cwd=ROOT, env=env, capture_output=True, text=True
+    )
+    assert result.returncode == 1
+    assert "not the expected answer" in result.stderr
+
+
+@pytest.mark.req("PK-6")
+def test_leftovers_of_another_run_stop_it_and_are_not_touched(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """They may belong to a run that is still going on, or hold models from the last one."""
+    asked: list[list[str]] = []
+
+    def answer(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        asked.append(command)
+        return subprocess.CompletedProcess(command, 0, "fresh_models\n", "")
+
+    monkeypatch.setattr(subprocess, "run", answer)
+    monkeypatch.setattr("time.sleep", lambda seconds: None)
+    with pytest.raises(SystemExit, match="fresh_models"):
+        main(["replay", "main"])
+    assert not [command for command in asked if {"down", "rm", "clone"} & set(command)]
+
+
 @pytest.mark.req("PK-7")
 def test_build_has_no_cache_at_all() -> None:
     """--no-cache keeps the cache mounts, so packages would not be downloaded: an empty builder."""

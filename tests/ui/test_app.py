@@ -56,6 +56,23 @@ def test_nothing_can_be_asked_until_the_models_are_there(monkeypatch: pytest.Mon
     assert not page.chat_input[0].disabled
 
 
+def test_question_typed_just_before_the_models_are_there_is_not_lost(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The page was open before the server knew that a model is missing, so it was not locked."""
+    page = open_page(monkeypatch, "live")  # no server
+    missing = (ModelState("model-0", True, 1.0), ModelState("model-1", False, None))
+    ready = (ModelState("model-0", True, 1.0), ModelState("model-1", True, 1.0))
+    page.session_state["is_waiting"] = True  # as the part of the page that looks again leaves it
+    assert not page.chat_input[0].disabled
+    monkeypatch.setattr(LLM, "states", lambda self: ready)
+    page.chat_input[0].set_value(EXAMPLES[0][1]).run(timeout=20)
+    assert page.chat_message[0].markdown[0].value == EXAMPLES[0][1]
+    monkeypatch.setattr(LLM, "states", lambda self: missing)
+    page.run(timeout=20)
+    assert page.chat_input[0].disabled
+
+
 def test_missing_server_does_not_lock_the_page(monkeypatch: pytest.MonkeyPatch) -> None:
     """It can come back at any time, and an error of the server stands beside its question."""
     assert not open_page(monkeypatch, "live").chat_input[0].disabled
