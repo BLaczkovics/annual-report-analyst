@@ -374,6 +374,7 @@ def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
     state, _ = nodes(Planner(written), STORE).plan({"question": f"What was MVM's {asked}?"})
     assert state["plan"].refusal == "not_covered"
     assert state["plan"].not_covered[0] == part
+    assert "The statements have full years and their last day only." in state["answer"].text
 
 
 @pytest.mark.req("GR-2")
