@@ -1,5 +1,6 @@
 # Proof that was not made again for the release, with the reason (PR-4).
 T09: The language model was chosen with this comparison on 17 December. It has not changed since.
+T18: First run of the planner on the 20 questions. That can happen only once. T19-plans has the same questions with the released code.
 T20: The one model for all steps was chosen with this comparison on 20 December. It has not changed since.
 T20-rerankers: The reranker was chosen with this comparison on 20 December. It has not changed since.
 T22: First run on sentences the checks had not seen. That can happen only once. T32-sentences has the same sentences with the released code.

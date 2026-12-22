@@ -388,7 +388,7 @@ With recorded answers it needs no model: `LLM_MODE=replay uv run python -m evalu
 
 **What you should see.** How many plans are right, how many miss nothing, how many search more than once, the time in the model, and a table with every plan. It takes about a minute on an RTX 3060.
 
-**Proof.** `tests/evaluation/test_plan_comparison.py`, [the 20 plans when the planner was finished](evidence/T18/plans.md), and [with the lines and ratios added since](evidence/T19-plans/plans.md).
+**Proof.** `tests/evaluation/test_plan_comparison.py`, [the 20 plans at the first run of the planner](evidence/T18/plans.md), and [with the released code](evidence/T19-plans/plans.md).
 
 ## Test the search
 
