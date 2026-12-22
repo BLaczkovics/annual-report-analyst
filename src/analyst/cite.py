@@ -194,6 +194,11 @@ def notes(figures: Sequence[Figure]) -> Iterator[str]:
             yield f"{ratio.label[0].upper()}{ratio.label[1:]} = {ratio.formula}."
         if isinstance(figure, Change) and figure.parts:
             yield _effects(figure)
+    if any(isinstance(figure, Change) and _looks_wrong(figure) for figure in figures):
+        yield (
+            "The change is worked out from the exact values, so it can differ in the last digit"
+            " from the difference of the rounded ones."
+        )
     for result in results:  # the lines of a calculation of the user stand nowhere else
         if result.signs or len(results) <= SHOWN:
             yield _worked_out(result)
@@ -205,6 +210,18 @@ def notes(figures: Sequence[Figure]) -> Iterator[str]:
     for company, found in remarks.items():
         texts = [f"{_names([*items])} ({remark})" for remark, items in found.items()]
         yield f"How {company} draws these lines: {'; '.join(texts)}."
+
+
+def _looks_wrong(change: Change) -> bool:
+    """Say whether a reader who subtracts the two values shown gets another change."""
+    places = {"percent": 3, "times": 2}.get(change.unit)
+    if places is None:
+        return False  # amounts are shown as they are printed
+    old, new, moved = (
+        Decimal(rounded(value, places).replace(",", ""))
+        for value in (change.old.value, change.new.value, change.value)
+    )
+    return new - old != moved
 
 
 def _worked_out(result: Calculation) -> str:

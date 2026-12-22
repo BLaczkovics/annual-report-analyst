@@ -2,16 +2,28 @@
 
 import re
 from collections.abc import Iterator, Sequence
+from decimal import Decimal
 
 from analyst import question as read
 from analyst import tables
-from analyst.cite import notes, say, table
+from analyst.cite import inputs, notes, say, table
 from analyst.claims import all_names, is_named, is_similar, premise, ratio_with
 from analyst.quotes import first_line, printed_lines
-from analyst.statements import is_hidden, is_movement, moved, name, replies
-from analyst.types import Calculation, Change, Choice, Figure, Finding, Reading, SearchResult
+from analyst.statements import are, is_hidden, is_movement, moved, name, replies
+from analyst.types import (
+    Calculation,
+    Change,
+    Choice,
+    Fact,
+    Figure,
+    Finding,
+    Reading,
+    SearchResult,
+    money,
+)
 
-NO_AVERAGE = "I do not work out averages. These are the figures of the single years:"
+NO_AVERAGE = "I do not work out this average. These are the figures of the single years:"
+OTHER_CURRENCY = "I do not convert currencies. The reports give this in {currency}:"
 NOT_THIS = "I have no figure for exactly this: {quantity}. The closest I have:"
 NOT_EXACTLY = "I have no figure for exactly what you ask. The closest I have:"
 ALSO = "Also looked up, although you may mean something else:"
@@ -31,6 +43,12 @@ def about_figures(
     are_all_other = len(other) == len(figures)
     is_table = len(figures) + len(added) - len(other) * (not are_all_other) > MOST_SENTENCES
     lead, is_sure = _lead(question, figures, choice, is_table)
+    wants_average = not similar and any(
+        read.asks_for_an_average(question, all_names(f), f.company) for f in figures
+    )
+    if wants_average and (averages := _averages(question, figures)):
+        lead, is_sure = averages, True
+        wants_average = False
     if are_all_other:
         if figures and (similar or not is_sure):
             yield _not_this(question, figures, choice)
@@ -39,8 +57,11 @@ def about_figures(
     main = [figure for figure in [*figures, *added] if figure not in other]
     if lead:
         yield lead
-    if not similar and any(read.asks_for_an_average(question, all_names(f)) for f in figures):
+    if wants_average:
         yield NO_AVERAGE
+    amounts = [fact for f in main if f.unit == "money" for fact in inputs(f)]
+    if amounts and read.other_currency(question, amounts[0].currency):
+        yield OTHER_CURRENCY.format(currency=amounts[0].currency)
     if main:
         yield _written(main)
     if other:
@@ -72,6 +93,33 @@ def _lead(
     # The sentence with the figure says it as well, unless it only says "changed by".
     shown = {moved(f) for f in figures if isinstance(f, Change) and (f.direction or is_hidden(f))}
     return " ".join(sentence for sentence in chosen if sentence not in shown), False
+
+
+def _averages(question: str, figures: Sequence[Figure]) -> str:
+    """The average of each amount over its years. Empty if it has no clear meaning.
+
+    That is so for a single year, and for a ratio: years with a small denominator would count most.
+    """
+    lines: dict[tuple[str, str], dict[int, Fact | Calculation]] = {}
+    for figure in figures:
+        ends = (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
+        if read.asks_for_an_average(question, all_names(figure), figure.company):
+            lines.setdefault((figure.company, name(figure)), {}).update({e.year: e for e in ends})
+    sentences = []
+    for (company, what), by_year in lines.items():
+        years = sorted(by_year)
+        found = [by_year[year] for year in years]
+        if len(found) < 2 or any(figure.unit != "money" for figure in found):
+            return ""
+        paid = all(isinstance(figure, Fact) and figure.is_turned for figure in found)
+        total = sum((abs(f.value) if paid else f.value for f in found), Decimal(0))
+        amount = money(total / len(found), inputs(found[-1])[0])
+        listed = f"{', '.join(map(str, years[:-1]))} and {years[-1]}"
+        sentences.append(
+            f"{company}'s average {what} {are(what)} {amount}, the average of the figures for"
+            f" {listed}"
+        )
+    return f"{'. '.join(sentences)}:" if sentences and read.asks_for_a_mean(question) else ""
 
 
 def _not_so(question: str, figures: Sequence[Figure]) -> list[str]:

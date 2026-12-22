@@ -107,6 +107,10 @@ class Fact(BaseModel):
     table: tuple[float, float] | None = None  # top and bottom of all figures on the page
 
     @property
+    def unit(self) -> "Unit":
+        return "money"
+
+    @property
     def key(self) -> str:
         """What the app looks the line up by."""
         return self.item or self.line or self.label
