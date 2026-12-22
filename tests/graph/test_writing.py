@@ -262,6 +262,27 @@ def test_name_that_a_passage_mentions_is_not_called_missing() -> None:
     assert "Not in the reports I have: OMV." in nodes["answer"].text
 
 
+@pytest.mark.req("GR-6")
+def test_figure_that_the_reports_do_not_have_is_named_although_a_passage_has_the_word() -> None:
+    """A page that speaks of 2019, of a quarter or of OMV does not give the figure asked for."""
+    plan = written(CASH, STATIONS).model_copy(update={"other_companies": ["OMV"]})
+    source = "In 2019 and in the last quarter, OMV sold stations. MOL ran 2,311 service stations."
+    state = Analyst(Scripted(plan, readings=[reading(RIGHT)]), STORE, Found(source)).answer(
+        "MOL's cash in 2019, in the last quarter and in 2025, OMV's cash, and MOL's stations?"
+    )
+    assert "Not in the reports I have: OMV; quarter; 2019." in state["answer"].text
+
+
+@pytest.mark.req("GR-6")
+def test_part_of_another_word_does_not_answer_for_a_company() -> None:
+    plan = written(CASH, STATIONS).model_copy(update={"other_companies": ["Eni"]})
+    source = "Seniors get a discount. MOL ran 2,311 service stations."
+    state = Analyst(Scripted(plan, readings=[reading(RIGHT)]), STORE, Found(source)).answer(
+        "Cash and stations of MOL and Eni in 2025?"
+    )
+    assert "Not in the reports I have: Eni." in state["answer"].text
+
+
 def test_step_line_claims_no_check_that_was_not_made() -> None:
     llm = Scripted(written(CASH, STATIONS), readings=[reading(INVENTED, stated="no")])
     *_, (node, state) = Analyst(llm, STORE, Found(TEXT)).stream(QUESTION)
