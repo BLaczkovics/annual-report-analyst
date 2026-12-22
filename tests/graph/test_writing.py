@@ -370,8 +370,8 @@ def test_figures_and_pages_are_given_although_the_model_cannot_write(error: Exce
         ),
         (
             "average equity of MVM for 2024 and 2025",
-            "MVM's equity fell from 2024 to 2025.\n\nI do not work out averages.",
-            "average equity of MVM",
+            "MVM's average equity was HUF 2,106,712 million, the average of the figures for",
+            "I have no figure",
         ),
         (
             "Does MOL own aircraft? And what was its cash in 2025?",

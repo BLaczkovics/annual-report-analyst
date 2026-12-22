@@ -13,6 +13,7 @@ from analyst.types import (
     Calculation,
     Change,
     Choice,
+    Fact,
     Figure,
     Finding,
     Item,
@@ -280,7 +281,7 @@ def test_cover_on_ebitda_is_not_called_the_one_on_ebit() -> None:
     assert "no figure" not in figures_text("interest cover of MOL in 2025", [cover], choice)
 
 
-@pytest.mark.req("GR-6")
+@pytest.mark.req("TL-6", "UI-1")
 @pytest.mark.parametrize(
     "question",
     [
@@ -288,20 +289,84 @@ def test_cover_on_ebitda_is_not_called_the_one_on_ebit() -> None:
         "MVM's equity, average of two years",
         "MVM equity 2024-2025 average",
         "the mean equity of MVM",
+        "average MVM equity 2024 to 2025",
+        "avg equity of MVM",
     ],
 )
-def test_average_is_named_as_missing(question: str) -> None:
+def test_average_is_worked_out_from_the_figures_below(question: str) -> None:
     figures = [fact("MVM", "equity", 2024), fact("MVM", "equity")]
-    assert "I do not work out averages." in figures_text(question, figures)
+    # (2,169,354 + 2,044,070) / 2
+    assert figures_text(question, figures).startswith(
+        "MVM's average equity was HUF 2,106,712 million, the average of the figures for 2024 and"
+        " 2025:\n\n- MVM's equity in 2024 was HUF"
+    )
     assert "average" not in figures_text("MVM equity, and average headcount", figures)
 
 
+@pytest.mark.req("TL-6")
+def test_average_of_a_payment_and_of_a_result() -> None:
+    years = (2023, 2024, 2025)
+    paid = [fact("MOL", "capital_expenditure", year) for year in years]
+    amounts = [abs(f.value) for f in paid if isinstance(f, Fact)]
+    text = figures_text("MOL's average capex from 2023 to 2025?", paid)
+    assert f"HUF {round(sum(amounts) / 3 / 10**6):,} million, the average" in text
+    assert "for 2023, 2024 and 2025:" in text
+    debt = [ratio("MOL", "net_debt", year) for year in years]
+    # (685,605 + 819,394 + 674,824) / 3
+    text = figures_text("What was MOL's average net debt from 2023 to 2025?", debt)
+    assert text.startswith("MOL's average net debt was HUF 726,608 million,")
+
+
+@pytest.mark.req("TL-6")
+def test_average_is_not_what_the_model_calls_something_else() -> None:
+    figures = [fact("MVM", "equity", 2024), fact("MVM", "equity")]
+    choice = Choice(quantity="average equity", other=["equity"])
+    text = figures_text("average equity of MVM for 2024 and 2025", figures, choice)
+    assert text.startswith("MVM's average equity was")
+
+
 @pytest.mark.req("GR-6")
-def test_average_is_named_as_missing_under_usual_names() -> None:
-    figures = [fact("MOL", "capital_expenditure", 2024), fact("MOL", "capital_expenditure")]
-    assert "averages" in figures_text("MOL's average capex in 2024 and 2025?", figures)
+def test_average_that_is_not_worked_out_is_named_as_missing() -> None:
     leverage = [ratio("MOL", "net_debt_to_ebitda", 2024), ratio("MOL", "net_debt_to_ebitda")]
-    assert "averages" in figures_text("MOL's average leverage over 2024 to 2025?", leverage)
+    question = "MOL's average leverage over 2024 to 2025?"
+    assert "I do not work out this average." in figures_text(question, leverage)
+    equity = [fact("MVM", "equity", 2024), fact("MVM", "equity")]
+    assert "I do not work out this average." in figures_text("MVM's median equity", equity)
+    assert "I do not work out this average." in figures_text("MVM's average equity", equity[:1])
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was MOL's revenue in euros in 2025?",
+        "MOL revenue 2025 in EUR million",
+        "MOL revenue in million US dollars, 2025",
+        "MOL's revenue 2025, USD bn",
+        "MOL revenue in $",
+    ],
+)
+def test_amount_in_another_currency_is_named_as_missing(question: str) -> None:
+    text = figures_text(question, [fact("MOL", "revenue")])
+    assert text.startswith("I do not convert currencies. The reports give this in HUF:")
+
+
+@pytest.mark.req("GR-6")
+def test_currency_is_not_named_without_need() -> None:
+    revenue = [fact("MOL", "revenue")]
+    assert "convert" not in figures_text("MOL's revenue in HUF million, 2025", revenue)
+    assert "convert" not in figures_text("What was MOL's revenue in 2025?", revenue)
+    margin = [ratio("MOL", "operating_margin")]
+    assert "convert" not in figures_text("MOL's operating margin in euros", margin)
+
+
+@pytest.mark.req("UI-1", "GR-4")
+def test_change_that_does_not_fit_the_rounded_values_is_explained() -> None:
+    said = "worked out from the exact values"
+    assert said in "".join(below([change("MOL", "return_on_equity", (2023, 2024))])) or said in (
+        "".join(below([change("MOL", "return_on_equity")]))
+    )
+    assert said not in "".join(below([change("MOL", "revenue")]))
 
 
 @pytest.mark.parametrize(

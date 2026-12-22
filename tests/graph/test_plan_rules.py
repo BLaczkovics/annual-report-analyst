@@ -344,6 +344,98 @@ def test_figure_for_a_quarter_is_refused(period: str) -> None:
     assert (state["plan"].refusal, state["plan"].not_covered) == ("not_covered", ["quarter"])
 
 
+@pytest.mark.req("GR-2", "GR-6")
+@pytest.mark.parametrize(
+    ("asked", "part"),
+    [
+        ("revenue in the first nine months of 2025", "first nine months"),
+        ("revenue 9M 2025", "9M"),
+        ("revenue for the 6 months to June 2025", "6 months"),
+        ("revenue year to date 2025", "year to date"),
+        ("monthly revenue in 2025", "monthly"),
+        ("net profit in March 2025", "March 2025"),
+        ("net profit in May", "May"),
+        ("net profit for Sep-25", "Sep-25"),
+        ("revenue in December 2025", "December 2025"),
+        ("cash at 30 June 2025", "30 June 2025"),
+        ("cash on June 30, 2025", "June 30, 2025"),
+        ("cash at 30.06.2025", "30 June 2025"),
+        ("cash at 2025-06-30", "30 June 2025"),
+        ("cash on 15 December 2025", "15 December 2025"),
+        ("cash at the end of September 2025", "September 2025"),
+        ("cash in mid-2025", "mid-2025"),
+        ("equity at the beginning of 2025", "beginning of 2025"),
+        ("equity on 1 January 2025", "1 January 2025"),
+        ("opening cash in 2025", "opening cash"),
+    ],
+)
+def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
+    written = draft("figure MVM cash 2025", "2025")
+    state, _ = nodes(Planner(written), STORE).plan({"question": f"What was MVM's {asked}?"})
+    assert state["plan"].refusal == "not_covered"
+    assert state["plan"].not_covered[0] == part
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "cash at 31.12.2024",
+        "cash at 31. 12. 2024.",
+        "cash at 2024.12.31",
+        "cash at 12/31/2024",
+        "cash on December 31, 2024",
+        "cash at the end of December 2024",
+        "cash in December 2024",
+        "cash YE24",
+        "cash Dec-24",
+        "revenue from 1 January to 31 December 2024",
+        "revenue 01.01.2024 - 31.12.2024",
+        "revenue January to December 2024",
+        "revenue in the twelve months to 31 December 2024",
+        "debt that may be repaid in 2024",
+        "revenue after the outage in March 2024",
+    ],
+)
+def test_end_of_a_year_and_a_whole_year_are_no_part_of_it(asked: str) -> None:
+    written = draft("figure MVM cash 2024 2025", "2024 or later")
+    assert planned(f"What was MVM's {asked}?", written) == (["fact MVM cash 2024"], "")
+
+
+@pytest.mark.req("GR-2", "GR-6")
+def test_date_in_a_year_without_figures_is_refused() -> None:
+    steps, answer = planned(
+        "What were MVM's total assets at 31.12.2022?",
+        draft("figure MVM total_assets 2023", "31.12.2022"),
+    )
+    assert steps == []
+    assert answer.startswith(NOT_COVERED + "2022.")
+
+
+@pytest.mark.req("GR-2", "GR-6")
+def test_change_from_a_date_without_figures_names_it() -> None:
+    written = draft("change MOL cash 2023 2024", "from 31.12.2022 to 31.12.2024")
+    question = "How did MOL's cash change from 31.12.2022 to 31.12.2024?"
+    state, _ = nodes(Planner(written), STORE).plan({"question": question})
+    assert state["plan"].not_covered == ["2022"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "since the beginning of 2025",
+        "since 1 January 2025",
+        "from the beginning to the end of 2025",
+        "between the start of 2025 and the end of 2025",
+    ],
+)
+def test_change_within_a_year_begins_where_the_year_before_ended(asked: str) -> None:
+    written = draft("change MVM cash 2025", "2025")
+    steps, answer = planned(f"How did MVM's cash change {asked}?", written)
+    assert (steps, answer) == (["change MVM cash 2024 2025"], "")
+
+
 class Other(Store):
     """The same database, as if it held other reports."""
 
