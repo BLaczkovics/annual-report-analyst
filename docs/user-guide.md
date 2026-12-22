@@ -330,6 +330,40 @@ uv run python -m evaluation.timing --lines
 
 **Proof.** `tests/evaluation/test_score.py`, `tests/evaluation/test_baseline.py`, and the stored answers in `evaluation/results/`.
 
+## Test the speed
+
+**What it does.** Puts 200 different questions to the app and measures every step of each answer. Then it asks the first 50 again, two and four at a time, to see what happens when several people ask at once. Waiting for the model is counted apart from work on the answer.
+
+**How to operate it.** Stop the app with `docker compose stop app`, and do nothing else with the graphics card. The numbers are how many ask at once, and how many questions:
+
+```bash
+docker compose run --rm evaluate evaluation.load run load 1 200
+```
+
+```bash
+docker compose run --rm evaluate evaluation.load run load 2 50
+```
+
+```bash
+docker compose run --rm evaluate evaluation.load run load 4 50
+```
+
+To measure the use of an NVIDIA card too, start this in a second terminal first, and end it with Ctrl+C afterwards:
+
+```bash
+docker compose run --rm -T --no-deps --entrypoint nvidia-smi ollama --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 > evaluation/results/load/gpu.csv
+```
+
+For the tables, which need no model:
+
+```bash
+uv run python -m evaluation.load report load
+```
+
+**What you should see.** One line for each answer with its time and the time that is left, about 40 minutes in all on an RTX 3060. The report has the times for each level, step, call to the model and kind of question. New results replace the stored ones in `evaluation/results/load/`.
+
+**Proof.** [What was measured](load-test.md) and `tests/evaluation/test_load.py`.
+
 ## Compare plans
 
 **What it does.** Plans the 20 questions and compares each plan with the expected ones. Nothing is looked up, so it shows only whether the system takes the right steps.

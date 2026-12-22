@@ -471,7 +471,7 @@ The tests compare every figure and quote with the database of the app and recalc
 
 Scoring is by code for figure and page. The explanation gets 0 to 2 points by hand, from a sheet that hides which system wrote an answer. A larger language model that wrote none of the answers scores the same sheet three times as a cross-check. Its points do not count. The baseline runs on the same file.
 
-**Load.** An async runner with a fixed number of workers: 1, 2 and 4. Ollama returns its own processing time with each response, so waiting time is total time minus that. Output: one row per query and node, and a summary table. Same commit and settings as the evaluation.
+**Load.** 200 queries from templates, in a fixed mixed order. The first 50 are asked again at 2 and 4 at once, because one slot does the same work at every level and only the waiting changes. Each worker is a thread with a graph and a client of its own, and takes the next query when it has an answer. The store and the reranker are shared, as in the app. The total time that Ollama returns begins when a request arrives, so it includes its queue. Waiting is therefore that total minus loading, reading and writing. Output: one line per query with its steps and calls, and tables. Same settings as the evaluation.
 
 **Optimisation candidates, to be chosen from measurements:** shorten the context; write shorter verdicts; keep a common beginning of the prompts, which the model reads only once; raise parallel slots if memory allows.
 

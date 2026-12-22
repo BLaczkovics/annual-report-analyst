@@ -333,7 +333,8 @@ flowchart LR
 - **Needs:** T26; evaluation settings unchanged.
 - **Tests:** the runner on a fake model with known delays gives the right percentiles and waiting times.
 - **Done when:** 200 different queries ran, at one and at higher concurrency, without unexplained errors.
-- **Proof:** raw results and table (AC-12, first half).
+- **Done (22 December):** 200 different queries one at a time, the first 50 of them again at two and at four at once, 300 answers without an error. Not 200 at every level: the same work is done at each, only the waiting changes.
+- **Proof:** raw results and table (AC-12, first half), `docs/load-test.md`.
 - **Covers:** LT-1, LT-2, LT-3, LT-4 · **Goals:** G16
 
 ### T29 Bottleneck and optimisation
