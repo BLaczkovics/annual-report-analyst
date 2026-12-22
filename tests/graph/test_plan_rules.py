@@ -383,11 +383,11 @@ def test_figure_for_a_quarter_is_refused(period: str) -> None:
         ("cash on Dec 30, 2025", "Dec 30, 2025"),
         ("cash after the dividend at 30 June 2025", "30 June 2025"),
         ("cash 2025 June", "2025 June"),
-        ("revenue in summer 2025", "summer"),
+        ("revenue in summer 2025", "summer 2025"),
         ("revenue 6 mths 2025", "6 mths"),
         ("March revenue 2025", "March revenue"),
         ("interim profit 2025", "interim profit"),
-        ("weekly revenue 2025", "weekly"),
+        ("weekly revenue 2025", "weekly revenue"),
     ],
 )
 def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
