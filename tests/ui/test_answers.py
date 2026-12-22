@@ -22,6 +22,7 @@ DATA = Settings().database
 ASSETS = "What were MOL's total assets in 2025?"
 NET_DEBT = "MVM net debt 2025"
 REASON = "How did MVM's revenue change in 2025, and what does management give as the reason?"
+SHEETS = "See the spreadsheet here"
 
 
 def ask(page: AppTest, question: str) -> AppTest:
@@ -146,6 +147,18 @@ def test_answer_with_figures_can_be_downloaded(page: AppTest) -> None:
     assert not page.get("download_button")
     ask(page, ASSETS)
     assert len(page.get("download_button")) == 1
+
+
+@pytest.mark.req("UI-6")
+def test_spreadsheet_can_be_seen_without_downloading_it(page: AppTest) -> None:
+    ask(page, "test")
+    assert not [box for box in page.expander if box.label == SHEETS]
+    ask(page, NET_DEBT)
+    (box,) = [box for box in page.expander if box.label == SHEETS]
+    assert [tab.label for tab in box.tabs] == ["Figures", "Calculations"]
+    figures, results = (tab.markdown[0].value for tab in box.tabs)
+    assert "| Company | Line as printed | Year | Value | Unit |" in figures
+    assert "| net debt |" in results
 
 
 @pytest.mark.req("UI-2")
