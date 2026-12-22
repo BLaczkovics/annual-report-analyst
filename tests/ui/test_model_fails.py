@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 
 from analyst.graph.state import State
 from analyst.llm import LLM, Unavailable
-from analyst.types import Answer, Reading, SearchResult, StepResult, Writing
+from analyst.types import Answer, Passage, Reading, SearchResult, StepResult, Writing
 from analyst.ui.describe import after_failure
 from tests.ui.test_answers import ASSETS, REASON, ask, words
 from tests.ui.test_app import open_page
@@ -78,6 +78,8 @@ def test_failure_in_the_second_draft_is_only_a_note(
     ask(page, REASON)
     assert not page.warning
     assert "The model failed while it corrected the answer" in page.info[-1].value
+    last = [text.value for text in page.markdown if text.value.startswith("**verify**")][-1]
+    assert "The model failed" not in last, "the step keeps what it found"
 
 
 @pytest.mark.req("UI-2")
@@ -114,3 +116,23 @@ def test_failure_that_the_second_draft_made_good_is_no_note() -> None:
         "answer": Answer(text="x"),
     }
     assert after_failure(state) == ("", False)
+
+
+@pytest.mark.req("UI-1")
+def test_warning_about_one_of_two_searches_speaks_of_a_part() -> None:
+    passage = Passage(
+        **{"id": "a", "company": "MOL", "report": "MOL annual report 2025", "year": 2025},
+        **{"kind": "notes", "section": "", "text": "a", "page_pdf": 1, "page_printed": 1},
+        **{"score": 0.5, "grade": "answers"},
+    )
+    search = SearchResult(company="MOL", years=(2025,), topic="a", queries=[], passages=[passage])
+    state: State = {
+        "results": {"s1": StepResult(search=search), "s2": StepResult(search=search)},
+        "draft": Writing(readings={"s1": Reading(stated="no", not_stated="", findings=[])}),
+        "answer": Answer(text="x"),
+    }
+    text, is_missing = after_failure(state)
+    assert is_missing
+    assert "For a part of the question you see only the pages that may help" in text
+    state["draft"] = Writing()
+    assert "Instead of what the reports say about this" in after_failure(state)[0]

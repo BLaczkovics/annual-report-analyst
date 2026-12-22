@@ -388,6 +388,11 @@ def test_figure_for_a_quarter_is_refused(period: str) -> None:
         ("March revenue 2025", "March revenue"),
         ("interim profit 2025", "interim profit"),
         ("weekly revenue 2025", "weekly revenue"),
+        ("cash in June 2025 after the refinery fire", "June 2025"),
+        ("net profit in October 2025, despite the fire", "October 2025"),
+        ("cash in the half year beginning 1 January 2025", "half year"),
+        ("revenue in nine months of the financial year starting 1 January 2025", "nine months"),
+        ("revenue in the year starting 1 July 2025", "1 July 2025"),
     ],
 )
 def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
@@ -429,6 +434,9 @@ def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
         "revenue 01-Jan-2024 to 31-Dec-2024",
         "revenue for the year ending in December 2024",
         "cash Dec 24",
+        "cash 2024/12",
+        "revenue in the financial year starting 1 January 2024",
+        "revenue in the year beginning January 2024",
     ],
 )
 def test_end_of_a_year_and_a_whole_year_are_no_part_of_it(asked: str) -> None:
@@ -444,6 +452,13 @@ def test_date_in_a_year_without_figures_is_refused() -> None:
     )
     assert steps == []
     assert answer.startswith(NOT_COVERED + "2022.")
+
+
+@pytest.mark.req("GR-6")
+def test_last_month_of_a_year_is_no_second_year() -> None:
+    question = {"question": "MOL cash 2025/12"}
+    state, _ = nodes(Planner(draft("figure MOL cash 2025", "2025")), STORE).plan(question)
+    assert state["plan"].not_covered == [], "2012 was named as missing"
 
 
 @pytest.mark.req("GR-2", "GR-6")
@@ -493,6 +508,21 @@ def test_balance_since_january_begins_with_the_end_of_the_year_before(since: str
     written = draft("change MOL revenue 2024 2025", "2024 and 2025")
     steps, _ = planned(f"How did MOL's revenue change {since}?", written)
     assert steps == ["change MOL revenue 2024 2025"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "average capex on fixed assets from 1 January 2024 to 31 December 2025",
+        "total debt repaid from 1 January 2024 to 31 December 2025",
+        "cash flow from operations since 1 January 2024",
+    ],
+)
+def test_what_flows_begins_in_january_whatever_else_is_named(asked: str) -> None:
+    written = draft("figure MOL capital_expenditure 2024 2025", "2024 and 2025")
+    steps, _ = planned(f"What was MOL's {asked}?", written)
+    assert steps == ["fact MOL capital_expenditure 2024 2025"]
 
 
 class Other(Store):

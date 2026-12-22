@@ -125,6 +125,18 @@ def test_every_value_is_the_one_the_app_gives(store: Store) -> None:
             assert values[cell.coordinate].value == pytest.approx(value), "for a viewer"
 
 
+@pytest.mark.req("UI-6", "ING-11")
+def test_ratio_says_what_differs_in_the_lines_behind_it(store: Store) -> None:
+    sheet = opened(store)["Comparison"]
+    remarks = {row[0].value: str(row[-1].value or "") for row in sheet.iter_rows()}
+    for name in RATIOS:
+        for company in store.companies:
+            for ratio in compute_ratio(store, company, name, store.years).calculations:
+                for line in ratio.inputs:
+                    assert (line.remark or "") in remarks[title(name)], (name, line.key)
+    assert "long term debt and short term debt (includes lease" in remarks["Net debt"]
+
+
 @pytest.mark.req("UI-6")
 def test_empty_cell_has_its_reason_in_the_row(three: Store) -> None:
     book = opened(three)

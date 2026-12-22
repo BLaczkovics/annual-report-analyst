@@ -25,7 +25,7 @@ from analyst.types import (
 STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
 
 
-def fact(company: str, item: Item, year: int = 2025) -> Figure:
+def fact(company: str, item: str, year: int = 2025) -> Figure:
     found = STORE.fact(company, item, year)
     assert found is not None
     return found
@@ -325,6 +325,84 @@ def test_average_is_not_what_the_model_calls_something_else() -> None:
     assert text.startswith("MVM's average equity was")
 
 
+@pytest.mark.req("TL-6")
+def test_average_of_a_line_that_changed_its_sign_counts_the_signs() -> None:
+    net = [fact("MOL", "Total finance expense, net", year) for year in (2023, 2024, 2025)]
+    text = figures_text("MOL's average total finance expense, net from 2023 to 2025?", net)
+    # (12,526 - 66,916 + 22,396) / 3, and not the 33,946 of the amounts
+    assert "HUF -10,665 million" in text.split("\n")[0]
+
+
+@pytest.mark.req("TL-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was MOL's average revenue in 2023 and 2024, and what was its revenue in 2025?",
+        "What was MOL's revenue in 2025 and its average revenue over 2023 and 2024?",
+        "MOL's average revenue in 2023 and 2024, and revenue in 2025",
+    ],
+)
+def test_average_takes_only_the_years_it_is_asked_for(question: str) -> None:
+    figures = [fact("MOL", "revenue", year) for year in (2023, 2024, 2025)]
+    # (8,908,499 + 9,178,677) / 2
+    start = "MOL's average revenue was HUF 9,043,588 million, the average of the figures for 2023"
+    assert figures_text(question, figures).startswith(f"{start} and 2024:")
+
+
+@pytest.mark.req("TL-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "MOL's average revenue in 2023, 2024, and 2025",
+        "average revenue per year of MOL from 2023 to 2025",
+        "average revenue across 2023, 2024 and 2025 at MOL",
+        "What was the average revenue of MOL and MVM from 2023 to 2025?",
+        "MOL and MVM's average revenue, 2023 to 2025",
+    ],
+)
+def test_average_in_other_plain_words_is_worked_out(question: str) -> None:
+    figures = [fact("MOL", "revenue", year) for year in (2023, 2024, 2025)]
+    assert figures_text(question, figures).startswith("MOL's average revenue was HUF 8,927,820")
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was MOL's average revenue in 2025?",
+        "Average revenue of MOL and MVM in 2023 and 2024, and MOL's revenue in 2025",
+        "What was the average growth rate of MOL's revenue from 2023 to 2025?",
+        "MOL's average annual growth of revenue 2023-2025",
+        "MOL's compound annual growth rate of revenue 2023-2025",
+    ],
+)
+def test_average_with_unclear_years_or_of_growth_is_not_worked_out(question: str) -> None:
+    text = figures_text(question, [fact("MOL", "revenue", year) for year in (2023, 2024, 2025)])
+    assert text.startswith("I do not work out this average.")
+
+
+@pytest.mark.req("GR-4", "GR-6")
+def test_average_of_figures_that_no_sum_checks_is_not_worked_out() -> None:
+    shares = [fact("MOL", "earnings_per_share", year) for year in (2023, 2024, 2025)]
+    text = figures_text("What was MOL's average EPS from 2023 to 2025?", shares)
+    assert "average earnings per share was" not in text
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    ("question", "item"),
+    [
+        ("What were MOL's average dividends per share from 2023 to 2025?", "dividends_paid"),
+        ("What was MOL's average sales price from 2023 to 2025?", "revenue"),
+        ("MOL's average capex to revenue 2023 to 2025", "capital_expenditure"),
+    ],
+)
+def test_average_of_a_longer_name_is_not_the_one_of_the_line(question: str, item: str) -> None:
+    figures = [fact("MOL", item, year) for year in (2023, 2024, 2025)]
+    choice = Choice(quantity="", other=["dividends paid", "revenue", "capital expenditure"])
+    assert "the average of" not in figures_text(question, figures, choice)
+
+
 @pytest.mark.req("GR-6")
 def test_average_that_is_not_worked_out_is_named_as_missing() -> None:
     leverage = [ratio("MOL", "net_debt_to_ebitda", 2024), ratio("MOL", "net_debt_to_ebitda")]
@@ -362,6 +440,10 @@ def test_average_beside_something_else_is_not_worked_out(question: str) -> None:
         "MOL revenue in million US dollars, 2025",
         "MOL's revenue 2025, USD bn",
         "MOL revenue in $",
+        "How many euros was MOL's revenue in 2025?",
+        "MOL revenue 2025 EUR",
+        "MOL revenue 2025 (EUR)",
+        "What was MOL's revenue in U.S. dollars in 2025?",
     ],
 )
 def test_amount_in_another_currency_is_named_as_missing(question: str) -> None:
