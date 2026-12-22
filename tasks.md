@@ -381,6 +381,16 @@ flowchart LR
 - **Covers:** PR-4, WW-6, WW-1, TL-6 · **Goals:** G15, G17, G18, G19
 - **Status:** done
 
+## After `v1.0`
+
+### T33 The spreadsheet on the page
+- **Goal:** see what the file holds before downloading it. It was number 11 of the improvements.
+- **Needs:** T23, T32.
+- **Tests:** the page shows the same sheets and values as the file, checked by reading the file back.
+- **Done when:** the figures, results and quotes of the file can be opened below the download button, and the proofs made on the page are made again.
+- **Proof:** `docs/evidence/AC-01/`, `AC-02-page/`, `AC-03-page/`, `T23/` and `AC-10-replay/`. Tag `v1.1`.
+- **Covers:** UI-6, PR-4 · **Goals:** G12
+
 ---
 
 ## Check after each milestone

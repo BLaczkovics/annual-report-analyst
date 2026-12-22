@@ -429,7 +429,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 1. **Steps**, as they begin and end, from `graph.stream(..., subgraphs=True)`: input, result and time. The four steps of the search are indented below `research`. The list closes when the answer is there.
 2. **Passages** of each search: the queries, then every passage with both scores, the verdict, and kept or dropped.
 3. **Answer.** Up to four figures are sentences. More become a table, one row for each line and one column for each year, with the sources below it. Changes get a second table. The lines behind each change follow as a list in both cases.
-4. **Spreadsheet** to download. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
+4. **Spreadsheet** to download, and to look at on the page: `ui/preview.py` takes what the same code writes into the file. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
 5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums. If a company changed a figure later, a ratio is shown on both values, each with its inputs.
 
 - The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example. While a model is still being downloaded, nothing can be asked.
@@ -604,7 +604,7 @@ The questions and what came out are in `docs/evidence/`, one folder for each cas
 
 UI behaviour itself is tested with Streamlit's own test tool, without a browser. Screenshots are kept for the few screens in the user guide, because they go out of date with every layout change.
 
-**Final run.** Before the release, the evidence is produced again on the code that is released. What cannot be repeated, such as the first run on unseen sentences or answers scored by hand, is listed with its reason in `docs/evidence/kept.yaml`. `python -m tools.verification --final` fails for any other proof that is older than the code.
+**Final run.** Before the release, the evidence is produced again on the code that is released. What cannot be repeated, such as the first run on unseen sentences or answers scored by hand, is listed with its reason in `docs/evidence/kept.yaml`. After a change only to how an answer is shown (`ui/` and `workbook.py`), the proof made in a browser or by a fresh start is made again; the rest does not depend on it. `python -m tools.verification --final` fails for any other proof that is older than the code.
 
 ### User guide
 

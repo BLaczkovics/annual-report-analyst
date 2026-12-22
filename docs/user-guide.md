@@ -473,7 +473,7 @@ docker compose run --rm evaluate evaluation.models qwen3:8b
 make page
 ```
 
-To see whether anything is missing or still open, and whether a proof is older than the code, after `make check` or `make page`. Proof that cannot be made again is listed with its reason in `docs/evidence/kept.yaml`:
+To see whether anything is missing or still open, and whether a proof is older than the code, after `make check` or `make page`. A change only to the page or the spreadsheet concerns only the proof made in a browser or by a fresh start. Proof that was not made again is listed with its reason in `docs/evidence/kept.yaml`:
 
 ```bash
 uv run python -m tools.verification --final

@@ -26,6 +26,8 @@ with sync_playwright() as playwright:
     page.get_by_text("Done in").click()  # show the steps
     if (passages := page.get_by_text("Passages for")).count():
         passages.first.click()
+    page.get_by_text("See the spreadsheet here").click()
+    page.get_by_text("In the file, results are formulas on the figures.").wait_for()
     source = page.get_by_test_id("stExpander").last
     source.locator("summary").click()
     source.get_by_text("Status:").or_(source.get_by_text("Section:")).first.wait_for()

@@ -206,7 +206,7 @@ Reference machine: RTX 3060 12 GB, 32 GB RAM, i5-13500, Windows with WSL2 and Do
 - **PR-1** Every requirement is tied to a test, an acceptance case with stored proof, or a named manual check. CI fails if one has none.
 - **PR-2** Acceptance cases are run by a command and store their proof with date, commit, command, configuration and hardware.
 - **PR-3** A generated page lists every requirement with its test, proof and result.
-- **PR-4** All proof is produced again on the released code. What cannot be repeated is listed with its reason (`docs/evidence/kept.yaml`).
+- **PR-4** All proof is produced again on the released code. What is not repeated is listed with its reason (`docs/evidence/kept.yaml`). A change only to how an answer is shown concerns the proof made on the page.
 - **DOC-2** A user guide covers everything a person can do: what it does, how to operate it, what to expect, and where the proof is.
 - **DOC-1** README in English, opening with a short Hungarian summary: what it does, main results, how to start it. Contents: problem, architecture diagram, design decisions and trade-offs, evaluation and load results, known limits, run instructions.
 
