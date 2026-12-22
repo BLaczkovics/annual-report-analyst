@@ -405,7 +405,7 @@ flowchart LR
 - **Needs:** T33.
 - **Tests:** every figure equals the one the app gives, every ratio is worked out again from the cells, and every figure has a page and a status.
 - **Done when:** the file can be downloaded from the page, in replay mode too, and a new company appears in it without new code.
-- **Proof:** the tests, and `docs/evidence/T35/`.
+- **Proof:** `docs/evidence/T35/`.
 - **Covers:** UI-6, ING-11 · **Goals:** G12
 
 ### T36 A quick look that shows more
