@@ -1,7 +1,9 @@
 """The README: its links and commands exist, and its results are those of the results files."""
 
 import re
+from collections import Counter, defaultdict
 from collections.abc import Sequence
+from itertools import product
 from statistics import median
 
 import pytest
@@ -91,6 +93,60 @@ def test_scores_are_those_of_the_evaluation(text: str, results: dict[str, list[s
         ("Seconds for an answer, longest", "", "longest"),
     ):
         assert f"| {name} | {most} | {' | '.join(results[key])} |".replace("|  |", "| |") in text
+
+
+@pytest.mark.req("DOC-1")
+def test_causes_are_those_that_were_counted(text: str) -> None:
+    """How many questions each cause touches, as in the list of failures."""
+    touched = Counter(
+        cause for one in read_failures() if one.system == "agent" for cause in set(one.causes)
+    )
+    assert touched.most_common(2) == [("writing", 13), ("search", 8)]
+    assert "in 13 of the 20 questions the model left out, misread or invented something" in text
+    assert "in 8 the search missed a passage" in text
+    assert "most frequent cause" not in text
+
+
+@pytest.mark.req("DOC-1")
+def test_comparisons_and_the_other_questions_are_counted_apart(text: str) -> None:
+    kind = "comparison or ratio"
+    found: dict[tuple[str, bool], list[float]] = defaultdict(list)
+    for folder in RUNS:
+        scores = score(read_answers(folder), read_points(folder))
+        for system, run in product(("agent", "baseline"), (1, 2, 3)):
+            for is_kind in (True, False):
+                some = [
+                    one
+                    for one in scores
+                    if (one.system, one.run) == (system, run)
+                    and (one.question.kind == kind) == is_kind
+                ]
+                found[system, is_kind].append(sum(one.found.right_pages for one in some))
+    app, plain = spread(found["agent", True]), spread(found["baseline", True])
+    assert f"{app} of 15 figures against {plain}" in text
+    app, plain = spread(found["agent", False]), spread(found["baseline", False])
+    assert f"{app} of 34 against {plain}" in text
+
+
+@pytest.mark.req("DOC-1")
+def test_answers_that_are_fully_right_are_explained(text: str) -> None:
+    for folder in RUNS:
+        for system, without_answer, in_all in (("agent", 4, 5), ("baseline", 3, 3)):
+            scores = [
+                one
+                for one in score(read_answers(folder), read_points(folder))
+                if one.system == system
+            ]
+            wrong = {one.question.number for one in scores if not one.is_right}
+            right = {
+                one.question.number: one.question.in_reports
+                for one in scores
+                if one.question.number not in wrong
+            }
+            assert len(right) == in_all
+            assert sum(value == "no" for value in right.values()) == without_answer
+    assert "Four of the app's 5, and all 3 of plain RAG, rightly say that the reports" in text
+    assert "ebből 4 helyesen azt mondta" in text.split("\n## ")[1]
 
 
 @pytest.mark.req("DOC-1")
