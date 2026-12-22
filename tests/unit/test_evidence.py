@@ -84,8 +84,12 @@ def test_crash_that_the_command_hides_is_a_failed_run(tmp_path: Path) -> None:
 
 
 @pytest.mark.req("PR-2")
-def test_no_stored_proof_holds_a_crash() -> None:
+def test_no_stored_proof_is_empty_or_a_crash() -> None:
+    """A command that had lost its purpose printed nothing, and ended well."""
     root = Path(__file__).parents[2] / "docs" / "evidence"
+    for path in root.glob("*/run.json"):
+        run = json.loads(path.read_text(encoding="utf-8"))
+        assert (path.parent / run["output"]).stat().st_size > 20, path
     texts = [path for path in root.glob("*/*") if path.suffix in (".md", ".txt")]
     assert len(texts) > 40
     assert [str(p) for p in texts if CRASH in p.read_text(encoding="utf-8")] == []
