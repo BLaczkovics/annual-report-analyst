@@ -107,6 +107,34 @@ def describe_search(node: str, state: SearchState) -> str:
     return "; ".join(f"{grade}: {number}" for grade, number in counts.items()) or "nothing to judge"
 
 
+def after_failure(state: State) -> tuple[str, bool]:
+    """Say what is shown although the model failed while writing, and whether text is missing."""
+    results, draft = state["results"], state["draft"]
+    unread = any(
+        result.search and result.search.found and not result.search.failed
+        for task, result in results.items()
+        if task not in draft.readings
+    )
+    figures = " The figures are not affected: they do not come from the model."
+    has_figures = bool(state["answer"].figures)
+    if unread:
+        text = (
+            "The model failed while it wrote the answer. Instead of what the reports say about"
+            " this, you see only the pages that may help. You can ask again."
+        )
+        return text + figures * has_figures, True
+    if has_figures and not draft.choice:
+        text = "The model failed while it wrote the answer, so no sentence sums the figures up."
+        return text + figures, False
+    if not draft.failed:  # the second draft has what the first one lacked
+        return "", False
+    text = (
+        "The model failed while it corrected the answer. What had not passed the checks is left"
+        " out, or shown in the words of the report."
+    )
+    return text + figures * has_figures, False
+
+
 def check_line(check: SumCheck) -> str:
     """A company can print two values for one line. That is no wrong sum."""
     if check.passed:

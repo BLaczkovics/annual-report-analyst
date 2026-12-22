@@ -82,6 +82,10 @@ def show(turn: Turn, number: int) -> None:
             st.error(turn.error)
         for search in turn.searches:
             show_passages(search)
+        if turn.warning:
+            st.warning(turn.warning)
+        if turn.note:
+            st.info(turn.note)
         if turn.answer:
             show_answer(turn.answer, turn.question, f"download-{number}", PAGES)
 

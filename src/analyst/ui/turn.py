@@ -8,7 +8,7 @@ from analyst.compose import plain
 from analyst.graph.build import Analyst
 from analyst.llm import LLMError, NotRecorded
 from analyst.types import Answer, SearchResult
-from analyst.ui.describe import describe, describe_search
+from analyst.ui.describe import after_failure, describe, describe_search
 
 NO_RECORDING = (
     "This question has no recorded answer. Without a model, the app can answer only the recorded"
@@ -25,6 +25,8 @@ class Turn:
     searches: list[SearchResult] = field(default_factory=list)
     answer: Answer | None = None
     error: str = ""
+    warning: str = ""  # the model failed while writing, and text is missing
+    note: str = ""  # the same, but the answer has what was asked for
     is_finished: bool = False  # not if the page went on to another question in between
     recorded: bool = False  # answered from recordings, in replay mode
 
@@ -40,6 +42,7 @@ class Turn:
 
     def run(self, analyst: Analyst) -> Iterator[str]:
         """Answer the question. Yields the name of each step that begins."""
+        failed = ""  # in any draft: the second one does not repeat everything
         try:
             for event in analyst.watch(self.question):
                 if event.state is None or event.seconds is None:
@@ -53,6 +56,12 @@ class Turn:
                     results = event.state.get("results", {}).values()
                     self.searches = [result.search for result in results if result.search]
                     self.answer = event.state.get("answer")
+                    if "draft" in event.state:
+                        failed = event.state["draft"].failed or failed
+                    if failed and self.answer:
+                        logging.warning("The model failed while writing: %s", failed)
+                        text, is_missing = after_failure(event.state)  # type: ignore[arg-type]
+                        self.warning, self.note = (text, "") if is_missing else ("", text)
                 indent = "- " if event.inside else ""
                 self.steps.append(
                     f"{indent}**{event.node}** ({event.seconds:.1f} s): {plain(text)}"
@@ -61,6 +70,7 @@ class Turn:
             logging.info("Not recorded: %s", error)
             self.error, self.answer = NO_RECORDING, None
         except LLMError as error:
+            logging.warning("The model failed: %s", error)
             self.error, self.answer = str(error), None
         except Exception as error:  # the question and its steps stay on the page
             logging.exception("The question could not be answered")

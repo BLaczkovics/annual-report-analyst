@@ -6,7 +6,10 @@ from typing import Any
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from analyst.graph.state import State
 from analyst.llm import LLM, Unavailable
+from analyst.types import Answer, Reading, SearchResult, StepResult, Writing
+from analyst.ui.describe import after_failure
 from tests.ui.test_answers import ASSETS, REASON, ask, words
 from tests.ui.test_app import open_page
 
@@ -98,3 +101,16 @@ def test_whole_answer_has_no_warning(page: AppTest) -> None:
     ask(page, REASON)
     assert not page.warning
     assert len(page.info) == 1, "replay mode"
+
+
+@pytest.mark.req("UI-2")
+def test_failure_that_the_second_draft_made_good_is_no_note() -> None:
+    """With two searches: one fails, the other needs a correction, and then both are read."""
+    search = SearchResult(company="MOL", years=(2025,), topic="a", queries=[], passages=[])
+    draft = Writing(readings={"s1": Reading(stated="no", not_stated="", findings=[])})
+    state: State = {
+        "results": {"s1": StepResult(search=search)},
+        "draft": draft,
+        "answer": Answer(text="x"),
+    }
+    assert after_failure(state) == ("", False)
