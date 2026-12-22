@@ -79,7 +79,7 @@ _PART = re.compile(
     r"|(?<!HUF )(?<!EUR )(?<!USD )(?<![\d.,€$])[369]M"
     r"(?!\s*(?:HUF|EUR|USD|forints?|euros?|dollars?))"
     rf"|year[- ]to[- ]date|YTD|monthly|(?:weekly|daily|interim) {_RESULT}"
-    r"|(?:spring|summer|autumn|winter)(?: of)? 20\d\d|(?:per|by|each|every) month"
+    r"|(?:spring|summer|autumn|winter)(?: months)?(?: of)? 20\d\d|(?:per|by|each|every) month"
     r"|(?:mid|early|late|(?:in the )?middle of)[- ]?(?:the )?(?:year|20\d\d)"
     rf"|(?:{'|'.join(m for m in _MONTHS if m != 'May')})(?: 20\d\d)? {_RESULT}"
     r"|(?<!\d)20\d\d[-/.](?:0[1-9]|1[01])(?![\d./-])"
