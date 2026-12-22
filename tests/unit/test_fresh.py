@@ -7,30 +7,56 @@ from pathlib import Path
 
 import pytest
 
-from tools.fresh import ASK, BUILDER, MODES, build, main, stop
+from tools.fresh import ASK, BUILDER, MODES, SOURCE, build, main, settings, stop
 from tools.repo import ROOT
 
 GUIDE = Path(__file__).parents[2] / "docs" / "user-guide.md"
 
 
-@pytest.mark.req("PK-7")
-def test_each_start_is_the_one_in_the_guide() -> None:
-    text = GUIDE.read_text("utf-8")
-    for command, service in MODES.values():
-        written = " ".join(part for part in command if part != "--detach")
-        assert f"`{written}`" in text
-        assert command[-1] == service
+@pytest.mark.req("PK-6", "PK-7")
+@pytest.mark.parametrize("name", ["README.md", "docs/user-guide.md"])
+def test_each_start_is_the_one_in_the_documents(name: str) -> None:
+    text = (ROOT / name).read_text("utf-8")
+    for commands, service in MODES.values():
+        for command in commands:
+            assert f"`{' '.join(part for part in command if part != '--detach')}`" in text
+        assert commands[-1][:3] == ["docker", "compose", "up"]
+        assert service == ("replay" if "replay" in commands[-1] else "app")
+
+
+@pytest.mark.req("PK-6")
+def test_clone_comes_from_where_the_readme_says() -> None:
+    assert f"git clone {SOURCE}\n" in (ROOT / "README.md").read_text("utf-8")
+
+
+@pytest.mark.req("PK-6")
+def test_all_three_ways_are_known_and_only_one_copies_the_settings_of_the_card() -> None:
+    copy = ["cp", "docker/gpu.env", ".env"]
+    assert {mode: copy in commands for mode, (commands, _) in MODES.items()} == {
+        "replay": False,
+        "cpu": False,
+        "gpu": True,
+    }
+
+
+@pytest.mark.req("PK-6")
+def test_settings_of_this_machine_do_not_reach_the_clone(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Someone new has none of them, so a test that used them would prove nothing."""
+    for name in ("COMPOSE_FILE", "LLM_MODE", "OLLAMA_BASE_URL", "APP_PORT", "REPLAY_PORT"):
+        monkeypatch.setenv(name, "mine")
+    assert "mine" not in settings().values()
+    assert settings()["PATH"] == os.environ["PATH"]
 
 
 def test_unknown_mode_shows_how_to_use_it(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["gpu"]) == 2
-    assert "python -m tools.fresh replay BRANCH" in capsys.readouterr().out
+    assert main(["tpu", "main"]) == 2
+    assert "python -m tools.fresh replay|cpu|gpu BRANCH" in capsys.readouterr().out
 
 
 @pytest.mark.req("PK-7")
 def test_service_in_a_profile_is_stopped_too() -> None:
-    """docker compose down leaves a service of a profile running."""
-    assert stop("replay") == ["docker", "compose", "--profile", "replay", "down"]
+    """docker compose down leaves a service of a profile running. The models go too: 6.4 GB."""
+    assert stop() == ["docker", "compose", "--profile", "replay", "down", "--volumes"]
 
 
 @pytest.mark.req("PK-7")
