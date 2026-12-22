@@ -1,36 +1,68 @@
 Question: What legal disputes does MOL report in 2024?
   plan       MOL, search for "legal disputes", 2024
-  research   searched "What legal disputes does MOL report in 2024?", "legal disputes"; kept 5 of 8 passages: 2024, PDF page 120, 122
-  synthesise nothing to write
-  verify     every figure in the draft has a source
-  answer: Passages that may help, searched for legal disputes: MOL annual report 2024, PDF page 120, 122.
+  research   MOL, search for "legal disputes", 2024 → searched "What legal disputes does MOL report in 2024?", "legal disputes", "Legal Proceedings Overview", "Contingent Liabilities Disclosed", "Litigation and Claims Summary"; kept 8 of 12 passages: 2024, PDF page 120, 121, 122, 123
+  synthesise the passages state it: yes; 3 quotes
+  verify     rejected "MOL reported a legal dispute related to a fuel spill from the ship FIDELITY, where the expert report concluded that the ship’s crew caused the spill.": the quote is not in the passage word for word
+  synthesise the passages state it: yes; 4 quotes
+  verify     every quote is in its passage
+  answer: From the text of MOL's reports, where no sum checks the numbers:
+
+- MOL reported a legal dispute with Croatia over contractual obligations related to gas trading, which was resolved in MOL's favor by the ICSID arbitration. (MOL annual report 2024, PDF page 120)
+- MOL reported a legal dispute with OMV over the calculation of the Final Purchase Price, with OMV claiming an additional EUR 23 million as a purchase price adjustment. (MOL annual report 2024, PDF page 122)
+- MOL reported that the ICSID arbitration ruling found Croatia’s bribery allegations against MOL to be unfounded. (MOL annual report 2024, PDF page 120)
+- MOL was awarded USD 16.1 million in damages by the ICSID tribunal due to Croatia forcing the sale of stored natural gas. (MOL annual report 2024, PDF page 121)
+
+Part of the answer was left out, because it could not be supported by the reports.
   figures in the answer: 0
 
 Question: How high was MVM's depreciation in 2025 and how many employees does it have?
   plan       MVM, depreciation, 2025; MVM, search for "number of employees", 2025
-  facts      Depreciation/Amortisation 2025: HUF 297,601 million
-  research   searched "number of employees", then "Staff count reported in the report", "Workforce size disclosed in notes", "Employee headcount as of reporting date"; kept 2 of 16 passages: 2025, PDF page 131
-  synthesise MVM's depreciation in 2025 was [f1], and it had [f2] employees.
-  verify     rejected "MVM's depreciation in 2025 was [f1], and it had [f2] employees.": [f2] does not exist
-  synthesise MVM's depreciation in 2025 was [f1], and it had [f2] employees.
-  verify     rejected "MVM's depreciation in 2025 was [f1], and it had [f2] employees.": [f2] does not exist
-  answer: Part of the answer was left out, because it could not be supported by the reports. Depreciation/Amortisation, MVM, 2025: HUF 297,601 million (MVM annual report 2025, PDF page 10). MVM, depreciation: without impairment, which has its own line and lowers EBITDA. Passages that may help, searched for number of employees: MVM annual report 2025, PDF page 131.
+  facts      MVM, depreciation, 2025 → Depreciation/Amortisation 2025: HUF 297,601 million
+  research   MVM, search for "number of employees", 2025 → searched "number of employees", "Number of employees reported", "Employee count details", "Staffing figures summary", then "Workforce size disclosure", "Employee headcount information", "Staffing statistics overview"; kept 3 of 24 passages: 2025, PDF page 131, 230
+  synthesise chose the figures alone; the passages state it: yes; 2 quotes
+  verify     rejected "MVM had 19,993 employees in 2025, with 19,941 on the payroll and 52 not on the payroll.": 19,941 is not the number of 'Not on the payroll'
+  synthesise chose the figures alone; the passages state it: yes; 2 quotes
+  verify     rejected "MVM had 19,993 employees in 2025, with 19,941 on the payroll and 52 not on the payroll.": 19,941 is not the number of 'Not on the payroll'
+  answer: MVM's depreciation in 2025 was HUF 297,601 million (Depreciation/Amortisation 2025, MVM annual report 2025, PDF page 10).
+
+From the text of MVM's reports, where no sum checks the numbers:
+
+- MVM had 19,993 employees in 2025. (MVM annual report 2025, PDF page 131)
+- "Average Group-level headcount Average headcount (persons) Staff category \* 2025 2024 Manual 6,328 6,390 Non-manual 13,613 12,924 Total payroll staff 19,941 19,314 Not on the payroll 52 11 Total 19,993 19,325" (MVM annual report 2025, PDF page 131)
+
+In quotation marks: the words of the report. My own sentence about them did not pass the checks.
+
+- How MVM draws these lines: depreciation (without impairment, which has its own line and lowers EBITDA).
   figures in the answer: 1
 
 Question: What do MOL and MVM say about emission allowances in 2025?
   plan       MOL, search for "emission allowances", 2025; MVM, search for "emission allowances", 2025
-  research   searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances"; kept 4 of 8 passages: 2025, PDF page 209, 228, 243, 246
-  research   searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances"; kept 5 of 8 passages: 2025, PDF page 34, 39, 147, 251
-  synthesise nothing to write
-  verify     every figure in the draft has a source
-  answer: Passages that may help, searched for emission allowances: MOL annual report 2025, PDF page 209, 228, 243, 246. Passages that may help, searched for emission allowances: MVM annual report 2025, PDF page 34, 39, 147, 251.
+  research   MOL, search for "emission allowances", 2025 → searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances", "Emission Allowances Overview", "Emission Allowances Accounting", "Emission Allowances Disclosure"; kept 5 of 12 passages: 2025, PDF page 203, 209, 228, 243, 246
+  research   MVM, search for "emission allowances", 2025 → searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances", "Emission Allowances Overview", "Carbon Allowance Accounting", "Emission Allowance Disclosure"; kept 8 of 12 passages: 2025, PDF page 34, 39, 115, 130, 147, 233, 251
+  synthesise the passages state it: yes; 3 quotes; the passages state it: yes; 3 quotes
+  verify     rejected "MVM recognises provisions for the full liability to surrender emission allowances based on actual carbon dioxide emissions.": 'not' is only in one of quote and sentence
+  synthesise the passages state it: yes; 3 quotes; the passages state it: yes; 3 quotes
+  verify     rejected "MVM recognises provisions for the full liability to surrender emission allowances based on actual carbon dioxide emissions.": 'not' is only in one of quote and sentence
+  answer: From the text of MOL's reports, where no sum checks the numbers:
+
+- MOL stated that it recognised a provision of HUF 84,671 million for the shortage of emission allowances in 2025. (MOL annual report 2025, PDF page 246)
+- MOL stated that it had available 3,503,966 free emission allowances granted by the Hungarian, Croatian and Slovakian authorities as of 31 December 2025. (MOL annual report 2025, PDF page 246)
+- MOL stated that purchased emission allowances are initially recorded as intangible assets at cost less impairment, while free granted quotas are not recorded in the financial statements. (MOL annual report 2025, PDF page 228)
+
+From the text of MVM's reports, where no sum checks the numbers:
+
+- MVM measures emission allowances received free of charge initially at fair value, which is the market price quoted on an active market. (MVM annual report 2025, PDF page 34)
+- MVM recognises emission allowances used for trading at fair value less costs to sell among inventories. (MVM annual report 2025, PDF page 34)
+- "The MVM Group recognises provisions for the full liability to surrender (settle) emission allowances based on actual carbon dioxide emissions, the amount of which is measured to the extent of emission allowances existing at the reporting date (received free of charge and purchased by the reporting date) (covered emission) based on their carrying amount and for liabilities not covered by existing emission allowances based on market value of emission allowances as at the reporting date, since such liabilities can be settled by purchasing emission allowances." (MVM annual report 2025, PDF page 39)
+
+In quotation marks: the words of the report. My own sentence about them did not pass the checks.
   figures in the answer: 0
 
 Question: Does MOL hold any cryptocurrencies?
   plan       MOL, search for "cryptocurrencies", 2025
-  research   searched "Does MOL hold any cryptocurrencies?", "cryptocurrencies", then "Digital assets held in portfolio", "Investment in virtual currencies", "Blockchain-based assets reported"; kept 0 of 16 passages
+  research   MOL, search for "cryptocurrencies", 2025 → searched "Does MOL hold any cryptocurrencies?", "cryptocurrencies", "Cryptocurrency holdings disclosure", "Investment in digital assets", "Crypto assets classification note", then "Digital asset investments disclosed", "Classification of crypto assets", "Investment in virtual currencies"; kept 0 of 24 passages
   synthesise nothing to write
-  verify     every figure in the draft has a source
+  verify     nothing to check
   answer: I found nothing about this in the text of MOL's annual report for 2025: cryptocurrencies.
   figures in the answer: 0
 

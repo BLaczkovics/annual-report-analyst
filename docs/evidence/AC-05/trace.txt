@@ -1,6 +1,6 @@
 Question: What were the total assets of MOL in 2025?
   plan       MOL, total assets, 2025
-  facts      Total assets of MOL for 2025 is not available. What was read from PDF page 199 of the MOL annual report 2025 did not pass this check: Total assets = Total non-current assets + Total current assets.
+  facts      MOL, total assets, 2025 → Total assets of MOL for 2025 is not available. What was read from PDF page 199 of the MOL annual report 2025 did not pass this check: Total assets = Total non-current assets + Total current assets.
   synthesise nothing to write
   verify     nothing to check
   answer: Total assets of MOL for 2025 is not available. What was read from PDF page 199 of the MOL annual report 2025 did not pass this check: Total assets = Total non-current assets + Total current assets.
@@ -8,9 +8,9 @@ Question: What were the total assets of MOL in 2025?
 
 Question: equity ratio of MOL in 2024 and 2025
   plan       MOL, equity ratio, 2024, 2025
-  facts      Total equity 2024: HUF 4,659,108 million; Total equity 2025: HUF 4,562,393 million
-  facts      Total assets 2024: HUF 8,474,001 million; Total assets of MOL for 2025 is not available. What was read from PDF page 199 of the MOL annual report 2025 did not pass this check: Total assets = Total non-current assets + Total current assets.
-  calculate  equity ratio 2024: 55.0%; MOL's equity ratio for 2025 cannot be calculated: Total assets, 2025, did not pass its checks.
+  facts      MOL, equity, 2024, 2025 → Total equity 2024: HUF 4,659,108 million; Total equity 2025: HUF 4,562,393 million
+  facts      MOL, total assets, 2024, 2025 → Total assets 2024: HUF 8,474,001 million; Total assets of MOL for 2025 is not available. What was read from PDF page 199 of the MOL annual report 2025 did not pass this check: Total assets = Total non-current assets + Total current assets.
+  calculate  MOL, equity ratio, 2024, 2025 → equity ratio 2024: 55.0%; MOL's equity ratio for 2025 cannot be calculated: Total assets, 2025, did not pass its checks.
   synthesise chose the figures alone
   verify     nothing to check
   answer: - MOL's equity ratio in 2024 was 55.0% (equity ratio 2024, MOL annual report 2025, PDF page 199).
@@ -21,5 +21,6 @@ Total assets of MOL for 2025 is not available. What was read from PDF page 199 o
 MOL's equity ratio for 2025 cannot be calculated: Total assets, 2025, did not pass its checks.
 
 - Equity ratio = equity / total assets.
+- MOL, equity ratio, 2024, worked out from: Total equity HUF 4,659,108 million (PDF page 199); Total assets HUF 8,474,001 million (PDF page 199).
   figures in the answer: 2
 

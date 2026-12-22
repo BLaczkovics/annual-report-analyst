@@ -1,15 +1,16 @@
 Question: What is MOL's dividend policy according to the 2024 report?
   plan       MOL, search for "dividend policy", 2024
-  research   searched "What is MOL's dividend policy according to the 2024 report?", "dividend policy"; kept 1 of 8 passages: 2024, PDF page 111
+  research   MOL, search for "dividend policy", 2024 → searched "What is MOL's dividend policy according to the 2024 report?", "dividend policy", "Dividend Policy Overview", "Dividend Distribution Method", "Dividend Payment Terms Note"; kept 3 of 12 passages: 2024, PDF page 70, 111, 124
   synthesise the passages state it: partly; 3 quotes
-  verify     rejected "MOL approved a dividend of HUF 249.98 per share for 2023.": the quote is not in the passage word for word; rejected "MOL's dividend payment for 2023 was different from the dividend shown in the statement of changes in equity due to certain transactions not classified as dividend payments.": 2023 is not in the quote
-  synthesise the passages state it: partly; 3 quotes
-  verify     rejected "MOL's dividend payment for 2023 was different from the dividend shown in the statement of changes in equity due to certain transactions not classified as dividend payments.": 2023 is not in the quote
+  verify     rejected "MOL's dividend payment for 2023 (HUF 197,959 million) differs from the dividend shown in the statement of changes in equity (HUF 158,874 million) due to non-dividend payments related to social responsibility and financial instruments.": 197,959 is said of something else in the quote
+  synthesise the passages state it: partly; 4 quotes
+  verify     rejected "MOL's dividend payment for 2023 (HUF 197,959 million) differs from the dividend shown in the statement of changes in equity (HUF 158,874 million) due to non-dividend payments related to social responsibility and financial instruments.": 197,959 is said of something else in the quote
   answer: From the text of MOL's reports, where no sum checks the numbers:
 
+- MOL approved a dividend of HUF 249.98 per share for 2023 in April 2024. (MOL annual report 2024, PDF page 111)
 - MOL had HUF 2,412,820 million in reserves legally available for distribution as of 31 December 2024. (MOL annual report 2024, PDF page 111)
-- MOL approved a dividend of HUF 249.98 per share for 2023. (MOL annual report 2024, PDF page 111)
 - "The approved dividend (HUF 197,959 million) and the dividend shown in the statement of changes in equity (HUF 158,874 million) are different because the following movements are not presented as dividend payments" (MOL annual report 2024, PDF page 111)
+- MOL approved a dividend payment of HUF 197,959 million for 2023, equivalent to HUF 249.98 per share. (MOL annual report 2024, PDF page 111)
 
 These passages answer only a part of this: dividend policy.
 
@@ -18,20 +19,17 @@ In quotation marks: the words of the report. My own sentence about them did not 
 
 Question: MOL's biggest risks for lenders according to the 2025 report, not the boilerplate
   plan       MOL, search for "risks for lenders", 2025
-  research   searched "MOL's biggest risks for lenders according to the 2025 report, not the boilerplate", "risks for lenders"; kept 5 of 8 passages: 2025, PDF page 10, 204, 251, 252
+  research   MOL, search for "risks for lenders", 2025 → searched "MOL's biggest risks for lenders according to the 2025 report, not the boilerplate", "risks for lenders", "Credit Risk Exposure", "Lenders' Key Risks", "Risk Factors for Creditors"; kept 4 of 12 passages: 2025, PDF page 10, 204, 252
   synthesise the passages state it: partly; 3 quotes
-  verify     rejected "MOL's significant debt exposes it to liquidity risk if it cannot refinance or draw down funds.": the quote is not in the passage word for word
-  synthesise the passages state it: partly; 3 quotes
-  verify     rejected "MOL's net gearing ratio was 10.0% in 2025, well below the 30% threshold, indicating a healthy capital structure.": 10.0 is not in the quote
+  verify     rejected "MOL has significant debt with a diversified, balanced, and long maturity profile.": the quote is not in the passage word for word
+  synthesise the passages state it: partly; 2 quotes
+  verify     every quote is in its passage
   answer: From the text of MOL's reports, where no sum checks the numbers:
 
-- MOL safeguards its investment portfolio credit risk through a rating grid concept. (MOL annual report 2025, PDF page 252)
-- MOL manages liquidity risk by covering needs through bank deposits, cash equivalents, and committed credit facilities. (MOL annual report 2025, PDF page 252)
-- "The long-term healthy net gearing ratio is expected to be 30% debt and 70% equity at MOL Group." (MOL annual report 2025, PDF page 251)
+- MOL sells to a diversified customer portfolio with many customers having acceptable credit risk. (MOL annual report 2025, PDF page 252)
+- MOL thoroughly assesses and regularly reviews the creditworthiness of customers with deferred payment terms. (MOL annual report 2025, PDF page 252)
 
 These passages answer only a part of this: risks for lenders.
-
-In quotation marks: the words of the report. My own sentence about them did not pass the checks.
 
 Part of the answer was left out, because it could not be supported by the reports.
   figures in the answer: 0

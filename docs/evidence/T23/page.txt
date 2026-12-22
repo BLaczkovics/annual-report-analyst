@@ -10,7 +10,7 @@ How did MVM's revenue change in 2025, and what does management give as the reaso
 smart_toy
 keyboard_arrow_down
 
-Done in 17.1 s
+Done in 18.3 s
 
 plan (2.4 s): MVM, change of revenue, 2024, 2025; MVM, search for "reason for revenue change", 2025
 
@@ -18,58 +18,74 @@ facts (0.0 s): MVM, revenue, 2024, 2025 → Sales revenue 2024: HUF 4,533,736 mi
 
 calculate (0.0 s): MVM, change of revenue, 2024, 2025 → Decrease in Sales revenue 2024 to 2025: HUF 719,682 million (15.9%)
 
-rewrite (0.0 s): search for "reason for revenue change"
-retrieve (0.1 s): 20 passages are close in meaning
-rerank (0.4 s): kept the 8 that fit best, scores 0.33 to 0.03
-grade (2.0 s): same subject: 3; answers: 3; unrelated: 2
+rewrite (0.4 s): search for "reason for revenue change", "Revenue Fluctuation Explanation", "Impact on Revenue Trends"
+retrieve (0.1 s): 33 passages are close in meaning
+rerank (0.9 s): kept the 12 that fit best, scores 0.33 to 0.00
+grade (4.2 s): same subject: 8; answers: 4
 
-research (2.4 s): MVM, search for "reason for revenue change", 2025 → searched "reason for revenue change"; kept 3 of 8 passages: 2025, PDF page 126, 127, 216
+research (5.7 s): MVM, search for "reason for revenue change", 2025 → searched "reason for revenue change", "Revenue Fluctuation Explanation", "Impact on Revenue Trends"; kept 4 of 12 passages: 2025, PDF page 63, 216, 233, 234
 
-synthesise (6.7 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: yes; 3 quotes
+synthesise (4.8 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: partly; 2 quotes
 
-verify (0.0 s): rejected "MVM stated that increased consumer demand caused by colder weather at the beginning of the year was the reason for the revenue change.": the quote is only the end of a sentence
+verify (0.0 s): rejected "MVM reported that increased consumer demand caused by colder weather at the beginning of the year contributed to revenue changes.": the quote is only the end of a sentence
 
-synthesise (5.6 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: yes; 2 quotes
+synthesise (5.3 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: partly; 3 quotes
 
 verify (0.0 s): every quote is in its passage
 
 keyboard_arrow_down
 
-Passages for "reason for revenue change", MVM: kept 3 of 8
+Passages for "reason for revenue change", MVM: kept 4 of 12
 
-Searched for: reason for revenue change
+Searched for: reason for revenue change; Revenue Fluctuation Explanation; Impact on Revenue Trends
 
 dropped: MVM annual report 2025, PDF page 93, similarity 0.58, reranker 0.33, judged: same subject
 
 The effect of different tax bases included in the reconciliation of effective tax rate arises from the tax base of other income taxes different from the base of the corporation tax. The effect of tax rate changes arises due to the difference between the current tax rate and the tax rate expected whe …
 
+dropped: MVM annual report 2025, PDF page 43, similarity 0.56, reranker 0.01, judged: same subject
+
+In the case of performance obligations satisfied at a point in time the Group recognises the revenue allocated to the obligation when the product is physically transferred to the customer. When the amount of the expected revenue is uncertain, revenue is recognised to the extent that subsequent actua …
+
+kept: MVM annual report 2025, PDF page 63, similarity 0.57, reranker 0.15, judged: answers
+
+• a less favourable price environment compared to the previous financial year, which tempered expectations for future revenues and returns. The model underlying the calculation relating to 2025 contains some major assumptions that in their present form involve significant uncertainty and have an imp …
+
 dropped: MVM annual report 2025, PDF page 94, similarity 0.53, reranker 0.24, judged: same subject
 
 The main reason behind the change in unrecognised deductible temporary differences is the change in tax losses carried forward, more specifically, the change in tax losses in respect of income tax for energy suppliers. Tax losses by expiry date: Expiry of unrecognised tax loss 31.12.2025 31.12.2024 …
 
-kept: MVM annual report 2025, PDF page 126, similarity 0.54, reranker 0.22, judged: answers
+dropped: MVM annual report 2025, PDF page 43, similarity 0.53, reranker 0.00, judged: same subject
 
-Reporting-year changes in receivables from customer contracts as well as contract assets and liabilities: Accrued trade receivables (in HUF million) Contract assets Contract liabilities and revenue Balance at 1 January 2024 740,562 9,573 224,652 Revenue accounted for in the reporting year of the bal …
+performance. Such cases typically include construction and installation projects carried out on land owned by the customer. If a longer project is carried out under the control of the Group, but in the case of a breach of contract by the customer the Group would not have a real alternative to sell t …
 
-dropped: MVM annual report 2025, PDF page 42, similarity 0.56, reranker 0.14, judged: unrelated
-
-The Group reviews the conditions of assessment of the contingent liability annually, and in case of any changes in the conditions (for example, an outflow of future economic benefits becomes probable), it changes the accounting treatment of the transaction in the period in which the change occurs. v …
-
-dropped: MVM annual report 2025, PDF page 42, similarity 0.56, reranker 0.08, judged: unrelated
-
-risk. As a main rule, the Group accounts for the revenue allocated to an obligation upon transferring the control of the contractual performance obligations, i.e. at a point in time, except for the following cases which result in recognising revenues over time. If the customer uses the service provi …
-
-kept: MVM annual report 2025, PDF page 216, similarity 0.57, reranker 0.06, judged: answers
+kept: MVM annual report 2025, PDF page 216, similarity 0.53, reranker 0.02, judged: answers
 
 due to increased consumer demand caused by the colder weather at the beginning of the year. • Natural gas storage revenues increased by HUF 9.5 billion, mainly due to the higher export capacity fee income for the storage. Revenue from natural gas distribution decreased by HUF 1.3 billion. • Crude oi …
 
-kept: MVM annual report 2025, PDF page 127, similarity 0.50, reranker 0.06, judged: answers
+dropped: MVM annual report 2025, PDF page 126, similarity 0.54, reranker 0.22, judged: same subject
 
-Accrued trade receivables (in HUF million) Contract assets Contract liabilities and revenue Balance at 1 January 2025 627,607 8,720 232,497 Revenue accounted for in the reporting year of the balance at the beginning of the year of - - -8,026 contract liabilities Adjustment of revenues accounted for …
+Reporting-year changes in receivables from customer contracts as well as contract assets and liabilities: Accrued trade receivables (in HUF million) Contract assets Contract liabilities and revenue Balance at 1 January 2024 740,562 9,573 224,652 Revenue accounted for in the reporting year of the bal …
 
-dropped: MVM annual report 2025, PDF page 233, similarity 0.51, reranker 0.03, judged: same subject
+dropped: MVM annual report 2025, PDF page 42, similarity 0.55, reranker 0.00, judged: same subject
+
+that are readily available on the market, and the good/service does not depend significantly from other contractual obligations. In the case of contracts with multiple elements revenue is allocated primarily based on the stand-alone selling price. If the Group typically does not sell certain goods o …
+
+kept: MVM annual report 2025, PDF page 233, similarity 0.50, reranker 0.01, judged: answers
 
 Other items VAT refunded on uncollectible receivables increased other income by HUF 2.7 billion, while other minor items caused a HUF 0.7 billion revenue decrease. The result from CO 2 allowance transactions fell by HUF 0.3 billion. Changes in provisions improved the period’s result by HUF 15.0 bill …
+
+dropped: MVM annual report 2025, PDF page 42, similarity 0.56, reranker 0.14, judged: same subject
+
+The Group reviews the conditions of assessment of the contingent liability annually, and in case of any changes in the conditions (for example, an outflow of future economic benefits becomes probable), it changes the accounting treatment of the transaction in the period in which the change occurs. v …
+
+dropped: MVM annual report 2025, PDF page 42, similarity 0.54, reranker 0.00, judged: same subject
+
+risk. As a main rule, the Group accounts for the revenue allocated to an obligation upon transferring the control of the contractual performance obligations, i.e. at a point in time, except for the following cases which result in recognising revenues over time. If the customer uses the service provi …
+
+kept: MVM annual report 2025, PDF page 234, similarity 0.51, reranker 0.01, judged: answers
+
+Indicators Sale of electricity (GWh) 24,262 23,564 +698 +3 Sale of natural gas (GWh) 45,298 44,699 +599 +1 Retail EBITDA from the retail activity is HUF 100.6 billion up on the base-period figure. Revenues from the sale of electricity by universal service providers increased by HUF 17.1 billion due …
 
 MVM's revenue fell by HUF 719,682 million (15.9%) (Sales revenue, down from HUF 4,533,736 million in 2024 to HUF 3,814,054 million in 2025, MVM annual report 2025, PDF page 10).
 
@@ -77,8 +93,11 @@ No confirmed sum in the statements shows the lines behind Sales revenue.
 
 From the text of MVM's reports, where no sum checks the numbers:
 
-MVM's natural gas storage revenue increased by HUF 9.5 billion mainly due to higher export capacity fee income, while natural gas distribution revenue decreased by HUF 1.3 billion. (MVM annual report 2025, PDF page 216)
-MVM's crude oil sales revenue rose by HUF 20.1 billion primarily because upstream activities became part of the MVM Group in September 2024. (MVM annual report 2025, PDF page 216)
+MVM stated that a less favourable price environment compared to the previous financial year tempered expectations for future revenues. (MVM annual report 2025, PDF page 63)
+MVM's natural gas storage revenues increased by HUF 9.5 billion due to higher export capacity fee income, while natural gas distribution revenue decreased by HUF 1.3 billion. (MVM annual report 2025, PDF page 216)
+MVM's crude oil sales revenue rose by HUF 20.1 billion primarily because upstream activities have been part of the MVM Group since September 2024. (MVM annual report 2025, PDF page 216)
+
+These passages answer only a part of this: reason for revenue change.
 
 Part of the answer was left out, because it could not be supported by the reports.
 
@@ -89,6 +108,10 @@ Download as a spreadsheet
 keyboard_arrow_right
 
 Decrease in Sales revenue, MVM, 2024 to 2025: HUF 719,682 million (15.9%)
+
+keyboard_arrow_right
+
+Quote from MVM annual report 2025, PDF page 63
 
 keyboard_arrow_right
 

@@ -1,0 +1,29 @@
+{
+  "id": "T32-answers",
+  "requirements": [
+    "EV-7"
+  ],
+  "date": "2026-12-22T18:32:26+01:00",
+  "seconds": 8.6,
+  "commit": "096ca34",
+  "command": [
+    "env",
+    "PYTHONPATH=.",
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "docs/evidence/T32-answers/compare.py",
+    "8bb8346"
+  ],
+  "exit_code": 0,
+  "output": "answers.txt",
+  "configuration": {
+    "LLM_MODE": "replay"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

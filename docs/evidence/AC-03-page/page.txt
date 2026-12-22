@@ -10,11 +10,11 @@ How did MVM's revenue change in 2025, and what does management give as the reaso
 smart_toy
 check
 
-Done in 34.0 s
+Done in 22.1 s
 
 keyboard_arrow_right
 
-Passages for "reasons for revenue change", MVM: kept 5 of 12
+Passages for "reason for revenue change", MVM: kept 4 of 12
 
 MVM's revenue fell by HUF 719,682 million (15.9%) (Sales revenue, down from HUF 4,533,736 million in 2024 to HUF 3,814,054 million in 2025, MVM annual report 2025, PDF page 10).
 
@@ -22,14 +22,14 @@ No confirmed sum in the statements shows the lines behind Sales revenue.
 
 From the text of MVM's reports, where no sum checks the numbers:
 
-MVM's electricity sales on the competitive market decreased by HUF 334.2 billion mainly due to lower average wholesale and retail prices, while electricity distribution revenues increased by HUF 24.3 billion due to increased distributed volumes. (MVM annual report 2025, PDF page 216)
-"• Revenues from competitive natural gas trading activities were HUF 517.9 billion lower due to reduced volumes sold and lower retail unit prices, although wholesale unit prices exceeded levels from the previous period. The decrease in traded volumes was slightly counterbalanced by natural gas sales related to the upstream activities launched in September 2024. Revenues from universal service natural gas sales were HUF 102.9 billion higher due to increased consumer demand caused by the colder weather at the beginning of the year." (MVM annual report 2025, PDF page 216)
+MVM's revenue decreased due to tariff reductions in electricity system operator activities, resulting in a HUF 74.6 billion decrease. (MVM annual report 2025, PDF page 216)
+MVM's revenue decreased due to reduced volumes sold and lower retail unit prices in competitive natural gas trading activities, resulting in a HUF 517.9 billion decrease. (MVM annual report 2025, PDF page 216)
+"Net sales revenue was HUF 719.7 billion below the prior-year figure, primarily in connection with natural gas and electricity trade:" (MVM annual report 2025, PDF page 216)
+Electricity sales on the competitive market decreased by HUF 334.2 billion mainly due to lower average wholesale and retail prices. (MVM annual report 2025, PDF page 216)
 
-These passages answer only a part of this: reasons for revenue change.
+These passages answer only a part of this: reason for revenue change.
 
 In quotation marks: the words of the report. My own sentence about them did not pass the checks.
-
-Part of the answer was left out, because it could not be supported by the reports.
 
 How MVM draws these lines: revenue (without the state subsidy for household energy prices, which is other operating income).
 
@@ -63,5 +63,13 @@ keyboard_arrow_right
 
 Quote from MVM annual report 2025, PDF page 216
 
-76 pictures, 47 s, 2890 kB
+keyboard_arrow_right
+
+Quote from MVM annual report 2025, PDF page 216
+
+keyboard_arrow_right
+
+Quote from MVM annual report 2025, PDF page 216
+
+51 pictures, 36 s, 1667 kB
 everything expected is on the page

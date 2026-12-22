@@ -1,67 +1,68 @@
-
-Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
-Loading weights:  41%|████      | 315/770 [00:00<00:00, 3136.25it/s]
-Loading weights:  82%|████████▏ | 629/770 [00:00<00:00, 3082.19it/s]
-Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3415.98it/s]
-read mol-2024
-read mol-2025
-read mvm-2024
-read mvm-2025
+ Container annual-report-analyst-ollama-1 Running 
+ Container annual-report-analyst-ollama-1 Waiting 
+ Container annual-report-analyst-ollama-1 Healthy 
+ Container annual-report-analyst-models-1 Starting 
+ Container annual-report-analyst-models-1 Started 
+ Container annual-report-analyst-ollama-1 Waiting 
+ Container annual-report-analyst-models-1 Waiting 
+ Container annual-report-analyst-ollama-1 Healthy 
+ Container annual-report-analyst-models-1 Exited 
+ Container annual-report-analyst-ingest-run-6ed6bcb0438f Creating 
+ Container annual-report-analyst-ingest-run-6ed6bcb0438f Created 
+mol-2024: tables, 25.7 s
+mol-2024: second reading, 0.7 s
+mol-2024: checks, 0.0 s
+mol-2024: passages, 14.5 s
+mol-2024: vectors, 8.6 s
+mol-2025: tables, 19.4 s
+mol-2025: second reading, 0.7 s
+mol-2025: checks, 0.0 s
+mol-2025: passages, 21.4 s
+mol-2025: vectors, 8.2 s
+mvm-2024: tables, 18.6 s
+mvm-2024: second reading, 0.9 s
+mvm-2024: checks, 0.0 s
+mvm-2024: passages, 16.3 s
+mvm-2024: vectors, 9.7 s
+mvm-2025: tables, 19.7 s
+mvm-2025: second reading, 1.9 s
+mvm-2025: checks, 0.0 s
+mvm-2025: passages, 21.2 s
+mvm-2025: vectors, 10.6 s
+mol-2024: 4 new pictures of pages
+mol-2025: 4 new pictures of pages
+mvm-2024: 5 new pictures of pages
+mvm-2025: 5 new pictures of pages
 | Report | Statement | Figures | validated | unchecked | restated | failed | Sums right | wrong | impossible |
 |---|---|---|---|---|---|---|---|---|---|
 | mol-2024 | income statement | 64 | 52 | 12 | 0 | 0 | 24 | 0 | 0 |
-| mol-2024 | other comprehensive income | 50 | 46 | 0 | 0 | 4 | 24 | 0 | 8 |
+| mol-2024 | other comprehensive income | 50 | 50 | 0 | 0 | 0 | 32 | 0 | 0 |
 | mol-2024 | balance sheet | 80 | 80 | 0 | 0 | 0 | 22 | 0 | 0 |
 | mol-2024 | cash flow | 90 | 90 | 0 | 0 | 0 | 26 | 0 | 0 |
 | mol-2025 | income statement | 64 | 52 | 12 | 0 | 0 | 24 | 0 | 0 |
 | mol-2025 | other comprehensive income | 50 | 50 | 0 | 0 | 0 | 32 | 0 | 0 |
 | mol-2025 | balance sheet | 80 | 80 | 0 | 0 | 0 | 22 | 0 | 0 |
-| mol-2025 | cash flow | 90 | 86 | 0 | 0 | 4 | 22 | 0 | 4 |
+| mol-2025 | cash flow | 90 | 90 | 0 | 0 | 0 | 26 | 0 | 0 |
+| mvm-2024 | balance sheet | 90 | 81 | 0 | 9 | 0 | 20 | 0 | 0 |
 | mvm-2024 | comprehensive income | 70 | 65 | 2 | 3 | 0 | 22 | 0 | 0 |
-| mvm-2024 | balance sheet | 86 | 79 | 0 | 7 | 0 | 14 | 0 | 6 |
 | mvm-2024 | cash flow | 134 | 130 | 0 | 4 | 0 | 20 | 0 | 0 |
+| mvm-2025 | balance sheet | 90 | 81 | 0 | 9 | 0 | 20 | 0 | 0 |
 | mvm-2025 | comprehensive income | 70 | 65 | 2 | 3 | 0 | 22 | 0 | 0 |
-| mvm-2025 | balance sheet | 86 | 79 | 0 | 7 | 0 | 14 | 0 | 6 |
 | mvm-2025 | cash flow | 138 | 134 | 0 | 4 | 0 | 20 | 0 | 0 |
-| **all** |  | 1152 | 1088 | 28 | 28 | 8 | 308 | 0 | 24 |
+| **all** |  | 1160 | 1100 | 28 | 32 | 0 | 332 | 0 | 0 |
 
 ## Wrong, or impossible because a line was not read
 
-- mol-2024, other comprehensive income, all years: label in doubt: Profit/(Loss) for the year from discontinued operations; Profit/(Loss) for the year; (no label)
-- mol-2024, other comprehensive income, 2024: Profit/(Loss) for the year: cannot be checked, missing: Profit/(Loss) for the year, Profit/(Loss) for the year from discontinued operations
-- mol-2024, other comprehensive income, 2023: Profit/(Loss) for the year: cannot be checked, missing: Profit/(Loss) for the year, Profit/(Loss) for the year from discontinued operations
-- mol-2024, other comprehensive income, 2024: Total comprehensive income from discontinued operation for the period: cannot be checked, missing: Profit/(Loss) for the year from discontinued operations
-- mol-2024, other comprehensive income, 2023: Total comprehensive income from discontinued operation for the period: cannot be checked, missing: Profit/(Loss) for the year from discontinued operations
-- mol-2024, other comprehensive income, 2024: Total comprehensive income for the period: cannot be checked, missing: Profit/(Loss) for the year
-- mol-2024, other comprehensive income, 2023: Total comprehensive income for the period: cannot be checked, missing: Profit/(Loss) for the year
-- mol-2024, other comprehensive income, 2024: Profit/(Loss) for the year: cannot be checked, missing: Profit/(Loss) for the year
-- mol-2024, other comprehensive income, 2023: Profit/(Loss) for the year: cannot be checked, missing: Profit/(Loss) for the year
-- mol-2025, cash flow, all years: label in doubt: Profit/(Loss) before tax from continuing operation discontinued operation; Profit/(Loss) before tax from
-- mol-2025, cash flow, 2025: Profit/(Loss) before tax: cannot be checked, missing: Profit/(Loss) before tax from continuing operation
-- mol-2025, cash flow, 2024: Profit/(Loss) before tax: cannot be checked, missing: Profit/(Loss) before tax from continuing operation
-- mol-2025, cash flow, 2025: Profit/(Loss) before tax from continuing operation: cannot be checked, missing: Profit/(Loss) before tax from continuing operation
-- mol-2025, cash flow, 2024: Profit/(Loss) before tax from continuing operation: cannot be checked, missing: Profit/(Loss) before tax from continuing operation
-- mvm-2024, balance sheet, 2024: Liabilities: cannot be checked, missing: Liabilities
-- mvm-2024, balance sheet, 2023: Liabilities: cannot be checked, missing: Liabilities
-- mvm-2024, balance sheet, 2024: Total equity and liabilities: cannot be checked, missing: Total equity and liabilities, Liabilities
-- mvm-2024, balance sheet, 2023: Total equity and liabilities: cannot be checked, missing: Total equity and liabilities, Liabilities
-- mvm-2024, balance sheet, 2024: Total assets: cannot be checked, missing: Total equity and liabilities
-- mvm-2024, balance sheet, 2023: Total assets: cannot be checked, missing: Total equity and liabilities
-- mvm-2025, balance sheet, 2025: Liabilities: cannot be checked, missing: Liabilities
-- mvm-2025, balance sheet, 2024: Liabilities: cannot be checked, missing: Liabilities
-- mvm-2025, balance sheet, 2025: Total equity and liabilities: cannot be checked, missing: Total equity and liabilities, Liabilities
-- mvm-2025, balance sheet, 2024: Total equity and liabilities: cannot be checked, missing: Total equity and liabilities, Liabilities
-- mvm-2025, balance sheet, 2025: Total assets: cannot be checked, missing: Total equity and liabilities
-- mvm-2025, balance sheet, 2024: Total assets: cannot be checked, missing: Total equity and liabilities
+none
+
+## Printed differently in two statements
+
+none
 
 ## Same year, another value in the next report
 
 | Line | Year | Value | In the next report | Status |
 |---|---|---|---|---|
-| mol-2024, Profit/(Loss) for the year | 2024 | (40,893) | 355,810 | failed, validated |
-| mvm-2024, Material-type expenses | 2024 | 3,838,338 | 3,853,112 | restated, restated |
-| mvm-2024, Recognition and release of provisions | 2024 | 21,269 | 17,480 | restated, restated |
-| mvm-2024, Other operating expenses | 2024 | 429,128 | 418,143 | restated, restated |
 | mvm-2024, Trade receivables and other non-derivative financial assets | 2024 | 873,021 | 880,978 | restated, restated |
 | mvm-2024, Other non-financial assets | 2024 | 556,751 | 277,731 | restated, restated |
 | mvm-2024, Current assets | 2024 | 2,408,321 | 2,137,258 | restated, restated |
@@ -69,6 +70,11 @@ read mvm-2025
 | mvm-2024, Current provisions | 2024 | 51,555 | 54,827 | restated, restated |
 | mvm-2024, Other current non-financial liabilities | 2024 | 977,994 | 703,659 | restated, restated |
 | mvm-2024, Current liabilities | 2024 | 2,100,007 | 1,828,944 | restated, restated |
+| mvm-2024, Liabilities | 2024 | 3,806,355 | 3,535,292 | restated, restated |
+| mvm-2024, Total equity and liabilities | 2024 | 5,975,709 | 5,704,646 | restated, restated |
+| mvm-2024, Material-type expenses | 2024 | 3,838,338 | 3,853,112 | restated, restated |
+| mvm-2024, Recognition and release of provisions | 2024 | 21,269 | 17,480 | restated, restated |
+| mvm-2024, Other operating expenses | 2024 | 429,128 | 418,143 | restated, restated |
 | mvm-2024, Changes in trade receivables and other non-derivative financial assets | 2024 | 449,564 | 477,885 | restated, restated |
 | mvm-2024, Changes in other non-financial assets | 2024 | 487,556 | 62,583 | restated, restated |
 | mvm-2024, Changes in provisions | 2024 | 22,050 | 25,107 | restated, restated |
@@ -117,6 +123,8 @@ read mvm-2025
 - mol-2024, 2023: Non-controlling interest = Non-controlling interest from continuing operations + Non-controlling interest from discontinued operations
 - mol-2024, 2024: PROFIT / (LOSS) FOR THE PERIOD = Owners of parent + Non-controlling interest
 - mol-2024, 2023: PROFIT / (LOSS) FOR THE PERIOD = Owners of parent + Non-controlling interest
+- mol-2024, 2024: Profit/(Loss) for the year = Profit/(Loss) for the year from continuing operations + Profit/(Loss) for the year from discontinued operations
+- mol-2024, 2023: Profit/(Loss) for the year = Profit/(Loss) for the year from continuing operations + Profit/(Loss) for the year from discontinued operations
 - mol-2024, 2024: Other comprehensive income from continuing operation / (loss) for the year, net of tax = Exchange differences on translating foreign operations, net of tax + Net investment hedge, net of tax + Changes in fair value of debt instruments at fair value through other comprehensive income, net of tax + Changes in fair value of cash flow hedges, net of tax + Share of other comprehensive income of associates and joint ventures
 - mol-2024, 2023: Other comprehensive income from continuing operation / (loss) for the year, net of tax = Exchange differences on translating foreign operations, net of tax + Net investment hedge, net of tax + Changes in fair value of debt instruments at fair value through other comprehensive income, net of tax + Changes in fair value of cash flow hedges, net of tax + Share of other comprehensive income of associates and joint ventures
 - mol-2024, 2024: Net other comprehensive income to be reclassified to profit or loss in subsequent periods = Other comprehensive income from continuing operation / (loss) for the year, net of tax + Exchange differences on translating discontinued operations, net of tax
@@ -129,8 +137,12 @@ read mvm-2025
 - mol-2024, 2023: Other comprehensive income for the period, net of tax = Net other comprehensive income to be reclassified to profit or loss in subsequent periods + Net other comprehensive income not to be reclassified to profit or loss in subsequent periods
 - mol-2024, 2024: Total comprehensive income from continuing operation for the period = Profit/(Loss) for the year from continuing operations + Other comprehensive income from continuing operation / (loss) for the year, net of tax
 - mol-2024, 2023: Total comprehensive income from continuing operation for the period = Profit/(Loss) for the year from continuing operations + Other comprehensive income from continuing operation / (loss) for the year, net of tax
+- mol-2024, 2024: Total comprehensive income from discontinued operation for the period = Profit/(Loss) for the year from discontinued operations + Exchange differences on translating discontinued operations, net of tax
+- mol-2024, 2023: Total comprehensive income from discontinued operation for the period = Profit/(Loss) for the year from discontinued operations + Exchange differences on translating discontinued operations, net of tax
 - mol-2024, 2024: Total comprehensive income for the period = Total comprehensive income from continuing operation for the period + Total comprehensive income from discontinued operation for the period
 - mol-2024, 2023: Total comprehensive income for the period = Total comprehensive income from continuing operation for the period + Total comprehensive income from discontinued operation for the period
+- mol-2024, 2024: Total comprehensive income for the period = Profit/(Loss) for the year + Other comprehensive income for the period, net of tax
+- mol-2024, 2023: Total comprehensive income for the period = Profit/(Loss) for the year + Other comprehensive income for the period, net of tax
 - mol-2024, 2024: Total comprehensive income from continuing operation for the period = Owners of parent from continuing operation + Non-controlling interest from continuing operation
 - mol-2024, 2023: Total comprehensive income from continuing operation for the period = Owners of parent from continuing operation + Non-controlling interest from continuing operation
 - mol-2024, 2024: Total comprehensive income from discontinued operation for the period = Owners of parent from discontinued operation + Non-controlling interest from discontinued operation
@@ -141,6 +153,8 @@ read mvm-2025
 - mol-2024, 2023: Non-controlling interest = Non-controlling interest from continuing operation + Non-controlling interest from discontinued operation
 - mol-2024, 2024: Total comprehensive income for the period = Owners of parent + Non-controlling interest
 - mol-2024, 2023: Total comprehensive income for the period = Owners of parent + Non-controlling interest
+- mol-2024, 2024: Profit/(Loss) for the year = PROFIT / (LOSS) FOR THE PERIOD (income statement)
+- mol-2024, 2023: Profit/(Loss) for the year = PROFIT / (LOSS) FOR THE PERIOD (income statement)
 - mol-2024, 2024: Total non-current assets = Property, plant and equipment + Investment property + Intangible assets + Investments in associates and joint ventures + Other non-current financial assets + Deferred tax assets + Other non-current assets
 - mol-2024, 2023: Total non-current assets = Property, plant and equipment + Investment property + Intangible assets + Investments in associates and joint ventures + Other non-current financial assets + Deferred tax assets + Other non-current assets
 - mol-2024, 2024: Total current assets = Inventories + Trade and other receivables + Securities + Other current financial assets + Income tax receivable + Cash and cash equivalents + Other current assets + Assets classified as held for sale
@@ -267,6 +281,8 @@ read mvm-2025
 - mol-2025, 2024: Total assets = Total equity and liabilities
 - mol-2025, 2025: (Loss) / Profit for the year attr. to owners of parent = Owners of parent (income statement)
 - mol-2025, 2024: (Loss) / Profit for the year attr. to owners of parent = Owners of parent (income statement)
+- mol-2025, 2025: Profit/(Loss) before tax = Profit/(Loss) before tax from continuing operation + Profit/(Loss) before tax from discontinued operation
+- mol-2025, 2024: Profit/(Loss) before tax = Profit/(Loss) before tax from continuing operation + Profit/(Loss) before tax from discontinued operation
 - mol-2025, 2025: Cash flows from operations before changes in working capital = Profit/(Loss) before tax + Depreciation, depletion, amortisation and impairment + Increase/(decrease) in provisions + Net (gain)/loss on asset disposal and divestments + Net interest expense/(income) + Other finance expense/(income) + Share of after-tax results of associates and joint ventures + Other items + Income taxes paid
 - mol-2025, 2024: Cash flows from operations before changes in working capital = Profit/(Loss) before tax + Depreciation, depletion, amortisation and impairment + Increase/(decrease) in provisions + Net (gain)/loss on asset disposal and divestments + Net interest expense/(income) + Other finance expense/(income) + Share of after-tax results of associates and joint ventures + Other items + Income taxes paid
 - mol-2025, 2025: Change in working capital = (Increase)/decrease in inventories + (Increase)/decrease in trade and other receivables + Increase/(decrease) in trade and other payables + (Increase)/decrease in other assets and liabilities
@@ -285,6 +301,8 @@ read mvm-2025
 - mol-2025, 2024: Increase/(decrease) in cash and cash equivalents = Change in Cash and cash equivalents + Change in cash and cash equivalents classified as asset held for sale + Change in Overdraft
 - mol-2025, 2025: Increase/(decrease) in cash and cash equivalents = Increase/(decrease) in cash and cash equivalents
 - mol-2025, 2024: Increase/(decrease) in cash and cash equivalents = Increase/(decrease) in cash and cash equivalents
+- mol-2025, 2025: Profit/(Loss) before tax from continuing operation = Profit/(Loss) before tax (income statement)
+- mol-2025, 2024: Profit/(Loss) before tax from continuing operation = Profit/(Loss) before tax (income statement)
 - mol-2025, 2025: Depreciation, depletion, amortisation and impairment = Depreciation, depletion, amortisation and impairment (income statement)
 - mol-2025, 2024: Depreciation, depletion, amortisation and impairment = Depreciation, depletion, amortisation and impairment (income statement)
 - mol-2025, 2025: Cash and cash equivalents at the end of the year = Cash and cash equivalents (balance sheet)
@@ -325,6 +343,12 @@ read mvm-2025
 - mvm-2024, 2023: Non-current liabilities = Non-current loans and borrowings + Non-current derivative financial liabilities + Non-current provisions + Deferred tax liabilities + Liabilities related to long-term employee benefits + Other non-current financial liabilities
 - mvm-2024, 2024: Current liabilities = Current loans and borrowings + Current derivative financial liabilities + Trade payables and other non-derivative financial liabilities + Current provisions + Liabilities related to short-term employee benefits + Liabilities held for sale + Current tax liabilities + Other current non-financial liabilities
 - mvm-2024, 2023: Current liabilities = Current loans and borrowings + Current derivative financial liabilities + Trade payables and other non-derivative financial liabilities + Current provisions + Liabilities related to short-term employee benefits + Liabilities held for sale + Current tax liabilities + Other current non-financial liabilities
+- mvm-2024, 2024: Liabilities = Non-current liabilities + Current liabilities
+- mvm-2024, 2023: Liabilities = Non-current liabilities + Current liabilities
+- mvm-2024, 2024: Total equity and liabilities = Equity + Liabilities
+- mvm-2024, 2023: Total equity and liabilities = Equity + Liabilities
+- mvm-2024, 2024: Total assets = Total equity and liabilities
+- mvm-2024, 2023: Total assets = Total equity and liabilities
 - mvm-2024, 2024: Cash flows from operating activities before changes in working capital = Profit for the period (profit after tax) + Depreciation/ Amortisation + Impairment and scrapping of property, plant, equipment and intangible assets + Impairment of goodwill + Development grant received + Impairment (+)/reversal (-) of purchased CO2 allowances + Impairment of inventories (+) and reversal thereof (-) + Impairment of receivables (+) and reversal thereof (-), derecognition of bad debts + Impairment of non-current assets held for sale + Gain (-)/Loss (+) on the derecognition of property, plant and equipment and other intangible assets + Gain (-)/Loss (+) on the derecognition of non-current assets held for sale + CO2 allowances and certified energy savings used + Changes in allocated CO2 allowances + Green certificate generated in the reporting year + Share of profit (-)/loss (+) of equity-accounted investees, net of tax + Gains/Losses on loss of control over subsidiaries + Gains/Losses on the sale of interests in associates and joint ventures + Gain (-)/Loss (+) on the derecognition of interests in other entities + Liabilities assumed without consideration + Unrealised foreign exchange gains (-)/losses (+) + Negative goodwill + Dividends received + Interest income + Interest expense + Income tax expense
 - mvm-2024, 2023: Cash flows from operating activities before changes in working capital = Profit for the period (profit after tax) + Depreciation/ Amortisation + Impairment and scrapping of property, plant, equipment and intangible assets + Impairment of goodwill + Development grant received + Impairment (+)/reversal (-) of purchased CO2 allowances + Impairment of inventories (+) and reversal thereof (-) + Impairment of receivables (+) and reversal thereof (-), derecognition of bad debts + Impairment of non-current assets held for sale + Gain (-)/Loss (+) on the derecognition of property, plant and equipment and other intangible assets + Gain (-)/Loss (+) on the derecognition of non-current assets held for sale + CO2 allowances and certified energy savings used + Changes in allocated CO2 allowances + Green certificate generated in the reporting year + Share of profit (-)/loss (+) of equity-accounted investees, net of tax + Gains/Losses on loss of control over subsidiaries + Gains/Losses on the sale of interests in associates and joint ventures + Gain (-)/Loss (+) on the derecognition of interests in other entities + Liabilities assumed without consideration + Unrealised foreign exchange gains (-)/losses (+) + Negative goodwill + Dividends received + Interest income + Interest expense + Income tax expense
 - mvm-2024, 2024: Cash flows from operating activities = Cash flows from operating activities before changes in working capital + Changes in inventories + Purchase of CO2 allowances and certified energy savings + Changes in trade receivables and other non-derivative financial assets + Changes in other non-financial assets + Changes in trade payables and other non-derivative financial liabilities + Changes in provisions + Changes in other non-current financial liabilities + Changes in other non-financial liabilities + Changes in liabilities related to employee benefits + Changes in derivative financial assets and liabilities + Changes in restricted cash
@@ -381,6 +405,12 @@ read mvm-2025
 - mvm-2025, 2024: Non-current liabilities = Non-current loans and borrowings + Non-current derivative financial liabilities + Non-current provisions + Deferred tax liabilities + Liabilities related to long-term employee benefits + Other non-current financial liabilities
 - mvm-2025, 2025: Current liabilities = Current loans and borrowings + Current derivative financial liabilities + Trade payables and other non-derivative financial liabilities + Current provisions + Liabilities related to short-term employee benefits + Liabilities held for sale + Current tax liabilities + Other current non-financial liabilities
 - mvm-2025, 2024: Current liabilities = Current loans and borrowings + Current derivative financial liabilities + Trade payables and other non-derivative financial liabilities + Current provisions + Liabilities related to short-term employee benefits + Liabilities held for sale + Current tax liabilities + Other current non-financial liabilities
+- mvm-2025, 2025: Liabilities = Non-current liabilities + Current liabilities
+- mvm-2025, 2024: Liabilities = Non-current liabilities + Current liabilities
+- mvm-2025, 2025: Total equity and liabilities = Equity + Liabilities
+- mvm-2025, 2024: Total equity and liabilities = Equity + Liabilities
+- mvm-2025, 2025: Total assets = Total equity and liabilities
+- mvm-2025, 2024: Total assets = Total equity and liabilities
 - mvm-2025, 2025: Cash flows from operating activities before changes in working capital = Profit for the period (profit after tax) + Depreciation/ Amortisation + Impairment and scrapping of property, plant, equipment and intangible assets + Impairment of goodwill + Development grant received + Impairment (+)/reversal (-) of purchased CO2 allowances + Impairment of inventories (+) and reversal thereof (-) + Impairment of receivables (+) and reversal thereof (-), derecognition of bad debts + Impairment of non-current assets held for sale + Gain (-)/Loss (+) on the derecognition of property, plant and equipment and other intangible assets + Gain (-)/Loss (+) on the derecognition of non-current assets held for sale + CO2 allowances and certified energy savings used + Changes in allocated CO2 allowances + Green certificate generated in the reporting year + Share of profit (-)/loss (+) of equity-accounted investees, net of tax + Gains/Losses on loss of control over subsidiaries + Gains/Losses on the sale of interests in associates and joint ventures + Gain (-)/Loss (+) on the derecognition of interests in other entities + Liabilities assumed without consideration + Unrealised foreign exchange gains (-)/losses (+) + Negative goodwill + Other gain/loss on business combinations + Dividends received + Interest income + Interest expense + Income tax expense
 - mvm-2025, 2024: Cash flows from operating activities before changes in working capital = Profit for the period (profit after tax) + Depreciation/ Amortisation + Impairment and scrapping of property, plant, equipment and intangible assets + Impairment of goodwill + Development grant received + Impairment (+)/reversal (-) of purchased CO2 allowances + Impairment of inventories (+) and reversal thereof (-) + Impairment of receivables (+) and reversal thereof (-), derecognition of bad debts + Impairment of non-current assets held for sale + Gain (-)/Loss (+) on the derecognition of property, plant and equipment and other intangible assets + Gain (-)/Loss (+) on the derecognition of non-current assets held for sale + CO2 allowances and certified energy savings used + Changes in allocated CO2 allowances + Green certificate generated in the reporting year + Share of profit (-)/loss (+) of equity-accounted investees, net of tax + Gains/Losses on loss of control over subsidiaries + Gains/Losses on the sale of interests in associates and joint ventures + Gain (-)/Loss (+) on the derecognition of interests in other entities + Liabilities assumed without consideration + Unrealised foreign exchange gains (-)/losses (+) + Negative goodwill + Other gain/loss on business combinations + Dividends received + Interest income + Interest expense + Income tax expense
 - mvm-2025, 2025: Cash flows from operating activities = Cash flows from operating activities before changes in working capital + Changes in inventories + Purchase of CO2 allowances and certified energy savings + Changes in assets and liabilities held for sale + Changes in trade receivables and other non-derivative financial assets + Changes in other non-financial assets + Changes in trade payables and other non-derivative financial liabilities + Changes in provisions + Changes in other non-current financial liabilities + Changes in other non-financial liabilities + Changes in liabilities related to employee benefits + Changes in derivative financial assets and liabilities + Changes in restricted cash
@@ -401,3 +431,53 @@ read mvm-2025
 - mvm-2025, 2024: Depreciation/ Amortisation = Depreciation/Amortisation (comprehensive income)
 - mvm-2025, 2025: Income tax expense = Income tax expense (comprehensive income)
 - mvm-2025, 2024: Income tax expense = Income tax expense (comprehensive income)
+
+## Lines of the company file that were not found
+
+- none
+
+## Tables taken from the second parser
+
+- mol-2024, other comprehensive income
+- mol-2025, cash flow
+- mvm-2024, balance sheet
+- mvm-2025, balance sheet
+
+## In this run: tables with a problem, read again
+
+| Report | Statement | Sums right with Docling | with pdfplumber | Kept |
+|---|---|---|---|---|
+| mol-2024 | other comprehensive income | 96 | 104 | pdfplumber |
+| mol-2025 | cash flow | 100 | 104 | pdfplumber |
+| mvm-2024 | balance sheet | 56 | 62 | pdfplumber |
+| mvm-2025 | balance sheet | 56 | 62 | pdfplumber |
+
+## In this run: lines of all other tables where the two parsers disagree
+
+- none
+
+## In this run: seconds
+
+| Report | Stage | Pages | Seconds | per page |
+|---|---|---|---|---|
+| mol-2024 | tables | 4 | 25.7 | 6.42 |
+| mol-2024 | second reading | 4 | 0.7 | 0.17 |
+| mol-2024 | checks | 4 | 0.0 | 0.00 |
+| mol-2024 | passages | 102 | 14.5 | 0.14 |
+| mol-2024 | vectors | 102 | 8.6 | 0.08 |
+| mol-2025 | tables | 4 | 19.4 | 4.86 |
+| mol-2025 | second reading | 4 | 0.7 | 0.18 |
+| mol-2025 | checks | 4 | 0.0 | 0.00 |
+| mol-2025 | passages | 101 | 21.4 | 0.21 |
+| mol-2025 | vectors | 101 | 8.2 | 0.08 |
+| mvm-2024 | tables | 5 | 18.6 | 3.72 |
+| mvm-2024 | second reading | 5 | 0.9 | 0.19 |
+| mvm-2024 | checks | 5 | 0.0 | 0.00 |
+| mvm-2024 | passages | 198 | 16.3 | 0.08 |
+| mvm-2024 | vectors | 198 | 9.7 | 0.05 |
+| mvm-2025 | tables | 5 | 19.7 | 3.95 |
+| mvm-2025 | second reading | 5 | 1.9 | 0.38 |
+| mvm-2025 | checks | 5 | 0.0 | 0.00 |
+| mvm-2025 | passages | 213 | 21.2 | 0.10 |
+| mvm-2025 | vectors | 213 | 10.6 | 0.05 |
+| **all** | | | 198.3 | |

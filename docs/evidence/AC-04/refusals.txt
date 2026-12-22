@@ -30,9 +30,13 @@ Question: What can you do?
 
 Question: Cash of MOL and OMV in 2025
   plan       MOL, cash, 2025
-  facts      Cash and cash equivalents 2025: HUF 360,767 million
-  synthesise Cash and cash equivalents of MOL were [f1] in 2025.
-  verify     every figure in the draft has a source
-  answer: Cash and cash equivalents of MOL were HUF 360,767 million (MOL annual report 2025, PDF page 199) in 2025. Not in the reports I have: OMV.
+  facts      MOL, cash, 2025 → Cash and cash equivalents 2025: HUF 360,767 million
+  synthesise chose the figures alone
+  verify     nothing to check
+  answer: MOL's cash in 2025 was HUF 360,767 million (Cash and cash equivalents 2025, MOL annual report 2025, PDF page 199).
+
+Not in the reports I have: OMV.
+
+- How MOL draws these lines: cash (MOL's own net debt also subtracts current debt securities).
   figures in the answer: 1
 

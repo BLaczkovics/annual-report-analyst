@@ -1,0 +1,29 @@
+{
+  "id": "T32-sums",
+  "requirements": [
+    "TL-6"
+  ],
+  "date": "2026-12-22T18:46:48+01:00",
+  "seconds": 75.5,
+  "commit": "9cc1d12",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "evaluation.sums",
+    "second"
+  ],
+  "exit_code": 0,
+  "output": "sums.md",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

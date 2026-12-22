@@ -3,9 +3,9 @@
   "requirements": [
     "WW-2"
   ],
-  "date": "2026-12-17T16:32:18+01:00",
-  "seconds": 1.9,
-  "commit": "3096576",
+  "date": "2026-12-22T18:34:50+01:00",
+  "seconds": 76.8,
+  "commit": "b1284cf",
   "command": [
     "uv",
     "run",
@@ -20,7 +20,7 @@
   "output": "live.txt",
   "configuration": {
     "LLM_MODE": "live",
-    "OLLAMA_BASE_URL": "http://127.0.0.1:11435",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436",
     "model": "qwen3:8b"
   },
   "hardware": {
