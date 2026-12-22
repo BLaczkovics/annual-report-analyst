@@ -366,10 +366,11 @@ flowchart LR
 - **Goal:** it works for someone who has only the link.
 - **Needs:** T27, T30.
 - **Tests:** CPU, GPU and replay, each from an empty folder, following only the README.
-- **Added in T30:** while the models are still downloading, the page already offers the examples, and a click ends in an error. In replay mode, the list of questions is gone after the first answer.
+- **Added in T30:** while the models are still downloading, the page already offers the examples, and a click ends in an error. In replay mode, the list of questions is gone after the first answer. Both are fixed.
 - **Done when:** all three reach a first answer. Anything that had to be known in addition is now in the README.
-- **Proof:** AC-10.
+- **Proof:** AC-10: `docs/evidence/AC-10-replay/`, `AC-10-cpu/` and `AC-10-gpu/`. The page during the download: `docs/evidence/T31/`.
 - **Covers:** PK-6 · **Goals:** G18
+- **Status:** done
 
 ### T32 Final run and release
 - **Goal:** what is claimed matches what is released.

@@ -1,0 +1,29 @@
+{
+  "id": "AC-10-cpu",
+  "requirements": [
+    "PK-6"
+  ],
+  "date": "2026-12-22T15:55:51+01:00",
+  "seconds": 1213.1,
+  "commit": "9113b1f",
+  "command": [
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "-m",
+    "tools.fresh",
+    "cpu",
+    "m6-release"
+  ],
+  "exit_code": 0,
+  "output": "start.md",
+  "configuration": {
+    "source": "clone of the pushed branch from GitHub"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

@@ -501,7 +501,7 @@ uv run python -m tools.fresh gpu main
 
 **What you should see.** A folder under `docs/evidence/` with the output and a `run.json`, which holds date, commit, command, configuration and hardware. The fresh start prints each command with its output, then what the page says about its models, the question, the time and the answer.
 
-**Proof.** `tests/unit/test_verification.py`, `tests/unit/test_evidence.py`, `tests/unit/test_guide.py`, `tests/unit/test_fresh.py`, [the fresh start in replay mode](evidence/AC-10-replay/start.md), and [every command of this guide, run as written](evidence/T24/commands.md).
+**Proof.** `tests/unit/test_verification.py`, `tests/unit/test_evidence.py`, `tests/unit/test_guide.py`, `tests/unit/test_fresh.py`, the fresh starts in [replay mode](evidence/AC-10-replay/start.md), on the [processor](evidence/AC-10-cpu/start.md) and on the [graphics card](evidence/AC-10-gpu/start.md), and [every command of this guide, run as written](evidence/T24/commands.md).
 
 ## See the steps of an answer without the page
 

@@ -1,0 +1,27 @@
+{
+  "id": "T31",
+  "requirements": [
+    "PK-6",
+    "UI-8"
+  ],
+  "date": "2026-12-22T15:55:51+01:00",
+  "seconds": 1163.9,
+  "commit": "9113b1f",
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--with",
+    "playwright",
+    "python",
+    "docs/evidence/T31/unlock.py"
+  ],
+  "exit_code": 0,
+  "output": "unlock.txt",
+  "configuration": {},
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}
