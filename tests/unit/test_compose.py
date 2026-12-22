@@ -339,6 +339,24 @@ def test_average_that_is_not_worked_out_is_named_as_missing() -> None:
 @pytest.mark.parametrize(
     "question",
     [
+        "What was MOL's average revenue growth from 2023 to 2025?",
+        "MOL's average revenue per employee",
+        "How did MOL's average revenue change?",
+        "Is MOL's 2025 revenue above the average revenue of 2023 and 2024?",
+        "MOL's revenue in 2025 compared with its average revenue",
+    ],
+)
+def test_average_beside_something_else_is_not_worked_out(question: str) -> None:
+    figures = [fact("MOL", "revenue", year) for year in (2023, 2024, 2025)]
+    assert "'s average revenue was" not in figures_text(question, figures)
+
+
+@pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "MOL revenue 2025 EUR mn",
+        "MOL revenue 2025 €m",
         "What was MOL's revenue in euros in 2025?",
         "MOL revenue 2025 in EUR million",
         "MOL revenue in million US dollars, 2025",

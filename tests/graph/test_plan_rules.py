@@ -367,6 +367,20 @@ def test_figure_for_a_quarter_is_refused(period: str) -> None:
         ("equity at the beginning of 2025", "beginning of 2025"),
         ("equity on 1 January 2025", "1 January 2025"),
         ("opening cash in 2025", "opening cash"),
+        # Found when somebody tried to break the rules.
+        ("revenue Jan-Sep 2025", "Sep 2025"),
+        ("cash at 30-Jun-25", "30 Jun 2025"),
+        ("profit after tax in March 2025", "March 2025"),
+        ("nine-month net profit 2025", "nine-month"),
+        ("revenue in the first three quarters of 2025", "first three quarters"),
+        ("cash at 30.06.25", "30 June 2025"),
+        ("June revenue 2025", "June revenue"),
+        ("revenue 2025-06", "2025-06"),
+        ("revenue in early 2025", "early 2025"),
+        ("semi-annual revenue 2025", "semi-annual"),
+        ("average revenue per month in 2025", "per month"),
+        ("cash generated in December 2025", "December 2025"),
+        ("cash on Dec 30, 2025", "Dec 30, 2025"),
     ],
 )
 def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
@@ -396,6 +410,16 @@ def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
         "revenue in the twelve months to 31 December 2024",
         "debt that may be repaid in 2024",
         "revenue after the outage in March 2024",
+        "revenue for the 12 months ended 31 December 2024",
+        "12-month revenue 2024",
+        "debt due within 12 months of 31 December 2024",
+        "debt due within 6 months of the reporting date 2024",
+        "revenue in 2024 despite the October 2024 fire",
+        "net profit for 2024, as published in March 2025",
+        "cash 2024, and is it above HUF 819M",
+        "cash 31.12.24",
+        "revenue YE 31 December 2024",
+        "revenue 01-Jan-2024 to 31-Dec-2024",
     ],
 )
 def test_end_of_a_year_and_a_whole_year_are_no_part_of_it(asked: str) -> None:
@@ -429,12 +453,37 @@ def test_change_from_a_date_without_figures_names_it() -> None:
         "since 1 January 2025",
         "from the beginning to the end of 2025",
         "between the start of 2025 and the end of 2025",
+        "from the start of 2025",
     ],
 )
 def test_change_within_a_year_begins_where_the_year_before_ended(asked: str) -> None:
     written = draft("change MVM cash 2025", "2025")
     steps, answer = planned(f"How did MVM's cash change {asked}?", written)
     assert (steps, answer) == (["change MVM cash 2024 2025"], "")
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Did MOL have more cash at the end of 2025 than at the beginning of 2025?",
+        "MOL closing vs opening cash 2025",
+    ],
+)
+def test_beginning_and_end_of_a_year_are_two_figures(question: str) -> None:
+    written = draft("figure MOL cash 2024 2025", "2025")
+    assert planned(question, written) == (["fact MOL cash 2024 2025"], "")
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize("since", ["from 1 January 2024 to 31 December 2025", "since January 2024"])
+def test_balance_since_january_begins_with_the_end_of_the_year_before(since: str) -> None:
+    written = draft("change MOL cash 2024 2025", "2024 and 2025")
+    steps, _ = planned(f"How did MOL's cash change {since}?", written)
+    assert steps == ["change MOL cash 2023 2024 2025"]
+    written = draft("change MOL revenue 2024 2025", "2024 and 2025")
+    steps, _ = planned(f"How did MOL's revenue change {since}?", written)
+    assert steps == ["change MOL revenue 2024 2025"]
 
 
 class Other(Store):
