@@ -155,7 +155,7 @@ def test_answers_that_are_fully_right_are_explained(text: str) -> None:
             assert len(right) == in_all
             assert sum(value == "no" for value in right.values()) == without_answer
     assert "Four of the app's 5, and all 3 of plain RAG, rightly say that the reports" in text
-    assert "ebből 4 helyesen azt mondta" in text.split("\n## ")[1]
+    assert "ebből 4 helyesen azt jelezte" in text.split("\n## ")[1]
 
 
 @pytest.mark.req("DOC-1")
@@ -163,7 +163,7 @@ def test_hungarian_summary_has_the_same_scores(text: str, results: dict[str, lis
     summary = text.split("\n## ")[1]
     for key in ("figures", "points"):
         for value in results[key]:
-            assert value.replace(" to ", "\u2013") in summary
+            assert value.replace(" to ", "-") in summary
 
 
 @pytest.mark.req("DOC-1")

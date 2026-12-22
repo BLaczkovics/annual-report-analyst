@@ -8,21 +8,22 @@ Ask questions about the annual reports of two energy groups, MOL and MVM. Every 
 
 ## Röviden magyarul
 
-**Mire való?** Angol nyelven lehet kérdezni a MOL és az MVM 2024-es és 2025-ös éves jelentéséről, és a válasz is angol. A program kikeresi vagy kiszámolja a számokat, és minden felhasznált számnál megadja, hogy a PDF melyik oldalán található. A szöveges magyarázatokat a jelentésből vett, ellenőrzött idézetekre alapozza. Hitelelemzőknek és könyvvizsgálóknak készült, akiknek minden számról meg kell tudniuk mutatni, honnan származik. Minden a saját gépen fut, nyílt forráskódú modellekkel.
+Egy hitelelemző vagy könyvvizsgáló több száz oldalas éves jelentésekből dolgozik, és minden számnál meg kell tudnia mutatni, honnan származik. Ez a program ebben segít. A MOL és az MVM 2024-es és 2025-ös éves jelentéseiről lehet kérdezni, és a program minden felhasznált számnál megadja, hogy a PDF melyik oldalán található. A magyarázatokhoz idézetet is ad, és ellenőrzi, hogy az valóban szerepel a jelentésben. Minden a saját gépen fut, nyílt forráskódú modellekkel, így sem a kérdések, sem a jelentések nem kerülnek külső szolgáltatóhoz. Kérdezni angolul lehet, és a válasz is angol.
 
-**Mennyire jó?**
+**Mennyire megbízható?**
 
-- Mind az 1160 szám, amelyet a program a négy jelentés pénzügyi kimutatásaiból kiolvasott, egyezik azzal, amit a cégek a hivatalos, géppel olvasható jelentésükben közöltek.
-- 20 nehéz elemzői kérdésnél a 49 szükséges számból 21–24 volt helyes, egy egyszerű RAG-rendszernél (egy keresés, egy modellhívás) 15–16. A magyarázatokra 40-ből 15–17 pontot kapott, az egyszerű RAG 7–10-et. Ezek hat futás legkisebb és legnagyobb értékei.
-- Ilyen nehéz kérdésekre ez még nem elég: 20-ból 5 válasz volt teljesen jó (ebből 4 helyesen azt mondta, hogy a jelentésekben nincs rá válasz), és 5-ben téves állítás is szerepelt. A szövegből vett válaszokat ezért mindig ellenőrizni kell a megadott oldalon.
-- Videokártyával egy számot kb. 2, egy magyarázatot jellemzően 16–20 másodperc alatt ad meg, nehéz kérdésnél akár 40 másodperc is lehet.
+- **A pénzügyi kimutatások számait pontosan olvassa ki.** A négy jelentés kimutatásaiból származó 1160 szám mindegyike megegyezik a cégek hivatalos, géppel olvasható jelentéseiben szereplő értékkel.
+- **Nehéz kérdéseknél jobb, mint egy egyszerű RAG** (egy keresés, egy modellhívás), **de még nem elég jó.** 20 elemzői kérdéshez 49 számra volt szükség: ebből a programnál 21-24 lett helyes, az egyszerű RAG-nál 15-16. A magyarázatokra adható 40 pontból a program 15-17 pontot kapott, az egyszerű RAG 7-10 pontot. Ezek hat futás legkisebb és legnagyobb értékei.
+- **A szöveges válaszokat mindig ellenőrizni kell a megadott oldalon.** A 20 kérdésből csak 5-re adott teljesen jó választ, és ebből 4 helyesen azt jelezte, hogy a jelentésekben nincs meg a válasz. További 5 kérdésnél téves állítás is volt a válaszban.
+- **Válaszidő videokártyával:** egy szám kb. 2 másodperc, egy magyarázat jellemzően 16-20, nehéz kérdésnél akár 40.
 
-**Hogyan indul?** Git és Docker kell hozzá.
+**Hogyan próbálható ki?** Git és Docker kell hozzá.
 
-- **Kipróbáláshoz** elég a `docker compose up replay`. Ez modell nélkül, előre rögzített válaszokkal működik a <http://localhost:8502> címen, és csak az ott felsorolt 25 kérdésre válaszol.
-- **A teljes program** a `docker compose up` paranccsal indul a <http://localhost:8501> címen. Kb. 12,4 GB helyet foglal, ebből 6,4 GB a két modell, amelyet az első induláskor tölt le. Videokártya nélkül is működik, de jóval lassabban. 12 GB-os NVIDIA-kártyához az első indítás előtt ki kell adni a `cp docker/gpu.env .env` parancsot.
+- **Gyors kipróbálás:** `docker compose up replay`, majd <http://localhost:8502>. Modell nélkül működik, és 25 kérdésre ad előre rögzített választ.
+- **Saját kérdések:** `docker compose up`, majd <http://localhost:8501>. Nagyjából 12,4 GB helyet foglal, ebből 6,4 GB a két modell, amelyet az első induláskor tölt le. Videokártya nélkül is működik, csak jóval lassabban.
+- **12 GB-os NVIDIA-kártyával** az első indítás előtt ezt is le kell futtatni: `cp docker/gpu.env .env`.
 
-A részletek angolul következnek.
+A részletes leírás angolul következik.
 
 ## The problem
 
