@@ -4,9 +4,9 @@
     "MD-5",
     "PK-4"
   ],
-  "date": "2026-12-22T14:59:20+01:00",
-  "seconds": 278.9,
-  "commit": "56c0282",
+  "date": "2026-12-22T19:20:30+01:00",
+  "seconds": 271.6,
+  "commit": "c548adb",
   "command": [
     "docs/evidence/T30/measure.sh"
   ],
