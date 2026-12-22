@@ -125,6 +125,21 @@ def test_other_numbers_have_their_source(text: str) -> None:
     assert "hosted" in text, "what a model on one's own machine costs, and what it gives"
 
 
+@pytest.mark.req("DOC-1", "PK-4")
+def test_sizes_and_times_without_a_graphics_card_are_as_measured(text: str) -> None:
+    measured = (ROOT / "docs/evidence/T30/first-start.txt").read_text(encoding="utf-8")
+    sizes = {
+        name: float(value) for name, value in re.findall(r"^([\w ]+): ([\d.]+)$", measured, re.M)
+    }
+    assert f"the image of the app ({sizes['image of the app']} GB)" in text
+    assert f"Ollama ({sizes['image of Ollama']} GB on disk)" in text
+    assert f"| {sum(sizes.values()):.1f} GB |" in text
+    seconds = {kind: int(value) for kind, value in re.findall(r"^(\w+): (\d+) s", measured, re.M)}
+    low, high = sorted((seconds["figure"], seconds["change"]))
+    assert f"{low} to {high} seconds for a figure or a change" in text
+    assert f"about {seconds['reason'] / 60:.0f} minutes for a question with a reason" in text
+
+
 @pytest.mark.req("DOC-1")
 def test_next_steps_are_the_first_three_improvements(text: str) -> None:
     rows = (ROOT / "docs/improvements.md").read_text(encoding="utf-8").splitlines()
