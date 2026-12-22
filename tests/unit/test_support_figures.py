@@ -125,3 +125,53 @@ def test_figure_that_is_named_rightly_passes(
     text: str, section: str, quote: str, sentence: str
 ) -> None:
     assert problem(finding(text, quote, sentence, section, "MVM")) is None
+
+
+UNITS = """Total investments in the Downstream business unit reached HUF 316 billion, representing a 45% increase compared to 2023.
+In 2025, Upstream continued to be a key cash flow contributor of the MOL Group, with HUF 288.9bn (USD 792mn) simplified free cash flow generated.
+Upstream and Downstream together invested HUF 400 billion."""  # noqa: E501
+RENT = (
+    "In the period concerned HUF 177 million income from rental and HUF 229 million direct operating"
+    " expenses arose in relation to the investment properties of the Group."
+)
+FEES = (
+    "The amount recognised in profit or loss for 2025 for investment property is HUF 1,349 million"
+    " operating expense and HUF 3,582 million rental income."
+)
+
+
+@pytest.mark.req("GR-4", "WW-3")
+@pytest.mark.parametrize(
+    ("text", "quote", "sentence", "reason"),
+    [
+        (UNITS, UNITS.splitlines()[0],
+         "The MOL Group's total investments reached HUF 316 billion.", "this is about Downstream"),
+        (UNITS, UNITS.splitlines()[1],
+         "The MOL Group generated simplified free cash flow of HUF 288.9 billion in 2025.",
+         "this is about Upstream"),
+        (RENT, RENT, "MVM earned HUF 229 million in rental income from its investment properties.",
+         "is said of something else"),
+        (FEES, FEES, "MOL earned rental income of HUF 1,349 million from its investment property.",
+         "is said of something else"),
+    ],
+)  # fmt: skip
+def test_figure_of_the_neighbour_is_stopped(
+    text: str, quote: str, sentence: str, reason: str
+) -> None:
+    assert reason in str(problem(finding(text, quote, sentence)))
+
+
+@pytest.mark.req("GR-4", "WW-3")
+@pytest.mark.parametrize(
+    ("text", "quote", "sentence"),
+    [
+        (UNITS, UNITS.splitlines()[0], "MOL's Downstream unit invested HUF 316 billion in all."),
+        (UNITS, UNITS.splitlines()[2], "MOL's Upstream and Downstream invested HUF 400 billion."),
+        (RENT, RENT, "MVM earned HUF 177 million in rental income from its investment properties."),
+        (RENT, RENT, "Direct operating expenses of MVM's investment properties were HUF 229"
+         " million."),
+        (FEES, FEES, "MOL's investment property brought HUF 3,582 million of rental income."),
+    ],
+)  # fmt: skip
+def test_figure_with_its_own_name_passes(text: str, quote: str, sentence: str) -> None:
+    assert problem(finding(text, quote, sentence)) is None
