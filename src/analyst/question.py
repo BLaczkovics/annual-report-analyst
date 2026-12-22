@@ -280,7 +280,9 @@ def asks_for_an_average(question: str, names: Iterable[str], company: str = "") 
     behind = rf"(?:\s+{re.escape(company)}\b)?" if company else ""
     before = rf"{_AVERAGE}\s+(?:{_OF_IT}\s+)*{owner}{line}\b{behind}{_AFTER_IT}"
     years = r"(?:(?:in|for|from|over)\s+)?(?:20\d\d(?:\s*(?:-|–|to|and)\s*20\d\d)?[\s,]*)?"  # noqa: RUF001
-    after = rf"{line}[\s,]*{years}(?:average|avg)\b(?!\s+(?!(?:of|for|over|in)\b)\w)"
+    after = (
+        rf"{line}[\s,]*{years}(?:average|avg)\b(?!\s+(?!(?:of|for|over|in|\d{{4}}|FY\s?\d+)\b)\w)"
+    )
     return bool(re.search(rf"{before}|{after}", question, re.IGNORECASE))
 
 
