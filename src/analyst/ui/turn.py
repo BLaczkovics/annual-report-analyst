@@ -11,9 +11,9 @@ from analyst.types import Answer, SearchResult
 from analyst.ui.describe import describe, describe_search
 
 NO_RECORDING = (
-    "This question has no recorded answer. Without a model, the app can answer only the questions"
-    " on the first page, word for word. To ask anything else, start it with a model:"
-    " `docker compose up`."
+    "This question has no recorded answer. Without a model, the app can answer only the recorded"
+    " questions, word for word: they are in the list below. To ask anything else, start it with a"
+    " model: `docker compose up`."
 )
 
 

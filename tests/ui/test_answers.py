@@ -161,7 +161,7 @@ def test_error_stays_with_its_question(page: AppTest) -> None:
 def test_years_of_one_line_share_a_box(page: AppTest) -> None:
     ask(page, "Total assets, equity and cash of MOL and MVM since 2023")
     assert "| MOL | total assets, HUF million | 7,703,125 | 8,474,001 | 8,193,438 |" in words(page)
-    assert [box.label for box in page.expander] == [
+    assert [box.label for box in page.expander[:-1]] == [
         "Total assets, MOL: 2023, 2024, 2025",
         "Total equity, MOL: 2023, 2024, 2025",
         "Cash and cash equivalents, MOL: 2023, 2024, 2025",
