@@ -1,6 +1,6 @@
 # Design: Annual Report Analyst
 
-Status: approved 17 December 2026. Corrected after the machine and the report files were checked (T01, T02). Implements `requirements.md`; `tasks.md` breaks it into steps.
+Status: approved 17 December 2026, kept up to date until 22 December. Implements `requirements.md`; `tasks.md` breaks it into steps.
 
 ## 1. Overview
 
@@ -41,7 +41,7 @@ Two rules hold everywhere:
 | ID | Decision | Reason | Rejected |
 |---|---|---|---|
 | D26 | The LLM writes no sentence about figures. It chooses from true statements that code made, and code renders value, unit and page. For passages it quotes, and code checks the quote (changed in T21) | A model cannot mistype a figure it never types, or misname one it does not write about | References such as `[f3]` in sentences of the model, the first version: right figures in false sentences. Free text checked afterwards: a correct number on the wrong year would pass |
-| D27 | No separate API. UI, evaluation and load test call the same `answer()` function | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
+| D27 | No separate API. UI, evaluation and load test use the same class `Analyst` | The limit is the GPU, not HTTP. A third service adds code and failure points without changing any result | FastAPI service; worth adding once there is a second client |
 | D28 | Commentary vectors live in the same DuckDB file and are searched exactly | About 1,800 chunks need no index. DuckDB calls its vector index extension experimental, with known persistence issues [1] | Qdrant or Chroma: one more service for no gain at this size |
 | D29 | Reranker: a MiniLM cross-encoder as ONNX on CPU. `bge-reranker-v2-m3` int8 was compared with it and is slightly better, but takes over ten times as long on a CPU (section 7) | The text is English. MiniLM is 23 MB quantised [2], the int8 bge build is 571 MB [3]. Neither needs PyTorch or GPU memory | Reranking through Ollama: no official endpoint found |
 | D30 | Start with one LLM for every node | One model cannot cause model swapping. A second is added only if it passes MD-2 | Two models from the start |
@@ -74,8 +74,7 @@ src/analyst/
   compose.py       puts the answer together
   llm.py           one client, three modes: live, record, replay
   graph/           state.py, prompts.py, nodes.py, routing.py, build.py
-  rag/             state.py, nodes.py, build.py    (runs on its own)
-  trace.py         one JSON line per event
+  rag/             graph.py, search.py, rerank.py, prompts.py, __main__.py    (runs on its own)
   pictures.py      cuts the cited table out of the picture of its page and marks the figure
   workbook.py      an answer as a spreadsheet, with ratios as formulas
   ui/              Streamlit: app.py, start.py (first page), turn.py (a question and its steps),
@@ -83,19 +82,25 @@ src/analyst/
 ingest/
   manifest.yaml    files, checksums, page ranges
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
-  download.py  parse.py  normalise.py  check.py  fallback.py  pictures.py  chunk.py  database.py  run.py
+  manifest.py  download.py  parse.py  normalise.py  check.py  fallback.py  pictures.py  chunk.py  database.py  run.py
 evaluation/
-  xbrl.py  tagged/  extraction.py  add_report.py  search.py  questions.yaml  score.py  baseline.py  load.py
-  sentences.py  sentences_open.json  sentences_held_out.json  sentences_second.json  sentences_third.json    right and wrong sentences for the verifier
+  questions.yaml, questions.py      the 20 questions with expected figures, pages and rubrics
+  answers.py  baseline.py  score.py  timing.py    both systems, their scores, the timing of a person
+  load.py                           load test
+  xbrl.py  tagged/  extraction.py  add_report.py  figures against the companies' own tags
+  models.py  plans.py  search.py  passages.py  calculations.py  sums.py  sentences.py
+                                    one part of the app each, with its own cases beside it
   results/         committed outputs, with date and configuration
 tests/             unit/, graph/, ingest/, ui/, recordings/
-tools/             evidence.py, verification.py
+tools/             evidence.py, verification.py, trace.py, guide.py, fresh.py, image.py, repo.py
 docs/
   manual-checks.yaml  checks done by a person, with the date
   user-guide.md    how to operate each feature, with screenshots
+  users.md         who it is for, and which tools exist
+  evaluation.md, load-test.md  results and what follows from them
   improvements.md  what would make the product better after v1.0
   verification.md  generated: requirement, test, proof, result
-  evidence/        one folder per acceptance case
+  evidence/        one folder per acceptance case or task
 data/
   analyst.duckdb   committed
   pages/           pictures of the 18 pages with statements, committed
@@ -196,9 +201,9 @@ Both parsers read the same text inside the PDF. If that text differed from what 
 - The five largest effects are named in the answer, the others are added up, and the page lists all of them.
 - A period of more than a year is explained year by year, because no report holds three years. The change from end to end is given beside it, unless the company changed a figure in between: then the steps do not join up, and the answer says so. It also says so if the total stayed the same and only lines behind it were changed: four lines behind MVM's operating cash flow for 2024 were, and one effect turned from positive to negative.
 - A ratio in money, such as net debt or EBITDA, is split into the effects of its inputs. For any other ratio the change is given in percentage points or as a plain difference.
-- A payment is printed as a negative number. Its change is that of the amount paid, or "+38,958" would stand for a fall in capital expenditure.
+- A payment is printed as a negative number. Its change is that of the amount paid, or "+38,958" would stand for a fall in capital expenditure. If an expense became an income, or a loss a profit, no percentage is given.
 
-**Any other calculation (TL-6, added in T26).** The 32 lines and 19 ratios the planner knows do not cover a question such as "MOL's current and non-current other assets together". `work_out` adds, subtracts and divides any of the about 145 lines of each company, also of both companies or of two years.
+**Any other calculation (TL-6, added in T26).** The 32 lines and 19 ratios the planner knows do not cover a question such as "MOL's current and non-current other assets together". `work_out` adds, subtracts and divides any of the 133 lines of MOL and 150 of MVM, also of both companies or of two years.
 
 - **The model picks lines, nothing else.** In a second call it gets the printed names of all lines, without values, and writes which ones are added, taken away or divided by. The schema lists only lines that exist. The call is made only if the plan needs it.
 - **Code decides whether the lines fit.** A wrong sum looks as sure as a right one. So there is no result if the question has no word for two or more of the lines, if something would count twice, such as a total beside its own part, or if lines are only added although the question asks for a share or a difference. If one of several results does not fit, none is given. If one line is not named in the question, the answer says which.
@@ -243,6 +248,7 @@ class State(TypedDict):
     problems: dict[str, str]                           # rejected sentences, with the reason
     attempts: int
     answer: Answer | None
+    timings: Annotated[list[Timing], operator.add]     # seconds of each node, calls of the model
 ```
 
 **Plan.** One LLM call with a JSON schema. The schema lists the allowed companies, years, lines and ratios, so an unknown one cannot be produced. If the question names companies that have a report, only these are allowed. The app knows five kinds of step:
@@ -270,7 +276,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 
 **The question outranks the model.** Which years and companies a question names is written there, so code reads it (`question.py`, `settle.py`). The schema lists only companies and years that exist, so a model that is asked for 2019 would take another year without saying so. The rules:
 
-- Years in the question win, in any usual spelling: 2024, FY24, 2024/25, "since 2023", "from 2023 to 2025". Figures of other years are dropped, except the year before, to compare with.
+- Years in the question win, in any usual spelling: 2024, FY24, 2024/25, 2024-25, "since 2023", "from 2023 to 2025". Figures of other years are dropped, except the year before, to compare with.
 - A period such as "since 2023" takes all its years, also if the model stops earlier. "Both years" and "the last two years" are the latest two. "2023 and 2025" are two years, "between 2023 and 2025" three.
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
@@ -435,7 +441,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 
 | Service | Image | Notes |
 |---|---|---|
-| `app` | Python slim, about 12 direct dependencies, non-root | no Docling, Arelle or PyTorch |
+| `app` | Python slim, 10 direct dependencies, non-root | no Docling, Arelle or PyTorch |
 | `ollama` | official image, pinned | models in a named volume, health check |
 | `models` | same image, runs once | pulls pinned models, then exits |
 | `ingest`, `evaluate` | own build targets, behind Compose profiles; both start from one stage with fonts | 2.4 GB each, not started by default |
@@ -443,7 +449,7 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 - `docker-compose.yml` runs on CPU. `docker-compose.gpu.yml` adds the GPU reservation, and `docker/gpu.env`, copied to `.env`, adds that file to every command. With `-f` on one command only, the next one started Ollama again on the CPU.
 - The app does not wait for the models. On a first start the download can take an hour, so the page opens at once and says what is missing. It loads both models when it is opened.
 - `OLLAMA_BASE_URL` points to an Ollama on the host, with `docker compose up --no-deps app`. `docker compose up replay` starts the app alone with recorded answers.
-- The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 87 s until the models are ready, every later one 4 s.
+- The driver compiles about 100 MB of GPU code for the first answer. In a new container that took over a minute each time, so `CUDA_CACHE_PATH` puts it into the models volume. Measured: the first start 86 s until the models are ready, every later one 4 s.
 - Images are pinned by digest. For models, Ollama offers only the tag, so the ID is compared after the download, and a different one gives a warning.
 - The app's port is open to this machine only, Ollama's not at all. Streamlit's usage statistics are turned off.
 - The reference machine has no Ollama outside Docker. The host case is tested against an Ollama container that publishes its port on the host.
@@ -516,10 +522,11 @@ Every bug gets a failing test first, on the step that broke. The failing test is
 
 ## 15. Debugging
 
-- Each question gets a run id and a trace file: node, input, output, duration, model timings, prompt hash.
-- `python -m analyst.trace <run-id>` prints the run step by step. `--replay` runs it again from the recorded responses.
-- `python -m ingest.run --table <id> --debug` writes the table image, both parses side by side and the rules that failed.
-- The evaluation report links each wrong answer to its trace.
+- `python -m tools.trace "question"` prints the run step by step: plan, results, passages with verdicts, rejected sentences and times. With `LLM_MODE=replay` it uses the recorded answers of the model.
+- The page shows the same steps below each answer.
+- `python -m ingest.run --rules` shows every sum of every statement, and `python -m ingest.parse <report>` the figures as they were read.
+- `evaluation/results/answers.jsonl` holds the steps of every scored answer, and `failures.yaml` beside it the cause of each error.
+- `Analyst(...).picture().draw_mermaid()` draws the graph as LangGraph knows it.
 
 ## 16. Done when
 
@@ -581,10 +588,10 @@ def test_second_failure_removes_the_sentence(): ...
 | AC-09 | a fourth report is added after the first three | only manifest and company config change; unchanged files are skipped | commit diff, ingestion log |
 | AC-10 | fresh clone: CPU, GPU and replay mode | first answer by following the README only | terminal log for each |
 | AC-11 | 20 questions, agent and baseline | scores by type, each failure explained | results file, report |
-| AC-12 | 200 queries | latency per node, bottleneck named, one optimisation before and after | results file, charts |
+| AC-12 | 200 queries | latency per node, bottleneck named, one optimisation before and after | results file, tables |
 | AC-13 | inspect the app image and its imports | no XBRL, evaluation or PyTorch code | test, package list |
 
-Example questions and expected answers are filled in once the reports have been opened.
+The questions and what came out are in `docs/evidence/`, one folder for each case. Those of AC-11, with expected answers, are in `evaluation/questions.yaml`.
 
 ### Which proof for what
 
@@ -593,11 +600,11 @@ Example questions and expected answers are filled in once the reports have been 
 | Logic, routing, numbers | test and trace | exact, repeatable, can be compared |
 | What the user sees | screenshot, taken by a script | shows layout; cannot prove that a number is right |
 | The main flow | one short recording | shows the steps appearing live |
-| Speed | results file and chart | can be recalculated |
+| Speed | results file and table | can be recalculated |
 
 UI behaviour itself is tested with Streamlit's own test tool, without a browser. Screenshots are kept for the few screens in the user guide, because they go out of date with every layout change.
 
-**Final run.** On Tuesday all evidence is produced again on the commit that will be released. Proof from an older commit does not count.
+**Final run.** Before the release, the evidence is produced again on the code that is released. What cannot be repeated, such as the first run on unseen sentences or answers scored by hand, is listed with its reason in `docs/evidence/kept.yaml`. `python -m tools.verification --final` fails for any other proof that is older than the code.
 
 ### User guide
 

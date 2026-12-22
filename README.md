@@ -65,7 +65,9 @@ flowchart LR
   plan -- figure, ratio, change --> facts
   plan -- reason, topic --> research
   plan -- not in the reports --> R([Refusal])
+  facts -- next lookup --> facts
   facts -- to calculate --> calculate
+  calculate -- next result --> calculate
   facts --> research
   facts --> synthesise
   calculate --> research
@@ -75,6 +77,7 @@ flowchart LR
     rewrite --> retrieve --> rerank --> grade
     grade -- nothing fits, once --> rewrite
   end
+  research -- next topic --> research
   research --> synthesise
   synthesise --> verify
   verify -- a sentence is wrong, once --> synthesise
@@ -90,6 +93,7 @@ flowchart LR
 | `synthesise` | picks which prepared statements answer the question, and quotes passages | yes |
 | `verify` | checks every sentence about the text against its quote. A wrong one goes back once. If it fails again, the quote alone is shown, or nothing if the report does not have the quote either | no |
 
+- **A question becomes a list of sub-tasks.** Each one says which others it needs, such as a ratio its two figures. Code takes the first open one whose needs are met, and the list is worked off until none is left.
 - **The path is chosen for each question.** A single figure takes four steps, a question about a reason can take more than ten. Every condition looks only at the state, so it can be tested without a model. A step that fails does not stop the others: the answer names what is missing.
 - **The state keeps every result:** plan, figures with page and checks, passages with scores and verdicts, rejected sentences. The page shows all of it.
 - **The tools:** a lookup in the statements, a calculator with formulas, the search, and a spreadsheet of the answer with working formulas.
@@ -131,7 +135,7 @@ flowchart LR
 
 ### Are the answers good?
 
-**Better than plain RAG, and not yet good enough for hard questions.** The 20 questions were written by a language model in the role of a credit analyst, before the app was finished. Plain RAG has the same language model, vectors and reports, but no reranker, and only one search and one call. The numbers are the lowest and highest of six runs, three on each of two days:
+**Better than plain RAG, and not yet good enough for hard questions.** The 20 questions were written by a language model in the role of a credit analyst, before the app was finished. Plain RAG has the same language model, vectors and reports, but no reranker, and only one search and one call with 8 passages in all. The app judges up to 12 for each company and search. The numbers are the lowest and highest of six runs, three on each of two days:
 
 | | Possible | The app | Plain RAG |
 |---|--:|--:|--:|
