@@ -1,7 +1,7 @@
 """Puts the answer together. The model has chosen and quoted; code writes every figure."""
 
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Sequence
 from decimal import Decimal
 
 from analyst import question as read
@@ -99,19 +99,29 @@ def _averages(question: str, figures: Sequence[Figure]) -> str:
     """The average of each amount over its years. Empty if it has no clear meaning.
 
     That is so for a single year, and for a ratio: years with a small denominator would count most.
+    Figures that no sum checks are not calculated with.
     """
     lines: dict[tuple[str, str], dict[int, Fact | Calculation]] = {}
+    names: dict[tuple[str, str], Collection[str]] = {}
     for figure in figures:
         ends = (figure.old, figure.new) if isinstance(figure, Change) else (figure,)
         if read.asks_for_an_average(question, all_names(figure), figure.company):
             lines.setdefault((figure.company, name(figure)), {}).update({e.year: e for e in ends})
+            names[figure.company, name(figure)] = all_names(figure)
     sentences = []
     for (company, what), by_year in lines.items():
-        years = sorted(by_year)
+        asked = read.years_to_average(question, names[company, what], company, max(by_year))
+        if asked is None:
+            return ""
+        years = sorted(year for year in by_year if not asked or year in asked)
         found = [by_year[year] for year in years]
         if len(found) < 2 or any(figure.unit != "money" for figure in found):
             return ""
-        paid = all(isinstance(figure, Fact) and figure.is_turned for figure in found)
+        if any(fact.status == "unchecked" for figure in found for fact in inputs(figure)):
+            return ""
+        paid = all(isinstance(figure, Fact) and figure.is_turned for figure in found) and (
+            len({figure.value > 0 for figure in found}) == 1  # not an income in one of the years
+        )
         total = sum((abs(f.value) if paid else f.value for f in found), Decimal(0))
         amount = money(total / len(found), inputs(found[-1])[0])
         listed = f"{', '.join(map(str, years[:-1]))} and {years[-1]}"

@@ -202,8 +202,13 @@ def notes(figures: Sequence[Figure]) -> Iterator[str]:
     for result in results:  # the lines of a calculation of the user stand nowhere else
         if result.signs or len(results) <= SHOWN:
             yield _worked_out(result)
+    yield from drawn(fact for figure in figures for fact in inputs(figure))
+
+
+def drawn(facts: Iterable[Fact]) -> Iterator[str]:
+    """What each company has in its lines, one sentence for each company."""
     remarks: dict[str, dict[str, dict[str, None]]] = {}
-    for fact in (fact for figure in figures for fact in inputs(figure)):
+    for fact in facts:
         if fact.item and fact.remark:
             same = remarks.setdefault(fact.company, {}).setdefault(fact.remark, {})
             same[words(fact.item)] = None

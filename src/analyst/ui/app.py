@@ -133,7 +133,10 @@ def offer(questions: Sequence[tuple[str, str]]) -> None:
 def show_start(store: Store, replay: bool) -> None:
     st.markdown("I answer questions about these annual reports:")
     st.markdown(coverage(store.reports, store.figure_years))
-    st.markdown("Every figure comes with its page and the sums that confirm it. For example:")
+    st.markdown(
+        "Every figure comes with its page, and with the sums that confirm it where the report has"
+        " them. For example:"
+    )
     offer(EXAMPLES)
     if replay:
         st.markdown(

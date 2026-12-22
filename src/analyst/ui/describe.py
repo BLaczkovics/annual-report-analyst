@@ -118,13 +118,16 @@ def after_failure(state: State) -> tuple[str, bool]:
     figures = " The figures are not affected: they do not come from the model."
     has_figures = bool(state["answer"].figures)
     if unread:
-        text = (
-            "The model failed while it wrote the answer. Instead of what the reports say about"
-            " this, you see only the pages that may help. You can ask again."
-        )
+        shown = "Instead of what the reports say about this, you see only the pages that may help."
+        if draft.readings:  # the other search was read
+            shown = "For a part of the question you see only the pages that may help."
+        text = f"The model failed while it wrote the answer. {shown} You can ask again."
         return text + figures * has_figures, True
     if has_figures and not draft.choice:
-        text = "The model failed while it wrote the answer, so no sentence sums the figures up."
+        text = (
+            "The model failed while it wrote the answer, so a sentence that sums the figures up may"
+            " be missing."
+        )
         return text + figures, False
     if not draft.failed:  # the second draft has what the first one lacked
         return "", False

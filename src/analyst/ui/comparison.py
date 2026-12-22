@@ -7,6 +7,7 @@ from typing import Any, get_args
 import streamlit as st
 from xlsxwriter.utility import xl_rowcol_to_cell
 
+from analyst.cite import drawn
 from analyst.ratios import RATIOS, words
 from analyst.store import Store
 from analyst.tools import compute_ratio, lookup_fact
@@ -207,6 +208,7 @@ class _Comparison(Writer):
         for fact in result.facts:
             if fact.first_printed:
                 yield f"{company} {fact.year}: restated, first published as {fact.first_printed}"
+        yield from drawn(fact for ratio in result.calculations for fact in ratio.inputs)
         for ratio in result.calculations:
             if ratio.original and ratio.original.amount != ratio.amount:
                 first = ratio.original.amount

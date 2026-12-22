@@ -31,6 +31,7 @@ _YEAR_END = re.compile(  # not "Dec-31"
     r"|\bDec(?:ember)?\s(2[2-9])(?!\d|st|nd|rd|th|,?\s*20\d\d)",
     re.IGNORECASE,
 )
+_LAST_MONTH = re.compile(r"(?<![\d./-])(202\d)/12(?![\d/])")  # 2011/12 is a financial year
 _LIST = re.compile(r"\b((?:19|20)\d\d),(?=(?:19|20)\d\d\b)")
 _LAST_DAY = re.compile(
     r"\b(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+(?:of\s+)?)?dec(?:ember)?\s+(?:31(?:st)?,?\s+)?"
@@ -49,7 +50,10 @@ _WHOLE_YEAR = re.compile(
     r"(?:the\s+)?(?:end\s+of\s+)?(?:31(?:st)?\s+)?dec(?:ember)?\b"
     rf"|\b(?:the\s+)?(?:beginning|start)(?:\s+of\s+[\w ]{{2,20}}?)?{_TO}(?:the\s+)?end\b"
     r"|\b(?:since|from)\s+(?:the\s+)?(?:beginning|start)\s+of\b"
-    r"|\bsince\s+(?:0?1(?:st)?\s+)?jan(?:uary)?\b(?:\s+1(?:st)?\b,?)?",
+    r"|\bsince\s+(?:0?1(?:st)?\s+)?jan(?:uary)?\b(?:\s+1(?:st)?\b,?)?"
+    # Without the word before it, or "the half year beginning 1 January" would lose its "half year"
+    r"|(?<=\byear )(?:starting|beginning|commencing)\s+(?:on\s+|in\s+)?(?:0?1(?:st)?\s+)?"
+    r"jan(?:uary)?\b(?:\s+1(?:st)?\b,?)?(?:\s+20\d\d)?",
     re.IGNORECASE,
 )
 _CLOSING = re.compile(r"\b(?:end|closing|year[- ]end)\b", re.IGNORECASE)
@@ -107,6 +111,16 @@ _ON_A_DAY = re.compile(  # lines of the balance sheet, which stand at the end of
     re.IGNORECASE,
 )
 _MOVED = re.compile(r"\b(?:generat\w+|repa[iy]\w*|spen[dt]\w*|return on)\b", re.IGNORECASE)
+_FLOWS = re.compile(  # in the course of a year, whatever else the question names
+    rf"{_MOVED.pattern}|\b(?:capex|capital expenditures?|depreciation|dividends?|cash flows?)\b",
+    re.IGNORECASE,
+)
+_WHY = re.compile(r"\b(?:why|reasons?|explain\w*|dr[io]ve\w*)\b", re.IGNORECASE)
+_AMOUNT_IN_A_MONTH = re.compile(  # an event does not change which month is asked for
+    rf"\b(?:{_RESULT}|cash|debt|equity|assets|capex)\s+(?:in|for|during)\s+"
+    rf"((?:{_DAY}\s+(?:of\s+)?)?{_MONTH}(?:\s+{_YEAR})?)",
+    re.IGNORECASE,
+)
 _EVENT = re.compile(  # a month in such a question can be the time of an event
     r"\b(?:why|reasons?|explain\w*|caus\w+|dr[io]ve\w*|because|effect|impact|affect\w*|despite"
     r"|following|publish\w*|approv\w+|announc\w+|releas\w+|decision|due|matur\w+"
@@ -120,6 +134,7 @@ def in_words(question: str) -> str:
     text = _DAY_FIRST.sub(lambda m: _date(int(m[1]), int(m[3]), m[4]) or m[0], question)
     text = _YEAR_FIRST.sub(lambda m: _date(int(m[4]), int(m[3]), m[1]) or m[0], text)
     text = _WITH_HYPHENS.sub(r"\1 \2 20\3", text)
+    text = _LAST_MONTH.sub(r"December \1", text)
     text = _TO_A_DATE.sub(" to ", text)  # "2024 - 31" would be read as 2024 to 2031
     text = _YEAR_END.sub(lambda m: f"December 20{m[1] or m[2]}", text)
     return _LIST.sub(r"\1, ", text)
@@ -139,7 +154,7 @@ def as_years(question: str) -> str:
     So the change of cash since January 2024 begins with the figure of 2023.
     """
     text = in_words(question)
-    before = 1 if _ON_A_DAY.search(text) else 0
+    before = 1 if _ON_A_DAY.search(text) and not _FLOWS.search(text) else 0
     text = _FIRST_DAY.sub(lambda m: f"{m[1]} {int(m[2]) - before}", text)
     return _LAST_DAY.sub("", text)
 
@@ -151,7 +166,9 @@ def parts_of_a_year(question: str) -> list[str]:
         text = _OPENING.sub(" ", text)
     found = [match[0] for match in _PART.finditer(text)]
     if _EVENT.search(text):
-        found += [match[1] for match in _ON_A_DATE.finditer(text)]
+        if not _WHY.search(text):
+            found += [match[1] for match in _AMOUNT_IN_A_MONTH.finditer(text)]
+        found += [match[1] for match in _ON_A_DATE.finditer(text) if match[1] not in found]
     else:
         found += [match[0].strip() for match in _IN_A_MONTH.finditer(text)]
         if not found:
@@ -160,3 +177,13 @@ def parts_of_a_year(question: str) -> list[str]:
         if not is_a_day and not _WHOLE.search(text):
             found += [match[1] for match in _IN_DECEMBER.finditer(text)]
     return found
+
+
+def months_beside_an_event(question: str) -> list[str]:
+    """Months that may be the time of an event or the period asked for. Code cannot tell which."""
+    text = _WHOLE_YEAR.sub(" ", in_words(question))
+    if not _EVENT.search(text):
+        return []
+    known = parts_of_a_year(question)
+    found = dict.fromkeys(match[0].strip() for match in _IN_A_MONTH.finditer(text))
+    return [month for month in found if month not in known]

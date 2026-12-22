@@ -56,7 +56,7 @@ _YES_OR_NO = re.compile(
     re.IGNORECASE,
 )
 _OPEN_ANSWER = re.compile(r"\b(?:or|which|how|what|why|who|when|where)\b", re.IGNORECASE)
-_AVERAGE = r"\b(?:average|avg|(?:the|a)\s+mean|median|cagr)"
+_AVERAGE = r"\b(?:average|avg|(?:the|a)\s+mean|median|cagr|compound)"
 _NO_MEAN = re.compile(  # another kind of average, or one beside something else
     r"\b(?:median|cagr|weighted|grow\w*|chang\w+|increas\w+|decreas\w+|turnover|days|return on"
     r"|per(?!\s+(?:share|year|annum))|above|below|exceed\w*|compare\w*|versus|vs|than)\b",
@@ -64,11 +64,17 @@ _NO_MEAN = re.compile(  # another kind of average, or one beside something else
 )
 _CURRENCIES = {
     "EUR": r"EUR|euros?|€",
-    "USD": r"USD|(?:US )?dollars?|US\$|\$",
+    "USD": r"USD|(?:US |U\.S\. )?dollars?|US\$|\$",
     "HUF": r"HUF|forints?",
 }
 _SCALE = r"(?:thousands?|millions?|billions?|mn|bn|m)"
-_OF_IT = r"(?:annual|yearly|of|for|the|its|value|level|[\w-]+['’]s|20\d\d)"  # noqa: RUF001
+_OF_IT = r"(?:annual|yearly|growth|rate|of|for|the|its|value|level|[\w-]+['’]s|20\d\d)"  # noqa: RUF001
+# What may follow a line, so that "average sales price" is not the average of the sales
+_AFTER_IT = (
+    r"(?!\s+(?!(?:of|for|on|over|in|from|between|since|during|across|per|and|or|at|was|were|is|are"
+    r"|the|both|each|these|this|last|to|\d{4})\b)\w|\s+to\s+(?!\d)|\s+per\s+share)"
+)
+_NEXT_PART = re.compile(r"[?;]|,?\s+and\s+(?=[^\W\d])")  # not the one in "2023 and 2024"
 _ALL_COMPANIES = re.compile(r"\b(?:both|each|two|all|companies)\b", re.IGNORECASE)
 _OWNER = re.compile(r"((?:\bthe\s)?(?:[A-Z][\w&-]*\s)*[A-Z][\w&-]*)['’]s\b")  # noqa: RUF001
 _NOT_AN_AMOUNT = re.compile(
@@ -243,7 +249,9 @@ def other_currency(question: str, own: str) -> bool:
     return any(
         re.search(
             rf"\b(?:in|to|into)\s+(?:{_SCALE}\s+(?:of\s+)?)?(?:{signs})(?!\w)"
-            rf"|(?:(?<!\d\s)|(?<=\b20\d\d\s))(?<!\w)(?:{signs})\s*{_SCALE}\b",
+            rf"|\bhow many\s+(?:{signs})(?!\w)"
+            # Not the amount of a question, such as "above 500 EUR"
+            rf"|(?:(?<!\d\s)|(?<=\b20\d\d\s))(?<!\w)(?:{signs})(?:\s*{_SCALE}\b|\W*$)",
             question,
             re.IGNORECASE,
         )
@@ -261,10 +269,28 @@ def asks_for_an_average(question: str, names: Iterable[str], company: str = "") 
     """Say whether it is an average of this line."""
     line = rf"(?:{'|'.join(map(re.escape, names))})"
     owner = rf"(?:{re.escape(company)}\s+)?" if company else ""
-    before = rf"{_AVERAGE}\s+(?:{_OF_IT}\s+)*{owner}{line}\b"
+    before = rf"{_AVERAGE}\s+(?:{_OF_IT}\s+)*{owner}{line}\b{_AFTER_IT}"
     years = r"(?:(?:in|for|from|over)\s+)?(?:20\d\d(?:\s*(?:-|–|to|and)\s*20\d\d)?[\s,]*)?"  # noqa: RUF001
     after = rf"{line}[\s,]*{years}(?:average|avg)\b(?!\s+(?!(?:of|for|over|in)\b)\w)"
     return bool(re.search(rf"{before}|{after}", question, re.IGNORECASE))
+
+
+def years_to_average(
+    question: str, names: Iterable[str], company: str, latest: int
+) -> frozenset[int] | None:
+    """The years of the average. Empty if it names none, None if it is unclear which are meant.
+
+    "Average revenue in 2023 and 2024, and revenue in 2025" has the years of two questions.
+    """
+    names, parts = list(names), _NEXT_PART.split(question)
+    meant = [
+        (asks_for_an_average(part, names, company), years(part, latest).meant) for part in parts
+    ]
+    own = next((found for is_average, found in meant if is_average and found), None)
+    if own:
+        return own
+    others = {found for _, found in meant if found}
+    return None if len(others) > 1 else frozenset()
 
 
 def means_ebit(question: str) -> bool:

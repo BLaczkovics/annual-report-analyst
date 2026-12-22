@@ -66,8 +66,8 @@ class Turn:
                         failed = event.state["draft"].failed or failed
                     if failed and self.answer:
                         logging.warning("The model failed while writing: %s", failed)
-                        text, is_missing = after_failure(event.state)  # type: ignore[arg-type]
-                        self.warning, self.note = (text, "") if is_missing else ("", text)
+                        said, is_missing = after_failure(event.state)  # type: ignore[arg-type]
+                        self.warning, self.note = (said, "") if is_missing else ("", said)
                 indent = "- " if event.inside else ""
                 self.steps.append(
                     f"{indent}**{event.node}** ({event.seconds:.1f} s): {plain(text)}"

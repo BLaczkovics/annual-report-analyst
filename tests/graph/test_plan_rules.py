@@ -456,8 +456,8 @@ def test_date_in_a_year_without_figures_is_refused() -> None:
 
 @pytest.mark.req("GR-6")
 def test_last_month_of_a_year_is_no_second_year() -> None:
-    question = {"question": "MOL cash 2025/12"}
-    state, _ = nodes(Planner(draft("figure MOL cash 2025", "2025")), STORE).plan(question)
+    written = draft("figure MOL cash 2025", "2025")
+    state, _ = nodes(Planner(written), STORE).plan({"question": "MOL cash 2025/12"})
     assert state["plan"].not_covered == [], "2012 was named as missing"
 
 
