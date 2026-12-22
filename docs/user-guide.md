@@ -55,10 +55,12 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 | name no year | takes the latest |
 | take something for granted that is not so | says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* |
 | ask for something it has only in a similar form | says that it has no figure for exactly this, and gives the closest |
-| ask for an average | says that it does not work out averages, and gives the figures of the single years |
+| ask for an average of an amount | works it out from the figures of the single years, and shows them. Not for ratios, medians and growth rates: it says so |
 | ask for a figure that a company changed in its next report | gives the newer value, and says what was published first |
 | name a company or a year it has no figures for | names what is missing, or asks you to name the company |
-| ask for a quarter | says so and gives no figure |
+| ask for a part of a year, such as *9M 2025*, *in March* or *at 30 June 2025* | says that the statements have full years and their last day only, and gives no figure |
+| write a date, such as *31.12.2024* or *YE24* | takes the year that ends then |
+| ask for euros or dollars | says that it does not convert, and gives the amount as printed |
 | name no company | gives the figure for both, or asks you to name one |
 
 **Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), and [a figure asked in a real browser](evidence/AC-01/page.png).

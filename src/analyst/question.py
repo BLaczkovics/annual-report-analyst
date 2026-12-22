@@ -284,7 +284,7 @@ def is_told(name: str, question: str, texts: Iterable[str], latest: int) -> bool
     figure somebody asked for of another company, an earlier year or a quarter.
     """
     is_past = name.isdigit() and int(name) <= latest
-    if is_past or dates.parts_of_a_year(name) or name in owners(question):
+    if is_past or name in dates.parts_of_a_year(question) or name in owners(question):
         return False
     return any(_pattern(name).search(text) for text in texts)
 

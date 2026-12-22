@@ -8,6 +8,7 @@ from analyst import quotes, verify
 from analyst.calculations import Lines
 from analyst.cite import inputs as sources
 from analyst.compose import about_figures, about_text, below, plain, shown
+from analyst.dates import parts_of_a_year
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
@@ -60,6 +61,7 @@ ABOUT = (
     " and management's explanations for {report_years}. You can ask, for example: What were"
     " {company}'s total assets in {last}? How did {company}'s revenue change in {last}, and why?"
 )
+FULL_YEARS = " The statements have full years and their last day only."
 FULL = "Your question may ask for more than I looked up. Please ask for the rest separately."
 IN_QUOTES = (
     "In quotation marks: the words of the report. My own sentence about them did not pass the"
@@ -236,7 +238,7 @@ class Nodes:
                 plan, calls = Plan(refusal="no_plan"), error.calls
         update: State = {"plan": plan, "tasks": tasks(plan.steps), "attempts": 0}
         if plan.refusal:
-            update["answer"] = self._refuse(plan.refusal, plan.not_covered)
+            update["answer"] = self._refuse(plan.refusal, plan.not_covered, question)
         return update, calls
 
     def _formula(
@@ -252,10 +254,14 @@ class Nodes:
             return None, error.calls
         return reply.value, reply.calls
 
-    def _refuse(self, reason: Refusal, not_covered: Sequence[str]) -> Answer:
+    def _refuse(
+        self, reason: Refusal, not_covered: Sequence[str] = (), question: str = ""
+    ) -> Answer:
         store = self._store
         own = prompts.names(store.companies)
         text = REFUSED[reason].format(names=prompts.names(not_covered), companies=own)
+        if set(not_covered) & set(parts_of_a_year(question)):
+            text += FULL_YEARS
         about = ABOUT.format(
             companies=own,
             years=prompts.names([str(year) for year in store.years]),

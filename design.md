@@ -55,6 +55,7 @@ src/analyst/
   types.py         Fact, Calculation, Change, Passage, StepResult, Answer (Pydantic)
   plans.py         kinds of step, the schema for the model, the order of the tasks
   question.py      years and companies, as read in the question
+  dates.py         dates and parts of a year in the question
   settle.py        from the draft of the model to the plan of the app
   calculations.py  whether lines the model picked fit the question, and the steps for them
   store.py         read-only access to DuckDB: facts, chunks, vector search
@@ -281,7 +282,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
 - A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
-- The statements hold full years. For a quarter or a half-year no figure is looked up.
+- The statements hold full years and their last day (`dates.py`). For a quarter, a month, a day within a year or its beginning no figure is looked up. 31.12.2024 is 2024, and 31.12.2022 is a year without figures.
 - If the question names no company, figures must be planned for all of them. Otherwise it probably means another company, and the app asks for the name.
 - What the question names and the reports do not have is listed beside the answer.
 
@@ -309,7 +310,7 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 - Code compares the values and lists what is true about them, without numbers: which line rose, which company is higher, which side of a ratio is larger (`statements.py`).
 - The model gets this list and the names of the figures. It says which statements answer the question, and which figures are something else than what is asked for. It writes no sentence.
 - Code writes every figure as a sentence under the name of its own line, with the name as printed, unit, report and page.
-- Code reads in the question itself what it claims about a line (`claims.py`): yes or no, a wrong premise such as "why did it fall" when it rose, a limit such as "above 3x". It also finds averages and one side of a ratio ("FFO / net debt"), because the model misses them. Code recognises such a question only by its whole form. For any other wording it says neither yes nor no and corrects nothing, and the answer has only the true statement. A list of wordings to avoid was tried first, and there was always one more.
+- Code reads in the question itself what it claims about a line (`claims.py`): yes or no, a wrong premise such as "why did it fall" when it rose, a limit such as "above 3x". It also finds averages and one side of a ratio ("FFO / net debt"), because the model misses them. Code works out the average of an amount from the figures it shows. It names what it does not do: an average of ratios, a median, another currency. Code recognises such a question only by its whole form. For any other wording it says neither yes nor no and corrects nothing, and the answer has only the true statement. A list of wordings to avoid was tried first, and there was always one more.
 
 *Text: the model judges, quotes, then says it.* One call for each search, with the passages that were kept.
 
