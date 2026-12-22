@@ -1,12 +1,13 @@
 """An answer as a spreadsheet: every printed figure with its source, and results as formulas."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from decimal import Decimal
 from io import BytesIO
 from typing import Any
 
 import xlsxwriter
+from xlsxwriter.utility import xl_rowcol_to_cell
 
 from analyst.cite import behind
 from analyst.ratios import RATIOS, counted, words
@@ -15,40 +16,51 @@ from analyst.types import SCALE_NAMES, Answer, Calculation, Change, Fact, Findin
 _WIDTHS = {"Line as printed": 44, "Sentence": 60, "Words of the report": 60, "Report": 24}
 _BY_NAME = {words(name): definition for name, definition in RATIOS.items()}
 _UNITS = {"percent": "%", "times": "times"}
+NUMBERS = {
+    "money": "#,##0",
+    "exact": "#,##0.00",
+    "%": "0.0%",
+    "times": "0.00",
+    "percentage points": "0.0",
+}
 _LINK = re.compile(r"(?<!\\)\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)")  # in markdown
 
 
 def workbook(question: str, answer: Answer) -> bytes:
+    def write(book: Any) -> None:
+        writer = Writer(book)
+        writer.write_front(question, answer)
+        writer.write_sheets(answer)
+
+    return saved(write)
+
+
+def saved(write: Callable[[Any], None]) -> bytes:
+    """The file with what is written into the book."""
     buffer = BytesIO()
     # Text of a report that begins with "=" must not become a formula.
     book = xlsxwriter.Workbook(buffer, {"in_memory": True, "strings_to_formulas": False})
-    writer = _Writer(book)
-    writer.write_front(question, answer)
-    writer.write_sheets(answer)
+    write(book)
     book.close()
     return buffer.getvalue()
 
 
 def write_sheets(book: Any, answer: Answer) -> None:
     """The sheets behind the first one. The book can also be one that is shown on the page."""
-    _Writer(book).write_sheets(answer)
+    Writer(book).write_sheets(answer)
 
 
-class _Writer:
+class Writer:
     def __init__(self, book: Any) -> None:
         self._book = book
         self._bold = book.add_format({"bold": True, "bottom": 1})
-        self._wrap = book.add_format({"text_wrap": True, "valign": "top"})
+        self.wrap = book.add_format({"text_wrap": True, "valign": "top"})
         self._bold_right = book.add_format({"bold": True, "bottom": 1, "align": "right"})
         self._wrap_right = book.add_format({"text_wrap": True, "valign": "top", "align": "right"})
         self._formats = {
-            "HUF": book.add_format({"num_format": "#,##0"}),
-            "exact": book.add_format({"num_format": "#,##0.00"}),
-            "%": book.add_format({"num_format": "0.0%"}),
-            "times": book.add_format({"num_format": "0.00"}),
-            "percentage points": book.add_format({"num_format": "0.0"}),
+            name: book.add_format({"num_format": look}) for name, look in NUMBERS.items()
         }
-        self._cells: dict[str, str] = {}  # where each printed figure stands
+        self.cells: dict[str, str] = {}  # where each printed figure stands, by its id
 
     def write_front(self, question: str, answer: Answer) -> None:
         """The answer with a row for each paragraph, and its tables as cells.
@@ -60,9 +72,9 @@ class _Writer:
         front.set_column(0, 0, 12)
         front.set_column(1, 1, 80)
         front.set_column(2, 9, 20)
-        front.write_string("A1", "Question", self._wrap)
-        front.write_string("B1", question, self._wrap)
-        front.write_string("A2", "Answer", self._wrap)
+        front.write_string("A1", "Question", self.wrap)
+        front.write_string("B1", question, self.wrap)
+        front.write_string("A2", "Answer", self.wrap)
         row = 1
         for block in answer.text.split("\n\n"):
             lines = block.splitlines()
@@ -72,7 +84,7 @@ class _Writer:
                 lines.pop(1)  # is no row of the file
             else:
                 for number, line in enumerate(lines, row):
-                    front.write_string(number, 1, _readable(line), self._wrap)
+                    front.write_string(number, 1, _readable(line), self.wrap)
             row += len(lines) + 1
 
     def _table(self, front: Any, first: int, lines: Sequence[str]) -> None:
@@ -82,7 +94,7 @@ class _Writer:
         right = {column for column, mark in enumerate(marks) if mark.endswith(":")}
         for row, cells in enumerate([head, *rest], first):
             for column, cell in enumerate(cells):
-                bold, wrap = self._bold, self._wrap
+                bold, wrap = self._bold, self.wrap
                 if column in right:
                     bold, wrap = self._bold_right, self._wrap_right
                 look = wrap if row > first else bold
@@ -90,7 +102,7 @@ class _Writer:
 
     def write_sheets(self, answer: Answer) -> None:
         if facts := behind(answer.figures):
-            self._figures(facts)
+            self.figures(facts)
         results = [figure for figure in answer.figures if not isinstance(figure, Fact)]
         if results:
             self._calculations(results)
@@ -99,7 +111,7 @@ class _Writer:
         if answer.findings:
             self._quotes(answer.findings)
 
-    def _sheet(self, name: str, columns: Sequence[str]) -> Any:
+    def sheet(self, name: str, columns: Sequence[str]) -> Any:
         sheet = self._book.add_worksheet(name)
         for number, column in enumerate(columns):
             sheet.write_string(0, number, column, self._bold)
@@ -107,29 +119,36 @@ class _Writer:
         sheet.freeze_panes(1, 0)
         return sheet
 
-    def _figures(self, facts: Sequence[Fact]) -> None:
+    def figures(
+        self, facts: Sequence[Fact], name: str = "Figures", lines: Sequence[str] = ()
+    ) -> Any:
+        """Every figure with its source. Lines are names of the app, for a sheet that uses them."""
         columns = [
             "Company", "Line as printed", "Year", "Value", "Unit", "Report", "PDF page", "Status",
             "First published as", "Link",
         ]  # fmt: skip
-        sheet = self._sheet("Figures", columns)
+        sheet = self.sheet(name, ["Line", *columns] if lines else columns)
+        first = 1 if lines else 0
+        for row, line in enumerate(lines, 1):
+            sheet.write_string(row, 0, line)
         for row, fact in enumerate(facts, 1):
-            sheet.write_string(row, 0, fact.company)
-            sheet.write_string(row, 1, fact.label)
-            sheet.write_number(row, 2, fact.year)
-            exact = self._formats["HUF" if fact.scale > 1 else "exact"]
-            sheet.write_number(row, 3, fact.value / fact.scale, exact)
-            sheet.write_string(row, 4, _unit(fact))
-            sheet.write_string(row, 5, fact.report)
-            sheet.write_number(row, 6, fact.page_pdf)
-            sheet.write_string(row, 7, fact.status)
-            sheet.write_string(row, 8, _first(fact))
-            sheet.write_url(row, 9, fact.link, string="open the page")
-            self._cells[fact.id] = f"Figures!D{row + 1}"
+            sheet.write_string(row, first, fact.company)
+            sheet.write_string(row, first + 1, fact.label)
+            sheet.write_number(row, first + 2, fact.year)
+            exact = self._formats["money" if fact.scale > 1 else "exact"]
+            sheet.write_number(row, first + 3, fact.value / fact.scale, exact)
+            sheet.write_string(row, first + 4, _unit(fact))
+            sheet.write_string(row, first + 5, fact.report)
+            sheet.write_number(row, first + 6, fact.page_pdf)
+            sheet.write_string(row, first + 7, fact.status)
+            sheet.write_string(row, first + 8, _first(fact))
+            sheet.write_url(row, first + 9, fact.link, string="open the page")
+            self.cells[fact.id] = f"{name}!{xl_rowcol_to_cell(row, first + 3)}"
+        return sheet
 
     def _calculations(self, results: Sequence[Calculation | Change]) -> None:
         columns = ["Company", "Result of", "Year", "Result", "Unit", "In percent"]
-        sheet = self._sheet("Calculations", [*columns, "Formula in words"])
+        sheet = self.sheet("Calculations", [*columns, "Formula in words"])
         row = 0
 
         done: dict[Calculation, str] = {}  # a ratio can be the end of two changes
@@ -142,8 +161,8 @@ class _Writer:
             nonlocal row
             row += 1
             ratio = result.new if isinstance(result, Change) else result
-            scale = _scale(ratio)
-            style = self._formats.get(unit, self._formats["HUF" if scale > 1 else "exact"])
+            scale = scale_of(ratio)
+            style = self._formats.get(unit, self._formats["money" if scale > 1 else "exact"])
             sheet.write_string(row, 0, result.company)
             sheet.write_string(row, 1, what)
             sheet.write_string(row, 2, str(result.year))
@@ -155,14 +174,14 @@ class _Writer:
 
         def cell(figure: Fact | Calculation) -> str:
             if isinstance(figure, Fact):
-                return self._cells[figure.id]
+                return self.cells[figure.id]
             if figure not in done:
                 now = figure.model_copy(update={"original": None})
                 for one in (now, figure.original):
                     if one and one not in done:
                         remark = ", on the figures first published" if one in firsts else ""
-                        what, formula = f"{one.label}{remark}", self._formula(one)
-                        done[one] = write(one, what, formula, one.value, _unit_of(one))
+                        what, formula = f"{one.label}{remark}", self.formula(one)
+                        done[one] = write(one, what, formula, one.value, unit_of(one))
                 done[figure] = done[now]
             return done[figure]
 
@@ -171,7 +190,7 @@ class _Writer:
                 cell(result)
                 continue
             old, new = cell(result.old), cell(result.new)
-            unit, value, formula = _unit_of(result.new), result.growth, f"{new}-{old}"
+            unit, value, formula = unit_of(result.new), result.growth, f"{new}-{old}"
             if value != result.value:  # payments are printed as negative amounts
                 formula = f"ABS({new})-ABS({old})"
             if unit == "%":
@@ -181,7 +200,7 @@ class _Writer:
                 share = f"=(ABS({new})-ABS({old}))/ABS({old})"
                 sheet.write_formula(row, 5, share, self._formats["%"], float(result.share))
 
-    def _formula(self, calculation: Calculation) -> str:
+    def formula(self, calculation: Calculation) -> str:
         base = calculation.inputs[0].scale
         if calculation.signs:
             return self._own_formula(calculation, base)
@@ -189,7 +208,7 @@ class _Writer:
         cells: dict[Item, str] = {}
         for item, fact in zip(definition.inputs, calculation.inputs, strict=True):
             factor = f"*{fact.scale}/{base}" if fact.scale != base else ""
-            cells[item] = self._cells[fact.id] + factor
+            cells[item] = self.cells[fact.id] + factor
         return definition.spreadsheet(cells)
 
     def _own_formula(self, calculation: Calculation, base: int) -> str:
@@ -197,7 +216,7 @@ class _Writer:
         top, bottom = "", ""
         amounts = counted(calculation.inputs, calculation.signs)
         for sign, fact, value in zip(calculation.signs, calculation.inputs, amounts, strict=True):
-            cell = self._cells[fact.id] + (f"*{fact.scale}/{base}" if fact.scale != base else "")
+            cell = self.cells[fact.id] + (f"*{fact.scale}/{base}" if fact.scale != base else "")
             if value != fact.value:  # a payment that is printed as an outflow
                 cell = f"ABS({cell})" if fact.value < 0 else f"(-{cell})"
             if sign in ("/", "/-"):
@@ -208,15 +227,15 @@ class _Writer:
 
     def _lines(self, changes: Sequence[Change]) -> None:
         columns = ["Company", "Change in", "Years", "Line as printed", "Before", "After", "Effect"]
-        sheet = self._sheet("Lines behind a change", [*columns, "Unit"])
+        sheet = self.sheet("Lines behind a change", [*columns, "Unit"])
         parts = [(change, part) for change in changes for part in change.parts]
         for row, (change, part) in enumerate(parts, 1):
             scale = part.new.scale
-            before, after = (self._cells[fact.id] for fact in (part.old, part.new))
+            before, after = (self.cells[fact.id] for fact in (part.old, part.new))
             texts = (change.company, change.new.label, change.year, part.new.label)
             for column, text in enumerate(texts):
                 sheet.write_string(row, column, text)
-            style = self._formats["HUF" if scale > 1 else "exact"]
+            style = self._formats["money" if scale > 1 else "exact"]
             sheet.write_formula(row, 4, f"={before}", style, float(part.old.value / scale))
             sheet.write_formula(row, 5, f"={after}", style, float(part.new.value / scale))
             line = row + 1
@@ -227,15 +246,15 @@ class _Writer:
 
     def _quotes(self, findings: Sequence[Finding]) -> None:
         columns = ["Company", "Sentence", "Words of the report", "Report", "PDF page", "Status"]
-        sheet = self._sheet("Quotes", [*columns, "Link"])
+        sheet = self.sheet("Quotes", [*columns, "Link"])
         for row, finding in enumerate(findings, 1):
             passage = finding.passage
-            sheet.write_string(row, 0, passage.company, self._wrap)
-            sheet.write_string(row, 1, finding.sentence, self._wrap)
-            sheet.write_string(row, 2, finding.quote, self._wrap)
-            sheet.write_string(row, 3, passage.report, self._wrap)
-            sheet.write_number(row, 4, passage.page_pdf, self._wrap)
-            sheet.write_string(row, 5, "not checked by sums", self._wrap)
+            sheet.write_string(row, 0, passage.company, self.wrap)
+            sheet.write_string(row, 1, finding.sentence, self.wrap)
+            sheet.write_string(row, 2, finding.quote, self.wrap)
+            sheet.write_string(row, 3, passage.report, self.wrap)
+            sheet.write_number(row, 4, passage.page_pdf, self.wrap)
+            sheet.write_string(row, 5, "not checked by sums", self.wrap)
             sheet.write_url(row, 6, passage.link, string="open the page")
 
 
@@ -262,13 +281,13 @@ def _unit(fact: Fact) -> str:
     return f"{fact.currency}{SCALE_NAMES[fact.scale]}"
 
 
-def _unit_of(figure: Fact | Calculation) -> str:
+def unit_of(figure: Fact | Calculation) -> str:
     if isinstance(figure, Fact):
         return _unit(figure)
     return _unit(figure.inputs[0]) if figure.unit == "money" else _UNITS[figure.unit]
 
 
-def _scale(figure: Fact | Calculation) -> int:
+def scale_of(figure: Fact | Calculation) -> int:
     """What a value in full units is divided by."""
     if isinstance(figure, Fact):
         return figure.scale

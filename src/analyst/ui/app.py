@@ -11,6 +11,7 @@ from analyst.llm import LLM, LLMError
 from analyst.rag.graph import Searcher
 from analyst.rag.rerank import Reranker
 from analyst.store import Store
+from analyst.ui.comparison import offer_all_figures
 from analyst.ui.show import show_answer, show_passages
 from analyst.ui.start import CANNOT, DECISIONS, EVALUATION, EXAMPLES, as_recorded, coverage
 from analyst.ui.turn import Turn
@@ -129,6 +130,7 @@ def show_start(store: Store, replay: bool) -> None:
             )
             for question in EVALUATION:
                 ask_button(question)
+    offer_all_figures(store)
     st.markdown(CANNOT)
 
 
@@ -185,3 +187,5 @@ elif not history:
         show_start(store, replay=llm.settings.mode == "replay")
 elif llm.settings.mode == "replay":
     show_recorded()
+if history:
+    offer_all_figures(store, below_answers=True)

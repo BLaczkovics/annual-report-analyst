@@ -64,7 +64,7 @@ def opened(store: Store, values: bool = False) -> openpyxl.Workbook:
 
 def cells(book: openpyxl.Workbook) -> Iterator[tuple[str, str, int, Any]]:
     """The name of the row, company and year of the column, and the cell."""
-    sheet = book["Comparison"]
+    sheet: Any = book["Comparison"]
     company, heads = "", list[tuple[int, str, int]]()
     for column in range(3, sheet.max_column):
         company = sheet.cell(3, column).value or company
@@ -73,6 +73,11 @@ def cells(book: openpyxl.Workbook) -> Iterator[tuple[str, str, int, Any]]:
         for column, owner, year in heads:
             if sheet.cell(row, 2).value:  # not the name of a statement
                 yield sheet.cell(row, 1).value, owner, year, sheet.cell(row, column)
+
+
+def remark(book: openpyxl.Workbook, cell: Any) -> str:
+    sheet = book["Comparison"]
+    return str(sheet.cell(cell.row, sheet.max_column).value)
 
 
 def app(store: Store, name: str, company: str, year: int) -> StepResult:
@@ -123,12 +128,11 @@ def test_every_value_is_the_one_the_app_gives(store: Store) -> None:
 @pytest.mark.req("UI-6")
 def test_empty_cell_has_its_reason_in_the_row(three: Store) -> None:
     book = opened(three)
-    sheet = book["Comparison"]
-    empty = [(*where, cell) for *where, cell in cells(book) if cell.value is None]
+    empty = [one for one in cells(book) if one[-1].value is None]
     for _, company, _, cell in empty:
-        assert company in sheet.cell(cell.row, sheet.max_column).value
+        assert company in remark(book, cell)
         assert cell.fill.fill_type == "solid", "it can be seen that nothing was forgotten"
-    reasons = {name: sheet.cell(cell.row, sheet.max_column).value for name, *_, cell in empty}
+    reasons = {name: remark(book, cell) for name, _, _, cell in empty}
     assert "Newco: no such line in its statements" in reasons["Interest paid"]
     assert "did not pass this check" in reasons["Equity"]
     assert "revenue is not above zero" in reasons["Operating margin"]
@@ -172,7 +176,7 @@ def test_every_figure_has_its_source(store: Store) -> None:
         row = sources[name, company, year, cell.value]
         assert (row["Line as printed"], row["Report"]) == (fact.label, fact.report)
         assert (row["PDF page"], row["Status"]) == (fact.page_pdf, fact.status)
-        assert row["First published as"] == (fact.first_printed or None)
+        assert row["First published as"] == (fact.first_printed or "")
         lines += 1
     links = [cell.hyperlink for cell in book["Sources"]["K"][1:]]
     assert len(links) == len(sources) >= lines
@@ -182,34 +186,30 @@ def test_every_figure_has_its_source(store: Store) -> None:
 @pytest.mark.req("UI-6", "TL-2")
 def test_ratio_on_older_figures_says_so_and_refers_to_them(three: Store) -> None:
     book = opened(three)
-    (cell,) = [
-        cell for *where, cell in cells(book) if where == ["Quick ratio", NEW, 2024]
-    ]  # fmt: skip
+    (cell,) = [cell for *where, cell in cells(book) if where == ["Quick ratio", NEW, 2024]]
     assert "Sources!" in cell.value, "the newer figure stands on the first sheet"
-    remark = book["Comparison"].cell(cell.row, book["Comparison"].max_column).value
-    assert "is on older figures (current assets, current liabilities)" in remark
+    assert "older figures (current assets, current liabilities)" in remark(book, cell)
 
 
 @pytest.mark.req("UI-6")
 def test_changed_figure_is_marked_with_its_first_value(store: Store) -> None:
     book = opened(store)
-    sheet = book["Comparison"]
     (cell,) = [cell for *where, cell in cells(book) if where == ["Total assets", "MVM", 2024]]
-    remark = sheet.cell(cell.row, sheet.max_column).value
-    assert "MVM 2024: restated, first published as 5,975,709" in remark
+    assert "MVM 2024: restated, first published as 5,975,709" in remark(book, cell)
     assert cell.fill.fill_type == "solid"
-    assert sheet.cell(cell.row, cell.column + 1).fill.fill_type is None
+    assert cell.offset(column=1).fill.fill_type is None
 
 
 @pytest.mark.req("UI-6")
 def test_definitions_have_every_formula_and_remark(store: Store) -> None:
     found = {
-        (row["Name"], row["Company"]): row["Meaning"] for row in rows(opened(store), "Definitions")
+        (row["Name"], row["Company"]): str(row["Meaning"])
+        for row in rows(opened(store), "Definitions")
     }
     for name, ratio in RATIOS.items():
         text = words(name)
-        assert ratio.formula in found[text[0].upper() + text[1:], None]
-    assert "income tax is above zero" in found["Effective tax rate", None]
+        assert ratio.formula in found[text[0].upper() + text[1:], ""]
+    assert "income tax is above zero" in found["Effective tax rate", ""]
     for company in store.companies:
         for item in get_args(Item):
             for fact in lookup_fact(store, company, item, store.years).facts:
