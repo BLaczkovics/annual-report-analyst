@@ -390,6 +390,7 @@ flowchart LR
 - **Done when:** the figures, results and quotes of the file can be opened below the download button, and the proofs made on the page are made again.
 - **Proof:** `docs/evidence/AC-01/`, `AC-02-page/`, `AC-03-page/`, `T23/` and `AC-10-replay/`. Tag `v1.1`.
 - **Covers:** UI-6, PR-4 · **Goals:** G12
+- **Status:** done
 
 ### T34 No figure of another period
 - **Goal:** a question about nine months, a day in June or 31.12.2022 never gets the figure of another period unsaid. Found after the release: six of six such questions got one.
@@ -399,6 +400,7 @@ flowchart LR
 - **Done when:** the real model answers or refuses the questions of the proof as expected, and the answers to the 20 questions keep every word.
 - **Proof:** `docs/evidence/T34/`, `docs/evidence/T32-answers/`. Tag `v1.1`, as for T35 to T37.
 - **Covers:** GR-2, GR-6, TL-6 · **Goals:** G05, G08
+- **Status:** done
 
 ### T35 Both companies in one spreadsheet
 - **Goal:** all figures and ratios side by side, without asking for each. It needs no model.
@@ -407,6 +409,7 @@ flowchart LR
 - **Done when:** the file can be downloaded from the page, in replay mode too, and a new company appears in it without new code.
 - **Proof:** `docs/evidence/T35/`.
 - **Covers:** UI-6, ING-11 · **Goals:** G12
+- **Status:** done
 
 ### T36 A quick look that shows more
 - **Goal:** someone without a graphics card sees the app decide something: search again, correct a sentence, refuse.
@@ -415,6 +418,7 @@ flowchart LR
 - **Done when:** the page offers them apart from the 20 questions of the evaluation, which stay complete.
 - **Proof:** `docs/evidence/AC-10-replay/`.
 - **Covers:** UI-8, PK-7 · **Goals:** G12, G18
+- **Status:** done
 
 ### T37 A page that is easier to follow
 - **Goal:** the page opens at its top and shows an answer from its beginning. It did not: Streamlit keeps a page with an input at its bottom.
@@ -423,6 +427,7 @@ flowchart LR
 - **Done when:** all of this holds in replay mode and with a model.
 - **Proof:** `docs/evidence/T37/`.
 - **Covers:** UI-1, UI-2, UI-4 · **Goals:** G12
+- **Status:** done
 
 ---
 
