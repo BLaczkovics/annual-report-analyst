@@ -55,6 +55,7 @@ src/analyst/
   types.py         Fact, Calculation, Change, Passage, StepResult, Answer (Pydantic)
   plans.py         kinds of step, the schema for the model, the order of the tasks
   question.py      years and companies, as read in the question
+  dates.py         dates and parts of a year in the question
   settle.py        from the draft of the model to the plan of the app
   calculations.py  whether lines the model picked fit the question, and the steps for them
   store.py         read-only access to DuckDB: facts, chunks, vector search
@@ -78,7 +79,9 @@ src/analyst/
   pictures.py      cuts the cited table out of the picture of its page and marks the figure
   workbook.py      an answer as a spreadsheet, with ratios as formulas
   ui/              Streamlit: app.py, start.py (first page), turn.py (a question and its steps),
-                   show.py (answer, sources, passages), describe.py (a step in one line)
+                   show.py (answer, sources, passages), describe.py (a step in one line),
+                   preview.py (the spreadsheet on the page), comparison.py (all figures in one
+                   file), path.py (the way through the agent), scroll.py (what stays in sight)
 ingest/
   manifest.yaml    files, checksums, page ranges
   companies/       mol.yaml, mvm.yaml: label mapping and subtotal structure
@@ -281,7 +284,7 @@ The model writes less than that, because an 8B model is unreliable at choices th
 - If nothing in the question names a period, the latest report of that company is taken.
 - A change in one year is the change since the year before. "Is it rising?" without a year is the change in the latest one.
 - A name with an 's that the model keeps quiet about, such as OMV's, is another company. "The Group's" is not.
-- The statements hold full years. For a quarter or a half-year no figure is looked up.
+- The statements hold full years and their last day (`dates.py`). For a quarter, a month, a day within a year or its beginning no figure is looked up. 31.12.2024 is 2024, and 31.12.2022 is a year without figures. In a question with a word for a reason or an event (why, after, despite, following), a month can be the time of the event. If it does not stand directly behind the amount, the figures of the year are given, with a line that they are not for that month.
 - If the question names no company, figures must be planned for all of them. Otherwise it probably means another company, and the app asks for the name.
 - What the question names and the reports do not have is listed beside the answer.
 
@@ -309,7 +312,7 @@ No node has both a fixed and a conditional outgoing edge, because LangGraph then
 - Code compares the values and lists what is true about them, without numbers: which line rose, which company is higher, which side of a ratio is larger (`statements.py`).
 - The model gets this list and the names of the figures. It says which statements answer the question, and which figures are something else than what is asked for. It writes no sentence.
 - Code writes every figure as a sentence under the name of its own line, with the name as printed, unit, report and page.
-- Code reads in the question itself what it claims about a line (`claims.py`): yes or no, a wrong premise such as "why did it fall" when it rose, a limit such as "above 3x". It also finds averages and one side of a ratio ("FFO / net debt"), because the model misses them. Code recognises such a question only by its whole form. For any other wording it says neither yes nor no and corrects nothing, and the answer has only the true statement. A list of wordings to avoid was tried first, and there was always one more.
+- Code reads in the question itself what it claims about a line (`claims.py`): yes or no, a wrong premise such as "why did it fall" when it rose, a limit such as "above 3x". It also finds averages and one side of a ratio ("FFO / net debt"), because the model misses them. Code works out the average of an amount from the figures it shows. It names what it does not do: an average of ratios, a median, another currency. Code recognises such a question only by its whole form. For any other wording it says neither yes nor no and corrects nothing, and the answer has only the true statement. A list of wordings to avoid was tried first, and there was always one more.
 
 *Text: the model judges, quotes, then says it.* One call for each search, with the passages that were kept.
 
@@ -429,13 +432,18 @@ One Streamlit page with one column (changed in T23: with steps on the right, onl
 1. **Steps**, as they begin and end, from `graph.stream(..., subgraphs=True)`: input, result and time. The four steps of the search are indented below `research`. The list closes when the answer is there.
 2. **Passages** of each search: the queries, then every passage with both scores, the verdict, and kept or dropped.
 3. **Answer.** Up to four figures are sentences. More become a table, one row for each line and one column for each year, with the sources below it. Changes get a second table. The lines behind each change follow as a list in both cases.
-4. **Spreadsheet** to download. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
+4. **Spreadsheet** of an answer to download, and to look at on the page: `ui/preview.py` takes what the same code writes into the file. Figures stand on one sheet. Ratios and changes are formulas on them, with the results stored, so that viewers which do not calculate show them too. Text from a report or a question is always written as text, never as a formula.
 5. **Sources**, one box for each line of a company: label and value as printed, status, checks, a link to the page in the publisher's PDF, and the table as a picture with the figure marked. If two statements print a line differently, the box shows both and does not call it a wrong sum. Quotes have boxes of their own and are marked as not checked by sums. If a company changed a figure later, a ratio is shown on both values, each with its inputs.
+6. **All figures in one spreadsheet**, the companies side by side, at the end of the page and before the first question: `ui/comparison.py` asks the same tools as an answer, so the file and the app always agree, and takes companies, years and lines from the data. It is made on the first click and kept.
 
 - The empty page lists companies and years from the database, one example for each kind of question, and what the app cannot answer. A test asks every example. While a model is still being downloaded, nothing can be asked.
 - A question that is sent while another one runs ends that one. It stays on the page with the steps it got to.
+- Streamlit scrolls a page with an input to its end and has no setting against it. A short script (`ui/scroll.py`) keeps the title, and later the last question, at the top until the reader scrolls. It watches the size of the page, not a clock. If Streamlit changes how it builds pages, the script does nothing and the page scrolls to its end again.
+- Below the steps, `ui/path.py` draws the way of the question through the agent, from the compiled graph and never from a list of its own.
+- If the model fails while it writes, the page says so above the answer, with what is shown instead. The log gets the error without the question.
+- Pictures of cited tables are kept in memory by the figures marked on them, at most 100. Without this, each new question drew all pictures of the page again.
 - Pictures are drawn during ingestion, as lossless WebP, 1.2 MB for all 18 pages. The app needs no PDF for them. Only pages with statements have one: a quote links to its page instead.
-- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and a list offers every recorded question, on the first page and below the answers: the five examples and the 20 of the evaluation. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
+- In replay mode a banner says that answers are recorded, each answer is called *Recorded answer*, and a list offers every recorded question, on the first page and below the answers: the five examples, six in which the agent decides something, and the 20 of the evaluation, good answers and bad. The six are not offered with a model, because their labels tell what the recorded answer shows. A typed question is found whatever its capital letters, spaces and end mark, but every word has to be the same, or the answer would be about another company or year. Any other question is refused with a note that it needs a model, without file names. `docker compose up replay` starts it on port 8502, with no Ollama and no download.
 
 ## 10. Packaging
 
@@ -604,7 +612,7 @@ The questions and what came out are in `docs/evidence/`, one folder for each cas
 
 UI behaviour itself is tested with Streamlit's own test tool, without a browser. Screenshots are kept for the few screens in the user guide, because they go out of date with every layout change.
 
-**Final run.** Before the release, the evidence is produced again on the code that is released. What cannot be repeated, such as the first run on unseen sentences or answers scored by hand, is listed with its reason in `docs/evidence/kept.yaml`. `python -m tools.verification --final` fails for any other proof that is older than the code.
+**Final run.** Before the release, the evidence is produced again on the code that is released. What cannot be repeated, such as the first run on unseen sentences or answers scored by hand, is listed with its reason in `docs/evidence/kept.yaml`. After a change only to how an answer is shown (`ui/` and `workbook.py`), the proof made in a browser or by a fresh start is made again; the rest does not depend on it. `python -m tools.verification --final` fails for any other proof that is older than the code.
 
 ### User guide
 
@@ -626,6 +634,7 @@ UI behaviour itself is tested with Streamlit's own test tool, without a browser.
 | `m4-evaluation` | UI complete, user guide, 20 questions, baseline | AC-11 |
 | `m5-performance` | load test, optimisation | AC-12 |
 | `v1.0` | README, all evidence produced again, fresh-clone test | all |
+| `v1.1` | no figure of another period, all figures in one spreadsheet, a page that is easier to follow | all again except AC-10 with a model |
 
 **A step is done when** it meets the five conditions at the top of `tasks.md`.
 

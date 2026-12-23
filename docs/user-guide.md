@@ -2,7 +2,7 @@
 
 What you can do, how, what you should see, and where the proof is.
 
-**Use the app:** [start it](#start-it) · [ask for a figure](#ask-for-a-figure) · [ratios, changes and calculations](#ask-for-a-ratio-a-change-or-a-calculation) · [search the text](#search-the-text-of-the-reports) · [follow the agent](#follow-what-the-agent-did) · [check a source](#check-a-source) · [spreadsheet](#take-an-answer-into-a-spreadsheet)
+**Use the app:** [start it](#start-it) · [ask for a figure](#ask-for-a-figure) · [ratios, changes and calculations](#ask-for-a-ratio-a-change-or-a-calculation) · [search the text](#search-the-text-of-the-reports) · [follow the agent](#follow-what-the-agent-did) · [check a source](#check-a-source) · [spreadsheet](#take-an-answer-into-a-spreadsheet) · [all figures in one spreadsheet](#take-all-figures-into-a-spreadsheet)
 
 **Add data:** [build the data, or add a report](#build-the-data-or-add-a-report) · [read the statements only](#read-the-statements-of-the-reports)
 
@@ -30,7 +30,7 @@ On Windows, use WSL for the commands of `uv`, `make` and settings: PowerShell do
 | any machine | `docker compose up` |
 | an NVIDIA GPU with 12 GB | `cp docker/gpu.env .env` once, then `docker compose up`. All other commands in this guide then use the GPU too. Linux needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for it. If the start fails, delete `.env` to go back to the CPU |
 | Ollama on this machine already, with the models `qwen3:8b` and `bge-m3` | `OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --no-deps app`. Put the same setting before every other command that uses the model. To build data, also write `--no-deps` behind `run`, or Compose starts its own Ollama and downloads the models |
-| no GPU and no wish to download models | `docker compose up replay`, then open <http://localhost:8502>. It answers from recordings, with no model: the five examples and the 20 questions of the evaluation, all in a list on the page, word for word. Every answer says *Recorded answer*. Any other question is refused, with a note that it needs a model |
+| no GPU and no wish to download models | `docker compose up replay`, then open <http://localhost:8502>. It answers from recordings, with no model: the five examples, six questions chosen because the app has to decide something there, such as to search again or to refuse, and all 20 questions of the evaluation, with good and bad answers. All are on the page to click. If you type one, capital letters, spaces and the mark at the end do not matter, but every word does. Every answer says *Recorded answer*. Any other question is refused, with a note that it needs a model |
 
 Then open <http://localhost:8501>, or 8502 in replay mode. If the port is taken, put `APP_PORT=8503`, or `REPLAY_PORT=8503` for replay, before the command. `docker compose down` stops everything and keeps the models. Replay mode is left out by that command: stop it with Ctrl+C, or with `docker compose --profile replay down`.
 
@@ -48,20 +48,22 @@ On Linux, Ollama on the host has to accept connections from containers: start it
 
 ![The page before the first question](evidence/AC-01/start.png)
 
-**What you should see.** First the steps, then the answer. It begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. More than four figures come as a table with a column for each year, changes in a second one, and the sources below.
+**What you should see.** First the steps, then the answer. Your question stays at the top of the window until you scroll. The answer begins with what answers the question, such as *No. MVM's equity was higher than its total debt in 2025.* Every figure follows with the name of the line as printed, currency, report and page. More than four figures come as a table with a column for each year, changes in a second one, and the sources below.
 
 | If you | the app |
 |---|---|
 | name no year | takes the latest |
 | take something for granted that is not so | says it: *That is not so: MOL's operating cash flow rose from 2024 to 2025.* |
 | ask for something it has only in a similar form | says that it has no figure for exactly this, and gives the closest |
-| ask for an average | says that it does not work out averages, and gives the figures of the single years |
+| ask for an average of an amount | works it out from the figures of the single years, and shows them. Not for ratios, medians and growth rates, for figures that no sum checks, or if the question has several periods: it says so |
 | ask for a figure that a company changed in its next report | gives the newer value, and says what was published first |
 | name a company or a year it has no figures for | names what is missing, or asks you to name the company |
-| ask for a quarter | says so and gives no figure |
+| ask for a part of a year, such as *9M 2025*, *in March* or *at 30 June 2025* | says that the statements have full years and their last day only, and gives no figure. For *why did it fall in June 2025?* it gives the change of the year, and says that it is not for June |
+| write a date, such as *31.12.2024* or *YE24* | takes the year that ends then |
+| ask for euros or dollars | says that it does not convert, and gives the amount as printed |
 | name no company | gives the figure for both, or asks you to name one |
 
-**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), and [a figure asked in a real browser](evidence/AC-01/page.png).
+**Proof.** `tests/graph/test_graph.py`, `tests/ui/test_answers.py`, [questions the reports do not cover](evidence/AC-04/refusals.txt), [a figure asked in a real browser](evidence/AC-01/page.png), and [a script that looks where the page stands](evidence/T37/top.py).
 
 ## Ask for a ratio, a change or a calculation
 
@@ -130,9 +132,13 @@ Read the pages before you rely on them. In a test with 20 new questions, the sea
 | synthesise | which statements about the figures answer the question, and whether the passages state what you ask |
 | verify | whether every quote is in its passage, and whether the quote supports the sentence: number, year, sign, unit, direction, cause. If not, the sentence is written again once. Then the quote itself is shown, or nothing |
 
+Below the steps, a picture shows all ways through the agent. The ones your question took are bold, with a number if it took one more than once. The line under it says the same in words.
+
+If the model fails while it writes, a note above the answer says so, and what is shown instead. Figures and calculations do not need it.
+
 For each passage there are two scores and a verdict. *Answers* is kept, *same subject* and *unrelated* are dropped. Similarity says how close the meaning is, the reranker how well the passage fits the question. Compare the scores only within one search.
 
-**Proof.** [The steps and passages of one question](evidence/T23/page.png), `tests/graph/test_watch.py`, and `tests/ui/test_answers.py`.
+**Proof.** [The steps and passages of one question](evidence/T23/page.png), `tests/graph/test_watch.py`, `tests/ui/test_answers.py`, `tests/ui/test_path.py`, and `tests/ui/test_model_fails.py`.
 
 ## Check a source
 
@@ -146,21 +152,39 @@ For each passage there are two scores and a verdict. *Answers* is kept, *same su
 
 ## Take an answer into a spreadsheet
 
-**What it does.** Writes an answer into an `.xlsx` file, with ratios and changes as formulas.
+**What it does.** Writes an answer into an `.xlsx` file, with ratios and changes as formulas. The page can show the same tables.
 
-**How to operate it.** Click *Download as a spreadsheet* below the answer.
+**How to operate it.** Click *Download as a spreadsheet* below the answer. To look at it first, open *See the spreadsheet here*.
 
-**What you should see.** A file with up to five sheets:
+**What you should see.** A file with up to five sheets. The page shows all of them except the first:
 
 | Sheet | Content |
 |---|---|
-| Answer | the question and the answer |
+| Answer | the question and the answer. A table in it is a table here too |
 | Figures | every printed figure with company, year, unit, report, page, status and link. If a company changed a figure later, it says which value came first |
 | Calculations | ratios and changes as formulas on the figures, so you can follow them, or change a figure and see the effect |
 | Lines behind a change | the lines that moved a result, with their effect |
 | Quotes | sentences from the text with the words of the report, marked as not checked by sums |
 
-**Proof.** [The file of one answer](evidence/AC-02-page/answer.xlsx) and `tests/unit/test_workbook.py`.
+**Proof.** [The file of one answer](evidence/AC-02-page/answer.xlsx), `tests/unit/test_workbook.py` and `tests/unit/test_preview.py`.
+
+## Take all figures into a spreadsheet
+
+**What it does.** Writes all lines the app can look up, and all ratios it can calculate, into one `.xlsx` file: a row for each, and a column for each company and year. No model is involved, so it also works in replay mode and while the models are still being downloaded.
+
+**How to operate it.** Click *Download all figures as a spreadsheet*, below the examples on the empty page or below the last answer. The first click takes about two seconds, because the file is only made then.
+
+**What you should see.** A file with three sheets:
+
+| Sheet | Content |
+|---|---|
+| Comparison | the balance sheet, the income statement, the cash flow statement and the ratios. Printed figures are blue, and a click opens their page in the PDF. Ratios are formulas on them. Yellow means that the company changed the figure in a later report, grey that there is none. The last column gives the reason, and says what a line has in it that the other company's may not |
+| Sources | every figure with the line as printed, report, page, status and link, and what was published first if the company changed it |
+| Definitions | the formula of each ratio, how each company draws its lines, and what each status means |
+
+The figures and ratios are the ones the app gives in an answer. Payments are negative, as the reports print them, and the formulas count the amount. If you change a figure, the ratios follow, but a formula does not check whether the result still means something. Another company or year in the data gets its own columns.
+
+**Proof.** `tests/unit/test_comparison.py` compares every figure and ratio with the app, and `tests/ui/test_answers.py`.
 
 ## Build the data, or add a report
 
@@ -473,7 +497,7 @@ docker compose run --rm evaluate evaluation.models qwen3:8b
 make page
 ```
 
-To see whether anything is missing or still open, and whether a proof is older than the code, after `make check` or `make page`. Proof that cannot be made again is listed with its reason in `docs/evidence/kept.yaml`:
+To see whether anything is missing or still open, and whether a proof is older than the code, after `make check` or `make page`. A change only to the page or the spreadsheet concerns only the proof made in a browser or by a fresh start. Proof that was not made again is listed with its reason in `docs/evidence/kept.yaml`:
 
 ```bash
 uv run python -m tools.verification --final

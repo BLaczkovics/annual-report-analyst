@@ -8,6 +8,7 @@ from analyst import quotes, verify
 from analyst.calculations import Lines
 from analyst.cite import inputs as sources
 from analyst.compose import about_figures, about_text, below, plain, shown
+from analyst.dates import months_beside_an_event, parts_of_a_year
 from analyst.graph import prompts
 from analyst.graph.routing import MAX_DRAFTS, open_task
 from analyst.graph.state import State, Timing
@@ -59,6 +60,10 @@ ABOUT = (
     " I answer questions about the annual reports of {companies}. They give figures for {years},"
     " and management's explanations for {report_years}. You can ask, for example: What were"
     " {company}'s total assets in {last}? How did {company}'s revenue change in {last}, and why?"
+)
+FULL_YEARS = (
+    " The statements have full years and their last day only. So I looked up no figure for this"
+    " question. Please ask for full years separately."
 )
 FULL = "Your question may ask for more than I looked up. Please ask for the rest separately."
 IN_QUOTES = (
@@ -236,7 +241,7 @@ class Nodes:
                 plan, calls = Plan(refusal="no_plan"), error.calls
         update: State = {"plan": plan, "tasks": tasks(plan.steps), "attempts": 0}
         if plan.refusal:
-            update["answer"] = self._refuse(plan.refusal, plan.not_covered)
+            update["answer"] = self._refuse(plan.refusal, plan.not_covered, question)
         return update, calls
 
     def _formula(
@@ -252,10 +257,14 @@ class Nodes:
             return None, error.calls
         return reply.value, reply.calls
 
-    def _refuse(self, reason: Refusal, not_covered: Sequence[str]) -> Answer:
+    def _refuse(
+        self, reason: Refusal, not_covered: Sequence[str] = (), question: str = ""
+    ) -> Answer:
         store = self._store
         own = prompts.names(store.companies)
         text = REFUSED[reason].format(names=prompts.names(not_covered), companies=own)
+        if set(not_covered) & set(parts_of_a_year(question)):
+            text += FULL_YEARS
         about = ABOUT.format(
             companies=own,
             years=prompts.names([str(year) for year in store.years]),
@@ -435,7 +444,12 @@ class Nodes:
         missing = [n for n in plan.not_covered if not is_told(n, question, searched, latest)]
         missing += [line for result in results.values() for line in result.missing]
         if missing:
-            parts.append(plain(f"Not in the reports I have: {'; '.join(missing)}."))
+            reason = FULL_YEARS if {*missing} & {*parts_of_a_year(question)} else ""
+            parts.append(plain(f"Not in the reports I have: {'; '.join(missing)}.{reason}"))
+        if figures and (months := months_beside_an_event(question)):
+            parts.append(
+                f"The figures are for full years and their last day, not for {' or '.join(months)}."
+            )
         if plan.full:
             parts.append(FULL)
         parts += below([*figures, *added])

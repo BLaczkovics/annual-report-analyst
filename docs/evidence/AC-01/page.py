@@ -17,8 +17,10 @@ with sync_playwright() as playwright:
     page.goto("http://localhost:8501")
     page.get_by_text("Models are loaded on the GPU").wait_for(timeout=300_000)
     if PICTURE.resolve().parent == Path(__file__).parent:
+        page.set_viewport_size({"width": 1100, "height": 1250})  # with everything on it
         page.wait_for_timeout(1000)
         page.screenshot(path=PICTURE.with_name("start.png"))
+        page.set_viewport_size({"width": 1100, "height": 1000})
     box = page.get_by_test_id("stChatInputTextArea")
     box.fill(QUESTION)
     box.press("Enter")
@@ -26,6 +28,8 @@ with sync_playwright() as playwright:
     page.get_by_text("Done in").click()  # show the steps
     if (passages := page.get_by_text("Passages for")).count():
         passages.first.click()
+    page.get_by_text("See the spreadsheet here").click()
+    page.get_by_text("In the file, results are formulas on the figures.").wait_for()
     source = page.get_by_test_id("stExpander").last
     source.locator("summary").click()
     source.get_by_text("Status:").or_(source.get_by_text("Section:")).first.wait_for()

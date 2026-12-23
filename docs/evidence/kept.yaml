@@ -1,4 +1,7 @@
 # Proof that was not made again for the release, with the reason (PR-4).
+AC-10-cpu: "Made with v1.0. How the app starts, its images and its models are the same since then. What changed is how questions are read and what the page shows: AC-10-replay made a fresh start with that, and all proofs that ask the model were made again."
+AC-10-gpu: Made with v1.0, for the same reason as AC-10-cpu.
+T31: Made with v1.0 while the models were downloaded. The code that watches the download has not changed since.
 T09: The language model was chosen with this comparison on 17 December. It has not changed since.
 T18: First run of the planner on the 20 questions. That can happen only once. T19-plans has the same questions with the released code.
 T20: The one model for all steps was chosen with this comparison on 20 December. It has not changed since.

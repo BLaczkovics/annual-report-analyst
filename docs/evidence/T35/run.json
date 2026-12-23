@@ -1,0 +1,31 @@
+{
+  "id": "T35",
+  "requirements": [
+    "ING-11",
+    "UI-6"
+  ],
+  "date": "2026-12-23T00:41:54+01:00",
+  "seconds": 3.6,
+  "commit": "5476898",
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--with",
+    "playwright",
+    "--with",
+    "openpyxl",
+    "python",
+    "docs/evidence/T35/download.py"
+  ],
+  "exit_code": 0,
+  "output": "download.txt",
+  "configuration": {
+    "start": "docker compose up"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

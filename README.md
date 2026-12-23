@@ -19,7 +19,7 @@ Egy hitelelemző vagy könyvvizsgáló több száz oldalas éves jelentésekből
 
 **Hogyan próbálható ki?** Git és Docker kell hozzá.
 
-- **Gyors kipróbálás:** `docker compose up replay`, majd <http://localhost:8502>. Modell nélkül működik, és 25 kérdésre ad előre rögzített választ.
+- **Gyors kipróbálás:** `docker compose up replay`, majd <http://localhost:8502>. Modell nélkül működik, és 31 kérdésre ad előre rögzített választ.
 - **Saját kérdések:** `docker compose up`, majd <http://localhost:8501>. Nagyjából 12,4 GB helyet foglal, ebből 6,4 GB a két modell, amelyet az első induláskor tölt le. Videokártya nélkül is működik, csak jóval lassabban.
 - **12 GB-os NVIDIA-kártyával** az első indítás előtt ezt is le kell futtatni: `cp docker/gpu.env .env`.
 
@@ -50,10 +50,10 @@ If Git asks for a password that GitHub does not accept, use *Code → Download Z
 | **ask your own questions**, on any machine | `docker compose up` | <http://localhost:8501> | 12.4 GB |
 | **the same, much faster**, with an NVIDIA card of 12 GB | `cp docker/gpu.env .env`, then `docker compose up` | <http://localhost:8501> | 12.4 GB |
 
-- **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). Until the app is built and Ollama is there, the browser cannot connect. Then the page opens and says which models are still missing. The examples can be clicked as soon as the models are there. From an empty folder, the quick look answered after 1.6 minutes. The full app answered after 21 minutes on the [processor](docs/evidence/AC-10-cpu/start.md) and after 25 on the [graphics card](docs/evidence/AC-10-gpu/start.md), nearly all of it the download of the models at about 5 MB a second. Ollama was there already; where it is not, its download comes on top. If the connection is lost while the models are downloaded, that goes on by itself; if it is lost before the page opens, run the same command again. Later starts take seconds. After an update of the repository, start once with `docker compose up --build`, because the old image would be used again.
+- **The first start takes a while.** It builds the image of the app (0.9 GB), downloads Ollama (5.1 GB on disk) and two models (6.4 GB). Until the app is built and Ollama is there, the browser cannot connect. Then the page opens and says which models are still missing. The examples can be clicked as soon as the models are there. From an empty folder, the quick look answered after 1.4 minutes. The full app answered after 21 minutes on the [processor](docs/evidence/AC-10-cpu/start.md) and after 25 on the [graphics card](docs/evidence/AC-10-gpu/start.md), nearly all of it the download of the models at about 5 MB a second. Ollama was there already; where it is not, its download comes on top. If the connection is lost while the models are downloaded, that goes on by itself; if it is lost before the page opens, run the same command again. Later starts take seconds. After an update of the repository, start once with `docker compose up --build`, because the old image would be used again.
 - **The first question.** Click one of the five examples on the page, such as *What were MOL's total assets in 2025?*
-- **Quick look.** It answers the five examples and the 20 questions of the evaluation, all in a list on the page, and refuses anything else. Open port 8502, although the terminal shows 8501: that is the port inside the container.
-- **Without an NVIDIA card it is slow**, also on a Mac: 20 to 50 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500 ([measured](docs/evidence/T30/first-start.txt)). With an RTX 3060 the first two take 2 to 3 seconds, the last typically 24 ([load test](docs/load-test.md)). The loaded models need about 8 GB of memory, on the card or, without one, in Docker.
+- **Quick look.** It answers the five examples, six questions in which the app has to decide something (search again, correct a sentence, refuse), and all 20 questions of the evaluation, with good and bad answers. All are on the page to click, and anything else is refused. Open port 8502, although the terminal shows 8501: that is the port inside the container.
+- **Without an NVIDIA card it is slow**, also on a Mac: about 20 to 50 seconds for a figure or a change, and about 3 minutes for a question with a reason, on an Intel i5-13500 ([measured](docs/evidence/T30/first-start.txt)). With an RTX 3060 the first two take 2 to 3 seconds, the last typically 24 ([load test](docs/load-test.md)). The loaded models need about 8 GB of memory, on the card or, without one, in Docker.
 - **To stop it**, press Ctrl+C.
 
 If a port is taken, if you want to use the Ollama you already have, or if the graphics card is not found: [all ways to start](docs/user-guide.md#start-it). On Windows, the commands above work in PowerShell. Commands that begin with a setting, such as `APP_PORT=8503`, need WSL. Everything else a person can do is in the [user guide](docs/user-guide.md).
@@ -97,7 +97,7 @@ flowchart LR
 - **A question becomes a list of sub-tasks.** Each one says which others it needs, such as a ratio its two figures. Code takes the first open one whose needs are met, and the list is worked off until none is left.
 - **The path is chosen for each question.** A single figure takes four steps, a question about a reason can take more than ten. Every condition looks only at the state, so it can be tested without a model. A step that fails does not stop the others: the answer names what is missing.
 - **The state keeps every result:** plan, figures with page and checks, passages with scores and verdicts, rejected sentences. The page shows all of it.
-- **The tools:** a lookup in the statements, a calculator with formulas, the search, and a spreadsheet of the answer with working formulas.
+- **The tools:** a lookup in the statements, a calculator with formulas, the search, and a spreadsheet of the answer with working formulas. *Download all figures as a spreadsheet* puts both companies side by side: 32 lines and 19 ratios for three years, each figure with a link to its page. It needs no model.
 - **The search is a module of its own.** It knows nothing of the main graph and [can be used alone](docs/user-guide.md#test-the-search-module).
 
 **The data.** The four PDF files are read once, in a separate step, and the result is in the repository. The statements become figures with page and position, and are added up. Two parsers read them: where a total does not match its lines, the reading with more correct sums is kept. The text of the management reports and the notes becomes passages with vectors. A new report needs an entry in a list, and a new company also a file that says how its statements add up. The code [stays as it is](docs/user-guide.md#build-the-data-or-add-a-report) as long as the statements are laid out in a similar way.
@@ -177,6 +177,7 @@ Times for each step and kind of question, and what was tried and rejected: [load
 ## Known limits
 
 - **Two companies, two reports each**, in English. Figures are there for 2023 to 2025. Changes in equity, parent companies and sustainability reports are left out.
+- **Full years only.** For nine months, a quarter or a day in June it gives no figure. For *why did it fall in June 2025?* it gives the change of the year, and says so.
 - **Figures in the notes are not checked.** They are quoted, and the answer says that no sum checks them.
 - **Each question stands alone.** A follow-up such as *and for MVM?* does not work.
 - **It searches when it should refuse.** *Write a poem about MOL* takes 15 seconds and ends with "I found nothing".

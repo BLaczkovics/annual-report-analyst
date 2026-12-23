@@ -201,8 +201,10 @@ def test_sizes_and_times_without_a_graphics_card_are_as_measured(text: str) -> N
     assert f"Ollama ({sizes['image of Ollama']} GB on disk)" in text
     assert f"| {sum(sizes.values()):.1f} GB |" in text
     seconds = {kind: int(value) for kind, value in re.findall(r"^(\w+): (\d+) s", measured, re.M)}
-    low, high = sorted((seconds["figure"], seconds["change"]))  # to the next ten seconds
-    assert f"{low // 10 * 10} to {-(-high // 10) * 10} seconds for a figure or a change" in text
+    low, high = sorted((seconds["figure"], seconds["change"]))
+    # The lower one to the nearest ten seconds: 19 is not "10". The higher one to the next ten.
+    said = f"about {round(low, -1)} to {-(-high // 10) * 10} seconds for a figure or a change"
+    assert said in text
     assert f"about {seconds['reason'] / 60:.0f} minutes for a question with a reason" in text
 
 

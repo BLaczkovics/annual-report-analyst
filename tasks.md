@@ -381,6 +381,54 @@ flowchart LR
 - **Covers:** PR-4, WW-6, WW-1, TL-6 · **Goals:** G15, G17, G18, G19
 - **Status:** done
 
+## After `v1.0`
+
+### T33 The spreadsheet on the page
+- **Goal:** see what the file holds before downloading it. It was number 11 of the improvements.
+- **Needs:** T23, T32.
+- **Tests:** the page shows the same sheets and values as the file, checked by reading the file back.
+- **Done when:** the figures, results and quotes of the file can be opened below the download button, and the proofs made on the page are made again.
+- **Proof:** `docs/evidence/AC-01/`, `AC-02-page/`, `AC-03-page/`, `T23/` and `AC-10-replay/`. Tag `v1.1`.
+- **Covers:** UI-6, PR-4 · **Goals:** G12
+- **Status:** done
+
+### T34 No figure of another period
+- **Goal:** a question about nine months, a day in June or 31.12.2022 never gets the figure of another period unsaid. Found after the release: six of six such questions got one.
+- **Needs:** T19, T32.
+- **Tests:** dates in every usual spelling, parts of a year, the beginning of a year, and whole years that must still be answered. No other question collected so far is read in another way.
+- **Also:** the average of an amount is worked out, another currency is named as missing, and a change that does not fit the rounded values is explained.
+- **Done when:** the real model answers or refuses the questions of the proof as expected, and the answers to the 20 questions keep every word.
+- **Proof:** `docs/evidence/T34/`, `docs/evidence/T32-answers/`. Tag `v1.1`, as for T35 to T37.
+- **Covers:** GR-2, GR-6, TL-6 · **Goals:** G05, G08
+- **Status:** done
+
+### T35 Both companies in one spreadsheet
+- **Goal:** all figures and ratios side by side, without asking for each. It needs no model.
+- **Needs:** T33.
+- **Tests:** every figure equals the one the app gives, every ratio is worked out again from the cells, and every figure has a page and a status.
+- **Done when:** the file can be downloaded from the page, in replay mode too, and a new company appears in it without new code.
+- **Proof:** `docs/evidence/T35/`.
+- **Covers:** UI-6, ING-11 · **Goals:** G12
+- **Status:** done
+
+### T36 A quick look that shows more
+- **Goal:** someone without a graphics card sees the app decide something: search again, correct a sentence, refuse.
+- **Needs:** T27.
+- **Tests:** every offered question has its recorded answer, and a missing question mark does not matter.
+- **Done when:** the page offers them apart from the 20 questions of the evaluation, which stay complete.
+- **Proof:** `docs/evidence/AC-10-replay/`.
+- **Covers:** UI-8, PK-7 · **Goals:** G12, G18
+- **Status:** done
+
+### T37 A page that is easier to follow
+- **Goal:** the page opens at its top and shows an answer from its beginning. It did not: Streamlit keeps a page with an input at its bottom.
+- **Needs:** T23.
+- **Tests:** in a browser, the title and each question are in sight. Pictures are drawn once. A model that fails while writing is named. The path through the agent comes from the graph itself.
+- **Done when:** all of this holds in replay mode and with a model.
+- **Proof:** `docs/evidence/T37/`.
+- **Covers:** UI-1, UI-2, UI-4 · **Goals:** G12
+- **Status:** done
+
 ---
 
 ## Check after each milestone

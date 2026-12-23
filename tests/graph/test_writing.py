@@ -274,6 +274,36 @@ def test_figure_that_the_reports_do_not_have_is_named_although_a_passage_has_the
 
 
 @pytest.mark.req("GR-6")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Why did MOL's revenue fall in June 2025?",
+        "How did the fire of June 2025 affect MOL's revenue?",
+    ],
+)
+def test_month_that_may_be_the_time_of_an_event_is_said_not_to_be_the_period(question: str) -> None:
+    revenue = CASH | {"asks": "revenue", "name": "revenue"}
+    analyst = Analyst(Scripted(written(revenue)), STORE, Found())
+    text = analyst.answer(question)["answer"].text
+    assert "HUF 8,696,283 million" in text
+    assert "The figures are for full years and their last day, not for June 2025." in text
+    for whole in ("MOL's revenue", "Explain MOL's revenue from 1 January 2025 to the end of"):
+        assert "for full years" not in analyst.answer(f"{whole} 2025")["answer"].text
+
+
+@pytest.mark.req("GR-6")
+def test_figures_left_out_because_of_a_part_of_a_year_are_named_beside_a_search() -> None:
+    revenue = CASH | {"asks": "revenue", "name": "revenue", "years": [2024]}
+    analyst = Analyst(
+        Scripted(written(revenue, CASH, STATIONS), readings=[reading(RIGHT)]), STORE, Found(TEXT)
+    )
+    question = "MOL's revenue in 2024, its cash at 30 June 2025, and how many stations it ran?"
+    text = analyst.answer(question)["answer"].text
+    assert "Not in the reports I have: 30 June 2025. The statements have full years" in text
+    assert "So I looked up no figure for this question." in text
+
+
+@pytest.mark.req("GR-6")
 def test_part_of_another_word_does_not_answer_for_a_company() -> None:
     plan = written(CASH, STATIONS).model_copy(update={"other_companies": ["Eni"]})
     source = "Seniors get a discount. MOL ran 2,311 service stations."
@@ -370,8 +400,8 @@ def test_figures_and_pages_are_given_although_the_model_cannot_write(error: Exce
         ),
         (
             "average equity of MVM for 2024 and 2025",
-            "MVM's equity fell from 2024 to 2025.\n\nI do not work out averages.",
-            "average equity of MVM",
+            "MVM's average equity was HUF 2,106,712 million, the average of the figures for",
+            "I have no figure",
         ),
         (
             "Does MOL own aircraft? And what was its cash in 2025?",

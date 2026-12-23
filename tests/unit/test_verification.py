@@ -189,10 +189,12 @@ def history(tmp_path: Path) -> Any:
     return add
 
 
-def prove(root: Path, id_: str, commit_name: str) -> None:
+def prove(root: Path, id_: str, commit_name: str, *command: str) -> None:
     folder = root / "docs" / "evidence" / id_
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "run.json").write_text(json.dumps({"id": id_, "commit": commit_name}))
+    (folder / "run.json").write_text(
+        json.dumps({"id": id_, "commit": commit_name, "command": command})
+    )
 
 
 @pytest.mark.req("PR-4")
@@ -204,6 +206,35 @@ def test_proof_of_older_code_is_outdated(tmp_path: Path, history: Any) -> None:
     assert [line.split(":")[0] for line in outdated(tmp_path)] == ["AC-01"]
     prove(tmp_path, "AC-01", "1234567")
     assert len(outdated(tmp_path)) == 1, "a commit that nobody has"
+
+
+@pytest.mark.req("PR-4")
+@pytest.mark.parametrize("file", ["src/analyst/ui/show.py", "src/analyst/workbook.py"])
+def test_change_of_the_page_concerns_only_what_was_shown_on_it(
+    file: str, tmp_path: Path, history: Any
+) -> None:
+    history("src/analyst/graph.py")
+    before = history(file)
+    prove(tmp_path, "AC-01", before, "uv", "run", "--with", "playwright", "python", "page.py")
+    prove(tmp_path, "AC-10-cpu", before, "python", "-m", "tools.fresh", "cpu")
+    prove(tmp_path, "AC-11", before, "python", "-m", "evaluation.score")
+    history(file)
+    assert [line.split(":")[0] for line in outdated(tmp_path)] == ["AC-01", "AC-10-cpu"]
+    history("src/analyst/graph.py")
+    assert len(outdated(tmp_path)) == 3, "what is behind the page concerns all"
+
+
+@pytest.mark.req("PR-4")
+def test_new_version_number_leaves_the_proof_as_it_was(tmp_path: Path, history: Any) -> None:
+    lock = tmp_path / "uv.lock"
+    lock.write_text('name = "app"\nversion = "1.0.0"\n')
+    prove(tmp_path, "AC-11", history("src/app.py"), "python")
+    lock.write_text('name = "app"\nversion = "1.1.0"\n')
+    history("docs/guide.md")
+    assert outdated(tmp_path) == []
+    lock.write_text('name = "app"\nversion = "1.1.0"\nhash = "a new package"\n')
+    history("docs/guide.md")
+    assert len(outdated(tmp_path)) == 1
 
 
 @pytest.mark.req("PR-4")

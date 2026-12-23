@@ -11,10 +11,11 @@ from typing import Any
 import openpyxl
 import pytest
 
+from analyst.compose import about_figures, below
 from analyst.ratios import RATIOS, Ratio
 from analyst.store import Store
 from analyst.tools import compute_ratio, explain_change, lookup_fact
-from analyst.types import Answer, Finding, Passage
+from analyst.types import Answer, Figure, Finding, Passage
 from analyst.workbook import workbook
 
 STORE = Store(Path(__file__).parents[2] / "data" / "analyst.duckdb")
@@ -26,6 +27,7 @@ OPERATORS: dict[type, Callable[..., Any]] = {
     ast.USub: operator.neg,
 }
 QUESTION = "=1+1, what is it?"  # must stay text
+YEARS = [2023, 2024, 2025]
 
 
 def opened(answer: Answer) -> openpyxl.Workbook:
@@ -222,3 +224,55 @@ def test_two_results_for_one_year_have_different_names(name: Ratio) -> None:
     for row in found:
         results.setdefault((row["Result of"], row["Year"]), set()).add(f"{row['Result']:.6f}")
     assert all(len(values) == 1 for values in results.values()), results
+
+
+def front(text: str) -> list[list[Any]]:
+    """The cells of the first sheet below the question."""
+    rows = opened(Answer(text=text))["Answer"].iter_rows(min_row=2, values_only=True)
+    return [[value for value in row if value is not None] for row in rows]
+
+
+@pytest.mark.req("UI-6")
+def test_table_of_an_answer_is_a_table_in_the_file() -> None:
+    items = ("total_assets", "equity", "cash")
+    figures: list[Figure] = [
+        *(f for c in STORE.companies for i in items for f in lookup_fact(STORE, c, i, YEARS).facts),
+        *explain_change(STORE, "MOL", "cash", YEARS).changes,
+    ]
+    text = "\n\n".join([*about_figures(QUESTION, figures, [], None), *below(figures)])
+    assert "|---|" in text
+    cells = front(text)
+    assert not [cell for row in cells for cell in row if "|" in cell or "\\" in cell]
+    start = cells.index(["Company", "Figure", "2023", "2024", "2025"])
+    assert cells[start + 1] == [
+        "MOL", "total assets, HUF million", "7,703,125", "8,474,001", "8,193,438",
+    ]  # fmt: skip
+    assert cells[start + 4][3] == "5,704,646 (restated, first published as 5,975,709)"
+    assert ["Company", "Change in", "2023 to 2024", "2023 to 2025", "2024 to 2025"] in cells
+    assert ["Sources:"] in cells
+    (source,) = [row for row in cells if row and row[0].startswith("\N{BULLET} MOL, total assets")]
+    assert "PDF page 53 (2023)" in source[0]
+
+
+@pytest.mark.req("UI-6")
+def test_text_of_an_answer_has_no_signs_of_markdown() -> None:
+    text = (
+        "Costs \\*rose\\* by 5\\|6.\n\n- See [page 7 \\[a\\]](https://example.org/a.pdf#page=7)."
+        "\n- \\[not a link\\](x)\n\n| Company | Line |\n|---|--:|\n| MOL | Trade\\|other |"
+    )
+    assert [row for row in front(text) if row] == [
+        ["Answer", "Costs *rose* by 5|6."],
+        ["\N{BULLET} See page 7 [a] (https://example.org/a.pdf#page=7)."],
+        ["\N{BULLET} [not a link](x)"],
+        ["Company", "Line"],
+        ["MOL", "Trade|other"],
+    ]
+
+
+@pytest.mark.req("UI-6")
+def test_answer_that_begins_with_a_table_keeps_its_first_column() -> None:
+    assert front("| Company | Figure |\n|---|---|\n| MOL | cash |") == [
+        ["Answer"],
+        ["Company", "Figure"],
+        ["MOL", "cash"],
+    ]

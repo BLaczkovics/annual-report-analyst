@@ -13,6 +13,7 @@ from analyst import calculations
 from analyst import question as read
 from analyst.calculations import Lines
 from analyst.claims import names_no_line
+from analyst.dates import parts_of_a_year
 from analyst.plans import (
     MAX_STEPS,
     CalculationStep,
@@ -84,7 +85,7 @@ def needs_lines(question: str, draft: Draft, lines: Lines) -> bool:
 
     Also if it wants to search the text for an amount: the statements may have it.
     """
-    if read.parts_of_a_year(question):
+    if parts_of_a_year(question):
         return False
     if any(isinstance(step, WrittenCalculation) or _is_wrong(step, lines) for step in draft.steps):
         return True
@@ -116,7 +117,7 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
     # What a report says about a later year is in its text.
     is_amount = (
         read.asks_how_much(question)
-        and not read.parts_of_a_year(question)
+        and not parts_of_a_year(question)
         and not any(year > max(reports.years) for year in asked.meant)
     )
 
@@ -145,7 +146,7 @@ def _steps(question: str, draft: Draft, reports: Reports, picked: Formula | None
             if not read.asks_for_advice(question):
                 for company in named:
                     yield _search(company, written.asks, asked, reports)
-        elif read.parts_of_a_year(question):
+        elif parts_of_a_year(question):
             continue  # the statements hold full years only
         elif isinstance(written, WrittenCalculation) or _is_wrong(written, lines):
             items = _items(question, written.asks, meant, lines, worked_out)
@@ -214,7 +215,7 @@ def _missing(
         outside = [step.asks for step in draft.steps if isinstance(step, WrittenOutside)]
         missing += [topic for topic in outside if read.contains(question, topic)]
     if figures:
-        missing += read.parts_of_a_year(question)
+        missing += parts_of_a_year(question)
     for year in read.years(question, reports.latest).named:
         # A report can well say something about a later year, so a search for it is no mistake.
         if year not in reports.years and (figures or not topics or year < reports.latest):

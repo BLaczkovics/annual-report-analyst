@@ -27,6 +27,10 @@ PAGE = Path("docs/verification.md")
 KEPT = Path("docs/evidence/kept.yaml")  # proof that cannot be repeated, with the reason
 # What an app or a result is made of. A change of anything else leaves the proof as it was.
 CODE = ("src", "ingest", "evaluation", "data", "docker", "*Dockerfile*", "*.yml", "uv.lock")
+# How an answer is shown. A change here concerns only proof made in a browser or by a fresh start.
+SHOWN = ("src/analyst/ui", "src/analyst/workbook.py")
+ON_THE_PAGE = ("playwright", "tools.fresh")
+VERSION = '^version = "[0-9.]*"$'  # another package in uv.lock also changes its checksums
 ID = re.compile(r"\b[A-Z]{2,3}-\d+\b")
 
 
@@ -162,15 +166,19 @@ def outdated(root: Path) -> list[str]:
     """Proof that was made with other code than the one that is here."""
     kept, found = read_kept(root), []
     runs = {
-        path.parent.name: json.loads(path.read_text(encoding="utf-8"))["commit"]
+        path.parent.name: json.loads(path.read_text(encoding="utf-8"))
         for path in sorted((root / "docs" / "evidence").glob("*/run.json"))
     }
-    for id_, made_with in runs.items():
+    for id_, run in runs.items():
+        made_with = run["commit"]
         if id_ in kept:
             if not kept[id_]:
                 found.append(f"{id_}: {KEPT} gives no reason")
             continue
-        diff = ["git", "diff", "--quiet", made_with, "HEAD", "--", *CODE]
+        on_the_page = any(word in run.get("command", ()) for word in ON_THE_PAGE)
+        leave_out = () if on_the_page else [f":(exclude){path}" for path in SHOWN]
+        diff = ["git", "diff", "--quiet", f"-I{VERSION}", made_with, "HEAD", "--"]
+        diff += [*CODE, *leave_out]
         if " " in made_with or subprocess.run(diff, cwd=root, capture_output=True).returncode:
             found.append(f"{id_}: made with other code, {made_with}")
     return found + [f"{id_}: in {KEPT}, but there is no such proof" for id_ in kept - runs.keys()]

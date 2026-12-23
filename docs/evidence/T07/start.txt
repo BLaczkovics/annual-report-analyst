@@ -1,11 +1,12 @@
 === 1. CPU
 $ docker compose up
-healthy after 3 s
+healthy after 4 s
 qwen3:8b: already there
 bge-m3:latest: already there
 app: Up 2 seconds (healthy)
-ollama: Up 4 seconds (healthy)
-page after 32.1 s, models loaded:
+ollama: Up 3 seconds (healthy)
+replay: Up 3 hours (healthy)
+page after 20.9 s, models loaded:
   [warning] qwen3:8b and bge-m3:latest: not completely on a GPU, so answers take much longer.
   ModelState(name='qwen3:8b', installed=True, gpu_share=0.0)
   ModelState(name='bge-m3:latest', installed=True, gpu_share=0.0)
@@ -13,31 +14,34 @@ page after 32.1 s, models loaded:
 
 === 2. NVIDIA GPU, first start on this machine (the driver's cache is emptied before)
 $ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up
-healthy after 6 s
+healthy after 5 s
 app: Up 1 second (healthy)
-ollama: Up 5 seconds (healthy)
-page after 86.6 s, models loaded:
+ollama: Up 4 seconds (healthy)
+replay: Up 3 hours (healthy)
+page after 86.5 s, models loaded:
   [success] Models are loaded on the GPU.
   ModelState(name='qwen3:8b', installed=True, gpu_share=1.0)
   ModelState(name='bge-m3:latest', installed=True, gpu_share=1.0)
-  answer after 4.9 s, 27 tokens: Operating margin is a financial metric that measures a company's profitability by calculating the percentage of revenue that remains after subtracting operating expenses.
+  answer after 5.0 s, 27 tokens: Operating margin is a financial metric that measures a company's profitability by calculating the percentage of revenue that remains after subtracting operating expenses.
 
 === 2b. The same, after docker compose down
 $ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up
 healthy after 5 s
 app: Up 1 second (healthy)
 ollama: Up 4 seconds (healthy)
-page after 5.3 s, models loaded:
+replay: Up 3 hours (healthy)
+page after 5.8 s, models loaded:
   [success] Models are loaded on the GPU.
   ModelState(name='qwen3:8b', installed=True, gpu_share=1.0)
   ModelState(name='bge-m3:latest', installed=True, gpu_share=1.0)
-  answer after 0.6 s, 27 tokens: Operating margin is a financial metric that measures a company's profitability by calculating the percentage of revenue that remains after subtracting operating expenses.
+  answer after 0.5 s, 27 tokens: Operating margin is a financial metric that measures a company's profitability by calculating the percentage of revenue that remains after subtracting operating expenses.
 
 === 3. Ollama on the host, here a container that publishes its port
 $ OLLAMA_BASE_URL=http://host.docker.internal:11436 docker compose up --no-deps app
 healthy after 2 s
 app: Up 1 second (healthy)
-page after 5.5 s, models loaded:
+replay: Up 3 hours (healthy)
+page after 5.0 s, models loaded:
   [success] Models are loaded on the GPU.
   ModelState(name='qwen3:8b', installed=True, gpu_share=1.0)
   ModelState(name='bge-m3:latest', installed=True, gpu_share=1.0)
@@ -47,5 +51,6 @@ page after 5.5 s, models loaded:
 $ LLM_MODE=replay docker compose up --no-deps app
 healthy after 2 s
 app: Up 1 second (healthy)
+replay: Up 3 hours (healthy)
 page after 1.0 s, models loaded:
   [info] Replay mode: answers are recorded, no model is running. Only the questions offered on this page can be answered. No published result comes from this mode.

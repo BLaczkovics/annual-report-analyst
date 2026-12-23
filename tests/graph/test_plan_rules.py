@@ -344,6 +344,216 @@ def test_figure_for_a_quarter_is_refused(period: str) -> None:
     assert (state["plan"].refusal, state["plan"].not_covered) == ("not_covered", ["quarter"])
 
 
+@pytest.mark.req("GR-2", "GR-6")
+@pytest.mark.parametrize(
+    ("asked", "part"),
+    [
+        ("revenue in the first nine months of 2025", "first nine months"),
+        ("revenue 9M 2025", "9M"),
+        ("revenue for the 6 months to June 2025", "6 months"),
+        ("revenue year to date 2025", "year to date"),
+        ("monthly revenue in 2025", "monthly"),
+        ("net profit in March 2025", "March 2025"),
+        ("net profit in May", "May"),
+        ("net profit for Sep-25", "Sep-25"),
+        ("revenue in December 2025", "December 2025"),
+        ("cash at 30 June 2025", "30 June 2025"),
+        ("cash on June 30, 2025", "June 30, 2025"),
+        ("cash at 30.06.2025", "30 June 2025"),
+        ("cash at 2025-06-30", "30 June 2025"),
+        ("cash on 15 December 2025", "15 December 2025"),
+        ("cash at the end of September 2025", "September 2025"),
+        ("cash in mid-2025", "mid-2025"),
+        ("equity at the beginning of 2025", "beginning of 2025"),
+        ("equity on 1 January 2025", "1 January 2025"),
+        ("opening cash in 2025", "opening cash"),
+        # Found when somebody tried to break the rules.
+        ("revenue Jan-Sep 2025", "Sep 2025"),
+        ("cash at 30-Jun-25", "30 Jun 2025"),
+        ("profit after tax in March 2025", "March 2025"),
+        ("nine-month net profit 2025", "nine-month"),
+        ("revenue in the first three quarters of 2025", "first three quarters"),
+        ("cash at 30.06.25", "30 June 2025"),
+        ("June revenue 2025", "June revenue"),
+        ("revenue 2025-06", "2025-06"),
+        ("revenue in early 2025", "early 2025"),
+        ("semi-annual revenue 2025", "semi-annual"),
+        ("average revenue per month in 2025", "per month"),
+        ("cash generated in December 2025", "December 2025"),
+        ("cash on Dec 30, 2025", "Dec 30, 2025"),
+        ("cash after the dividend at 30 June 2025", "30 June 2025"),
+        ("cash 2025 June", "2025 June"),
+        ("revenue in summer 2025", "summer 2025"),
+        ("revenue during the summer months of 2025", "summer months of 2025"),
+        ("revenue 6 mths 2025", "6 mths"),
+        ("March revenue 2025", "March revenue"),
+        ("interim profit 2025", "interim profit"),
+        ("weekly revenue 2025", "weekly revenue"),
+        ("cash in June 2025 after the refinery fire", "June 2025"),
+        ("net profit in October 2025, despite the fire", "October 2025"),
+        ("cash in the half year beginning 1 January 2025", "half year"),
+        ("revenue in nine months of the financial year starting 1 January 2025", "nine months"),
+        ("revenue in the year starting 1 July 2025", "1 July 2025"),
+    ],
+)
+def test_no_figure_of_the_year_for_a_part_of_it(asked: str, part: str) -> None:
+    written = draft("figure MVM cash 2025", "2025")
+    state, _ = nodes(Planner(written), STORE).plan({"question": f"What was MVM's {asked}?"})
+    assert state["plan"].refusal == "not_covered"
+    assert state["plan"].not_covered[0] == part
+    assert "The statements have full years and their last day only." in state["answer"].text
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "cash at 31.12.2024",
+        "cash at 31. 12. 2024.",
+        "cash at 2024.12.31",
+        "cash at 12/31/2024",
+        "cash on December 31, 2024",
+        "cash at the end of December 2024",
+        "cash in December 2024",
+        "cash YE24",
+        "cash Dec-24",
+        "revenue from 1 January to 31 December 2024",
+        "revenue 01.01.2024 - 31.12.2024",
+        "revenue January to December 2024",
+        "revenue in the twelve months to 31 December 2024",
+        "debt that may be repaid in 2024",
+        "revenue after the outage in March 2024",
+        "revenue for the 12 months ended 31 December 2024",
+        "12-month revenue 2024",
+        "debt due within 12 months of 31 December 2024",
+        "debt due within 6 months of the reporting date 2024",
+        "revenue in 2024 despite the October 2024 fire",
+        "net profit for 2024, as published in March",
+        "cash 2024, and is it above HUF 819M",
+        "cash 31.12.24",
+        "revenue YE 31 December 2024",
+        "revenue 01-Jan-2024 to 31-Dec-2024",
+        "revenue for the year ending in December 2024",
+        "cash Dec 24",
+        "cash 2024/12",
+        "revenue in the financial year starting 1 January 2024",
+        "revenue in the year beginning January 2024",
+    ],
+)
+def test_end_of_a_year_and_a_whole_year_are_no_part_of_it(asked: str) -> None:
+    written = draft("figure MVM cash 2024 2025", "2024 or later")
+    assert planned(f"What was MVM's {asked}?", written) == (["fact MVM cash 2024"], "")
+
+
+@pytest.mark.req("GR-2", "GR-6")
+def test_date_in_a_year_without_figures_is_refused() -> None:
+    steps, answer = planned(
+        "What were MVM's total assets at 31.12.2022?",
+        draft("figure MVM total_assets 2023", "31.12.2022"),
+    )
+    assert steps == []
+    assert answer.startswith(NOT_COVERED + "2022.")
+
+
+@pytest.mark.req("GR-6")
+def test_last_month_of_a_year_is_no_second_year() -> None:
+    written = draft("figure MOL cash 2025", "2025")
+    state, _ = nodes(Planner(written), STORE).plan({"question": "MOL cash 2025/12"})
+    assert state["plan"].not_covered == [], "2012 was named as missing"
+
+
+@pytest.mark.req("GR-2", "GR-6")
+def test_change_from_a_date_without_figures_names_it() -> None:
+    written = draft("change MOL cash 2023 2024", "from 31.12.2022 to 31.12.2024")
+    question = "How did MOL's cash change from 31.12.2022 to 31.12.2024?"
+    state, _ = nodes(Planner(written), STORE).plan({"question": question})
+    assert state["plan"].not_covered == ["2022"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "since the beginning of 2025",
+        "since 1 January 2025",
+        "from the beginning to the end of 2025",
+        "between the start of 2025 and the end of 2025",
+        "from the start of 2025",
+    ],
+)
+def test_change_within_a_year_begins_where_the_year_before_ended(asked: str) -> None:
+    written = draft("change MVM cash 2025", "2025")
+    steps, answer = planned(f"How did MVM's cash change {asked}?", written)
+    assert (steps, answer) == (["change MVM cash 2024 2025"], "")
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Did MOL have more cash at the end of 2025 than at the beginning of 2025?",
+        "MOL closing vs opening cash 2025",
+    ],
+)
+def test_beginning_and_end_of_a_year_are_two_figures(question: str) -> None:
+    written = draft("figure MOL cash 2024 2025", "2025")
+    assert planned(question, written) == (["fact MOL cash 2024 2025"], "")
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize("since", ["from 1 January 2024 to 31 December 2025", "since January 2024"])
+def test_balance_since_january_begins_with_the_end_of_the_year_before(since: str) -> None:
+    written = draft("change MOL cash 2024 2025", "2024 and 2025")
+    steps, _ = planned(f"How did MOL's cash change {since}?", written)
+    assert steps == ["change MOL cash 2023 2024 2025"]
+    written = draft("change MOL revenue 2024 2025", "2024 and 2025")
+    steps, _ = planned(f"How did MOL's revenue change {since}?", written)
+    assert steps == ["change MOL revenue 2024 2025"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "average capex on fixed assets from 1 January 2024 to 31 December 2025",
+        "total debt repaid from 1 January 2024 to 31 December 2025",
+        "cash flow from operations since 1 January 2024",
+    ],
+)
+def test_what_flows_begins_in_january_whatever_else_is_named(asked: str) -> None:
+    written = draft("figure MOL capital_expenditure 2024 2025", "2024 and 2025")
+    steps, _ = planned(f"What was MOL's {asked}?", written)
+    assert steps == ["fact MOL capital_expenditure 2024 2025"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How did MOL's cash change from 1 January 2024 to 31 December 2025 after the dividends?",
+        "How much did MOL's cash rise from 1 January 2024 to 31 December 2025, and its capex?",
+        "How did MOL's cash develop since January 2024, and did it repay any debt?",
+    ],
+)
+def test_change_of_a_balance_keeps_its_beginning_beside_a_flow(question: str) -> None:
+    steps, _ = planned(question, draft("change MOL cash 2024 2025", "2024 and 2025"))
+    assert steps == ["change MOL cash 2023 2024 2025"]
+
+
+@pytest.mark.req("GR-2")
+@pytest.mark.parametrize(
+    "question",
+    [
+        "MOL's net debt in 2025 after the sale of assets in June 2025",
+        "What effect did the sale of assets in June 2025 have on MOL's net debt in 2025?",
+        "How did the drop in sales in March 2025 affect MOL's net debt?",
+    ],
+)
+def test_event_that_is_an_amount_does_not_take_the_figure_away(question: str) -> None:
+    steps, text = planned(question, draft("figure MOL net_debt 2025", "2025"))
+    assert (steps, text) == (["ratio MOL net_debt 2025"], "")
+
+
 class Other(Store):
     """The same database, as if it held other reports."""
 

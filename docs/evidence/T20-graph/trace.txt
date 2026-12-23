@@ -2,17 +2,12 @@ Question: What legal disputes does MOL report in 2024?
   plan       MOL, search for "legal disputes", 2024
   research   MOL, search for "legal disputes", 2024 → searched "What legal disputes does MOL report in 2024?", "legal disputes", "Legal Proceedings Overview", "Contingent Liabilities Disclosed", "Litigation and Claims Summary"; kept 8 of 12 passages: 2024, PDF page 120, 121, 122, 123
   synthesise the passages state it: yes; 3 quotes
-  verify     rejected "MOL reported a legal dispute related to a fuel spill from the ship FIDELITY, where the expert report concluded that the ship’s crew caused the spill.": the quote is not in the passage word for word
-  synthesise the passages state it: yes; 4 quotes
   verify     every quote is in its passage
   answer: From the text of MOL's reports, where no sum checks the numbers:
 
-- MOL reported a legal dispute with Croatia over contractual obligations related to gas trading, which was resolved in MOL's favor by the ICSID arbitration. (MOL annual report 2024, PDF page 120)
-- MOL reported a legal dispute with OMV over the calculation of the Final Purchase Price, with OMV claiming an additional EUR 23 million as a purchase price adjustment. (MOL annual report 2024, PDF page 122)
-- MOL reported that the ICSID arbitration ruling found Croatia’s bribery allegations against MOL to be unfounded. (MOL annual report 2024, PDF page 120)
-- MOL was awarded USD 16.1 million in damages by the ICSID tribunal due to Croatia forcing the sale of stored natural gas. (MOL annual report 2024, PDF page 121)
-
-Part of the answer was left out, because it could not be supported by the reports.
+- MOL is involved in an ICSID arbitration case with Croatia over contractual obligations related to gas trading. (MOL annual report 2024, PDF page 120)
+- MOL's ICSID arbitration case with Croatia found Croatia's bribery allegations unfounded. (MOL annual report 2024, PDF page 120)
+- MOL was awarded USD 236 million in damages by the ICSID tribunal in its dispute with Croatia. (MOL annual report 2024, PDF page 121)
   figures in the answer: 0
 
 Question: How high was MVM's depreciation in 2025 and how many employees does it have?
@@ -37,7 +32,7 @@ In quotation marks: the words of the report. My own sentence about them did not 
 
 Question: What do MOL and MVM say about emission allowances in 2025?
   plan       MOL, search for "emission allowances", 2025; MVM, search for "emission allowances", 2025
-  research   MOL, search for "emission allowances", 2025 → searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances", "Emission Allowances Overview", "Emission Allowances Accounting", "Emission Allowances Disclosure"; kept 5 of 12 passages: 2025, PDF page 203, 209, 228, 243, 246
+  research   MOL, search for "emission allowances", 2025 → searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances", "Emission Allowances Overview", "Carbon Allowance Accounting", "Emission Allowance Disclosure"; kept 6 of 12 passages: 2025, PDF page 204, 209, 228, 243, 246
   research   MVM, search for "emission allowances", 2025 → searched "What do MOL and MVM say about emission allowances in 2025?", "emission allowances", "Emission Allowances Overview", "Carbon Allowance Accounting", "Emission Allowance Disclosure"; kept 8 of 12 passages: 2025, PDF page 34, 39, 115, 130, 147, 233, 251
   synthesise the passages state it: yes; 3 quotes; the passages state it: yes; 3 quotes
   verify     rejected "MVM recognises provisions for the full liability to surrender emission allowances based on actual carbon dioxide emissions.": 'not' is only in one of quote and sentence
@@ -45,9 +40,9 @@ Question: What do MOL and MVM say about emission allowances in 2025?
   verify     rejected "MVM recognises provisions for the full liability to surrender emission allowances based on actual carbon dioxide emissions.": 'not' is only in one of quote and sentence
   answer: From the text of MOL's reports, where no sum checks the numbers:
 
-- MOL stated that it recognised a provision of HUF 84,671 million for the shortage of emission allowances in 2025. (MOL annual report 2025, PDF page 246)
-- MOL stated that it had available 3,503,966 free emission allowances granted by the Hungarian, Croatian and Slovakian authorities as of 31 December 2025. (MOL annual report 2025, PDF page 246)
-- MOL stated that purchased emission allowances are initially recorded as intangible assets at cost less impairment, while free granted quotas are not recorded in the financial statements. (MOL annual report 2025, PDF page 228)
+- MOL states that it recognises provision for estimated CO emissions costs when actual emission exceeds the emission rights granted and still held. (MOL annual report 2025, PDF page 243)
+- MOL states that as of 31 December 2025, it has recognised a provision of HUF 84,671 million for the shortage of emission quotas. (MOL annual report 2025, PDF page 246)
+- MOL states that the total emissions during 2025 amounted to equivalent of 5,787,033 tons of emission quotas. (MOL annual report 2025, PDF page 246)
 
 From the text of MVM's reports, where no sum checks the numbers:
 

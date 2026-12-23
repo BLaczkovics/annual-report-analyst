@@ -31,26 +31,26 @@ Question: What legal disputes does MOL report in 2024?
   verify     every quote is in its passage
   answer: From the text of MOL's reports, where no sum checks the numbers:
 
-- MOL stated that Croatia’s bribery-related allegations are unfounded in the ICSID arbitration case. (MOL annual report 2024, PDF page 120)
+- MOL is involved in an ICSID arbitration case with Croatia. (MOL annual report 2024, PDF page 120)
+- MOL won an ICSID arbitration case against Croatia, where Croatia's bribery allegations were found unfounded. (MOL annual report 2024, PDF page 120)
 - MOL was awarded USD 167.8 million in damages by the ICSID arbitration tribunal due to Croatia's breach of contractual obligations. (MOL annual report 2024, PDF page 121)
-- MOL is involved in a dispute with OMV over the calculation of the Final Purchase Price, with OMV claiming an additional EUR 23 million. (MOL annual report 2024, PDF page 122)
   figures in the answer: 0
 
 Question: why did mol's operating cash flow fall in 2025
-  plan       MOL, change of operating cash flow, 2024, 2025; MOL, search for "reasons for the change in operating cash flow", 2025
+  plan       MOL, change of operating cash flow, 2024, 2025; MOL, search for "reasons for the fall in operating cash flow", 2025
   facts      MOL, operating cash flow, 2024, 2025 → Cash flows from operations 2024: HUF 820,500 million; Cash flows from operations 2025: HUF 976,803 million
   calculate  MOL, change of operating cash flow, 2024, 2025 → Increase in Cash flows from operations 2024 to 2025: HUF 156,303 million (19.0%)
-  research   MOL, search for "reasons for the change in operating cash flow", 2025 → searched "reasons for the change in operating cash flow", "Adjustments to Operating Cash Flow", "Operating Cash Flow Variance Analysis"; kept 2 of 12 passages: 2025, PDF page 13, 15
-  synthesise chose the figures alone; the passages state it: yes; 2 quotes
-  verify     every quote is in its passage
+  research   MOL, search for "reasons for the fall in operating cash flow", 2025 → searched "reasons for the fall in operating cash flow", "Reasons for Decline in Operating Cash Flow", "Operating Cash Flow Decrease Analysis", "Factors Affecting Operating Cash Flow"; kept 1 of 12 passages: 2025, PDF page 15
+  synthesise chose the figures alone; the passages state it: no; 2 quotes
+  verify     nothing to check
   answer: That is not so: MOL's operating cash flow rose from 2024 to 2025.
 
 MOL's operating cash flow rose by HUF 156,303 million (19.0%) (Cash flows from operations, up from HUF 820,500 million in 2024 to HUF 976,803 million in 2025, MOL annual report 2025, PDF page 201).
 
-From the text of MOL's reports, where no sum checks the numbers:
+I found no passage in MOL's reports that answers what you ask about this: reasons for the fall in operating cash flow. The closest passages say:
 
-- MOL's operating cash flow grew by 19% in HUF terms in 2025 due to a release of working capital. (MOL annual report 2025, PDF page 15)
-- MOL's operating cash flow before changes in working capital increased by 1% in HUF terms in 2025. (MOL annual report 2025, PDF page 13)
+- "► In the Upstream segment, EBITDA reached HUF 398.7 bn (USD 1,125 mn) in 2025, marking a 1% decrease compared to 2024 ► Circular Economy Services reported EBITDA of HUF -11.3 bn (USD -34 mn) as the Deposit Refund Scheme was ramped up during the year that led to extra operational expenses; still, the negative EBITDA result was 44% lower in HUF terms than in 2024 thanks to efforts to enhance operational efficiency showing first results." (MOL annual report 2025, PDF page 15)
+- "Operating cash flow grew by 19% in HUF terms and amounted to HUF 976.8bn (USD 2,798 mn), supported by a release of working capital amounting to HUF 54.1 bn (USD 175 mn)." (MOL annual report 2025, PDF page 15)
 
 - Effect of single lines on Cash flows from operations of MOL, 2024 to 2025: Increase/(decrease) in trade and other payables HUF +134,429 million; (Increase)/decrease in inventories HUF +79,030 million; (Increase)/decrease in trade and other receivables HUF -61,368 million; Cash flows from operations before changes in working capital HUF +8,140 million; (Increase)/decrease in other assets and liabilities HUF -3,928 million.
   figures in the answer: 1
