@@ -7,28 +7,28 @@
  Container annual-report-analyst-models-1 Waiting 
  Container annual-report-analyst-ollama-1 Healthy 
  Container annual-report-analyst-models-1 Exited 
- Container annual-report-analyst-ingest-run-78b36081f296 Creating 
- Container annual-report-analyst-ingest-run-78b36081f296 Created 
-mol-2024: tables, 25.3 s
+ Container annual-report-analyst-ingest-run-839e641d0a5d Creating 
+ Container annual-report-analyst-ingest-run-839e641d0a5d Created 
+mol-2024: tables, 24.2 s
 mol-2024: second reading, 0.7 s
 mol-2024: checks, 0.0 s
-mol-2024: passages, 14.1 s
-mol-2024: vectors, 8.5 s
-mol-2025: tables, 19.2 s
+mol-2024: passages, 14.2 s
+mol-2024: vectors, 8.6 s
+mol-2025: tables, 18.5 s
 mol-2025: second reading, 0.7 s
 mol-2025: checks, 0.0 s
 mol-2025: passages, 20.9 s
-mol-2025: vectors, 8.4 s
-mvm-2024: tables, 18.9 s
-mvm-2024: second reading, 1.0 s
+mol-2025: vectors, 8.2 s
+mvm-2024: tables, 18.0 s
+mvm-2024: second reading, 0.9 s
 mvm-2024: checks, 0.0 s
-mvm-2024: passages, 16.5 s
-mvm-2024: vectors, 9.8 s
-mvm-2025: tables, 19.3 s
-mvm-2025: second reading, 1.8 s
+mvm-2024: passages, 15.8 s
+mvm-2024: vectors, 10.0 s
+mvm-2025: tables, 19.0 s
+mvm-2025: second reading, 1.9 s
 mvm-2025: checks, 0.0 s
-mvm-2025: passages, 20.9 s
-mvm-2025: vectors, 10.6 s
+mvm-2025: passages, 21.0 s
+mvm-2025: vectors, 10.5 s
 mol-2024: 4 new pictures of pages
 mol-2025: 4 new pictures of pages
 mvm-2024: 5 new pictures of pages
@@ -125,24 +125,24 @@ none
 
 | Report | Stage | Pages | Seconds | per page |
 |---|---|---|---|---|
-| mol-2024 | tables | 4 | 25.3 | 6.31 |
-| mol-2024 | second reading | 4 | 0.7 | 0.19 |
+| mol-2024 | tables | 4 | 24.2 | 6.05 |
+| mol-2024 | second reading | 4 | 0.7 | 0.17 |
 | mol-2024 | checks | 4 | 0.0 | 0.00 |
-| mol-2024 | passages | 102 | 14.1 | 0.14 |
-| mol-2024 | vectors | 102 | 8.5 | 0.08 |
-| mol-2025 | tables | 4 | 19.2 | 4.79 |
+| mol-2024 | passages | 102 | 14.2 | 0.14 |
+| mol-2024 | vectors | 102 | 8.6 | 0.08 |
+| mol-2025 | tables | 4 | 18.5 | 4.62 |
 | mol-2025 | second reading | 4 | 0.7 | 0.17 |
 | mol-2025 | checks | 4 | 0.0 | 0.00 |
 | mol-2025 | passages | 101 | 20.9 | 0.21 |
-| mol-2025 | vectors | 101 | 8.4 | 0.08 |
-| mvm-2024 | tables | 5 | 18.9 | 3.78 |
-| mvm-2024 | second reading | 5 | 1.0 | 0.20 |
+| mol-2025 | vectors | 101 | 8.2 | 0.08 |
+| mvm-2024 | tables | 5 | 18.0 | 3.59 |
+| mvm-2024 | second reading | 5 | 0.9 | 0.18 |
 | mvm-2024 | checks | 5 | 0.0 | 0.00 |
-| mvm-2024 | passages | 198 | 16.5 | 0.08 |
-| mvm-2024 | vectors | 198 | 9.8 | 0.05 |
-| mvm-2025 | tables | 5 | 19.3 | 3.86 |
-| mvm-2025 | second reading | 5 | 1.8 | 0.37 |
+| mvm-2024 | passages | 198 | 15.8 | 0.08 |
+| mvm-2024 | vectors | 198 | 10.0 | 0.05 |
+| mvm-2025 | tables | 5 | 19.0 | 3.80 |
+| mvm-2025 | second reading | 5 | 1.9 | 0.38 |
 | mvm-2025 | checks | 5 | 0.0 | 0.00 |
-| mvm-2025 | passages | 213 | 20.9 | 0.10 |
-| mvm-2025 | vectors | 213 | 10.6 | 0.05 |
-| **all** | | | 196.5 | |
+| mvm-2025 | passages | 213 | 21.0 | 0.10 |
+| mvm-2025 | vectors | 213 | 10.5 | 0.05 |
+| **all** | | | 193.0 | |

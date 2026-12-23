@@ -4,9 +4,9 @@
     "PK-6",
     "PK-7"
   ],
-  "date": "2026-12-22T21:07:59+01:00",
-  "seconds": 94.9,
-  "commit": "8fae87b",
+  "date": "2026-12-23T01:13:02+01:00",
+  "seconds": 87.4,
+  "commit": "5476898",
   "command": [
     "uv",
     "run",
@@ -15,7 +15,7 @@
     "-m",
     "tools.fresh",
     "replay",
-    "spreadsheet-preview"
+    "m7-update"
   ],
   "exit_code": 0,
   "output": "start.md",

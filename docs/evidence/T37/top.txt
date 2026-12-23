@@ -1,0 +1,11 @@
+window | what                      |    top |
+  1366 | title, page opened        |     96 | visible
+  1366 | question 1, answered      |    179 | visible
+  1366 | question 2, answered      |     68 | visible
+  1366 | question 3, answered      |     68 | visible
+   390 | title, page opened        |     96 | visible
+   390 | question 1, answered      |    171 | visible
+   390 | question 2, answered      |     68 | visible
+   390 | question 3, answered      |     68 | visible
+1366 pixels wide: 4 of 4 visible
+390 pixels wide: 4 of 4 visible

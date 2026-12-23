@@ -10,9 +10,9 @@ What was MVM's net debt to EBITDA in 2025?
 smart_toy
 keyboard_arrow_down
 
-Done in 2.6 s
+Done in 3.2 s
 
-plan (1.5 s): MVM, net debt to ebitda, 2025
+plan (1.6 s): MVM, net debt to ebitda, 2025
 
 facts (0.0 s): MVM, cash, 2025 → Cash and cash equivalents 2025: HUF 271,030 million
 
@@ -26,9 +26,21 @@ facts (0.0 s): MVM, short term debt, 2025 → Current loans and borrowings 2025:
 
 calculate (0.1 s): MVM, net debt to ebitda, 2025 → net debt to EBITDA 2025: 1.67
 
-synthesise (0.9 s): chose the figures alone
+synthesise (1.4 s): chose the figures alone
 
 verify (0.0 s): nothing to check
+
+question
+plan
+facts
+calculate
+synthesise
+answer
+research
+4 times
+verify
+
+The way of this question: question → plan → facts (5 times) → calculate → synthesise → verify → answer. Thin and grey: the other ways it can go.
 
 MVM's net debt to EBITDA in 2025 was 1.67 (net debt to EBITDA 2025, MVM annual report 2025, PDF pages 8, 9 and 10).
 
@@ -93,5 +105,9 @@ MVM annual report 2025, PDF page 8
 MVM annual report 2025, PDF page 9
 
 MVM annual report 2025, PDF page 10
+
+download
+
+Download all figures as a spreadsheet
 
 everything expected is on the page

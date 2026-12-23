@@ -1,0 +1,31 @@
+{
+  "id": "T34",
+  "requirements": [
+    "GR-2",
+    "GR-6",
+    "TL-6"
+  ],
+  "date": "2026-12-23T00:56:30+01:00",
+  "seconds": 26.0,
+  "commit": "5476898",
+  "command": [
+    "env",
+    "PYTHONPATH=src",
+    "uv",
+    "run",
+    "--no-sync",
+    "python",
+    "docs/evidence/T34/ask.py"
+  ],
+  "exit_code": 0,
+  "output": "answers.txt",
+  "configuration": {
+    "LLM_MODE": "live",
+    "OLLAMA_BASE_URL": "http://127.0.0.1:11436"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

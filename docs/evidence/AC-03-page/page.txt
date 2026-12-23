@@ -10,7 +10,7 @@ How did MVM's revenue change in 2025, and what does management give as the reaso
 smart_toy
 check
 
-Done in 21.7 s
+Done in 23.1 s
 
 keyboard_arrow_right
 
@@ -75,5 +75,9 @@ keyboard_arrow_right
 
 Quote from MVM annual report 2025, PDF page 216
 
-53 pictures, 35 s, 2022 kB
+download
+
+Download all figures as a spreadsheet
+
+57 pictures, 37 s, 1629 kB
 everything expected is on the page

@@ -1,67 +1,65 @@
 $ docker images --format {{.Repository}} {{.Size}}
 annual-report-analyst-app 873MB
+<none> 873MB
+<none> 873MB
 annual-report-analyst-ingest 2.47GB
 <none> 873MB
-<none> 873MB
-<none> 873MB
-<none> 873MB
 annual-report-analyst-evaluate 2.53GB
-<none> 873MB
-<none> 2.47GB
 ollama/ollama 5.13GB
 ubuntu 78.2MB
 moby/buildkit 248MB
 $ docker ps --all --format {{.Names}}
-annual-report-analyst-app-1
 annual-report-analyst-models-1
+annual-report-analyst-app-1
 annual-report-analyst-ollama-1
+annual-report-analyst-replay-1
 $ docker volume ls --quiet
 annual-report-analyst_ingest-cache
 annual-report-analyst_models
 $ docker images --quiet --no-trunc annual-report-analyst-app
-sha256:e478ba265259ebe3dad8687f296f389f89c98cc6bac2dfec55f74540407b1337
-$ git clone --quiet --depth 1 --branch spreadsheet-preview https://github.com/BLaczkovics/annual-report-analyst.git /tmp/tmp5afioa2k/annual-report-analyst
+sha256:9ee88e2b58db6e1d7ee293205b44d27b5c4818bb70116e942b1325af301885ea
+$ git clone --quiet --depth 1 --branch m7-update https://github.com/BLaczkovics/annual-report-analyst.git /tmp/tmp8tw_ho0s/annual-report-analyst
 
 $ docker buildx create --name fresh-start --driver docker-container
 fresh-start
 $ docker compose build --builder fresh-start replay
 aml==6.0.5
-#16 26.34  + referencing==0.37.0
-#16 26.34  + requests==2.34.2
-#16 26.34  + requests-toolbelt==1.0.0
-#16 26.34  + rpds-py==2026.9.1
-#16 26.34  + sniffio==1.3.1
-#16 26.34  + starlette==1.10.0
-#16 26.34  + streamlit==1.68.0
-#16 26.34  + tenacity==9.2.1
-#16 26.34  + tokenizers==0.23.3
-#16 26.34  + tqdm==4.70.2
-#16 26.34  + truststore==0.10.5
-#16 26.34  + typing-extensions==4.16.0
-#16 26.34  + typing-inspection==0.4.5
-#16 26.34  + tzdata==2026.6
-#16 26.34  + urllib3==2.8.1
-#16 26.34  + uuid-utils==1.3.0
-#16 26.34  + uvicorn==0.58.0
-#16 26.34  + watchdog==7.1.1
-#16 26.34  + websockets==17.4
-#16 26.34  + xlsxwriter==3.3.6
-#16 26.34  + xxhash==4.1.0
-#16 26.34  + zstandard==0.26.0
-#16 DONE 27.2s
+#18 23.98  + referencing==0.37.0
+#18 23.98  + requests==2.34.2
+#18 23.98  + requests-toolbelt==1.0.0
+#18 23.98  + rpds-py==2026.9.1
+#18 23.98  + sniffio==1.3.1
+#18 23.98  + starlette==1.10.0
+#18 23.98  + streamlit==1.68.0
+#18 23.98  + tenacity==9.2.1
+#18 23.98  + tokenizers==0.23.3
+#18 23.98  + tqdm==4.70.2
+#18 23.98  + truststore==0.10.5
+#18 23.98  + typing-extensions==4.16.0
+#18 23.98  + typing-inspection==0.4.5
+#18 23.98  + tzdata==2026.6
+#18 23.98  + urllib3==2.8.1
+#18 23.98  + uuid-utils==1.3.0
+#18 23.98  + uvicorn==0.58.0
+#18 23.98  + watchdog==7.1.1
+#18 23.98  + websockets==17.4
+#18 23.98  + xlsxwriter==3.3.6
+#18 23.98  + xxhash==4.1.0
+#18 23.98  + zstandard==0.26.0
+#18 DONE 24.8s
 
 #19 [build 4/5] COPY src ./src
-#19 DONE 0.1s
+#19 DONE 0.3s
 
 #20 [build 5/5] RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-default-groups
-#20 0.169 Resolved 166 packages in 1ms
-#20 0.172    Building annual-report-analyst @ file:///app
-#20 1.504       Built annual-report-analyst @ file:///app
-#20 1.505 Prepared 1 package in 1.33s
-#20 1.506 Installed 1 package in 0.88ms
-#20 1.706 Bytecode compiled 5269 files in 199ms
-#20 1.706  + annual-report-analyst==1.1.0 (from file:///app)
-#20 DONE 1.8s
+#20 0.348 Resolved 166 packages in 1ms
+#20 0.351    Building annual-report-analyst @ file:///app
+#20 1.405       Built annual-report-analyst @ file:///app
+#20 1.406 Prepared 1 package in 1.05s
+#20 1.407 Installed 1 package in 0.73ms
+#20 1.597 Bytecode compiled 5269 files in 189ms
+#20 1.597  + annual-report-analyst==1.1.0 (from file:///app)
+#20 DONE 1.7s
 
 #21 [app 1/5] COPY --from=build /venv /venv
 #21 DONE 2.7s
@@ -80,40 +78,40 @@ aml==6.0.5
 
 #26 exporting to docker image format
 #26 exporting layers
-#26 exporting layers 16.9s done
-#26 exporting manifest sha256:ba7a7aa43841bd55d24fef5a6015c055ec81ef2d5b327630083505a5e11283ce 0.0s done
-#26 exporting config sha256:cf1b9912ece5e0e6ddfb73c6a95150c4da3b5c37eb01d883736c51d4b4e52270 0.0s done
+#26 exporting layers 16.6s done
+#26 exporting manifest sha256:f6dd3637dd57514df7c3cc3904cd640e7c20b396968ebb0c0d9f2505622bde80 0.0s done
+#26 exporting config sha256:2d6e30eb35fcc04fce80c98bb25a870aa693aa537d94fc5f92cb8dda6b223a25 0.0s done
 #26 sending tarball
 #26 ...
 
 #27 importing to docker
-#27 loading layer d2b615a251c6 93B / 93B
-#27 loading layer 62df958ea05d 3.31kB / 3.31kB
-#27 loading layer 37853aa4b63d 557.06kB / 228.53MB
-#27 loading layer 37853aa4b63d 61.83MB / 228.53MB 2.1s
-#27 loading layer 37853aa4b63d 147.62MB / 228.53MB 4.1s
-#27 loading layer 728bbf5f26c9 32.77kB / 110.04kB
-#27 loading layer a8d63a4fbcf7 98.30kB / 6.94MB
-#27 loading layer 1ad4c2e3a54a 32.77kB / 1.16MB
-#27 loading layer f77f5811cf74 163.84kB / 16.11MB
-#27 loading layer 1ad4c2e3a54a 1.16MB / 1.16MB 0.3s done
-#27 loading layer d2b615a251c6 93B / 93B 6.7s done
-#27 loading layer 62df958ea05d 3.31kB / 3.31kB 6.7s done
-#27 loading layer 37853aa4b63d 228.53MB / 228.53MB 6.6s done
-#27 loading layer 728bbf5f26c9 110.04kB / 110.04kB 0.4s done
-#27 loading layer a8d63a4fbcf7 6.94MB / 6.94MB 0.4s done
-#27 loading layer f77f5811cf74 16.11MB / 16.11MB 0.2s done
-#27 DONE 6.7s
+#27 loading layer b87349de55b0 93B / 93B
+#27 loading layer 11fc285b45c1 3.31kB / 3.31kB
+#27 loading layer cbcd34bcef0d 557.06kB / 228.52MB
+#27 loading layer cbcd34bcef0d 59.60MB / 228.52MB 2.0s
+#27 loading layer cbcd34bcef0d 150.96MB / 228.52MB 4.1s
+#27 loading layer cc3cfd983d02 32.77kB / 125.61kB
+#27 loading layer 13a20cf96b83 98.30kB / 6.94MB
+#27 loading layer b6c59fc51684 32.77kB / 1.16MB
+#27 loading layer c6d1746b8c7f 163.84kB / 16.11MB
+#27 loading layer b87349de55b0 93B / 93B 7.1s done
+#27 loading layer 11fc285b45c1 3.31kB / 3.31kB 7.0s done
+#27 loading layer cbcd34bcef0d 228.52MB / 228.52MB 7.0s done
+#27 loading layer cc3cfd983d02 125.61kB / 125.61kB 0.9s done
+#27 loading layer 13a20cf96b83 6.94MB / 6.94MB 0.8s done
+#27 loading layer b6c59fc51684 1.16MB / 1.16MB 0.5s done
+#27 loading layer c6d1746b8c7f 16.11MB / 16.11MB 0.2s done
+#27 DONE 7.1s
 
 #26 exporting to docker image format
-#26 sending tarball 7.8s done
-#26 DONE 24.8s
+#26 sending tarball 8.2s done
+#26 DONE 24.9s
 
 #28 resolving provenance for metadata file
 #28 DONE 0.0s
  Image annual-report-analyst-app Building 
  Image annual-report-analyst-app Built
---- app built: 84 s after the start
+--- app built: 78 s after the start
 $ docker compose up --detach replay
 Network fresh_default Creating 
  Network fresh_default Created 
@@ -123,14 +121,14 @@ Network fresh_default Creating
  Container fresh-replay-1 Started
 replay: healthy
 http://localhost:8502: 200
---- page opens: 87 s after the start
+--- page opens: 81 s after the start
 $ docker compose exec -T replay python -c (clicks the first example)
-The page can be used after 3 s
+The page can be used after 1 s
 Notice: Replay mode: answers are recorded, no model is running. Only the questions offered on this page can be answered. No published result comes from this mode.
 Question: What were MOL's total assets in 2025?
 Status: Recorded answer, replayed in 0.0 s
 Answer: MOL's total assets in 2025 were HUF 8,193,438 million (Total assets 2025, MOL annual report 2025, PDF page 199).
---- first answer: 92 s after the start
+--- first answer: 84 s after the start
 $ docker compose --profile replay down --volumes
 Container fresh-replay-1 Stopping 
  Container fresh-replay-1 Stopped 
@@ -141,15 +139,15 @@ Container fresh-replay-1 Stopping
 $ docker buildx rm --force fresh-start
 fresh-start removed
 $ docker images --quiet --no-trunc annual-report-analyst-app
-sha256:cf1b9912ece5e0e6ddfb73c6a95150c4da3b5c37eb01d883736c51d4b4e52270
-$ docker image tag sha256:e478ba265259ebe3dad8687f296f389f89c98cc6bac2dfec55f74540407b1337 annual-report-analyst-app
+sha256:2d6e30eb35fcc04fce80c98bb25a870aa693aa537d94fc5f92cb8dda6b223a25
+$ docker image tag sha256:9ee88e2b58db6e1d7ee293205b44d27b5c4818bb70116e942b1325af301885ea annual-report-analyst-app
 
-$ docker image rm sha256:cf1b9912ece5e0e6ddfb73c6a95150c4da3b5c37eb01d883736c51d4b4e52270
-Deleted: sha256:cf1b9912ece5e0e6ddfb73c6a95150c4da3b5c37eb01d883736c51d4b4e52270
-Deleted: sha256:ee20ef55d74b36c6b5c1bf4bcb55bf278d971b8cbfd55a50678e3aaf09e0a9c2
-Deleted: sha256:4b929eff6d05d30b4aa7df414c3623fc34d89f1349f3e345b66dc44a2b720aaf
-Deleted: sha256:e908d47cecf539c1841cbf2ef3e36d518b5d703b9791afdb369ea2137e0c5a4b
-Deleted: sha256:2ba92f240fe466d2e6f31dd873462c6d5f0ab53f388113f3aba1ee82b1f7c46a
-Deleted: sha256:c923dd3d7e1906e4b98d886909ffb03decdffc090e64d43497d03a0c3a95d408
-Deleted: sha256:5392f28d45f6e37a2b566d416f1d1e92c0154d4799fa897437b0e0acfaca70ed
-Deleted: sha256:7e306b9d4858057e6ee1c4d573ed292b892db86a07150eac507329cde3be7ee0
+$ docker image rm sha256:2d6e30eb35fcc04fce80c98bb25a870aa693aa537d94fc5f92cb8dda6b223a25
+Deleted: sha256:2d6e30eb35fcc04fce80c98bb25a870aa693aa537d94fc5f92cb8dda6b223a25
+Deleted: sha256:66fdde7bda414827283b66f0f3b00f52191af20e02025190c45f5999f313a7f5
+Deleted: sha256:fb77a20bd64d89596e373135044afee0874e3d32a21b0f7a6e45cb5736b2f26b
+Deleted: sha256:34f78410629b7080aa9c4d873be44190651444e5b7e7b1a7563b7715d505b491
+Deleted: sha256:9746a71867026845ef890276a48c7ead156e745c55ccaf2363684a07d8b4a089
+Deleted: sha256:949be14206ce1a40eb90d7709ff5c38a591a8c7c595cacec2641ae72e43f0208
+Deleted: sha256:f43e06729ce3b9f84a3686a5c3a78194e02913696bd2dc41867b6d0cd889fcce
+Deleted: sha256:82883b3db69278f1a3c8c2ea348b2e2ff6d0764cbe926bfc550e1fd714b27a12

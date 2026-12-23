@@ -1,0 +1,28 @@
+{
+  "id": "T37",
+  "requirements": [
+    "UI-8"
+  ],
+  "date": "2026-12-23T00:41:58+01:00",
+  "seconds": 80.5,
+  "commit": "5476898",
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--with",
+    "playwright",
+    "python",
+    "docs/evidence/T37/top.py"
+  ],
+  "exit_code": 0,
+  "output": "top.txt",
+  "configuration": {
+    "start": "docker compose up"
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "memory": "15.5 GiB",
+    "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.42"
+  }
+}

@@ -20,7 +20,7 @@ Question: Magyar Telekom net profit 2025
 
 Question: MVM profit in first half of 2024
   plan       refused: not covered
-  refused: The reports I have do not cover first half. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
+  refused: The reports I have do not cover first half. The statements have full years and their last day only. So I looked up no figure for this question. Please ask for full years separately. I answer questions about the annual reports of MOL and MVM. They give figures for 2023, 2024 and 2025, and management's explanations for 2024 and 2025. You can ask, for example: What were MOL's total assets in 2025? How did MOL's revenue change in 2025, and why?
   figures in the answer: 0
 
 Question: What can you do?

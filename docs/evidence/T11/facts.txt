@@ -1,8 +1,8 @@
 
 Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
-Loading weights:  45%|████▍     | 344/770 [00:00<00:00, 3431.19it/s]
-Loading weights:  90%|█████████ | 695/770 [00:00<00:00, 3474.58it/s]
-Loading weights: 100%|██████████| 770/770 [00:00<00:00, 3468.65it/s]
+Loading weights:  33%|███▎      | 252/770 [00:00<00:00, 2513.18it/s]
+Loading weights:  65%|██████▌   | 504/770 [00:00<00:00, 2079.81it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 2449.76it/s]
 mol-2024 income_statement: 64 figures, 0 problems
 mol-2024 other_comprehensive_income: 50 figures, 4 problems
     page 52: 'Profit/(Loss) for the year' stands at another height than (40,893)
@@ -11,26 +11,26 @@ mol-2024 other_comprehensive_income: 50 figures, 4 problems
     page 52: Profit/(Loss) for the year: no figure for 2023, although the row has others
 mol-2024 balance_sheet: 80 figures, 0 problems
 mol-2024 cash_flow: 90 figures, 0 problems
-mol-2024: 27 s
+mol-2024: 38 s
 mol-2025 income_statement: 64 figures, 0 problems
 mol-2025 other_comprehensive_income: 50 figures, 0 problems
 mol-2025 balance_sheet: 80 figures, 0 problems
 mol-2025 cash_flow: 90 figures, 2 problems
     page 201: 'discontinued operation' stands at another height than 482,821
     page 201: 'discontinued operation' stands at another height than 542,303
-mol-2025: 19 s
+mol-2025: 24 s
 mvm-2024 comprehensive_income: 70 figures, 0 problems
 mvm-2024 balance_sheet: 86 figures, 2 problems
     page 9: Liabilities Total equity and liabilities: cannot read '3,806,355 5,975,709' for 2024
     page 9: Liabilities Total equity and liabilities: cannot read '5,088,726 7,025,452' for 2023
 mvm-2024 cash_flow: 134 figures, 0 problems
-mvm-2024: 18 s
+mvm-2024: 30 s
 mvm-2025 comprehensive_income: 70 figures, 0 problems
 mvm-2025 balance_sheet: 86 figures, 2 problems
     page 9: Liabilities Total equity and liabilities: cannot read '3,673,036 5,717,106' for 2025
     page 9: Liabilities Total equity and liabilities: cannot read '3,535,292 5,704,646' for 2024
 mvm-2025 cash_flow: 138 figures, 0 problems
-mvm-2025: 18 s
+mvm-2025: 20 s
 1152 figures
 
 | No. | Report | PDF page | Line | Year | Figure |

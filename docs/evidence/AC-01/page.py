@@ -17,8 +17,10 @@ with sync_playwright() as playwright:
     page.goto("http://localhost:8501")
     page.get_by_text("Models are loaded on the GPU").wait_for(timeout=300_000)
     if PICTURE.resolve().parent == Path(__file__).parent:
+        page.set_viewport_size({"width": 1100, "height": 1250})  # with everything on it
         page.wait_for_timeout(1000)
         page.screenshot(path=PICTURE.with_name("start.png"))
+        page.set_viewport_size({"width": 1100, "height": 1000})
     box = page.get_by_test_id("stChatInputTextArea")
     box.fill(QUESTION)
     box.press("Enter")

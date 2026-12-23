@@ -10,7 +10,7 @@ How did MVM's revenue change in 2025, and what does management give as the reaso
 smart_toy
 check
 
-Done in 18.3 s
+Done in 20.0 s
 
 plan (2.4 s): MVM, change of revenue, 2024, 2025; MVM, search for "reason for revenue change", 2025
 
@@ -18,20 +18,32 @@ facts (0.0 s): MVM, revenue, 2024, 2025 → Sales revenue 2024: HUF 4,533,736 mi
 
 calculate (0.0 s): MVM, change of revenue, 2024, 2025 → Decrease in Sales revenue 2024 to 2025: HUF 719,682 million (15.9%)
 
-rewrite (0.4 s): search for "reason for revenue change", "Revenue Fluctuation Explanation", "Impact on Revenue Trends"
-retrieve (0.2 s): 33 passages are close in meaning
-rerank (0.9 s): kept the 12 that fit best, scores 0.33 to 0.00
-grade (4.3 s): same subject: 8; answers: 4
+rewrite (0.6 s): search for "reason for revenue change", "Revenue Fluctuation Explanation", "Impact on Revenue Trends"
+retrieve (0.4 s): 33 passages are close in meaning
+rerank (1.2 s): kept the 12 that fit best, scores 0.33 to 0.00
+grade (4.2 s): same subject: 8; answers: 4
 
-research (5.8 s): MVM, search for "reason for revenue change", 2025 → searched "reason for revenue change", "Revenue Fluctuation Explanation", "Impact on Revenue Trends"; kept 4 of 12 passages: 2025, PDF page 63, 216, 233, 234
+research (6.4 s): MVM, search for "reason for revenue change", 2025 → searched "reason for revenue change", "Revenue Fluctuation Explanation", "Impact on Revenue Trends"; kept 4 of 12 passages: 2025, PDF page 63, 216, 233, 234
 
-synthesise (4.7 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: partly; 2 quotes
+synthesise (5.8 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: partly; 2 quotes
 
 verify (0.0 s): rejected "MVM reported that increased consumer demand caused by colder weather at the beginning of the year contributed to revenue changes.": the quote is only the end of a sentence
 
-synthesise (5.4 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: partly; 3 quotes
+synthesise (5.3 s): chose MVM's revenue fell from 2024 to 2025.; the passages state it: partly; 3 quotes
 
 verify (0.0 s): every quote is in its passage
+
+question
+plan
+facts
+calculate
+research
+synthesise
+answer
+verify
+2 times
+
+The way of this question: question → plan → facts → calculate → research → synthesise → verify → synthesise → verify → answer. Thin and grey: the other ways it can go.
 
 keyboard_arrow_down
 
@@ -137,5 +149,9 @@ Quote from MVM annual report 2025, PDF page 216
 
 Section: 1.1. Income Statement > Net sales revenue, no sum checks its numbers.
 Open the page
+
+download
+
+Download all figures as a spreadsheet
 
 everything expected is on the page

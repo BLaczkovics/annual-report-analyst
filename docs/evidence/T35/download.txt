@@ -1,0 +1,7 @@
+all-figures.xlsx: Comparison, Sources, Definitions
+189 printed figures with a link to their page
+114 formulas
+114 formulas with a stored result
+Total assets | 7703125 | 8474001 | 8193438 | 7025452 | 5704646 | 5717106
+Net debt | 685605.0 | 819394.0 | 674824.0 | 1417518.0 | 1123752.0 | 1290888.0
+Net debt to EBITDA | 0.6 | 0.75 | 0.63 | 1.56 | 1.36 | 1.67

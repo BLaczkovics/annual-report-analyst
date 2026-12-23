@@ -1,4 +1,4 @@
-77 commits announce a failing test. In 77 of them tests failed that pass in a later commit.
+93 commits announce a failing test. In 93 of them tests failed that pass in a later commit.
 
 | Commit | What the test asks for | Failed | Pass from | Note |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@
 | `482771d` | Failing tests: forms of amounts and pages, and answers that are right to say no (T25) | 16 | `f77210a` | 1 renamed or removed since |
 | `7c57de1` | Failing tests: calculations with any lines, known lines before the text, years in words (T26) | 24 | `7a2d84b` |  |
 | `6d4f85c` | Failing tests: the first search also uses the words of a report (T26) | 3 | `d919c9b` |  |
-| `a88df9e` | Failing tests: useful quotes are shown, no header-only passages for the plain RAG (T26) | 9 | `8fae87b` |  |
+| `a88df9e` | Failing tests: useful quotes are shown, no header-only passages for the plain RAG (T26) | 9 | `5476898` | 1 renamed or removed since |
 | `9d8ceef` | Failing test: the name of a ratio is that ratio (T26) | 9 | `2dcd608` |  |
 | `e9b83f6` | Failing test: the line in the words of the question is taken (T26) | 2 | `747eeca` |  |
 | `618567f` | Failing tests: comparisons and averages are no calculation (T26) | 5 | `fdb0e7a` |  |
@@ -79,3 +79,19 @@
 | `e7a64c5` | Failing tests: a crash that a command hides is stored as a success (T32) | 1 | `b1284cf` | 1 of them whole files that need new code |
 | `bee00bb` | Failing tests: the spreadsheet can be seen on the page | 1 | `8f31ec3` | 1 of them whole files that need new code |
 | `5d9a7e1` | Failing tests: a change of the page concerns only the proofs of the page | 3 | `c98ba8e` |  |
+| `72ce17b` | Failing tests: a part of a year, dates, averages, other currencies and rounded changes | 42 | `c0fac4b` |  |
+| `ec7d476` | Failing test: a refusal says why a part of a year has no figure | 19 | `a73a8bf` |  |
+| `512aa37` | Failing tests: recorded questions that show what the app decides | 1 | `e163c56` | 1 of them whole files that need new code |
+| `73e6e44` | Failing tests: a recorded question is found however it is typed | 1 | `69af8d9` | 1 of them whole files that need new code |
+| `d91c67b` | Failing tests: more ways to write a part of a year, and whole years that were taken for one | 33 | `36c6737` | 1 renamed or removed since |
+| `73fd96e` | Failing tests: seasons, the year before the month, years that end in December | 9 | `36c6737` | 2 renamed or removed since |
+| `7295192` | Failing tests: a table of an answer is a table in the file | 3 | `31b52e3` |  |
+| `641192f` | Failing tests: one spreadsheet with all companies side by side | 1 | `25b38d1` | 1 of them whole files that need new code |
+| `adfcad2` | Failing tests: the page begins at its title and then at the last question | 2 | `492a39b` |  |
+| `fad493e` | Failing tests: a picture of a page is drawn once for the same figures | 2 | `489f6eb` |  |
+| `b219ea8` | Failing tests: the page says that the model failed while it wrote the answer | 6 | `1862973` |  |
+| `4bc063f` | Failing tests: the way of a question through the agent is drawn | 38 | `f97a1a5` |  |
+| `cd2a11a` | Failing tests: averages over the wrong years, signs and names, months beside an event, remarks on ratios | 31 | `562b956` |  |
+| `6068a00` | Failing test: the summer months of a year | 1 | `64d93e5` |  |
+| `c0e8d6b` | Failing tests: averages over years in other words, balances beside a flow, events that are an amount | 25 | `b8c851e` |  |
+| `4128d1e` | Failing test: the average behind its line | 2 | `f04784c` |  |
