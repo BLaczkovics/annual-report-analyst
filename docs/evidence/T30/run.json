@@ -4,9 +4,9 @@
     "MD-5",
     "PK-4"
   ],
-  "date": "2026-12-23T01:56:54+01:00",
-  "seconds": 274.3,
-  "commit": "cec1ebc with uncommitted changes",
+  "date": "2026-12-23T02:08:39+01:00",
+  "seconds": 279.6,
+  "commit": "b352214",
   "command": [
     "docs/evidence/T30/measure.sh"
   ],
